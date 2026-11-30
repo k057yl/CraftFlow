@@ -369,6 +369,11 @@ namespace CraftFlow.Api.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsTelegramNotificationsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("OtpCodeHash")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -385,6 +390,23 @@ namespace CraftFlow.Api.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(1);
 
+                    b.Property<long?>("TelegramChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TelegramLinkToken")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("TelegramLinkTokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("TelegramLinkedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TelegramUsername")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -393,6 +415,15 @@ namespace CraftFlow.Api.Migrations
 
                     b.HasIndex("OtpExpiresAtUtc")
                         .HasDatabaseName("IX_USERS_OTP_EXPIRATION");
+
+                    b.HasIndex("TelegramChatId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_USERS_TELEGRAM_CHAT_ID")
+                        .HasFilter("\"TelegramChatId\" IS NOT NULL");
+
+                    b.HasIndex("TelegramLinkToken")
+                        .HasDatabaseName("IX_USERS_TELEGRAM_LINK_TOKEN")
+                        .HasFilter("\"TelegramLinkToken\" IS NOT NULL");
 
                     b.ToTable("users", "identity");
                 });

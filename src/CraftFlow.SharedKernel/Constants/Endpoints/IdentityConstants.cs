@@ -12,4 +12,8 @@ public class IdentityConstants
     public const string ORGANIZATIONS_TOGGLE_STATUS = "/api/identity/organizations/{id:guid}/toggle-status";
     public const string ORGANIZATIONS_MANAGE = "/api/identity/organizations/{id:guid}/manage";
     public const string ORGANIZATIONS_PAYMENTS = "/api/identity/organizations/{id:guid}/payments";
+    public const string TELEGRAM_STATUS = "api/identity/account/telegram";
+    public const string TELEGRAM_LINK = "api/identity/account/telegram/link";
+    public const string TELEGRAM_UNLINK = "api/identity/account/telegram/unlink";
+    public const string TELEGRAM_TOGGLE_NOTIFICATIONS = "api/identity/account/telegram/notifications";
 }

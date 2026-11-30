@@ -25,6 +25,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!-- ==================== РЯД 1 ==================== -->
@@ -90,71 +91,70 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- ==================== РЯД 2 ==================== -->
-                    <Border Grid.Row="1" Grid.Column="0"
-                            x:Name="TeamManagementBorder"
-                            Style="{StaticResource CardBorderStyle}"
-                            Visibility="{auth:HasPermission Permission=USERS_MANAGE}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                    <!-- ==================== РЯД 2 (Telegram + Витрина тарифов) ==================== -->
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <Grid Margin="{StaticResource SectionTitleMargin}">
+                                <TextBlock Text="{loc:Loc Key=UI_TG_CARD_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0"/>
+                                <Border x:Name="TelegramStatusBadge" HorizontalAlignment="Right" Background="#94A3B8" CornerRadius="4" Padding="7,2">
+                                    <TextBlock x:Name="TelegramStatusBadgeText" Text="{loc:Loc Key=UI_TG_STATUS_NOT_LINKED}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </Border>
+                            </Grid>
 
-                            <TextBlock Grid.Row="0" Text="{loc:Loc Key=UI_HEADER_TEAM_MANAGEMENT}" Style="{StaticResource CardTitleTextStyle}"/>
-
-                            <WrapPanel Grid.Row="1" Margin="0,0,0,12" VerticalAlignment="Center">
-                                <StackPanel Margin="0,0,10,5">
-                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_FULL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="NewUserFullNameTextBox" Width="130"/>
+                            <StackPanel x:Name="TelegramNotLinkedPanel">
+                                <TextBlock Text="{loc:Loc Key=UI_TG_NOT_LINKED_DESC}" TextWrapping="Wrap" FontSize="12" Foreground="#64748B" Margin="0,0,0,12"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="ConnectTelegramBtn"
+                                            Content="{loc:Loc Key=UI_TG_BTN_CONNECT}"
+                                            Click="ConnectTelegram_Click"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Height="{StaticResource ControlHeight}"
+                                            Padding="14,0"/>
+                                    <Button x:Name="RefreshTelegramStatusBtn"
+                                            Content="{loc:Loc Key=UI_TG_BTN_REFRESH}"
+                                            Click="RefreshTelegramStatus_Click"
+                                            Height="{StaticResource ControlHeight}"
+                                            Padding="12,0"
+                                            Margin="8,0,0,0"/>
                                 </StackPanel>
+                            </StackPanel>
 
-                                <StackPanel Margin="0,0,10,5">
-                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="NewUserEmailTextBox" Width="130"/>
-                                </StackPanel>
+                            <StackPanel x:Name="TelegramLinkedPanel" Visibility="Collapsed">
+                                <Grid Margin="{StaticResource FieldRowMargin}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{loc:Loc Key=UI_TG_LABEL_ACCOUNT}" Style="{StaticResource FieldLabelTextStyle}"/>
+                                    <TextBlock Grid.Column="1" x:Name="TelegramUsernameText" Text="-" FontWeight="SemiBold"/>
+                                </Grid>
 
-                                <StackPanel Margin="0,0,10,5">
-                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_PASSWORD}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <PasswordBox x:Name="NewUserPasswordBox" Width="100"/>
-                                </StackPanel>
+                                <Grid Margin="{StaticResource FieldRowMargin}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{loc:Loc Key=UI_TG_LABEL_LINKED_AT}" Style="{StaticResource FieldLabelTextStyle}"/>
+                                    <TextBlock Grid.Column="1" x:Name="TelegramLinkedAtText" Text="-"/>
+                                </Grid>
 
-                                <StackPanel Margin="0,0,10,5">
-                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_ROLE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <ComboBox x:Name="NewUserRoleComboBox" Width="120"/>
-                                </StackPanel>
+                                <CheckBox x:Name="TelegramNotificationsCheckBox"
+                                          Content="{loc:Loc Key=UI_TG_CHK_NOTIFICATIONS}"
+                                          Click="TelegramNotificationsCheckBox_Click"
+                                          Margin="0,4,0,12"
+                                          FontSize="12"/>
 
-                                <Button Content="{loc:Loc Key=UI_BTN_ADD_EMPLOYEE}" Click="CreateTeamUser_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                            </WrapPanel>
-
-                            <TextBlock Grid.Row="2" Text="{loc:Loc Key=UI_HEADER_EMPLOYEES_LIST}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,2,0,8"/>
-
-                            <DataGrid Grid.Row="3" x:Name="TeamUsersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="180">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_FULL_NAME}" Binding="{Binding FullName}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_EMAIL}" Binding="{Binding Email}" Width="135"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_ROLE}" Binding="{Binding RoleDisplay}" Width="105"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_STATUS}" Binding="{Binding StatusDisplay}" Width="75"/>
-
-                                    <DataGridTemplateColumn Header="{loc:Loc Key=UI_COL_ACTIONS}" Width="*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Button Content="{Binding ActionButtonText}" 
-                                                        Click="ToggleUserStatus_Click" 
-                                                        Tag="{Binding Id}"
-                                                        IsEnabled="{Binding CanToggle}"
-                                                        Height="22" Padding="6,0" FontSize="10" VerticalAlignment="Center"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
+                                <Button x:Name="UnlinkTelegramBtn"
+                                        Content="{loc:Loc Key=UI_TG_BTN_UNLINK}"
+                                        Click="UnlinkTelegram_Click"
+                                        Height="{StaticResource ControlHeight}"
+                                        HorizontalAlignment="Left"
+                                        Padding="12,0"/>
+                            </StackPanel>
+                        </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="2" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
                             <TextBlock Text="{loc:Loc Key=UI_SUB_SHOWCASE_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0,0,0,4"/>
                             <TextBlock Text="{loc:Loc Key=UI_SUB_SHOWCASE_SUBTITLE}" Style="{StaticResource CardSubtitleTextStyle}"/>
@@ -255,8 +255,72 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- ==================== РЯД 3 ==================== -->
+                    <!-- ==================== РЯД 3 (Управление командой) ==================== -->
                     <Border Grid.Row="2" Grid.Column="0"
+                            x:Name="TeamManagementBorder"
+                            Style="{StaticResource CardBorderStyle}"
+                            Visibility="{auth:HasPermission Permission=USERS_MANAGE}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{loc:Loc Key=UI_HEADER_TEAM_MANAGEMENT}" Style="{StaticResource CardTitleTextStyle}"/>
+
+                            <WrapPanel Grid.Row="1" Margin="0,0,0,12" VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,10,5">
+                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_FULL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="NewUserFullNameTextBox" Width="130"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,10,5">
+                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="NewUserEmailTextBox" Width="130"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,10,5">
+                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_PASSWORD}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <PasswordBox x:Name="NewUserPasswordBox" Width="100"/>
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,10,5">
+                                    <TextBlock Text="{loc:Loc Key=UI_LABEL_ROLE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="NewUserRoleComboBox" Width="120"/>
+                                </StackPanel>
+
+                                <Button Content="{loc:Loc Key=UI_BTN_ADD_EMPLOYEE}" Click="CreateTeamUser_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
+                            </WrapPanel>
+
+                            <TextBlock Grid.Row="2" Text="{loc:Loc Key=UI_HEADER_EMPLOYEES_LIST}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,2,0,8"/>
+
+                            <DataGrid Grid.Row="3" x:Name="TeamUsersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="180">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_FULL_NAME}" Binding="{Binding FullName}" Width="120"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_EMAIL}" Binding="{Binding Email}" Width="135"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_ROLE}" Binding="{Binding RoleDisplay}" Width="105"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_STATUS}" Binding="{Binding StatusDisplay}" Width="75"/>
+
+                                    <DataGridTemplateColumn Header="{loc:Loc Key=UI_COL_ACTIONS}" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding ActionButtonText}" 
+                                                        Click="ToggleUserStatus_Click" 
+                                                        Tag="{Binding Id}"
+                                                        IsEnabled="{Binding CanToggle}"
+                                                        Height="22" Padding="6,0" FontSize="10" VerticalAlignment="Center"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <!-- ==================== РЯД 4 (Опасная зона + История платежей) ==================== -->
+                    <Border Grid.Row="3" Grid.Column="0"
                             x:Name="DangerZoneBorder"
                             Style="{StaticResource DangerCardBorderStyle}">
                         <Grid>
@@ -285,7 +349,7 @@
                         </Grid>
                     </Border>
 
-                    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardBorderLastStyle}">
+                    <Border Grid.Row="3" Grid.Column="2" Style="{StaticResource CardBorderLastStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>

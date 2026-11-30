@@ -6,6 +6,7 @@ using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -176,13 +177,148 @@ public partial class ProfilePage : Page
         TeamManagementBorder.Visibility = (isOwner || isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
         DangerZoneBorder.Visibility = (isOwner || isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
 
-        var tasks = new List<Task> { LoadSubscriptionOverviewAsync() };
+        var tasks = new List<Task>
+        {
+            LoadSubscriptionOverviewAsync(),
+            LoadTelegramStatusAsync()
+        };
+
         if (isOwner || isSuperAdmin)
         {
             tasks.Add(LoadTeamUsersAsync());
         }
 
         await Task.WhenAll(tasks);
+    }
+
+    private async Task LoadTelegramStatusAsync()
+    {
+        var status = await ApiService.Instance.GetTelegramStatusAsync();
+        if (status == null)
+        {
+            TelegramNotLinkedPanel.Visibility = Visibility.Visible;
+            TelegramLinkedPanel.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (status.IsLinked)
+        {
+            TelegramStatusBadge.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+            TelegramStatusBadgeText.Text = Get("UI_TG_STATUS_LINKED");
+
+            TelegramNotLinkedPanel.Visibility = Visibility.Collapsed;
+            TelegramLinkedPanel.Visibility = Visibility.Visible;
+
+            TelegramUsernameText.Text = !string.IsNullOrWhiteSpace(status.Username)
+                ? $"@{status.Username}"
+                : Get("UI_TG_USERNAME_HIDDEN");
+
+            TelegramLinkedAtText.Text = status.LinkedAtUtc.HasValue
+                ? status.LinkedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                : "-";
+
+            TelegramNotificationsCheckBox.IsChecked = status.IsNotificationsEnabled;
+        }
+        else
+        {
+            TelegramStatusBadge.Background = new SolidColorBrush(Color.FromRgb(148, 163, 184));
+            TelegramStatusBadgeText.Text = Get("UI_TG_STATUS_NOT_LINKED");
+
+            TelegramNotLinkedPanel.Visibility = Visibility.Visible;
+            TelegramLinkedPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async void ConnectTelegram_Click(object sender, RoutedEventArgs e)
+    {
+        ConnectTelegramBtn.IsEnabled = false;
+        try
+        {
+            var linkDto = await ApiService.Instance.GenerateTelegramLinkAsync();
+
+            if (linkDto == null || string.IsNullOrWhiteSpace(linkDto.DeepLinkUrl))
+            {
+                MessageBox.Show(Get("UI_TG_ERR_LINK_GENERATE"), Get("UI_CAPTION_ERROR"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = linkDto.DeepLinkUrl,
+                UseShellExecute = true
+            });
+
+            MessageBox.Show(Get("UI_TG_MSG_LINK_OPENED"), Get("UI_CAPTION_NOTIFICATION"), MessageBoxButton.OK, MessageBoxImage.Information);
+            await LoadTelegramStatusAsync();
+        }
+        finally
+        {
+            ConnectTelegramBtn.IsEnabled = true;
+        }
+    }
+
+    private async void RefreshTelegramStatus_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshTelegramStatusBtn.IsEnabled = false;
+        try
+        {
+            await LoadTelegramStatusAsync();
+        }
+        finally
+        {
+            RefreshTelegramStatusBtn.IsEnabled = true;
+        }
+    }
+
+    private async void TelegramNotificationsCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        var isEnabled = TelegramNotificationsCheckBox.IsChecked == true;
+        TelegramNotificationsCheckBox.IsEnabled = false;
+
+        try
+        {
+            var (isSuccess, error) = await ApiService.Instance.ToggleTelegramNotificationsAsync(isEnabled);
+
+            if (!isSuccess)
+            {
+                TelegramNotificationsCheckBox.IsChecked = !isEnabled;
+                MessageBox.Show(error, Get("UI_CAPTION_ERROR"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        finally
+        {
+            TelegramNotificationsCheckBox.IsEnabled = true;
+        }
+    }
+
+    private async void UnlinkTelegram_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = MessageBox.Show(
+            Get("UI_TG_CONFIRM_UNLINK"),
+            Get("UI_CAPTION_WARNING"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        UnlinkTelegramBtn.IsEnabled = false;
+        try
+        {
+            var (isSuccess, error) = await ApiService.Instance.UnlinkTelegramAsync();
+
+            if (isSuccess)
+            {
+                await LoadTelegramStatusAsync();
+            }
+            else
+            {
+                MessageBox.Show(error, Get("UI_CAPTION_ERROR"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        finally
+        {
+            UnlinkTelegramBtn.IsEnabled = true;
+        }
     }
 
     private async Task LoadSubscriptionOverviewAsync()

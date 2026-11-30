@@ -8,7 +8,6 @@ using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -49,21 +48,6 @@ public partial class StorageControl : UserControl
     {
         GuideBannerBorder.Visibility = isExpanded ? Visibility.Visible : Visibility.Collapsed;
         ShowGuideButton.Visibility = isExpanded ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    private static bool TryParseDecimal(string text, out decimal result)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            result = 0;
-            return false;
-        }
-
-        var normalized = text.Trim().Replace('.', ',');
-        if (decimal.TryParse(normalized, out result)) return true;
-
-        normalized = text.Trim().Replace(',', '.');
-        return decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out result);
     }
 
     private static string GetLocationTypeDisplay(StorageLocationType type) => type switch
@@ -182,6 +166,52 @@ public partial class StorageControl : UserControl
             SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
         }
     }
+
+    #region Модальные окна создания
+
+    private async void OpenCreateWarehouseModal_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new CreateWarehouseWindow
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            SetStatus("UI_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS", Brushes.Green);
+            await LoadDataAsync();
+        }
+    }
+
+    private async void OpenCreateChamberModal_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new CreateAgingChamberWindow
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            SetStatus("UI_STORAGE_MSG_CHAMBER_CREATED_SUCCESS", Brushes.Green);
+            await LoadDataAsync();
+        }
+    }
+
+    private async void OpenCreateStorageLocationModal_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new CreateStorageLocationWindow
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadDataAsync();
+            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+        }
+    }
+
+    #endregion
 
     #region Выпадающие меню
 
@@ -502,92 +532,6 @@ public partial class StorageControl : UserControl
         ApplyFilters();
     }
 
-    private async void CreateWarehouse_Click(object sender, RoutedEventArgs e)
-    {
-        var name = WarehouseNameTextBox.Text?.Trim();
-        var address = WarehouseAddressTextBox.Text?.Trim();
-
-        var selectedItem = WarehouseTypeComboBox.SelectedItem as ComboBoxItem;
-        var rawTypeStr = selectedItem?.Tag?.ToString();
-
-        var type = Enum.TryParse<WarehouseType>(rawTypeStr, out var parsedType)
-            ? parsedType
-            : WarehouseType.WAREHOUSE;
-
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
-            return;
-        }
-
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(InventoryConstants.WAREHOUSES, new
-        {
-            Name = name,
-            Type = type,
-            Address = address
-        });
-
-        if (isSuccess)
-        {
-            SetStatus("UI_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS", Brushes.Green);
-            WarehouseNameTextBox.Clear();
-            WarehouseAddressTextBox.Clear();
-            WarehouseTypeComboBox.SelectedIndex = 0;
-            await LoadDataAsync();
-        }
-        else
-        {
-            SetStatusRaw(contentOrError, Brushes.Red);
-        }
-    }
-
-    private async void CreateChamber_Click(object sender, RoutedEventArgs e)
-    {
-        var name = ChamberNameTextBox.Text?.Trim();
-
-        if (string.IsNullOrWhiteSpace(name) ||
-            !TryParseDecimal(ChamberTempTextBox.Text, out var temp) ||
-            !TryParseDecimal(ChamberHumidityTextBox.Text, out var humidity))
-        {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
-            return;
-        }
-
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(AgingConstants.AGING_CHAMBERS, new
-        {
-            Name = name,
-            TargetTemperature = temp,
-            TargetHumidity = humidity
-        });
-
-        if (isSuccess)
-        {
-            SetStatus("UI_STORAGE_MSG_CHAMBER_CREATED_SUCCESS", Brushes.Green);
-            ChamberNameTextBox.Clear();
-            ChamberTempTextBox.Text = "12.0";
-            ChamberHumidityTextBox.Text = "85.0";
-            await LoadDataAsync();
-        }
-        else
-        {
-            SetStatusRaw(contentOrError, Brushes.Red);
-        }
-    }
-
-    private async void OpenCreateStorageLocationModal_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new CreateStorageLocationWindow
-        {
-            Owner = Window.GetWindow(this)
-        };
-
-        if (dialog.ShowDialog() == true)
-        {
-            await LoadDataAsync();
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
-        }
-    }
-
     private void SetStatus(string resourceKey, Brush color)
     {
         StatusUpdated?.Invoke(Get(resourceKey), color);
@@ -597,10 +541,5 @@ public partial class StorageControl : UserControl
     {
         var format = Get(resourceKey);
         StatusUpdated?.Invoke(string.Format(format, args), color);
-    }
-
-    private void SetStatusRaw(string rawText, Brush color)
-    {
-        StatusUpdated?.Invoke(rawText, color);
     }
 }

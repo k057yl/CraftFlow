@@ -138,6 +138,7 @@ public static class DependencyInjection
     private static IServiceCollection AddTelegramNotifications(this IServiceCollection services)
     {
         services.AddHttpClient<ITelegramNotificationService, TelegramNotificationService>();
+        services.AddHostedService<TelegramBotBackgroundService>();
         return services;
     }
 

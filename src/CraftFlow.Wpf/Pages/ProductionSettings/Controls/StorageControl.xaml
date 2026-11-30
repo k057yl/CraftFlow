@@ -12,7 +12,6 @@
         <!-- Плашка-руководство по настройке инфраструктуры -->
         <Border Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
             <Grid>
-                <!-- Развёрнутая плашка -->
                 <Border x:Name="GuideBannerBorder"
                         Background="{DynamicResource CardBackgroundBrush}"
                         BorderBrush="{DynamicResource AccentBrush}"
@@ -67,7 +66,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Свёрнутая кнопка вызова справки -->
                 <Button x:Name="ShowGuideButton"
                         Visibility="Collapsed"
                         HorizontalAlignment="Right"
@@ -135,21 +133,13 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_WAREHOUSE_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <TextBox x:Name="WarehouseNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
-
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_ZONE_TYPE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <ComboBox x:Name="WarehouseTypeComboBox" SelectedIndex="0" Margin="{StaticResource FieldRowMargin}">
-                                <ComboBoxItem Content="{loc:Loc Key=UI_STORAGE_TYPE_WAREHOUSE}" Tag="WAREHOUSE"/>
-                                <ComboBoxItem Content="{loc:Loc Key=UI_STORAGE_TYPE_PRODUCTION_WORKSHOP}" Tag="PRODUCTION_WORKSHOP"/>
-                            </ComboBox>
-
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <TextBox x:Name="WarehouseAddressTextBox" Margin="0,0,0,12"/>
-
-                            <Button Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}" Click="CreateWarehouse_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}" HorizontalAlignment="Stretch"/>
-                        </StackPanel>
+                        <Button Grid.Row="0"
+                                Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}"
+                                Click="OpenCreateWarehouseModal_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="{StaticResource ControlHeight}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,0,0,12"/>
 
                         <DataGrid Grid.Row="1" x:Name="WarehousesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                             <DataGrid.Columns>
@@ -197,30 +187,13 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_CHAMBER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <TextBox x:Name="ChamberNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
-
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_TEMP_SHORT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="ChamberTempTextBox" Text="12.0"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_HUMIDITY_SHORT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="ChamberHumidityTextBox" Text="85.0"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Button Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}" Click="CreateChamber_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}" HorizontalAlignment="Stretch"/>
-                        </StackPanel>
+                        <Button Grid.Row="0"
+                                Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}"
+                                Click="OpenCreateChamberModal_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="{StaticResource ControlHeight}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,0,0,12"/>
 
                         <DataGrid Grid.Row="1" x:Name="ChambersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                             <DataGrid.Columns>

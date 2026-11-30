@@ -78,6 +78,25 @@
 	<data name="ERR_UNEXPECTED" xml:space="preserve"><value>Непредвиденная ошибка</value></data>
 
 	<!-- ========================================== -->
+	<!-- Telegram Integration                       -->
+	<!-- ========================================== -->
+	<data name="UI_TG_CARD_TITLE" xml:space="preserve"><value>Уведомления Telegram</value></data>
+	<data name="UI_TG_STATUS_LINKED" xml:space="preserve"><value>ПОДКЛЮЧЕНО</value></data>
+	<data name="UI_TG_STATUS_NOT_LINKED" xml:space="preserve"><value>НЕ ПОДКЛЮЧЕНО</value></data>
+	<data name="UI_TG_NOT_LINKED_DESC" xml:space="preserve"><value>Привяжите Telegram, чтобы получать оперативные уведомления о партиях, таймерах и задачах.</value></data>
+	<data name="UI_TG_BTN_CONNECT" xml:space="preserve"><value>Подключить Telegram</value></data>
+	<data name="UI_TG_BTN_REFRESH" xml:space="preserve"><value>Обновить статус</value></data>
+	<data name="UI_TG_LABEL_ACCOUNT" xml:space="preserve"><value>Аккаунт:</value></data>
+	<data name="UI_TG_LABEL_LINKED_AT" xml:space="preserve"><value>Привязан:</value></data>
+	<data name="UI_TG_USERNAME_HIDDEN" xml:space="preserve"><value>Привязан (ник скрыт)</value></data>
+	<data name="UI_TG_CHK_NOTIFICATIONS" xml:space="preserve"><value>Получать уведомления в Telegram</value></data>
+	<data name="UI_TG_BTN_UNLINK" xml:space="preserve"><value>Отвязать Telegram</value></data>
+	<data name="UI_TG_MSG_LINK_OPENED" xml:space="preserve"><value>В браузере открыта ссылка на бота. Нажмите «Запустить» (Start) в Telegram, затем закройте это окно для обновления статуса.</value></data>
+	<data name="UI_TG_CONFIRM_UNLINK" xml:space="preserve"><value>Отвязать Telegram от вашей учётной записи? Уведомления перестанут приходить.</value></data>
+	<data name="UI_TG_ERR_LINK_GENERATE" xml:space="preserve"><value>Не удалось сформировать ссылку для привязки Telegram.</value></data>
+	<data name="TELEGRAM_BOT_NOT_CONFIGURED" xml:space="preserve"><value>Telegram-бот не настроен на сервере</value></data>
+
+	<!-- ========================================== -->
 	<!-- Подписки, модули и тарифы                  -->
 	<!-- ========================================== -->
 	<data name="UI_SUB_BADGE_MODULE" xml:space="preserve"><value>Модуль</value></data>

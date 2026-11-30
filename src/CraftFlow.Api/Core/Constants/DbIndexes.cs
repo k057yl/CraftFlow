@@ -13,6 +13,8 @@ public static class DbIndexes
         public const string IX_MEMBERS_TENANT_ROLE_ACTIVE = "IX_MEMBERS_TENANT_ROLE_ACTIVE";
         public const string IX_SYSTEM_ADMINS_USER_ID = "IX_SYSTEM_ADMINS_USER_ID";
         public const string IX_AUDIT_LOGS_TENANT_CREATED_AT = "IX_AUDIT_LOGS_TENANT_CREATED_AT";
+        public const string IX_USERS_TELEGRAM_CHAT_ID = "IX_USERS_TELEGRAM_CHAT_ID";
+        public const string IX_USERS_TELEGRAM_LINK_TOKEN = "IX_USERS_TELEGRAM_LINK_TOKEN";
     }
 
     public static class Inventory

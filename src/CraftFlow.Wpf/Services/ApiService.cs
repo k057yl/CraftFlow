@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Aging;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Identity;
+using CraftFlow.SharedKernel.Dtos.Identity.TG;
 using CraftFlow.SharedKernel.Dtos.MRP;
 using CraftFlow.SharedKernel.Dtos.Supplier;
 using CraftFlow.SharedKernel.Enums;
@@ -466,6 +467,29 @@ public class ApiService
 
     public Task<(bool IsSuccess, string ContentOrError)> ToggleUserStatusAsync(Guid userId) =>
         PostAndReadAsync($"{IdentityConstants.USERS}/{userId}/toggle-status", new { });
+
+    public Task<TelegramStatusDto?> GetTelegramStatusAsync() =>
+        GetAsync<TelegramStatusDto>(IdentityConstants.TELEGRAM_STATUS);
+
+    public async Task<TelegramLinkResponseDto?> GenerateTelegramLinkAsync()
+    {
+        try
+        {
+            var response = await PostAsync(IdentityConstants.TELEGRAM_LINK, new { });
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadFromJsonAsync<TelegramLinkResponseDto>();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public Task<(bool IsSuccess, string ContentOrError)> UnlinkTelegramAsync() =>
+        PostAndReadAsync(IdentityConstants.TELEGRAM_UNLINK, new { });
+
+    public Task<(bool IsSuccess, string ContentOrError)> ToggleTelegramNotificationsAsync(bool isEnabled) =>
+        PostAndReadAsync(IdentityConstants.TELEGRAM_TOGGLE_NOTIFICATIONS, new ToggleTelegramNotificationsRequest(isEnabled));
 
     // --- Procurement ---
     public Task<(bool IsSuccess, string ContentOrError)> CreateSupplierAsync(CreateSupplierRequest request) =>

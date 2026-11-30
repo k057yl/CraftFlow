@@ -4,6 +4,8 @@ using CraftFlow.Api.Modules.CoreDomainServices.Identity.Auth.VerifyOtp;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Organizations.GetOrganizations;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Organizations.RegisterOrganization;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Organizations.ToggleOrganizationStatus;
+using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.Account;
+using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.GenerateTelegramLink;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Users.CreateTenantUser;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Users.DeleteAccount;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Users.GetTenantUsers;
@@ -13,6 +15,7 @@ using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.ExtendSubscription;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.GetSubscriptionPayments;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.ManageSubscription;
 using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.Identity.TG;
 using MediatR;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Identity;
@@ -72,5 +75,18 @@ public static class IdentityEndpoints
 
         authGroup.MapGet($"{IdentityConstants.USERS}/lookup", async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetUsersLookupQuery(), ct)).ToHttpResult());
+
+        // Telegram Account Binding
+        authGroup.MapGet(IdentityConstants.TELEGRAM_STATUS, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetTelegramStatusQuery(), ct)).ToHttpResult());
+
+        authGroup.MapPost(IdentityConstants.TELEGRAM_LINK, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GenerateTelegramLinkCommand(), ct)).ToHttpResult());
+
+        authGroup.MapPost(IdentityConstants.TELEGRAM_UNLINK, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new UnlinkTelegramCommand(), ct)).ToHttpResult());
+
+        authGroup.MapPost(IdentityConstants.TELEGRAM_TOGGLE_NOTIFICATIONS, async (ToggleTelegramNotificationsRequest req, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new ToggleTelegramNotificationsCommand(req.IsEnabled), ct)).ToHttpResult());
     }
 }
