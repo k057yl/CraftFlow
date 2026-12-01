@@ -1,4 +1,7 @@
-﻿using CraftFlow.Api.Core.MultiTenancy;
+﻿using CraftFlow.Api.Core.Enums;
+using CraftFlow.Api.Core.Infrastructure.Notifications;
+using CraftFlow.Api.Core.Infrastructure.Notifications.TG;
+using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 using CraftFlow.SharedKernel.Constants;
@@ -15,15 +18,18 @@ public class StartCheeseBatchHandler : IRequestHandler<StartCheeseBatchCommand, 
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
     private readonly IMemoryCache _cache;
+    private readonly INotificationQueue _notificationQueue;
 
     public StartCheeseBatchHandler(
         AppDbContext dbContext,
         ITenantContext tenantContext,
-        IMemoryCache cache)
+        IMemoryCache cache,
+        INotificationQueue notificationQueue)
     {
         _dbContext = dbContext;
         _tenantContext = tenantContext;
         _cache = cache;
+        _notificationQueue = notificationQueue;
     }
 
     public async Task<Result<Guid>> Handle(StartCheeseBatchCommand request, CancellationToken cancellationToken)
@@ -127,6 +133,12 @@ public class StartCheeseBatchHandler : IRequestHandler<StartCheeseBatchCommand, 
             ? request.DestinationWarehouseId
             : request.WarehouseId;
 
+        var responsibleUserId = request.ResponsibleUserId ?? (_tenantContext.UserId != Guid.Empty ? _tenantContext.UserId : null);
+
+        var durationMinutes = request.CustomDurationMinutes is > 0
+            ? request.CustomDurationMinutes.Value
+            : recipe.TargetDurationMinutes;
+
         var batch = CheeseBatch.Create(
             request.RecipeId,
             recipe.ProductId,
@@ -134,8 +146,9 @@ public class StartCheeseBatchHandler : IRequestHandler<StartCheeseBatchCommand, 
             destinationWarehouse,
             request.EquipmentLocationId,
             request.PlannedOutputQuantity,
-            recipe.TargetDurationMinutes,
-            request.Name
+            durationMinutes,
+            request.Name,
+            responsibleUserId: responsibleUserId
         );
 
         batch.Start();
@@ -154,6 +167,28 @@ public class StartCheeseBatchHandler : IRequestHandler<StartCheeseBatchCommand, 
 
         var batchQuotaCacheKey = $"quota:batches:{_tenantContext.TenantId}:{DateTime.UtcNow:yyyyMM}";
         _cache.Remove(batchQuotaCacheKey);
+
+        if (responsibleUserId.HasValue)
+        {
+            var recipient = await _dbContext.Users
+                .AsNoTracking()
+                .IgnoreQueryFilters()
+                .Where(u => u.Id == responsibleUserId.Value && u.TelegramChatId != null && u.IsTelegramNotificationsEnabled)
+                .Select(u => new { u.Id, u.TelegramLanguageCode })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (recipient != null)
+            {
+                var body = TelegramTemplates.GetCheeseBatchStarted(
+                    batch.Name,
+                    batch.TargetDurationMinutes,
+                    recipient.TelegramLanguageCode);
+
+                await _notificationQueue.QueueNotificationAsync(
+                    new NotificationJob(NotificationType.TELEGRAM, recipient.Id.ToString(), string.Empty, body),
+                    cancellationToken);
+            }
+        }
 
         return Result.Success(batch.Id);
     }

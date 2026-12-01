@@ -35,17 +35,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.OtpExpiresAtUtc);
 
-        builder.HasIndex(u => u.Email)
-            .IsUnique()
-            .HasDatabaseName(DbIndexes.Identity.IX_USERS_EMAIL);
-
-        builder.HasIndex(u => u.OtpExpiresAtUtc)
-            .HasDatabaseName(DbIndexes.Identity.IX_USERS_OTP_EXPIRATION);
-
         builder.Property(u => u.TelegramChatId);
 
         builder.Property(u => u.TelegramUsername)
             .HasMaxLength(64);
+
+        builder.Property(u => u.TelegramLanguageCode)
+            .HasMaxLength(16);
 
         builder.Property(u => u.TelegramLinkedAtUtc);
 
@@ -57,6 +53,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(64);
 
         builder.Property(u => u.TelegramLinkTokenExpiresAtUtc);
+
+        builder.HasIndex(u => u.Email)
+            .IsUnique()
+            .HasDatabaseName(DbIndexes.Identity.IX_USERS_EMAIL);
+
+        builder.HasIndex(u => u.OtpExpiresAtUtc)
+            .HasDatabaseName(DbIndexes.Identity.IX_USERS_OTP_EXPIRATION);
 
         builder.HasIndex(u => u.TelegramChatId)
             .IsUnique()

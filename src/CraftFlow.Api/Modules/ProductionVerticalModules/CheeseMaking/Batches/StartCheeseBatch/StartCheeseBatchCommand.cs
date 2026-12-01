@@ -13,7 +13,9 @@ public record StartCheeseBatchCommand(
     Guid DestinationWarehouseId,
     decimal PlannedOutputQuantity,
     Guid EquipmentLocationId,
-    string? Name = null
+    string? Name = null,
+    Guid? ResponsibleUserId = null,
+    int? CustomDurationMinutes = null
 ) : IRequest<Result<Guid>>, IRequireQuotaValidation, IRequirePermission
 {
     public QuotaType QuotaType => QuotaType.MONTHLY_BATCHES;

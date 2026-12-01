@@ -26,7 +26,8 @@ public partial class CompleteBatchWindow : Window
         string recipeName,
         decimal plannedOutput,
         decimal rawMaterialCost,
-        decimal? existingOverheadPercentage = null)
+        decimal? existingOverheadPercentage = null,
+        int? defaultShelfLifeDays = null)
     {
         InitializeComponent();
 
@@ -41,6 +42,11 @@ public partial class CompleteBatchWindow : Window
         {
             UseOverheadCheckBox.IsChecked = true;
             OverheadPercentageTextBox.Text = existingOverheadPercentage.Value.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+
+        if (defaultShelfLifeDays is > 0)
+        {
+            ExpirationDatePicker.SelectedDate = DateTime.Today.AddDays(defaultShelfLifeDays.Value);
         }
 
         HeadsDataGrid.ItemsSource = CheeseHeads;

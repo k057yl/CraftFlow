@@ -1,7 +1,9 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Aging;
+using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
@@ -14,11 +16,7 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking;
 
 public partial class CheeseMakingPage : Page
 {
-    public ObservableCollection<LookupItem> RawMaterialWarehouses => BrewhouseView.RawMaterialWarehouses;
-    public ObservableCollection<LookupItem> BreweryWarehouses => BrewhouseView.BreweryWarehouses;
-    public ObservableCollection<LookupItem> DestinationWarehouses => BrewhouseView.DestinationWarehouses;
-
-    public ObservableCollection<LookupItem> Recipes => BrewhouseView.Recipes;
+    public ObservableCollection<LookupItem> DestinationWarehouses { get; } = [];
     public ObservableCollection<LookupItem> ActiveBatches => BrewhouseView.ActiveBatches;
     public ObservableCollection<ActiveBatchWpfModel> ActiveBatchesSummary => BrewhouseView.ActiveBatchesSummary;
 
@@ -79,6 +77,17 @@ public partial class CheeseMakingPage : Page
         try
         {
             await BrewhouseView.LoadDataAsync();
+
+            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            DestinationWarehouses.Clear();
+            foreach (var w in warehouses.Where(w => w.Type != WarehouseType.PRODUCTION_WORKSHOP))
+            {
+                DestinationWarehouses.Add(new LookupItem(w.Id, w.Name));
+            }
+            if (DestinationWarehouses.Count == 0)
+            {
+                warehouses.ForEach(w => DestinationWarehouses.Add(new LookupItem(w.Id, w.Name)));
+            }
 
             var readyBatches = await ApiService.Instance.GetAsync<List<BatchReadyForAgingDto>>(ProductionConstants.BATCHES_READY_AGING);
             CompletedBatches.Clear();

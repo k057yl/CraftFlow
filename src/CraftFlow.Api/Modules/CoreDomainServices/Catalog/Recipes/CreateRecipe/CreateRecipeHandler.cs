@@ -22,7 +22,12 @@ public class CreateRecipeHandler : IRequestHandler<CreateRecipeCommand, Result<G
             request.TargetOutputQuantity,
             request.TargetModule,
             request.IsAgingRequired,
-            request.DefaultMinAgingDays
+            request.DefaultMinAgingDays,
+            request.TargetDurationMinutes,
+            request.ReminderMinutesBeforeEnd,
+            request.DefaultShelfLifeDays,
+            request.DefaultOverheadPercentage,
+            request.TechnologyNotes
         );
 
         foreach (var ingredient in request.Ingredients)

@@ -322,6 +322,19 @@
 	<data name="UI_RECIPES_CONFIRM_RESTORE_RAW" xml:space="preserve"><value>Вы уверены, что хотите восстановить отображение данного сырья?</value></data>
 	<data name="UI_RECIPES_CONFIRM_RESTORE_RECIPE" xml:space="preserve"><value>Вы уверены, что хотите восстановить отображение этого рецепта?</value></data>
 
+	<data name="UI_RECIPES_HEADER_NEW_VERSION_FMT" xml:space="preserve"><value>Новая версия рецепта: {0}</value></data>
+	<data name="UI_RECIPES_LABEL_PROCESS_DURATION" xml:space="preserve"><value>Длительность процесса</value></data>
+	<data name="UI_RECIPES_LABEL_DURATION_UNIT" xml:space="preserve"><value>Ед. времени</value></data>
+	<data name="UI_RECIPES_LABEL_REMINDER_MINUTES" xml:space="preserve"><value>Напомнить за (мин)</value></data>
+	<data name="UI_RECIPES_LABEL_SHELF_LIFE_DAYS" xml:space="preserve"><value>Срок годности (дней)</value></data>
+	<data name="UI_RECIPES_LABEL_OVERHEAD_PCT" xml:space="preserve"><value>Накладные расходы (%)</value></data>
+	<data name="UI_RECIPES_LABEL_TECH_NOTES" xml:space="preserve"><value>Технологическая инструкция (для печати карты)</value></data>
+	<data name="UI_RECIPES_TOOLTIP_OPTIONAL" xml:space="preserve"><value>Необязательно — будет подставляться автоматически при завершении партии</value></data>
+	<data name="UI_RECIPES_MENU_NEW_VERSION" xml:space="preserve"><value>Создать новую версию</value></data>
+	<data name="UI_UNIT_MINUTES_SHORT" xml:space="preserve"><value>мин</value></data>
+	<data name="UI_UNIT_HOURS_SHORT" xml:space="preserve"><value>час</value></data>
+	<data name="UI_UNIT_DAYS_SHORT" xml:space="preserve"><value>дн</value></data>
+
 	<!-- ========================================== -->
 	<!-- Контрол: Склады и Емкости (StorageControl) -->
 	<!-- ========================================== -->
@@ -659,6 +672,11 @@
 	<data name="UI_BREWHOUSE_GROUP_RAW_REQUIREMENTS" xml:space="preserve"><value>Расчет потребности в сырье</value></data>
 	<data name="UI_BREWHOUSE_GROUP_COMPLETE_BATCH" xml:space="preserve"><value>Завершение варки</value></data>
 
+	<data name="UI_START_WIN_TITLE" xml:space="preserve"><value>Запуск новой варки</value></data>
+	<data name="UI_START_WIN_BADGE" xml:space="preserve"><value>НОВАЯ ВАРКА</value></data>
+	<data name="UI_START_WIN_HEADER_TITLE" xml:space="preserve"><value>Параметры производственной партии</value></data>
+	<data name="UI_START_WIN_FOOTER_NOTE" xml:space="preserve"><value>Сырьё будет списано со склада по методу FIFO, а выбранная ёмкость заблокирована.</value></data>
+
 	<data name="UI_BREWHOUSE_LABEL_BATCH_CODE" xml:space="preserve"><value>Код / Наименование партии:</value></data>
 	<data name="UI_BREWHOUSE_LABEL_SELECT_RECIPE" xml:space="preserve"><value>Выберите Рецептуру:</value></data>
 	<data name="UI_BREWHOUSE_LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списания сырья:</value></data>
@@ -666,6 +684,9 @@
 	<data name="UI_BREWHOUSE_LABEL_BREWING_VESSEL" xml:space="preserve"><value>Варочная ёмкость / котел:</value></data>
 	<data name="UI_BREWHOUSE_LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад зачисления продукции:</value></data>
 	<data name="UI_BREWHOUSE_LABEL_PLANNED_OUTPUT" xml:space="preserve"><value>Планируемый объём (кг/л):</value></data>
+	<data name="UI_BREWHOUSE_BTN_OPEN_START_WINDOW" xml:space="preserve"><value>+ Запустить варку...</value></data>
+	<data name="UI_BREWHOUSE_LABEL_RESPONSIBLE_USER" xml:space="preserve"><value>Ответственный (уведомления Telegram):</value></data>
+	<data name="UI_BREWHOUSE_RESPONSIBLE_CURRENT_USER" xml:space="preserve"><value>Текущий пользователь (я)</value></data>
 
 	<data name="UI_BREWHOUSE_LABEL_ESTIMATED_RAW_COST" xml:space="preserve"><value>Предварительная себестоимость сырья:</value></data>
 	<data name="UI_BREWHOUSE_LABEL_ACTIVE_BATCH" xml:space="preserve"><value>Выберите активную варку (В процессе):</value></data>

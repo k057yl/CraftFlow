@@ -4,160 +4,67 @@
              xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization">
     <Border Padding="8">
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="4*"/>
-                <ColumnDefinition Width="6*"/>
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-            <!-- ЛЕВАЯ КОЛОНКА: Запуск варки + Расчет потребности в сырье -->
-            <Grid Grid.Column="0" Margin="0,0,6,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="1.35*"/>
-                    <RowDefinition Height="1*"/>
-                </Grid.RowDefinitions>
+            <!-- 1. Варки в процессе (во всю ширину) -->
+            <GroupBox Grid.Row="0" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_ACTIVE_BATCHES}" Margin="0,0,0,6" Padding="8">
+                <DataGrid x:Name="ActiveBatchesDataGrid" 
+                          ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          AutoGenerateColumns="False" 
+                          IsReadOnly="True" 
+                          GridLinesVisibility="Horizontal"
+                          Background="Transparent"
+                          SelectionMode="Single"
+                          SelectionChanged="ActiveBatchesDataGrid_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_BATCH_NAME}" Binding="{Binding BatchName}" Width="1.2*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_RECIPE}" Binding="{Binding RecipeName}" Width="1.5*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_PLANNED_QTY}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F2}}" Width="0.9*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_STARTED_AT}" Binding="{Binding StartedAt, StringFormat={}{0:HH:mm}}" Width="0.8*"/>
+                        <DataGridTemplateColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_ELAPSED}" Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding FormattedElapsed}" FontWeight="Bold" HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#0369A1"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOverdueStatus}" Value="True">
+                                                        <Setter Property="Foreground" Value="#DC2626"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_TARGET_DURATION}" Binding="{Binding TargetDurationMinutes}" Width="0.9*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
 
-                <!-- 1. Параметры запуска варки -->
-                <GroupBox Grid.Row="0" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_START_BATCH}" Margin="0,0,0,6" Padding="10">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_BATCH_CODE}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBox x:Name="BatchNameTextBox" Padding="4,2" Height="26" Margin="0,0,0,8"/>
+            <!-- 2. Нижняя панель управления: Запуск новой варки + Завершение выбранной -->
+            <Grid Grid.Row="1" Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_SELECT_RECIPE}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <ComboBox x:Name="BatchRecipeComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" Margin="0,0,0,8" SelectionChanged="BatchInputs_Changed"/>
-
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_RAW_WAREHOUSE}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <ComboBox x:Name="RawWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" Margin="0,0,0,8" SelectionChanged="BatchInputs_Changed"/>
-
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_BREWERY_ROOM}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <ComboBox x:Name="BreweryWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" Margin="0,0,0,8" SelectionChanged="BreweryWarehouseComboBox_SelectionChanged"/>
-
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_BREWING_VESSEL}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="EquipmentLocationComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26"/>
-                                <Button Grid.Column="1" 
-                                        Content="+" 
-                                        Click="QuickCreateEquipment_Click" 
-                                        Style="{StaticResource PrimaryButtonStyle}" 
-                                        Width="26" 
-                                        Height="26" 
-                                        Margin="4,0,0,0" 
-                                        ToolTip="{loc:Loc Key=UI_BREWHOUSE_TOOLTIP_ADD_VESSEL}"/>
-                            </Grid>
-
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_DEST_WAREHOUSE}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <ComboBox x:Name="DestinationWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" Margin="0,0,0,8"/>
-
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_PLANNED_OUTPUT}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox x:Name="BatchQuantityTextBox" Text="10" TextChanged="BatchInputs_Changed" Padding="4,2" Height="26"/>
-                                <Button Grid.Column="1" 
-                                        Content="{loc:Loc Key=UI_BREWHOUSE_BTN_CALC_MAX}" 
-                                        Click="CalculateMaxQuantity_Click" 
-                                        Margin="6,0,0,0" 
-                                        Padding="8,0" 
-                                        Height="26"
-                                        Style="{StaticResource SecondaryButtonStyle}"/>
-                            </Grid>
-
-                            <Button Content="{loc:Loc Key=UI_BREWHOUSE_BTN_START_BATCH}" 
-                                    Click="StartBatch_Click" 
-                                    Height="28" 
-                                    Padding="16,0" 
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource PrimaryButtonStyle}"/>
-                        </StackPanel>
-                    </ScrollViewer>
+                <GroupBox Grid.Column="0" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_START_BATCH}" Padding="10">
+                    <Button Content="{loc:Loc Key=UI_BREWHOUSE_BTN_OPEN_START_WINDOW}"
+                            Click="OpenStartBatchWindow_Click"
+                            Height="28"
+                            Padding="18,0"
+                            VerticalAlignment="Bottom"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
                 </GroupBox>
 
-                <!-- 2. Расчет потребности в сырье -->
-                <GroupBox Grid.Row="1" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_RAW_REQUIREMENTS}" Margin="0,6,0,0" Padding="10">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <ListBox Grid.Row="0" x:Name="RequirementsListBox" DisplayMemberPath="FormattedInfo" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="Transparent"/>
-
-                        <Grid Grid.Row="1" Margin="0,8,0,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
-                                <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_ESTIMATED_RAW_COST}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,6,0" FontSize="11"/>
-                                <TextBlock x:Name="EstimatedCostTextBlock" Text="$ 0.00" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" FontSize="12"/>
-                            </StackPanel>
-
-                            <Button Grid.Row="1" 
-                                    Content="{loc:Loc Key=UI_BREWHOUSE_BTN_PRINT_CARD}" 
-                                    Click="PrintRecipeCard_Click" 
-                                    Padding="12,0" 
-                                    Height="26"
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource SecondaryButtonStyle}"/>
-                        </Grid>
-                    </Grid>
-                </GroupBox>
-            </Grid>
-
-            <!-- ПРАВАЯ КОЛОНКА: Варки в процессе + Компактное завершение -->
-            <Grid Grid.Column="1" Margin="6,0,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <!-- 3. Варки в процессе -->
-                <GroupBox Grid.Row="0" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_ACTIVE_BATCHES}" Margin="0,0,0,6" Padding="8">
-                    <DataGrid x:Name="ActiveBatchesDataGrid" 
-                              ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                              AutoGenerateColumns="False" 
-                              IsReadOnly="True" 
-                              GridLinesVisibility="Horizontal"
-                              Background="Transparent"
-                              SelectionMode="Single"
-                              SelectionChanged="ActiveBatchesDataGrid_SelectionChanged">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_BATCH_NAME}" Binding="{Binding BatchName}" Width="1.2*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_RECIPE}" Binding="{Binding RecipeName}" Width="1.3*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_PLANNED_QTY}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F2}}" Width="0.8*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_STARTED_AT}" Binding="{Binding StartedAt, StringFormat={}{0:HH:mm}}" Width="0.8*"/>
-                            <DataGridTemplateColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_ELAPSED}" Width="1*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding FormattedElapsed}" FontWeight="Bold" HorizontalAlignment="Center">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#0369A1"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsOverdueStatus}" Value="True">
-                                                            <Setter Property="Foreground" Value="#DC2626"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_TARGET_DURATION}" Binding="{Binding TargetDurationMinutes}" Width="0.8*"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </GroupBox>
-
-                <!-- 4. Завершение варки (открывает модальное окно взвешивания и срока годности) -->
-                <GroupBox Grid.Row="1" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_COMPLETE_BATCH}" Margin="0,6,0,0" Padding="10">
+                <GroupBox Grid.Column="2" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_COMPLETE_BATCH}" Padding="10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>

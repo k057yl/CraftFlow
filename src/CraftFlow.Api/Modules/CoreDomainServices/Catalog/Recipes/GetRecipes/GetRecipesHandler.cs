@@ -44,7 +44,13 @@ public class GetRecipesHandler : IRequestHandler<GetRecipesQuery, Result<List<Re
                     i.RawMaterial.Name,
                     i.RawMaterial.UnitOfMeasure != null ? i.RawMaterial.UnitOfMeasure.Code : string.Empty,
                     i.Quantity
-                )).ToList()
+                )).ToList(),
+                !r.IsActive,
+                r.TargetDurationMinutes,
+                r.ReminderMinutesBeforeEnd,
+                r.DefaultShelfLifeDays,
+                r.DefaultOverheadPercentage,
+                r.TechnologyNotes
             ))
             .ToListAsync(cancellationToken);
 

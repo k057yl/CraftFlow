@@ -17,6 +17,7 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
     public Guid WarehouseId { get; private set; }
     public Guid DestinationWarehouseId { get; private set; }
     public Guid EquipmentLocationId { get; private set; }
+    public Guid? ResponsibleUserId { get; private set; }
 
     public decimal PlannedOutputQuantity { get; private set; }
     public decimal ActualOutputQuantity { get; private set; }
@@ -29,6 +30,7 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
     public DateTime? CompletedAt { get; private set; }
 
     public int TargetDurationMinutes { get; private set; }
+    public bool IsPreCompletionNotified { get; private set; }
     public bool IsTelegramNotified { get; private set; }
     public string? DiscardReason { get; private set; }
     public int UnitsCount { get; private set; } = 1;
@@ -45,7 +47,8 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
         decimal plannedOutputQuantity,
         int targetDurationMinutes,
         string? customName = null,
-        DateTime? scheduledAt = null)
+        DateTime? scheduledAt = null,
+        Guid? responsibleUserId = null)
     {
         if (plannedOutputQuantity <= 0)
             throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_TARGET_OUTPUT);
@@ -62,11 +65,13 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
             WarehouseId = warehouseId,
             DestinationWarehouseId = destinationWarehouseId,
             EquipmentLocationId = equipmentLocationId,
+            ResponsibleUserId = responsibleUserId,
             PlannedOutputQuantity = plannedOutputQuantity,
             TargetDurationMinutes = targetDurationMinutes > 0 ? targetDurationMinutes : 180,
             ActualOutputQuantity = 0,
             State = BatchState.DRAFT,
             StartedAt = scheduledAt ?? DateTime.UtcNow,
+            IsPreCompletionNotified = false,
             IsTelegramNotified = false
         };
 
@@ -168,6 +173,11 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
         DiscardReason = reason;
         CompletedAt = DateTime.UtcNow;
         _stateMachine!.Fire(BatchTrigger.DISCARD);
+    }
+
+    public void MarkPreCompletionNotified()
+    {
+        IsPreCompletionNotified = true;
     }
 
     public void MarkTelegramNotified()

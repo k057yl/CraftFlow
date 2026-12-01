@@ -180,6 +180,22 @@ public partial class RecipesControl : UserControl
             var menu = new ContextMenu();
             var isArchived = recipe.IsArchived;
 
+            var newVersionItem = new MenuItem { Header = Get("UI_RECIPES_MENU_NEW_VERSION") };
+            newVersionItem.Click += async (s, args) =>
+            {
+                var dialog = new CreateRecipeWindow(UnitsOfMeasure, RawMaterials, AvailableModules, recipe)
+                {
+                    Owner = Window.GetWindow(this)
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    await LoadDataAsync();
+                }
+            };
+            menu.Items.Add(newVersionItem);
+            menu.Items.Add(new Separator());
+
             var actionHeader = isArchived ? Get("UI_RECIPES_MENU_RESTORE") : Get("UI_RECIPES_MENU_HIDE");
             var menuItem = new MenuItem { Header = actionHeader };
 

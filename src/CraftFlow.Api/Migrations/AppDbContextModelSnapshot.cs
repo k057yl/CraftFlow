@@ -138,6 +138,13 @@ namespace CraftFlow.Api.Migrations
                     b.Property<int?>("DefaultMinAgingDays")
                         .HasColumnType("integer");
 
+                    b.Property<decimal?>("DefaultOverheadPercentage")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)");
+
+                    b.Property<int?>("DefaultShelfLifeDays")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -152,8 +159,15 @@ namespace CraftFlow.Api.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ReminderMinutesBeforeEnd")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(15);
+
                     b.Property<int>("TargetDurationMinutes")
-                        .HasColumnType("integer");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(180);
 
                     b.Property<string>("TargetModule")
                         .IsRequired()
@@ -165,6 +179,10 @@ namespace CraftFlow.Api.Migrations
                     b.Property<decimal>("TargetOutputQuantity")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("TechnologyNotes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
@@ -392,6 +410,10 @@ namespace CraftFlow.Api.Migrations
 
                     b.Property<long?>("TelegramChatId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("TelegramLanguageCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<string>("TelegramLinkToken")
                         .HasMaxLength(64)
@@ -1351,6 +1373,9 @@ namespace CraftFlow.Api.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsPreCompletionNotified")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsTelegramNotified")
                         .HasColumnType("boolean");
 
@@ -1367,6 +1392,9 @@ namespace CraftFlow.Api.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<Guid>("RecipeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ResponsibleUserId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("StartedAt")
@@ -1392,7 +1420,7 @@ namespace CraftFlow.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "State", "IsTelegramNotified", "StartedAt")
+                    b.HasIndex("TenantId", "State", "IsPreCompletionNotified", "IsTelegramNotified", "StartedAt")
                         .HasDatabaseName("IX_CHEESE_BATCHES_TIMER_MONITORING");
 
                     b.ToTable("cheese_batches", "cheese_making");

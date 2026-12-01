@@ -1,17 +1,12 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
-using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Production;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
-using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using static CraftFlow.Wpf.Services.LocalizationService;
@@ -20,31 +15,10 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls;
 
 public partial class BrewhouseControl : UserControl
 {
-    public ObservableCollection<LookupItem> RawMaterialWarehouses { get; } = [];
-    public ObservableCollection<LookupItem> BreweryWarehouses { get; } = [];
-    public ObservableCollection<LookupItem> DestinationWarehouses { get; } = [];
-    public ObservableCollection<LookupItem> EquipmentLocations { get; } = [];
-
-    public ObservableCollection<LookupItem> Recipes { get; } = [];
     public ObservableCollection<LookupItem> ActiveBatches { get; } = [];
     public ObservableCollection<ActiveBatchWpfModel> ActiveBatchesSummary { get; } = [];
 
-    public class RequirementItemUiModel
-    {
-        public string MaterialName { get; set; } = string.Empty;
-        public decimal RequiredQty { get; set; }
-        public decimal AvailableQty { get; set; }
-        public bool IsSufficient { get; set; }
-
-        public string FormattedInfo =>
-            $"{MaterialName}: {Get("UI_BREWHOUSE_LABEL_REQ_NEED")} {RequiredQty:0.####} | {Get("UI_BREWHOUSE_LABEL_REQ_AVAIL")} {AvailableQty:0.####} {(IsSufficient ? "✔" : "❌")}";
-    }
-
-    private readonly ObservableCollection<RequirementItemUiModel> _uiRequirements = [];
-    private readonly List<RequirementCalculationDto> _rawRequirements = [];
     private readonly DispatcherTimer _uiTimer = new();
-
-    private bool _isInitializing = true;
 
     public AppModule TargetModule { get; set; } = AppModule.CHEESE_MAKING;
     public TextBlock? StatusTextBlock { get; set; }
@@ -54,14 +28,7 @@ public partial class BrewhouseControl : UserControl
     {
         InitializeComponent();
 
-        RawWarehouseComboBox.ItemsSource = RawMaterialWarehouses;
-        BreweryWarehouseComboBox.ItemsSource = BreweryWarehouses;
-        DestinationWarehouseComboBox.ItemsSource = DestinationWarehouses;
-        EquipmentLocationComboBox.ItemsSource = EquipmentLocations;
-
-        BatchRecipeComboBox.ItemsSource = Recipes;
         ActiveBatchComboBox.ItemsSource = ActiveBatches;
-        RequirementsListBox.ItemsSource = _uiRequirements;
         ActiveBatchesDataGrid.ItemsSource = ActiveBatchesSummary;
 
         _uiTimer.Interval = TimeSpan.FromSeconds(1);
@@ -91,298 +58,72 @@ public partial class BrewhouseControl : UserControl
 
     public async Task LoadDataAsync()
     {
-        _isInitializing = true;
         try
         {
-            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ProductionConstants.BATCHES_ACTIVE_SUMMARY);
 
-            RawMaterialWarehouses.Clear();
-            BreweryWarehouses.Clear();
-            DestinationWarehouses.Clear();
+            ActiveBatchesSummary.Clear();
+            ActiveBatches.Clear();
 
-            foreach (var w in warehouses)
+            if (summaryList != null)
             {
-                var item = new LookupItem(w.Id, w.Name);
+                var now = DateTime.UtcNow;
 
-                if (w.Type == WarehouseType.PRODUCTION_WORKSHOP)
+                foreach (var b in summaryList)
                 {
-                    BreweryWarehouses.Add(item);
-                }
-                else
-                {
-                    RawMaterialWarehouses.Add(item);
-                    DestinationWarehouses.Add(item);
-                }
-            }
+                    var isDraft = string.Equals(b.State, BatchState.DRAFT.ToString(), StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(b.State, "Draft", StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(b.State, "1", StringComparison.OrdinalIgnoreCase);
 
-            if (BreweryWarehouses.Count == 0)
-            {
-                warehouses.ForEach(w => BreweryWarehouses.Add(new LookupItem(w.Id, w.Name)));
-            }
-            if (RawMaterialWarehouses.Count == 0)
-            {
-                warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
-            }
-
-            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{CatalogConstants.RECIPES}?includeArchived=false&module={TargetModule}");
-            Recipes.Clear();
-            recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
-
-            try
-            {
-                var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ProductionConstants.BATCHES_ACTIVE_SUMMARY);
-
-                ActiveBatchesSummary.Clear();
-                ActiveBatches.Clear();
-
-                if (summaryList != null)
-                {
-                    var now = DateTime.UtcNow;
-
-                    foreach (var b in summaryList)
+                    if (!isDraft)
                     {
-                        var isDraft = string.Equals(b.State, BatchState.DRAFT.ToString(), StringComparison.OrdinalIgnoreCase)
-                                   || string.Equals(b.State, "Draft", StringComparison.OrdinalIgnoreCase)
-                                   || string.Equals(b.State, "1", StringComparison.OrdinalIgnoreCase);
-
-                        if (!isDraft)
+                        var model = new ActiveBatchWpfModel
                         {
-                            var model = new ActiveBatchWpfModel
-                            {
-                                Id = b.Id,
-                                BatchName = b.BatchName,
-                                RecipeName = b.RecipeName,
-                                StartedAt = b.StartedAt,
-                                ScheduledAt = b.ScheduledAt,
-                                TargetDurationMinutes = b.TargetDurationMinutes,
-                                ElapsedMinutes = b.ElapsedMinutes,
-                                IsOverdue = b.IsOverdue,
-                                Status = b.State,
-                                PlannedOutputQuantity = b.PlannedOutputQuantity,
-                                IsDraft = false,
-                                CurrentElapsed = b.StartedAt.HasValue ? (now - b.StartedAt.Value) : TimeSpan.Zero
-                            };
+                            Id = b.Id,
+                            BatchName = b.BatchName,
+                            RecipeName = b.RecipeName,
+                            StartedAt = b.StartedAt,
+                            ScheduledAt = b.ScheduledAt,
+                            TargetDurationMinutes = b.TargetDurationMinutes,
+                            ElapsedMinutes = b.ElapsedMinutes,
+                            IsOverdue = b.IsOverdue,
+                            Status = b.State,
+                            PlannedOutputQuantity = b.PlannedOutputQuantity,
+                            IsDraft = false,
+                            CurrentElapsed = b.StartedAt.HasValue ? (now - b.StartedAt.Value) : TimeSpan.Zero
+                        };
 
-                            ActiveBatchesSummary.Add(model);
-                            ActiveBatches.Add(new LookupItem(b.Id, b.BatchName));
-                        }
+                        ActiveBatchesSummary.Add(model);
+                        ActiveBatches.Add(new LookupItem(b.Id, b.BatchName));
                     }
                 }
             }
-            catch (Exception ex)
+
+            if (ActiveBatches.Count > 0 && ActiveBatchComboBox.SelectedIndex < 0)
             {
-                SetStatusFormatted("UI_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT", Brushes.Red, ex.Message);
-            }
-
-            if (BatchRecipeComboBox.SelectedIndex < 0 && Recipes.Count > 0)
-                BatchRecipeComboBox.SelectedIndex = 0;
-
-            if (RawWarehouseComboBox.SelectedIndex < 0 && RawMaterialWarehouses.Count > 0)
-                RawWarehouseComboBox.SelectedIndex = 0;
-
-            if (BreweryWarehouseComboBox.SelectedIndex < 0 && BreweryWarehouses.Count > 0)
-                BreweryWarehouseComboBox.SelectedIndex = 0;
-
-            if (DestinationWarehouseComboBox.SelectedIndex < 0 && DestinationWarehouses.Count > 0)
-                DestinationWarehouseComboBox.SelectedIndex = DestinationWarehouses.Count > 1 ? 1 : 0;
-
-            GenerateDefaultBatchName();
-
-            if (BreweryWarehouseComboBox.SelectedValue is Guid selectedBreweryId && selectedBreweryId != Guid.Empty)
-            {
-                await LoadEquipmentLocationsAsync(selectedBreweryId);
+                ActiveBatchComboBox.SelectedIndex = 0;
             }
 
             SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
-        }
-        finally
-        {
-            _isInitializing = false;
-            BatchInputs_Changed(this, null!);
+            SetStatusFormatted("UI_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT", Brushes.Red, ex.Message);
         }
     }
 
-    private async void BreweryWarehouseComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private async void OpenStartBatchWindow_Click(object sender, RoutedEventArgs e)
     {
-        if (BreweryWarehouseComboBox.SelectedValue is Guid breweryWarehouseId && breweryWarehouseId != Guid.Empty)
-        {
-            await LoadEquipmentLocationsAsync(breweryWarehouseId);
-        }
-        else
-        {
-            EquipmentLocations.Clear();
-        }
-    }
-
-    private async Task LoadEquipmentLocationsAsync(Guid warehouseId)
-    {
-        try
-        {
-            var url = $"{InventoryConstants.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}";
-            var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(url);
-
-            EquipmentLocations.Clear();
-
-            if (locations != null && locations.Count > 0)
-            {
-                var validLocations = locations.Where(l =>
-                    l.LocationType == StorageLocationType.BREWING_VESSEL
-                    || l.LocationType == StorageLocationType.VAT_TANK
-                    || l.LocationType == StorageLocationType.CONTAINER
-                ).ToList();
-
-                if (validLocations.Count == 0)
-                {
-                    validLocations = locations;
-                }
-
-                var availableLocations = validLocations
-                    .Where(l => l.Status == StorageLocationStatus.AVAILABLE || string.Equals(l.Status.ToString(), "AVAILABLE", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                var defaultUnit = Get("UI_UNIT_LITERS");
-                foreach (var l in availableLocations)
-                {
-                    var capacityText = l.Capacity.HasValue ? $" ({l.Capacity.Value:0.##} {l.UnitOfMeasure ?? defaultUnit})" : string.Empty;
-                    EquipmentLocations.Add(new LookupItem(l.Id, $"{l.Name}{capacityText}"));
-                }
-
-                if (EquipmentLocations.Count > 0)
-                {
-                    EquipmentLocationComboBox.SelectedIndex = 0;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            SetStatusFormatted("UI_BREWHOUSE_ERR_EQUIPMENT_LOAD_FMT", Brushes.Red, ex.Message);
-        }
-    }
-
-    private async void QuickCreateEquipment_Click(object sender, RoutedEventArgs e)
-    {
-        Guid? currentWarehouseId = BreweryWarehouseComboBox.SelectedValue as Guid?;
-
-        var dialog = new CreateStorageLocationWindow(currentWarehouseId)
+        var dialog = new StartBatchWindow(TargetModule)
         {
             Owner = Window.GetWindow(this)
         };
 
-        if (dialog.ShowDialog() == true && currentWarehouseId.HasValue && currentWarehouseId != Guid.Empty)
-        {
-            await LoadEquipmentLocationsAsync(currentWarehouseId.Value);
-        }
-    }
-
-    private static bool TryParseDecimal(string text, out decimal result)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            result = 0;
-            return false;
-        }
-
-        var normalized = text.Trim().Replace('.', ',');
-        if (decimal.TryParse(normalized, out result)) return true;
-
-        normalized = text.Trim().Replace(',', '.');
-        return decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out result);
-    }
-
-    private void GenerateDefaultBatchName()
-    {
-        var shortCode = Guid.NewGuid().ToString()[..8].ToUpperInvariant();
-        BatchNameTextBox.Text = string.Concat("BATCH-", shortCode);
-    }
-
-    private async void BatchInputs_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_isInitializing || EstimatedCostTextBlock == null || RequirementsListBox == null) return;
-
-        if (BatchRecipeComboBox?.SelectedValue is not Guid recipeId || recipeId == Guid.Empty ||
-            RawWarehouseComboBox?.SelectedValue is not Guid warehouseId || warehouseId == Guid.Empty ||
-            !TryParseDecimal(BatchQuantityTextBox?.Text ?? string.Empty, out var plannedQty) || plannedQty <= 0)
-        {
-            _uiRequirements.Clear();
-            _rawRequirements.Clear();
-            EstimatedCostTextBlock.Text = "$ 0.00";
-            return;
-        }
-
-        try
-        {
-            var qtyStr = plannedQty.ToString(CultureInfo.InvariantCulture);
-
-            var calc = await ApiService.Instance.GetAsync<List<RequirementCalculationDto>>(
-                $"{ProductionConstants.CALCULATE_REQUIREMENTS}?recipeId={recipeId}&warehouseId={warehouseId}&plannedQty={qtyStr}");
-
-            _uiRequirements.Clear();
-            _rawRequirements.Clear();
-
-            if (calc != null)
-            {
-                foreach (var req in calc)
-                {
-                    _rawRequirements.Add(req);
-                    _uiRequirements.Add(new RequirementItemUiModel
-                    {
-                        MaterialName = req.MaterialName,
-                        RequiredQty = req.RequiredQty,
-                        AvailableQty = req.AvailableQty,
-                        IsSufficient = req.IsSufficient
-                    });
-                }
-            }
-
-            var estimatedCost = await ApiService.Instance.GetAsync<decimal>(
-                $"{ProductionConstants.ESTIMATE_COST}?recipeId={recipeId}&plannedQty={qtyStr}");
-
-            EstimatedCostTextBlock.Text = $"${estimatedCost:F2}";
-        }
-        catch { }
-    }
-
-    private async void StartBatch_Click(object sender, RoutedEventArgs e)
-    {
-        if (BatchRecipeComboBox.SelectedValue is not Guid recipeId ||
-            RawWarehouseComboBox.SelectedValue is not Guid rawWarehouseId ||
-            DestinationWarehouseComboBox.SelectedValue is not Guid destWarehouseId ||
-            EquipmentLocationComboBox.SelectedValue is not Guid equipmentLocationId ||
-            !TryParseDecimal(BatchQuantityTextBox.Text, out var plannedQuantity))
-        {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
-            return;
-        }
-
-        var customName = BatchNameTextBox.Text?.Trim();
-
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ProductionConstants.BATCHES_START, new
-        {
-            RecipeId = recipeId,
-            WarehouseId = rawWarehouseId,
-            DestinationWarehouseId = destWarehouseId,
-            EquipmentLocationId = equipmentLocationId,
-            PlannedOutputQuantity = plannedQuantity,
-            Name = string.IsNullOrWhiteSpace(customName) ? null : customName
-        });
-
-        if (isSuccess)
+        if (dialog.ShowDialog() == true)
         {
             SetStatus("UI_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS", Brushes.Green);
-            BatchNameTextBox.Clear();
-            GenerateDefaultBatchName();
-
             await LoadDataAsync();
-
             if (ParentPage != null) await ParentPage.LoadDataExternalAsync();
-        }
-        else
-        {
-            SetStatusRaw(contentOrError, Brushes.Red);
         }
     }
 
@@ -468,92 +209,6 @@ public partial class BrewhouseControl : UserControl
         else
         {
             SetStatusRaw(contentOrError, Brushes.Red);
-        }
-    }
-
-    private async void CalculateMaxQuantity_Click(object sender, RoutedEventArgs e)
-    {
-        if (BatchRecipeComboBox.SelectedValue is not Guid recipeId ||
-            RawWarehouseComboBox.SelectedValue is not Guid warehouseId)
-        {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
-            return;
-        }
-
-        try
-        {
-            var maxQty = await ApiService.Instance.GetAsync<decimal>(
-                $"{ProductionConstants.CALCULATE_MAX_OUTPUT}?recipeId={recipeId}&warehouseId={warehouseId}");
-
-            if (maxQty > 0)
-            {
-                var roundedQty = Math.Round(maxQty, 2);
-
-                BatchQuantityTextBox.Text = roundedQty.ToString("0.##", CultureInfo.InvariantCulture);
-
-                BatchInputs_Changed(this, null!);
-
-                SetStatusFormatted("UI_BREWHOUSE_MSG_MAX_CALCULATED_FMT", Brushes.Green, roundedQty);
-            }
-            else
-            {
-                SetStatus("UI_BREWHOUSE_ERR_INSUFFICIENT_RAW_MATERIAL", Brushes.OrangeRed);
-            }
-        }
-        catch (Exception ex)
-        {
-            SetStatusFormatted("UI_BREWHOUSE_ERR_CALC_FMT", Brushes.Red, ex.Message);
-        }
-    }
-
-    private void PrintRecipeCard_Click(object sender, RoutedEventArgs e)
-    {
-        if (_uiRequirements.Count == 0)
-        {
-            SetStatus("UI_BREWHOUSE_ERR_RECIPE_CARD_EMPTY", Brushes.Red);
-            return;
-        }
-
-        var recipeName = (BatchRecipeComboBox.SelectedItem as LookupItem)?.Name ?? Get("UI_BREWHOUSE_LABEL_RECIPE_DEFAULT");
-        var printDialog = new PrintDialog();
-
-        if (printDialog.ShowDialog() == true)
-        {
-            var flowDocument = new FlowDocument
-            {
-                PagePadding = new Thickness(50),
-                ColumnWidth = printDialog.PrintableAreaWidth
-            };
-
-            flowDocument.Blocks.Add(new Paragraph(
-                new Run($"{Get("UI_BREWHOUSE_TITLE_RECIPE_CARD")}: {recipeName.ToUpper()}"))
-            {
-                FontSize = 18,
-                FontWeight = FontWeights.Bold,
-                TextAlignment = TextAlignment.Center
-            });
-
-            flowDocument.Blocks.Add(new Paragraph(
-                new Run($"{Get("UI_BREWHOUSE_LABEL_PRINT_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm} | {Get("UI_BREWHOUSE_COL_BATCH_NAME")}: {BatchNameTextBox.Text} | {Get("UI_BREWHOUSE_LABEL_VOLUME")}: {BatchQuantityTextBox.Text}"))
-            {
-                FontSize = 12,
-                FontStyle = FontStyles.Italic,
-                TextAlignment = TextAlignment.Center
-            });
-
-            var list = new List();
-            foreach (var req in _uiRequirements)
-            {
-                list.ListItems.Add(new ListItem(
-                    new Paragraph(
-                        new Run($"{req.MaterialName}: {req.RequiredQty:0.####} ({Get("UI_BREWHOUSE_LABEL_REQ_AVAIL")} {req.AvailableQty:0.####})"))
-                    { FontSize = 14 }));
-            }
-
-            flowDocument.Blocks.Add(list);
-
-            var idp = ((IDocumentPaginatorSource)flowDocument).DocumentPaginator;
-            printDialog.PrintDocument(idp, recipeName);
         }
     }
 

@@ -36,12 +36,20 @@ public sealed class NotificationBackgroundWorker : BackgroundService
                 else if (job.Type == NotificationType.TELEGRAM)
                 {
                     var telegramService = scope.ServiceProvider.GetRequiredService<ITelegramNotificationService>();
-                    await telegramService.SendAdminNotificationAsync(job.Body, stoppingToken);
+
+                    if (Guid.TryParse(job.Recipient, out var userId))
+                    {
+                        await telegramService.SendUserNotificationAsync(userId, job.Body, stoppingToken);
+                    }
+                    else
+                    {
+                        await telegramService.SendAdminNotificationAsync(job.Body, stoppingToken);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Ошибка отправки фонового уведомления {Type} для {Recipient}", job.Type, job.Recipient);
+                _logger.LogError(ex, "FAILED_BACKGROUND_NOTIFICATION: Type={Type}, Recipient={Recipient}", job.Type, job.Recipient);
             }
         }
     }

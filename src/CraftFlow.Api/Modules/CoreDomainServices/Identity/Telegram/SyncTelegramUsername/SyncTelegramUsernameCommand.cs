@@ -3,4 +3,4 @@ using MediatR;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.SyncTelegramUsername;
 
-public record SyncTelegramUsernameCommand(long ChatId, string? Username) : IRequest<Result>;
+public record SyncTelegramUsernameCommand(long ChatId, string? Username, string? LanguageCode) : IRequest<Result>;

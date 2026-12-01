@@ -14,7 +14,12 @@ public record CreateRecipeCommand(
     List<RecipeIngredientDto> Ingredients,
     AppModule TargetModule = AppModule.CHEESE_MAKING,
     bool IsAgingRequired = false,
-    int? DefaultMinAgingDays = null
+    int? DefaultMinAgingDays = null,
+    int TargetDurationMinutes = 180,
+    int ReminderMinutesBeforeEnd = 15,
+    int? DefaultShelfLifeDays = null,
+    decimal? DefaultOverheadPercentage = null,
+    string? TechnologyNotes = null
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.RECIPES_MANAGE;

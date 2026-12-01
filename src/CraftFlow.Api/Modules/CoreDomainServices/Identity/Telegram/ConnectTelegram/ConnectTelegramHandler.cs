@@ -46,7 +46,7 @@ public sealed class ConnectTelegramHandler : IRequestHandler<ConnectTelegramComm
             previousOwner.UnlinkTelegram();
         }
 
-        user.LinkTelegram(request.ChatId, request.Username);
+        user.LinkTelegram(request.ChatId, request.Username, request.LanguageCode);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(true);

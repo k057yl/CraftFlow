@@ -16,6 +16,7 @@ public sealed class User : AggregateRoot
 
     public long? TelegramChatId { get; private set; }
     public string? TelegramUsername { get; private set; }
+    public string? TelegramLanguageCode { get; private set; }
     public DateTime? TelegramLinkedAtUtc { get; private set; }
     public bool IsTelegramNotificationsEnabled { get; private set; } = true;
 
@@ -54,22 +55,23 @@ public sealed class User : AggregateRoot
         TelegramLinkTokenExpiresAtUtc = expiresAtUtc;
     }
 
-    public void LinkTelegram(long chatId, string? username)
+    public void LinkTelegram(long chatId, string? username, string? languageCode = null)
     {
         TelegramChatId = chatId;
-        TelegramUsername = string.IsNullOrWhiteSpace(username) ? null : username.Trim().TrimStart('@');
+        TelegramUsername = NormalizeUsername(username);
+        TelegramLanguageCode = NormalizeLanguageCode(languageCode);
         TelegramLinkedAtUtc = DateTime.UtcNow;
         IsTelegramNotificationsEnabled = true;
         TelegramLinkToken = null;
         TelegramLinkTokenExpiresAtUtc = null;
     }
 
-    public void UpdateTelegramUsername(string? username)
+    public void UpdateTelegramProfile(string? username, string? languageCode)
     {
-        var normalized = string.IsNullOrWhiteSpace(username) ? null : username.Trim().TrimStart('@');
-        if (TelegramUsername != normalized)
+        TelegramUsername = NormalizeUsername(username);
+        if (!string.IsNullOrWhiteSpace(languageCode))
         {
-            TelegramUsername = normalized;
+            TelegramLanguageCode = NormalizeLanguageCode(languageCode);
         }
     }
 
@@ -77,6 +79,7 @@ public sealed class User : AggregateRoot
     {
         TelegramChatId = null;
         TelegramUsername = null;
+        TelegramLanguageCode = null;
         TelegramLinkedAtUtc = null;
         TelegramLinkToken = null;
         TelegramLinkTokenExpiresAtUtc = null;
@@ -90,4 +93,10 @@ public sealed class User : AggregateRoot
     public void Activate() => Status = UserStatus.ACTIVE;
     public void Deactivate() => Status = UserStatus.BLOCKED;
     public void Block() => Status = UserStatus.BLOCKED;
+
+    private static string? NormalizeUsername(string? username) =>
+        string.IsNullOrWhiteSpace(username) ? null : username.Trim().TrimStart('@');
+
+    private static string? NormalizeLanguageCode(string? languageCode) =>
+        string.IsNullOrWhiteSpace(languageCode) ? null : languageCode.Trim().ToLowerInvariant();
 }

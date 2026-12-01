@@ -4,10 +4,12 @@
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         xmlns:conv="clr-namespace:CraftFlow.Wpf.Services.Converters"
         Title="{loc:Loc Key=UI_RECIPES_HEADER_NEW_RECIPE}"
-        Height="470"
-        Width="720"
+        Height="640"
+        Width="860"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
+        MinHeight="560"
+        MinWidth="760"
         Background="{DynamicResource CardBackgroundBrush}">
 
     <Window.Resources>
@@ -24,58 +26,113 @@
 
             <!-- Заголовок окна -->
             <TextBlock Grid.Row="0"
+                       x:Name="WindowHeaderTitleText"
                        Text="{loc:Loc Key=UI_RECIPES_HEADER_NEW_RECIPE}"
                        Style="{StaticResource CardTitleTextStyle}"
-                       Margin="0,0,0,16"/>
+                       Margin="0,0,0,14"/>
 
-            <!-- 2 колонки: слева паспорт рецепта, справа ингредиенты -->
+            <!-- 2 колонки: слева паспорт рецепта, справа ингредиенты и техкарта -->
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
                     <ColumnDefinition Width="1.15*"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Левая колонка: Основные параметры -->
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_RECIPE_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                    <TextBox x:Name="ProductNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,4,0">
+                        <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_RECIPE_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBox x:Name="ProductNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_MODULE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                    <ComboBox x:Name="RecipeModuleComboBox" DisplayMemberPath="Name" SelectedValuePath="Code" Margin="{StaticResource FieldRowMargin}"/>
+                        <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_MODULE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="RecipeModuleComboBox"
+                                  DisplayMemberPath="Name"
+                                  SelectedValuePath="Code"
+                                  Margin="{StaticResource FieldRowMargin}"
+                                  SelectionChanged="RecipeModuleComboBox_SelectionChanged"/>
 
-                    <Grid Margin="{StaticResource FieldRowMargin}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_TARGET_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <TextBox x:Name="RecipeOutputQuantityTextBox" Text="1"/>
-                        </StackPanel>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_TARGET_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="RecipeOutputQuantityTextBox" Text="1"/>
+                            </StackPanel>
 
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_SELECT_UOM}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <ComboBox x:Name="ProductUomComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
-                        </StackPanel>
-                    </Grid>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_SELECT_UOM}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="ProductUomComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                            </StackPanel>
+                        </Grid>
 
-                    <CheckBox x:Name="IsAgingRequiredCheckBox"
-                              Content="{loc:Loc Key=UI_RECIPES_LABEL_IS_AGING_REQUIRED}"
-                              Margin="0,6,0,6"
-                              Checked="IsAgingRequired_Changed"
-                              Unchecked="IsAgingRequired_Changed"/>
-                    <TextBox x:Name="DefaultMinAgingDaysTextBox" Text="30" IsEnabled="False"/>
-                </StackPanel>
+                        <!-- Время варки / ферментации и порог напоминания -->
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.1*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="0.9*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
 
-                <!-- Правая колонка: Состав рецепта -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_PROCESS_DURATION}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="DurationValueTextBox" Text="180"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_DURATION_UNIT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="DurationUnitComboBox" DisplayMemberPath="Name" SelectedValuePath="Code"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_REMINDER_MINUTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="ReminderMinutesTextBox" Text="15"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Срок годности и накладные расходы -->
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_SHELF_LIFE_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="DefaultShelfLifeDaysTextBox" ToolTip="{loc:Loc Key=UI_RECIPES_TOOLTIP_OPTIONAL}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_OVERHEAD_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="DefaultOverheadPctTextBox" ToolTip="{loc:Loc Key=UI_RECIPES_TOOLTIP_OPTIONAL}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Выдержка / созревание -->
+                        <CheckBox x:Name="IsAgingRequiredCheckBox"
+                                  Content="{loc:Loc Key=UI_RECIPES_LABEL_IS_AGING_REQUIRED}"
+                                  Margin="0,4,0,6"
+                                  Checked="IsAgingRequired_Changed"
+                                  Unchecked="IsAgingRequired_Changed"/>
+                        <TextBox x:Name="DefaultMinAgingDaysTextBox" Text="30" IsEnabled="False"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Правая колонка: Состав рецепта и техкарта -->
                 <Grid Grid.Column="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="1.3*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1*"/>
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0"
@@ -110,7 +167,8 @@
 
                     <ListBox Grid.Row="2"
                              x:Name="AddedIngredientsListBox"
-                             HorizontalContentAlignment="Stretch">
+                             HorizontalContentAlignment="Stretch"
+                             Margin="0,0,0,10">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="4,3">
@@ -144,11 +202,24 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+
+                    <TextBlock Grid.Row="3"
+                               Text="{loc:Loc Key=UI_RECIPES_LABEL_TECH_NOTES}"
+                               Style="{StaticResource InputCaptionTextStyle}"
+                               Margin="0,0,0,4"/>
+
+                    <TextBox Grid.Row="4"
+                             x:Name="TechnologyNotesTextBox"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             VerticalContentAlignment="Top"
+                             Padding="6"/>
                 </Grid>
             </Grid>
 
             <!-- Нижняя панель кнопок -->
-            <Grid Grid.Row="2" Margin="0,18,0,0">
+            <Grid Grid.Row="2" Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>

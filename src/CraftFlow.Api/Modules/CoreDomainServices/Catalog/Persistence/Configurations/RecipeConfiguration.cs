@@ -15,7 +15,17 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Name).HasMaxLength(200).IsRequired();
         builder.Property(r => r.TargetOutputQuantity).HasPrecision(18, 4);
+        builder.Property(r => r.DefaultOverheadPercentage).HasPrecision(9, 2);
+        builder.Property(r => r.TechnologyNotes).HasMaxLength(4000);
         builder.Property(r => r.TenantId).IsRequired();
+
+        builder.Property(r => r.TargetDurationMinutes)
+            .HasDefaultValue(180)
+            .IsRequired();
+
+        builder.Property(r => r.ReminderMinutesBeforeEnd)
+            .HasDefaultValue(15)
+            .IsRequired();
 
         builder.HasOne<Product>()
             .WithMany()

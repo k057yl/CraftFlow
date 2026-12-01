@@ -25,15 +25,8 @@ public sealed class SyncTelegramUsernameHandler : IRequestHandler<SyncTelegramUs
             return Result.Success();
         }
 
-        var normalized = string.IsNullOrWhiteSpace(request.Username)
-            ? null
-            : request.Username.Trim().TrimStart('@');
-
-        if (user.TelegramUsername != normalized)
-        {
-            user.UpdateTelegramUsername(normalized);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
+        user.UpdateTelegramProfile(request.Username, request.LanguageCode);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
     }

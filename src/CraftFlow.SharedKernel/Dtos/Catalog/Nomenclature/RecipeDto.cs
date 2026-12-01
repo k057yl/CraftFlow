@@ -12,5 +12,10 @@ public record RecipeDto(
     bool IsAgingRequired,
     int? DefaultMinAgingDays,
     List<RecipeIngredientDetailDto> Ingredients,
-    bool IsArchived = false
+    bool IsArchived = false,
+    int TargetDurationMinutes = 180,
+    int ReminderMinutesBeforeEnd = 15,
+    int? DefaultShelfLifeDays = null,
+    decimal? DefaultOverheadPercentage = null,
+    string? TechnologyNotes = null
 );

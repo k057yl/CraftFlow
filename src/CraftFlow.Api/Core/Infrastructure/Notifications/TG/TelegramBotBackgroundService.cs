@@ -90,7 +90,7 @@ public sealed class TelegramBotBackgroundService : BackgroundService
         using var scope = _scopeFactory.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
 
-        await mediator.Send(new SyncTelegramUsernameCommand(chatId, username), ct);
+        await mediator.Send(new SyncTelegramUsernameCommand(chatId, username, lang), ct);
 
         var parts = messageText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var command = parts[0].ToLowerInvariant();
@@ -106,7 +106,7 @@ public sealed class TelegramBotBackgroundService : BackgroundService
                 return;
             }
 
-            var result = await mediator.Send(new ConnectTelegramCommand(chatId, username, parts[1]), ct);
+            var result = await mediator.Send(new ConnectTelegramCommand(chatId, username, lang, parts[1]), ct);
 
             var reply = result.IsSuccess && result.Value
                 ? TelegramTemplates.GetLinkSuccess(lang)

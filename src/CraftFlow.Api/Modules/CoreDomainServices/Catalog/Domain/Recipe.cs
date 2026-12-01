@@ -17,6 +17,10 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
     public bool IsAgingRequired { get; private set; }
     public int? DefaultMinAgingDays { get; private set; }
     public int TargetDurationMinutes { get; private set; }
+    public int ReminderMinutesBeforeEnd { get; private set; }
+    public int? DefaultShelfLifeDays { get; private set; }
+    public decimal? DefaultOverheadPercentage { get; private set; }
+    public string? TechnologyNotes { get; private set; }
 
     public IReadOnlyCollection<RecipeIngredient> Ingredients => _ingredients.AsReadOnly();
 
@@ -29,7 +33,11 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
         AppModule targetModule = AppModule.CHEESE_MAKING,
         bool isAgingRequired = false,
         int? defaultMinAgingDays = null,
-        int targetDurationMinutes = 180)
+        int targetDurationMinutes = 180,
+        int reminderMinutesBeforeEnd = 15,
+        int? defaultShelfLifeDays = null,
+        decimal? defaultOverheadPercentage = null,
+        string? technologyNotes = null)
     {
         if (targetOutputQuantity <= 0)
             throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_TARGET_OUTPUT);
@@ -37,17 +45,60 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
         if (isAgingRequired && (defaultMinAgingDays is null or <= 0))
             throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_AGING_DAYS);
 
+        if (defaultShelfLifeDays is <= 0 || defaultOverheadPercentage is < 0)
+            throw new ArgumentException(ErrorCodes.General.VALIDATION_ERROR);
+
+        var normalizedDuration = targetDurationMinutes > 0 ? targetDurationMinutes : 180;
+        var normalizedReminder = NormalizeReminderMinutes(reminderMinutesBeforeEnd, normalizedDuration);
+
         return new Recipe
         {
             Id = Guid.NewGuid(),
             ProductId = productId,
-            Name = name,
+            Name = name.Trim(),
             TargetModule = targetModule,
             TargetOutputQuantity = targetOutputQuantity,
             IsAgingRequired = isAgingRequired,
             DefaultMinAgingDays = isAgingRequired ? defaultMinAgingDays : null,
-            TargetDurationMinutes = targetDurationMinutes > 0 ? targetDurationMinutes : 180
+            TargetDurationMinutes = normalizedDuration,
+            ReminderMinutesBeforeEnd = normalizedReminder,
+            DefaultShelfLifeDays = defaultShelfLifeDays,
+            DefaultOverheadPercentage = defaultOverheadPercentage,
+            TechnologyNotes = string.IsNullOrWhiteSpace(technologyNotes) ? null : technologyNotes.Trim()
         };
+    }
+
+    public void Update(
+        string name,
+        decimal targetOutputQuantity,
+        bool isAgingRequired,
+        int? defaultMinAgingDays,
+        int targetDurationMinutes,
+        int reminderMinutesBeforeEnd = 15,
+        int? defaultShelfLifeDays = null,
+        decimal? defaultOverheadPercentage = null,
+        string? technologyNotes = null)
+    {
+        if (string.IsNullOrWhiteSpace(name) || targetOutputQuantity <= 0)
+            throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_TARGET_OUTPUT);
+
+        if (isAgingRequired && (defaultMinAgingDays is null or <= 0))
+            throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_AGING_DAYS);
+
+        if (defaultShelfLifeDays is <= 0 || defaultOverheadPercentage is < 0)
+            throw new ArgumentException(ErrorCodes.General.VALIDATION_ERROR);
+
+        var normalizedDuration = targetDurationMinutes > 0 ? targetDurationMinutes : 180;
+
+        Name = name.Trim();
+        TargetOutputQuantity = targetOutputQuantity;
+        IsAgingRequired = isAgingRequired;
+        DefaultMinAgingDays = isAgingRequired ? defaultMinAgingDays : null;
+        TargetDurationMinutes = normalizedDuration;
+        ReminderMinutesBeforeEnd = NormalizeReminderMinutes(reminderMinutesBeforeEnd, normalizedDuration);
+        DefaultShelfLifeDays = defaultShelfLifeDays;
+        DefaultOverheadPercentage = defaultOverheadPercentage;
+        TechnologyNotes = string.IsNullOrWhiteSpace(technologyNotes) ? null : technologyNotes.Trim();
     }
 
     public void UpdateTargetDuration(int durationMinutes)
@@ -56,6 +107,7 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
             throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_TARGET_OUTPUT);
 
         TargetDurationMinutes = durationMinutes;
+        ReminderMinutesBeforeEnd = NormalizeReminderMinutes(ReminderMinutesBeforeEnd, durationMinutes);
     }
 
     public void AddIngredient(Guid rawMaterialId, decimal quantity)
@@ -76,5 +128,11 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
     public void RemoveIngredient(Guid rawMaterialId)
     {
         _ingredients.RemoveAll(i => i.RawMaterialId == rawMaterialId);
+    }
+
+    private static int NormalizeReminderMinutes(int reminderMinutes, int totalDurationMinutes)
+    {
+        if (reminderMinutes <= 0) return 0;
+        return reminderMinutes >= totalDurationMinutes ? 0 : reminderMinutes;
     }
 }
