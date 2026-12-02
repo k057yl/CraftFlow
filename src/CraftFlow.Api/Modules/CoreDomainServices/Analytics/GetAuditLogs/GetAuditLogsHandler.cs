@@ -52,6 +52,12 @@ public sealed class GetAuditLogsQueryHandler : IRequestHandler<GetAuditLogsQuery
 
         var query = _dbContext.AuditLogs.AsNoTracking();
 
+        if (!_tenantContext.IsSuperAdmin)
+        {
+            var systemAdminIds = _dbContext.SystemAdmins.Select(sa => sa.UserId);
+            query = query.Where(x => x.TenantId == _tenantContext.TenantId && !systemAdminIds.Contains(x.UserId));
+        }
+
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {
             var term = request.SearchTerm.Trim().ToLower();

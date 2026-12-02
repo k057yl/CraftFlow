@@ -1,4 +1,5 @@
-﻿using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.ConnectTelegram;
+﻿using CraftFlow.Api.Core.Constants;
+using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.ConnectTelegram;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.SyncTelegramUsername;
 using MediatR;
 using Telegram.Bot;
@@ -24,7 +25,7 @@ public sealed class TelegramBotBackgroundService : BackgroundService
         _configuration = configuration;
         _logger = logger;
 
-        var token = configuration["Telegram:BotToken"];
+        var token = configuration[IntegrationConstants.Telegram.BOT_TOKEN_CONFIG_PATH];
         if (!string.IsNullOrWhiteSpace(token))
         {
             _botClient = new TelegramBotClient(token);
@@ -49,12 +50,12 @@ public sealed class TelegramBotBackgroundService : BackgroundService
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(_configuration["Telegram:BotUsername"]))
+                if (string.IsNullOrWhiteSpace(_configuration[IntegrationConstants.Telegram.BOT_USERNAME_CONFIG_PATH]))
                 {
                     var me = await _botClient.GetMe(stoppingToken);
                     if (!string.IsNullOrWhiteSpace(me.Username))
                     {
-                        _configuration["Telegram:BotUsername"] = me.Username;
+                        _configuration[IntegrationConstants.Telegram.BOT_USERNAME_CONFIG_PATH] = me.Username;
                     }
                 }
 
@@ -70,8 +71,8 @@ public sealed class TelegramBotBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "TELEGRAM_POLLING_ERROR: Restarting in 5s.");
-                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+                _logger.LogError(ex, "TELEGRAM_POLLING_ERROR: Restarting in {Delay}s.", IntegrationConstants.Telegram.POLLING_RESTART_DELAY_SECONDS);
+                await Task.Delay(TimeSpan.FromSeconds(IntegrationConstants.Telegram.POLLING_RESTART_DELAY_SECONDS), stoppingToken);
             }
         }
     }
@@ -95,7 +96,7 @@ public sealed class TelegramBotBackgroundService : BackgroundService
         var parts = messageText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var command = parts[0].ToLowerInvariant();
 
-        if (command == "/start")
+        if (command == IntegrationConstants.Telegram.START_COMMAND)
         {
             if (parts.Length < 2)
             {

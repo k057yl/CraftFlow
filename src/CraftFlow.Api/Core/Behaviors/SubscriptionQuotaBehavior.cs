@@ -1,4 +1,5 @@
-﻿using CraftFlow.Api.Core.Enums;
+﻿using CraftFlow.Api.Core.Constants;
+using CraftFlow.Api.Core.Enums;
 using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
@@ -95,7 +96,8 @@ public sealed class SubscriptionQuotaBehavior<TRequest, TResponse> : IPipelineBe
         if (maxAllowed == UNLIMITED_QUOTA) return false;
         if (maxAllowed <= 0) return true;
 
-        var cacheKey = $"quota:batches:{tenantId}:{DateTime.UtcNow:yyyyMM}";
+        var cacheKey = SecurityConstants.CacheKeys.QuotaBatches(_tenantContext.TenantId, DateTime.UtcNow);
+        _cache.Remove(cacheKey);
 
         var currentCount = await _cache.GetOrCreateAsync(cacheKey, async entry =>
         {
@@ -117,7 +119,7 @@ public sealed class SubscriptionQuotaBehavior<TRequest, TResponse> : IPipelineBe
         if (maxAllowed == UNLIMITED_QUOTA) return false;
         if (maxAllowed <= 0) return true;
 
-        var cacheKey = $"quota:count:{typeof(TEntity).Name}:{tenantId}";
+        var cacheKey = SecurityConstants.CacheKeys.QuotaCount<TEntity>(tenantId);
 
         var currentCount = await _cache.GetOrCreateAsync(cacheKey, async entry =>
         {

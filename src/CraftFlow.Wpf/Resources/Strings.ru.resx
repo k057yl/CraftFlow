@@ -510,6 +510,33 @@
 	<data name="AUDIT_COL_ACTION" xml:space="preserve"><value>Действие</value></data>
 	<data name="AUDIT_COL_DETAILS" xml:space="preserve"><value>Детали</value></data>
 	<data name="AUDIT_DENIED_ERROR" xml:space="preserve"><value>Доступ запрещен. У вас нет прав для просмотра аудит-логов.</value></data>
+	<data name="AUDIT_COL_DATETIME" xml:space="preserve"><value>Дата и время</value></data>
+	<data name="AUDIT_SYSTEM_USER" xml:space="preserve"><value>Система (автоматически)</value></data>
+	<data name="AUDIT_STATUS_LOADED" xml:space="preserve"><value>Данные загружены (Записей: {0})</value></data>
+	<data name="AUDIT_STATUS_ERROR" xml:space="preserve"><value>Ошибка загрузки: {0}</value></data>
+	<data name="AUDIT_STATUS_EXPORTED" xml:space="preserve"><value>Экспорт выполнен: {0}</value></data>
+
+	<!-- Названия сущностей для журнала -->
+	<data name="AUDIT_ENTITY_ORGANIZATION" xml:space="preserve"><value>Организация</value></data>
+	<data name="AUDIT_ENTITY_ORGANIZATIONMEMBER" xml:space="preserve"><value>Сотрудник</value></data>
+	<data name="AUDIT_ENTITY_UNITOFMEASURE" xml:space="preserve"><value>Единица измерения</value></data>
+	<data name="AUDIT_ENTITY_RAWMATERIAL" xml:space="preserve"><value>Сырьё</value></data>
+	<data name="AUDIT_ENTITY_PRODUCT" xml:space="preserve"><value>Готовая продукция</value></data>
+	<data name="AUDIT_ENTITY_RECIPE" xml:space="preserve"><value>Рецепт</value></data>
+	<data name="AUDIT_ENTITY_WAREHOUSE" xml:space="preserve"><value>Склад</value></data>
+	<data name="AUDIT_ENTITY_STOCKLOT" xml:space="preserve"><value>Складская партия</value></data>
+	<data name="AUDIT_ENTITY_CHEEZEBATCH" xml:space="preserve"><value>Партия сыра</value></data>
+	<data name="AUDIT_ENTITY_CHEESEBATCH" xml:space="preserve"><value>Партия сыра</value></data>
+	<data name="AUDIT_ENTITY_FERMENTATIONBATCH" xml:space="preserve"><value>Партия ферментации</value></data>
+	<data name="AUDIT_ENTITY_AGINGCHAMBER" xml:space="preserve"><value>Камера созревания</value></data>
+	<data name="AUDIT_ENTITY_AGINGLOT" xml:space="preserve"><value>Партия на созревании</value></data>
+	<data name="AUDIT_ENTITY_CUSTOMER" xml:space="preserve"><value>Клиент</value></data>
+	<data name="AUDIT_ENTITY_SALESORDER" xml:space="preserve"><value>Заказ на продажу</value></data>
+	<data name="AUDIT_ENTITY_SUPPLIER" xml:space="preserve"><value>Поставщик</value></data>
+	<data name="AUDIT_ENTITY_PURCHASEORDER" xml:space="preserve"><value>Закупка сырья</value></data>
+	<data name="AUDIT_ENTITY_SANITATIONRULE" xml:space="preserve"><value>Правило санитарии</value></data>
+	<data name="AUDIT_ENTITY_SANITATIONTASK" xml:space="preserve"><value>Задача санитарии</value></data>
+	<data name="AUDIT_ENTITY_SANITATIONLOG" xml:space="preserve"><value>Журнал санитарии</value></data>
 
 	<!-- ========================================== -->
 	<!-- Authentication & Onboarding (ru-RU)        -->

@@ -7,6 +7,7 @@ namespace CraftFlow.Api.Core.Persistence;
 
 public static class DatabaseInitializer
 {
+    private const string DEFAULT_PLANS_SECTION = "SaasOptions:DefaultPlans";
     public static async Task SeedSaasPlansAsync(IServiceProvider serviceProvider, IConfiguration configuration)
     {
         using var scope = serviceProvider.CreateScope();
@@ -14,7 +15,7 @@ public static class DatabaseInitializer
 
         await dbContext.Database.MigrateAsync();
 
-        var planConfigs = configuration.GetSection("SaasOptions:DefaultPlans").Get<List<PlanConfigDto>>();
+        var planConfigs = configuration.GetSection(DEFAULT_PLANS_SECTION).Get<List<PlanConfigDto>>();
 
         if (planConfigs == null || planConfigs.Count == 0)
         {

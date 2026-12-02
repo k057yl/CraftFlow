@@ -25,12 +25,12 @@
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel Orientation="Vertical" Margin="0,0,10,5">
                         <TextBlock Text="{loc:Loc Key=AUDIT_SEARCH_LABEL}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,2"/>
-                        <TextBox x:Name="SearchTextBox" Width="180" Height="28" VerticalContentAlignment="Center"/>
+                        <TextBox x:Name="SearchTextBox" Width="200" Height="28" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
                     <StackPanel Orientation="Vertical" Margin="0,0,10,5">
                         <TextBlock Text="{loc:Loc Key=AUDIT_ACTION_LABEL}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,2"/>
-                        <ComboBox x:Name="ActionComboBox" Width="120" Height="28" VerticalContentAlignment="Center"/>
+                        <ComboBox x:Name="ActionComboBox" Width="140" Height="28" VerticalContentAlignment="Center" DisplayMemberPath="DisplayName"/>
                     </StackPanel>
 
                     <StackPanel Orientation="Vertical" Margin="0,0,10,5">
@@ -54,10 +54,10 @@
             <!-- Таблица Логов -->
             <DataGrid Grid.Row="1" x:Name="AuditDataGrid" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="32" GridLinesVisibility="Horizontal">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_DATETIME}" Binding="{Binding CreatedAtUtc, StringFormat=\{0:yyyy-MM-dd HH:mm:ss\}}" Width="160"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_EMPLOYEE}" Binding="{Binding UserEmail}" Width="220"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_ACTION}" Binding="{Binding Action}" Width="120"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_DETAILS}" Binding="{Binding Details}" Width="*"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_DATETIME}" Binding="{Binding LocalTime, StringFormat=\{0:yyyy-MM-dd HH:mm:ss\}}" Width="160"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_EMPLOYEE}" Binding="{Binding EmployeeDisplay}" Width="220"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_ACTION}" Binding="{Binding ActionDisplay}" Width="130"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=AUDIT_COL_DETAILS}" Binding="{Binding DetailsDisplay}" Width="*"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Grid>

@@ -76,4 +76,16 @@ public static class SecurityConstants
     {
         public const string AUDIT_CHANGE_FORMAT = "Entity {0} changed.";
     }
+
+    public static class CacheKeys
+    {
+        public const string QUOTA_BATCHES_FORMAT = "quota:batches:{0}:{1:yyyyMM}";
+        public const string QUOTA_COUNT_FORMAT = "quota:count:{0}:{1}";
+
+        public static string QuotaBatches(Guid tenantId, DateTime utcNow) =>
+            string.Format(QUOTA_BATCHES_FORMAT, tenantId, utcNow);
+
+        public static string QuotaCount<TEntity>(Guid tenantId) =>
+            string.Format(QUOTA_COUNT_FORMAT, typeof(TEntity).Name, tenantId);
+    }
 }

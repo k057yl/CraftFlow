@@ -15,6 +15,8 @@ public static class ErrorCodes
         public const string MAX_LENGTH_EXCEEDED = "GENERAL.MAX_LENGTH_EXCEEDED";
         public const string INVALID_EMAIL_FORMAT = "GENERAL.INVALID_EMAIL_FORMAT";
         public const string INVALID_AMOUNT = "GENERAL.INVALID_AMOUNT";
+        public const string INTERNAL_SERVER_ERROR = "GENERAL.INTERNAL_SERVER_ERROR";
+
     }
 
     public static class Tenant

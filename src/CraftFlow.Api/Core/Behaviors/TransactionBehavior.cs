@@ -9,6 +9,7 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
+    private const string COMMAND_SUFFIX = "Command";
     private readonly AppDbContext _dbContext;
 
     public TransactionBehavior(AppDbContext dbContext)
@@ -18,7 +19,8 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (!typeof(TRequest).Name.EndsWith("Command") || _dbContext.Database.CurrentTransaction is not null)
+        if (!typeof(TRequest).Name.EndsWith(COMMAND_SUFFIX, StringComparison.Ordinal) ||
+            _dbContext.Database.CurrentTransaction is not null)
         {
             return await next();
         }
@@ -33,8 +35,11 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
 
             if (response.IsSuccess)
             {
-                await _dbContext.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
+            }
+            else
+            {
+                await transaction.RollbackAsync(ct);
             }
 
             return response;

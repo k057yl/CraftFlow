@@ -23,6 +23,7 @@ namespace CraftFlow.Api.Core.Persistence;
 public class AppDbContext : DbContext
 {
     private readonly ITenantContext _tenantContext;
+    private const string DEFAULT_SCHEMA = "public";
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext)
         : base(options)
@@ -75,7 +76,7 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.HasDefaultSchema("public");
+        modelBuilder.HasDefaultSchema(DEFAULT_SCHEMA);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         ConfigureTenantGlobalFilters(modelBuilder);
@@ -104,6 +105,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<AuditLog>().HasQueryFilter(e =>
             _tenantContext.Role == TenantRole.SUPER_ADMIN || e.TenantId == _tenantContext.TenantId);
 
+        var contextInstance = Expression.Constant(this);
+        var tenantContextField = Expression.Field(contextInstance, nameof(_tenantContext));
+
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (entityType.IsOwned() || entityType.ClrType == typeof(AuditLog))
@@ -116,11 +120,11 @@ public class AppDbContext : DbContext
             {
                 var parameter = Expression.Parameter(clrType, "e");
 
-                var roleProperty = Expression.Property(Expression.Constant(_tenantContext), nameof(ITenantContext.Role));
+                var roleProperty = Expression.Property(tenantContextField, nameof(ITenantContext.Role));
                 var isSuperAdmin = Expression.Equal(roleProperty, Expression.Constant(TenantRole.SUPER_ADMIN));
 
                 var tenantIdProperty = Expression.Property(parameter, nameof(ITenantEntity.TenantId));
-                var contextTenantId = Expression.Property(Expression.Constant(_tenantContext), nameof(ITenantContext.TenantId));
+                var contextTenantId = Expression.Property(tenantContextField, nameof(ITenantContext.TenantId));
                 var isSameTenant = Expression.Equal(tenantIdProperty, contextTenantId);
 
                 var filterBody = Expression.OrElse(isSuperAdmin, isSameTenant);
@@ -213,12 +217,47 @@ public class AppDbContext : DbContext
 
     #region Audit Logs Logic
 
-    private List<(EntityEntry Entry, string EntityName, string Action, Dictionary<string, object?> Changes)> PrepareAuditEntries()
+    private static readonly HashSet<string> SensitiveProperties = new(StringComparer.OrdinalIgnoreCase)
     {
-        var auditEntries = new List<(EntityEntry, string, string, Dictionary<string, object?>)>();
+        "PasswordHash",
+        "RefreshTokenHash",
+        "OtpCode",
+        "SecurityStamp"
+    };
+
+    private static readonly HashSet<string> IgnoredAuditEntities = new(StringComparer.Ordinal)
+    {
+        nameof(AuditLog),
+        nameof(StockLotItem),
+        nameof(AgingLotItem),
+        nameof(CheeseConsumedIngredient),
+        nameof(FermentationConsumedIngredient),
+        nameof(FermentationReading),
+        nameof(PurchaseOrderItem),
+        nameof(RecipeIngredient),
+        nameof(StorageLocation),
+        nameof(SystemAdmin),
+        nameof(TenantSubscription),
+        nameof(SubscriptionPlan),
+        nameof(SubscriptionPayment),
+        nameof(SubscriptionInvoice)
+    };
+
+    private static readonly string[] ReadableIdentifierProperties =
+    [
+        "Name",
+        "BatchNumber",
+        "OrderNumber",
+        "Email",
+        "Title"
+    ];
+
+    private List<(EntityEntry Entry, string EntityName, string Action, string Details, Dictionary<string, object?> Changes)> PrepareAuditEntries()
+    {
+        var auditEntries = new List<(EntityEntry, string, string, string, Dictionary<string, object?>)>();
 
         var entriesToAudit = ChangeTracker.Entries()
-            .Where(e => e.Entity is not AuditLog &&
+            .Where(e => !IgnoredAuditEntities.Contains(e.Entity.GetType().Name) &&
                        (e.State == EntityState.Added || e.State == EntityState.Modified || e.State == EntityState.Deleted))
             .ToList();
 
@@ -232,6 +271,7 @@ public class AppDbContext : DbContext
             {
                 foreach (var prop in entry.CurrentValues.Properties)
                 {
+                    if (SensitiveProperties.Contains(prop.Name)) continue;
                     changes[prop.Name] = entry.CurrentValues[prop];
                 }
             }
@@ -239,6 +279,7 @@ public class AppDbContext : DbContext
             {
                 foreach (var prop in entry.Properties.Where(p => p.IsModified))
                 {
+                    if (SensitiveProperties.Contains(prop.Metadata.Name)) continue;
                     changes[prop.Metadata.Name] = new
                     {
                         Old = prop.OriginalValue,
@@ -250,30 +291,60 @@ public class AppDbContext : DbContext
             {
                 foreach (var prop in entry.OriginalValues.Properties)
                 {
+                    if (SensitiveProperties.Contains(prop.Name)) continue;
                     changes[prop.Name] = entry.OriginalValues[prop];
                 }
             }
 
-            auditEntries.Add((entry, entityName, action, changes));
+            if (changes.Count == 0) continue;
+
+            var identifier = ExtractReadableIdentifier(entry);
+            var details = string.IsNullOrWhiteSpace(identifier)
+                ? entityName
+                : $"{entityName}: {identifier}";
+
+            auditEntries.Add((entry, entityName, action, details, changes));
         }
 
         return auditEntries;
     }
 
+    private static string? ExtractReadableIdentifier(EntityEntry entry)
+    {
+        var values = entry.State == EntityState.Deleted ? entry.OriginalValues : entry.CurrentValues;
+
+        foreach (var propName in ReadableIdentifierProperties)
+        {
+            var prop = values.Properties.FirstOrDefault(p => p.Name.Equals(propName, StringComparison.OrdinalIgnoreCase));
+            if (prop != null)
+            {
+                var val = values[prop]?.ToString();
+                if (!string.IsNullOrWhiteSpace(val))
+                {
+                    return val;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private async Task SaveAuditLogsAsync(
-        List<(EntityEntry Entry, string EntityName, string Action, Dictionary<string, object?> Changes)> auditEntries,
+        List<(EntityEntry Entry, string EntityName, string Action, string Details, Dictionary<string, object?> Changes)> auditEntries,
         CancellationToken cancellationToken)
     {
         var logs = new List<AuditLog>();
+        var isSuperAdmin = _tenantContext.Role == TenantRole.SUPER_ADMIN;
 
         foreach (var item in auditEntries)
         {
             var changesJson = JsonSerializer.Serialize(item.Changes);
-            var details = $"{item.Action} {item.EntityName}";
 
-            var tenantIdForAudit = _tenantContext.TenantId != Guid.Empty
-                ? _tenantContext.TenantId
-                : (item.Entry.Entity is ITenantEntity te ? te.TenantId : Guid.Empty);
+            var tenantIdForAudit = isSuperAdmin
+                ? Guid.Empty
+                : (_tenantContext.TenantId != Guid.Empty
+                    ? _tenantContext.TenantId
+                    : (item.Entry.Entity is ITenantEntity te ? te.TenantId : Guid.Empty));
 
             logs.Add(AuditLog.Create(
                 tenantIdForAudit,
@@ -281,7 +352,7 @@ public class AppDbContext : DbContext
                 _tenantContext.UserEmail ?? string.Empty,
                 item.EntityName,
                 item.Action,
-                details,
+                item.Details,
                 changesJson
             ));
         }

@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿using CraftFlow.Api.Core.Constants;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -6,6 +7,10 @@ namespace CraftFlow.Api.Core.Infrastructure.Notifications.Email;
 
 public class EmailService : IEmailService
 {
+    private const string BREVO_API_KEY_MISSING = "BREVO_API_KEY_MISSING";
+    private const string BREVO_FROM_EMAIL_MISSING = "BREVO_FROM_EMAIL_MISSING";
+    private const string MEDIA_TYPE_JSON = "application/json";
+
     private readonly HttpClient _httpClient;
     private readonly ILogger<EmailService> _logger;
     private readonly string _fromEmail;
@@ -16,20 +21,23 @@ public class EmailService : IEmailService
         _httpClient = httpClient;
         _logger = logger;
 
-        var apiKey = config["Brevo:ApiKey"] ?? throw new ArgumentNullException(nameof(config), "BREVO_API_KEY_MISSING");
-        _fromEmail = config["Brevo:FromEmail"] ?? throw new ArgumentNullException(nameof(config), "BREVO_FROM_EMAIL_MISSING");
-        _fromName = config["Brevo:FromName"] ?? "CraftFlow System";
+        var apiKey = config[IntegrationConstants.Brevo.API_KEY_CONFIG_PATH]
+            ?? throw new ArgumentNullException(nameof(config), BREVO_API_KEY_MISSING);
+        _fromEmail = config[IntegrationConstants.Brevo.FROM_EMAIL_CONFIG_PATH]
+            ?? throw new ArgumentNullException(nameof(config), BREVO_FROM_EMAIL_MISSING);
+        _fromName = config[IntegrationConstants.Brevo.FROM_NAME_CONFIG_PATH]
+            ?? IntegrationConstants.Brevo.DEFAULT_FROM_NAME;
 
         var maskedKey = apiKey.Length > 10 ? $"{apiKey[..8]}...{apiKey[^4..]}" : "***KEY_TOO_SHORT***";
         _logger.LogInformation("EMAIL_SERVICE_INIT: FromEmail={FromEmail}, FromName={FromName}, ApiKeyMasked={ApiKey}",
             _fromEmail, _fromName, maskedKey);
 
-        _httpClient.BaseAddress = new Uri("https://api.brevo.com/v3/");
+        _httpClient.BaseAddress = new Uri(IntegrationConstants.Brevo.API_BASE_URL);
         _httpClient.DefaultRequestHeaders.Accept.Clear();
-        _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue(MEDIA_TYPE_JSON));
 
-        _httpClient.DefaultRequestHeaders.Remove("api-key");
-        _httpClient.DefaultRequestHeaders.Add("api-key", apiKey);
+        _httpClient.DefaultRequestHeaders.Remove(IntegrationConstants.Brevo.API_KEY_HEADER);
+        _httpClient.DefaultRequestHeaders.Add(IntegrationConstants.Brevo.API_KEY_HEADER, apiKey);
     }
 
     public async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlContent)
@@ -48,8 +56,7 @@ public class EmailService : IEmailService
 
         try
         {
-            var response = await _httpClient.PostAsJsonAsync("smtp/email", payload);
-
+            var response = await _httpClient.PostAsJsonAsync(IntegrationConstants.Brevo.SEND_EMAIL_ENDPOINT, payload);
             var responseContent = await response.Content.ReadAsStringAsync();
 
             if (response.IsSuccessStatusCode)
