@@ -10,6 +10,7 @@ public sealed record SanitationDetailsDto(
     int? IntervalDays,
     int? MaxBatchCount,
     string? RequiredChemicals,
+    FacilitySanitationZone FacilityZones,
     DateTime? LastWashedAt,
     string LastWashedByUserName,
     DateTime? NextWashDueDate,

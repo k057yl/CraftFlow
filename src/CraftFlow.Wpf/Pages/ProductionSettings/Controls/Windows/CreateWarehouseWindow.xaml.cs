@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls;
+namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
 public partial class CreateWarehouseWindow : Window
 {

@@ -322,7 +322,8 @@
                     <!-- ==================== РЯД 4 (Опасная зона + История платежей) ==================== -->
                     <Border Grid.Row="3" Grid.Column="0"
                             x:Name="DangerZoneBorder"
-                            Style="{StaticResource DangerCardBorderStyle}">
+                            Style="{StaticResource DangerCardBorderStyle}"
+                            Visibility="Collapsed">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>

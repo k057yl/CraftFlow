@@ -52,7 +52,8 @@ public sealed class VerifySanitationTaskCommandHandler : IRequestHandler<VerifyS
                     task.TargetType,
                     task.TargetId,
                     nextDate,
-                    rule.Id
+                    rule.Id,
+                    rule.FacilityZones
                 );
                 _context.SanitationTasks.Add(nextTask);
             }

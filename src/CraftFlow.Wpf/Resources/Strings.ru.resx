@@ -925,6 +925,7 @@
 	<data name="UI_ERR_ACCESS_DENIED_MRP_CALC" xml:space="preserve"><value>Недостаточно прав для расчёта MRP.</value></data>
 	<data name="UI_ERR_ACCESS_DENIED_PURCHASE" xml:space="preserve"><value>Недостаточно прав для оформления заказа поставщику.</value></data>
 	<data name="UI_ERR_ACCESS_DENIED_PLAN" xml:space="preserve"><value>Недостаточно прав для планирования варки.</value></data>
+	<data name="UI_ERR_CONFIRMATION_EMAIL_MISMATCH" xml:space="preserve"><value>Введённый Email не совпадает с вашим текущим адресом!</value></data>
 	<data name="UI_ORDER_CREATED_WITH_ID" xml:space="preserve"><value>Заказ успешно создан. ID заказа: {0}</value></data>
 	<data name="UI_BATCH_PLANNED_SUCCESS" xml:space="preserve"><value>Варка успешно запланирована</value></data>
 	<data name="UI_DRAFT_DELETED_SUCCESS" xml:space="preserve"><value>Черновик варки удалён</value></data>
@@ -1176,4 +1177,51 @@
 	<data name="UI_STORAGE_MENU_SANITATION_HISTORY" xml:space="preserve"><value>📜 История моек</value></data>
 	<data name="UI_STORAGE_MENU_WRITE_OFF" xml:space="preserve"><value>📉 Списание сырья</value></data>
 	<data name="UI_MSG_WRITE_OFF_SUCCESS" xml:space="preserve"><value>Списание успешно выполнено!</value></data>
+
+	<!-- Facility Sanitation (Warehouses & Chambers) -->
+	<data name="UI_FACILITY_SANITATION_TITLE_FMT" xml:space="preserve"><value>Уборка помещения: {0}</value></data>
+	<data name="UI_FACILITY_SANITATION_EXEC_WINDOW_TITLE" xml:space="preserve"><value>Санитарная обработка помещения</value></data>
+	<data name="UI_FACILITY_SANITATION_NO_BLOCK_HINT" xml:space="preserve"><value>Помещение не блокируется: перемещение и хранение партий остаются доступными.</value></data>
+	<data name="UI_FACILITY_SANITATION_BTN_START" xml:space="preserve"><value>▶ Начать уборку</value></data>
+	<data name="UI_FACILITY_SANITATION_MSG_STARTED" xml:space="preserve"><value>Уборка помещения начата.</value></data>
+	<data name="UI_FACILITY_SANITATION_LABEL_ZONES_DONE" xml:space="preserve"><value>Обработанные зоны:</value></data>
+	<data name="UI_FACILITY_SANITATION_LABEL_CHEMICALS_USED" xml:space="preserve"><value>Использованные средства:</value></data>
+	<data name="UI_FACILITY_SANITATION_DEFAULT_CHEMICAL" xml:space="preserve"><value>Щелочное пенное средство + дезинфектант</value></data>
+	<data name="UI_FACILITY_SANITATION_ERR_ZONES_REQUIRED" xml:space="preserve"><value>Выберите хотя бы одну зону обработки (пол, стены, трапы или стеллажи).</value></data>
+
+	<!-- Facility Sanitation Rule Window -->
+	<data name="UI_FACILITY_RULE_WINDOW_TITLE" xml:space="preserve"><value>Регламент санобработки помещения</value></data>
+	<data name="UI_FACILITY_RULE_SUBTITLE" xml:space="preserve"><value>Настройка графика уборки, зон обработки и моющих средств</value></data>
+	<data name="UI_FACILITY_RULE_GROUP_HEADER" xml:space="preserve"><value>Регламент уборки помещения</value></data>
+	<data name="UI_FACILITY_RULE_LABEL_TRIGGER" xml:space="preserve"><value>Периодичность уборки</value></data>
+	<data name="UI_FACILITY_RULE_LABEL_DAYS" xml:space="preserve"><value>Интервал уборки (дней)</value></data>
+	<data name="UI_FACILITY_RULE_LABEL_DATE" xml:space="preserve"><value>Плановая дата уборки</value></data>
+	<data name="UI_FACILITY_RULE_LABEL_ZONES" xml:space="preserve"><value>Обязательные зоны обработки</value></data>
+	<data name="UI_FACILITY_RULE_LABEL_CHEMICALS" xml:space="preserve"><value>Моющие и дезинфицирующие средства</value></data>
+
+	<!-- Facility Zones Checkboxes -->
+	<data name="UI_SANITATION_ZONE_FLOOR" xml:space="preserve"><value>Пол</value></data>
+	<data name="UI_SANITATION_ZONE_WALLS" xml:space="preserve"><value>Стены</value></data>
+	<data name="UI_SANITATION_ZONE_DRAINS" xml:space="preserve"><value>Трапы / дренаж</value></data>
+	<data name="UI_SANITATION_ZONE_RACKS" xml:space="preserve"><value>Стеллажи / полки</value></data>
+
+	<!-- Facility Storage Menu -->
+	<data name="UI_STORAGE_MENU_FACILITY_SANITATION_PLAN" xml:space="preserve"><value>📅 Регламент уборки</value></data>
+	<data name="UI_STORAGE_MENU_FACILITY_SANITATION_EXECUTE" xml:space="preserve"><value>🧹 Провести уборку</value></data>
+
+	<!-- Sanitation Details Window -->
+	<data name="UI_SANITATION_DETAILS_DATE_FMT" xml:space="preserve"><value>Дата: {0}</value></data>
+	<data name="UI_SANITATION_DETAILS_PERFORMER_FMT" xml:space="preserve"><value>Кто убирал: {0}</value></data>
+	<data name="UI_SANITATION_DETAILS_DUE_DATE_FMT" xml:space="preserve"><value>Срок: {0}</value></data>
+	<data name="UI_SANITATION_DETAILS_CHEMICALS_FMT" xml:space="preserve"><value>Химия: {0}</value></data>
+	<data name="UI_SANITATION_DETAILS_ERR_LOAD_FMT" xml:space="preserve"><value>Ошибка загрузки данных: {0}</value></data>
+
+	<!-- Sanitation Statuses & Fallbacks -->
+	<data name="UI_SANITATION_STATUS_OK" xml:space="preserve"><value>🟢 В норме</value></data>
+	<data name="UI_SANITATION_STATUS_IN_PROGRESS" xml:space="preserve"><value>🧼 В процессе мойки</value></data>
+	<data name="UI_SANITATION_STATUS_WARNING" xml:space="preserve"><value>⚠️ Скоро мойка</value></data>
+	<data name="UI_SANITATION_STATUS_OVERDUE" xml:space="preserve"><value>🚨 Просрочено</value></data>
+	<data name="UI_SANITATION_TARGET_DEFAULT" xml:space="preserve"><value>Объект</value></data>
+	<data name="UI_SANITATION_PERFORMER_DEFAULT" xml:space="preserve"><value>Сотрудник</value></data>
+	<data name="UI_SANITATION_VERIFIER_DEFAULT" xml:space="preserve"><value>Проверяющий</value></data>
 </root>

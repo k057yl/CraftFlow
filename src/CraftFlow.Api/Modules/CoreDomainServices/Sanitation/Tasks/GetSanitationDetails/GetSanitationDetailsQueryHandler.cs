@@ -86,7 +86,9 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
         if (lastWashedByUserName == "—")
         {
             var lastCompletedTask = await _context.SanitationTasks.AsNoTracking()
-                .Where(t => t.TargetType == request.TargetType && t.TargetId == request.TargetId && (t.Status == SanitationTaskStatus.COMPLETED || t.Status == SanitationTaskStatus.VERIFIED))
+                .Where(t => t.TargetType == request.TargetType
+                         && t.TargetId == request.TargetId
+                         && (t.Status == SanitationTaskStatus.COMPLETED || t.Status == SanitationTaskStatus.VERIFIED))
                 .OrderByDescending(t => t.CompletedAt)
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -120,6 +122,10 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
                 statusText = "⚠️ Скоро мойка";
         }
 
+        var facilityZones = rule?.FacilityZones
+            ?? activeTask?.FacilityZones
+            ?? FacilitySanitationZone.NONE;
+
         var dto = new SanitationDetailsDto(
             request.TargetId,
             request.TargetType,
@@ -128,6 +134,7 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
             rule?.IntervalDays,
             rule?.MaxBatchCount,
             rule?.RequiredChemicals,
+            facilityZones,
             lastWashedAt,
             lastWashedByUserName,
             nextWashDueDate,

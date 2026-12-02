@@ -1,4 +1,7 @@
-﻿using System.Windows;
+﻿using CraftFlow.SharedKernel.Enums.Identity;
+using CraftFlow.Wpf.Services;
+using System.Windows;
+using static CraftFlow.Wpf.Services.LocalizationService;
 
 namespace CraftFlow.Wpf.Windows;
 
@@ -19,16 +22,44 @@ public partial class ConfirmDeleteAccountWindow : Window
     {
         InitializeComponent();
         _expectedEmail = expectedEmail;
+
+        if (IsCurrentUserSuperAdmin())
+        {
+            Loaded += (_, _) =>
+            {
+                DialogResult = false;
+                Close();
+            };
+            return;
+        }
+
         RequiredEmailTextBlock.Text = expectedEmail;
+    }
+
+    private static bool IsCurrentUserSuperAdmin()
+    {
+        var user = ApiService.Instance.CurrentUser;
+        return PermissionService.Instance.IsSuperAdmin || user?.Role == TenantRole.SUPER_ADMIN;
     }
 
     private bool ValidateEmail()
     {
+        if (IsCurrentUserSuperAdmin())
+        {
+            DialogResult = false;
+            Close();
+            return false;
+        }
+
         EnteredEmail = EmailInputTextBox.Text.Trim();
 
         if (!string.Equals(EnteredEmail, _expectedEmail, StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Введенный Email не совпадает с вашим текущим адресом!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(
+                Get("UI_ERR_CONFIRMATION_EMAIL_MISMATCH"),
+                Get("UI_CAPTION_ERROR"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
             return false;
         }
 

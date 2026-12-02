@@ -1,4 +1,4 @@
-﻿<Window x:Class="CraftFlow.Wpf.Windows.SanitationDetailsWindow"
+﻿<Window x:Class="CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows.SanitationDetailsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Состояние и история сантехобслуживания" 

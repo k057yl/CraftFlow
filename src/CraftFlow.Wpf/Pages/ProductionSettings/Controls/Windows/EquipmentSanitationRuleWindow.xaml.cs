@@ -1,38 +1,25 @@
 ﻿using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.Wpf.Services;
+using CraftFlow.Wpf.Windows;
 using System.Windows;
 using System.Windows.Controls;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Windows;
+namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
-public partial class SanitationRuleWindow : Window
+public partial class EquipmentSanitationRuleWindow : Window
 {
     private readonly Guid _targetId;
-    private readonly SanitationTargetType _targetType;
 
-    public SanitationRuleWindow(
-        Guid targetId,
-        string objectName,
-        SanitationTargetType targetType = SanitationTargetType.STORAGE_LOCATION)
+    public EquipmentSanitationRuleWindow(Guid targetId, string equipmentName)
     {
         InitializeComponent();
         _targetId = targetId;
-        _targetType = targetType;
 
-        var typeTitle = targetType switch
-        {
-            SanitationTargetType.WAREHOUSE => Get("UI_SANITATION_TARGET_WAREHOUSE"),
-            SanitationTargetType.AGING_CHAMBER => Get("UI_SANITATION_TARGET_CHAMBER"),
-            _ => Get("UI_SANITATION_TARGET_LOCATION")
-        };
-
-        EquipmentTitleTextBlock.Text = $"{typeTitle}: {objectName}";
+        EquipmentTitleTextBlock.Text = $"{Get("UI_SANITATION_TARGET_LOCATION")}: {equipmentName}";
 
         if (ScheduledDatePicker != null)
-        {
             ScheduledDatePicker.SelectedDate = DateTime.Today.AddDays(7);
-        }
 
         TriggerTypeComboBox.SelectedIndex = 3;
     }
@@ -66,13 +53,14 @@ public partial class SanitationRuleWindow : Window
 
         var payload = new
         {
-            TargetType = _targetType,
+            TargetType = SanitationTargetType.STORAGE_LOCATION,
             TargetId = _targetId,
             TriggerType = triggerType,
             RequiredChemicals = ChemicalsTextBox.Text.Trim(),
             IntervalDays = (triggerType == SanitationTriggerType.INTERVAL_DAYS || triggerType == SanitationTriggerType.BOTH) && daysInterval > 0 ? daysInterval : (int?)null,
             MaxBatchCount = (triggerType == SanitationTriggerType.BATCH_COUNT || triggerType == SanitationTriggerType.BOTH) && batchInterval > 0 ? batchInterval : (int?)null,
-            NextScheduledAt = triggerType == SanitationTriggerType.SCHEDULED_DATE ? scheduledDate : (DateTime?)null
+            NextScheduledAt = triggerType == SanitationTriggerType.SCHEDULED_DATE ? scheduledDate : (DateTime?)null,
+            FacilityZones = FacilitySanitationZone.NONE
         };
 
         var result = await ApiService.Instance.PostAndReadAsync("api/sanitation/rules", payload);
@@ -89,4 +77,4 @@ public partial class SanitationRuleWindow : Window
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => DialogResult = false;
-}   
+}

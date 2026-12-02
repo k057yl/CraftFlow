@@ -30,12 +30,9 @@ public sealed class StartNewSanitationTaskCommandHandler : IRequestHandler<Start
             ? request.PerformerUserId.Value
             : _tenantContext.UserId;
 
-        var now = DateTime.UtcNow;
-        var task = SanitationTask.Create(_tenantContext.TenantId, request.TargetType, request.TargetId, now);
-
-        task.Start(performerId, now);
-
-        _context.SanitationTasks.Add(task);
+        var rule = await _context.SanitationRules
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.TargetType == request.TargetType && r.TargetId == request.TargetId, cancellationToken);
 
         if (request.TargetType == SanitationTargetType.STORAGE_LOCATION)
         {
@@ -47,16 +44,26 @@ public sealed class StartNewSanitationTaskCommandHandler : IRequestHandler<Start
                 bool isShelfOrRack = location.LocationType == StorageLocationType.RACK_SHELF;
 
                 if (!isShelfOrRack && location.IsOccupied)
-                {
                     return Result.Failure<Guid>(Error.Validation(ErrorCodes.Inventory.LOCATION_HAS_VOLUME));
-                }
 
-                location.StartSanitation();
+                if (!isShelfOrRack)
+                    location.StartSanitation();
             }
         }
 
-        await _context.SaveChangesAsync(cancellationToken);
+        var now = DateTime.UtcNow;
+        var task = SanitationTask.Create(
+            _tenantContext.TenantId,
+            request.TargetType,
+            request.TargetId,
+            now,
+            rule?.Id,
+            rule?.FacilityZones ?? FacilitySanitationZone.NONE);
 
+        task.Start(performerId, now, request.Notes);
+        _context.SanitationTasks.Add(task);
+
+        await _context.SaveChangesAsync(cancellationToken);
         return Result.Success(task.Id);
     }
 }

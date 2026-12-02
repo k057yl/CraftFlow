@@ -14,6 +14,7 @@ public sealed class SanitationRule : AggregateRoot, ITenantEntity
     public int? MaxBatchCount { get; private set; }
     public DateTime? NextScheduledAt { get; private set; }
     public string RequiredChemicals { get; private set; } = null!;
+    public FacilitySanitationZone FacilityZones { get; private set; }
 
     private SanitationRule() { }
 
@@ -25,7 +26,8 @@ public sealed class SanitationRule : AggregateRoot, ITenantEntity
         string requiredChemicals,
         int? intervalDays = null,
         int? maxBatchCount = null,
-        DateTime? nextScheduledAt = null)
+        DateTime? nextScheduledAt = null,
+        FacilitySanitationZone facilityZones = FacilitySanitationZone.NONE)
     {
         if (tenantId == Guid.Empty)
             throw new ArgumentException(ErrorCodes.Auth.INVALID_CREDENTIALS);
@@ -35,6 +37,21 @@ public sealed class SanitationRule : AggregateRoot, ITenantEntity
 
         if (string.IsNullOrWhiteSpace(requiredChemicals))
             throw new ArgumentException(ErrorCodes.Sanitation.CHEMICAL_REQUIRED);
+
+        bool isFacility = targetType is SanitationTargetType.WAREHOUSE or SanitationTargetType.AGING_CHAMBER;
+
+        if (isFacility)
+        {
+            if (triggerType is not (SanitationTriggerType.INTERVAL_DAYS or SanitationTriggerType.SCHEDULED_DATE))
+                throw new ArgumentException(ErrorCodes.Sanitation.INVALID_TRIGGER_CONFIG);
+
+            if (facilityZones == FacilitySanitationZone.NONE)
+                facilityZones = FacilitySanitationZone.ALL;
+        }
+        else
+        {
+            facilityZones = FacilitySanitationZone.NONE;
+        }
 
         ValidateTriggerConfig(triggerType, intervalDays, maxBatchCount, nextScheduledAt);
 
@@ -48,7 +65,8 @@ public sealed class SanitationRule : AggregateRoot, ITenantEntity
             RequiredChemicals = requiredChemicals,
             IntervalDays = intervalDays,
             MaxBatchCount = maxBatchCount,
-            NextScheduledAt = nextScheduledAt
+            NextScheduledAt = nextScheduledAt,
+            FacilityZones = facilityZones
         };
     }
 

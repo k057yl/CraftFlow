@@ -23,6 +23,7 @@ public sealed class SanitationLog : Entity, ITenantEntity
     public string? Notes { get; private set; }
     public string? VerificationNotes { get; private set; }
     public bool IsPassed { get; private set; }
+    public FacilitySanitationZone FacilityZones { get; private set; }
 
     private SanitationLog() { }
 
@@ -54,7 +55,8 @@ public sealed class SanitationLog : Entity, ITenantEntity
             ChemicalsUsed = task.ChemicalsUsed ?? string.Empty,
             Notes = task.Notes,
             VerificationNotes = task.VerificationNotes,
-            IsPassed = task.Status == SanitationTaskStatus.VERIFIED
+            IsPassed = task.Status == SanitationTaskStatus.VERIFIED,
+            FacilityZones = task.FacilityZones
         };
     }
 }

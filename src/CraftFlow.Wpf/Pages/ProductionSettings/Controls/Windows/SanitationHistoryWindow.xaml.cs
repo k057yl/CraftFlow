@@ -1,10 +1,11 @@
 ﻿using CraftFlow.SharedKernel.Dtos.Sanitation;
 using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.Wpf.Services;
+using CraftFlow.Wpf.Windows;
 using System.Windows;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Windows;
+namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
 public partial class SanitationHistoryWindow : Window
 {

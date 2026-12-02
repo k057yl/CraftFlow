@@ -20,13 +20,27 @@ public class DeleteAccountHandler : IRequestHandler<DeleteAccountCommand, Result
 
     public async Task<Result<bool>> Handle(DeleteAccountCommand request, CancellationToken cancellationToken)
     {
-        if (_tenantContext.Role != TenantRole.OWNER && !_tenantContext.IsSuperAdmin)
+        if (_tenantContext.IsSuperAdmin)
         {
-            return Result.Failure<bool>(Error.Validation("ONLY_OWNER_CAN_DELETE_ACCOUNT"));
+            return Result.Failure<bool>(Error.Forbidden("SUPER_ADMIN_ACCOUNT_CANNOT_BE_DELETED"));
         }
 
         var userId = _tenantContext.UserId;
         var tenantId = _tenantContext.TenantId;
+
+        var isSystemAdmin = await _dbContext.SystemAdmins
+            .AsNoTracking()
+            .AnyAsync(sa => sa.UserId == userId, cancellationToken);
+
+        if (isSystemAdmin)
+        {
+            return Result.Failure<bool>(Error.Forbidden("SUPER_ADMIN_ACCOUNT_CANNOT_BE_DELETED"));
+        }
+
+        if (_tenantContext.Role != TenantRole.OWNER)
+        {
+            return Result.Failure<bool>(Error.Validation("ONLY_OWNER_CAN_DELETE_ACCOUNT"));
+        }
 
         var user = await _dbContext.Users
             .IgnoreQueryFilters()
@@ -49,6 +63,15 @@ public class DeleteAccountHandler : IRequestHandler<DeleteAccountCommand, Result
             .Where(m => m.TenantId == tenantId)
             .Select(m => m.UserId)
             .ToListAsync(cancellationToken);
+
+        var systemAdminUserIds = await dbContext.SystemAdmins
+            .Select(sa => sa.UserId)
+            .ToListAsync(cancellationToken);
+
+        if (tenantUserIds.Intersect(systemAdminUserIds).Any())
+        {
+            throw new InvalidOperationException("SUPER_ADMIN_TENANT_CANNOT_BE_DELETED");
+        }
 
         await dbContext.AuditLogs.IgnoreQueryFilters().Where(a => a.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
         await dbContext.SubscriptionPayments.IgnoreQueryFilters().Where(p => p.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
@@ -80,10 +103,6 @@ public class DeleteAccountHandler : IRequestHandler<DeleteAccountCommand, Result
 
         if (tenantUserIds.Count > 0)
         {
-            var systemAdminUserIds = await dbContext.SystemAdmins
-                .Select(sa => sa.UserId)
-                .ToListAsync(cancellationToken);
-
             var userIdsToDelete = tenantUserIds.Except(systemAdminUserIds).ToList();
 
             if (userIdsToDelete.Count > 0)

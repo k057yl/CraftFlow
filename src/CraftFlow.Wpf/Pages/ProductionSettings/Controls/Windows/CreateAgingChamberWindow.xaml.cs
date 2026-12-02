@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Windows;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls;
+namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
 public partial class CreateAgingChamberWindow : Window
 {

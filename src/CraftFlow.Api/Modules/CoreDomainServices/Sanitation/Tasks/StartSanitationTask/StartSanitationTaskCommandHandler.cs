@@ -25,8 +25,6 @@ public sealed class StartSanitationTaskCommandHandler : IRequestHandler<StartSan
         if (task == null)
             return Result.Failure<Guid>(ErrorCodes.Sanitation.TASK_NOT_FOUND);
 
-        task.Start(request.PerformerUserId, DateTime.UtcNow);
-
         if (task.TargetType == SanitationTargetType.STORAGE_LOCATION)
         {
             var location = await _context.StorageLocations
@@ -39,15 +37,12 @@ public sealed class StartSanitationTaskCommandHandler : IRequestHandler<StartSan
                 if (!isShelfOrRack && location.IsOccupied)
                     return Result.Failure<Guid>(Error.Validation(ErrorCodes.Inventory.LOCATION_HAS_VOLUME));
 
-                task.Start(request.PerformerUserId, DateTime.UtcNow);
-                location.StartSanitation();
+                if (!isShelfOrRack)
+                    location.StartSanitation();
             }
         }
-        else
-        {
-            task.Start(request.PerformerUserId, DateTime.UtcNow);
-        }
 
+        task.Start(request.PerformerUserId, DateTime.UtcNow);
         await _context.SaveChangesAsync(cancellationToken);
 
         return Result.Success(task.Id);

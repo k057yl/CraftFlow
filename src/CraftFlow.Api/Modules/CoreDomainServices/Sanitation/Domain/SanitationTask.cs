@@ -24,6 +24,7 @@ public sealed class SanitationTask : AggregateRoot, ITenantEntity
     public string? ChemicalsUsed { get; private set; }
     public string? Notes { get; private set; }
     public string? VerificationNotes { get; private set; }
+    public FacilitySanitationZone FacilityZones { get; private set; }
 
     private SanitationTask() { }
 
@@ -32,7 +33,8 @@ public sealed class SanitationTask : AggregateRoot, ITenantEntity
         SanitationTargetType targetType,
         Guid targetId,
         DateTime scheduledAt,
-        Guid? ruleId = null)
+        Guid? ruleId = null,
+        FacilitySanitationZone facilityZones = FacilitySanitationZone.NONE)
     {
         if (tenantId == Guid.Empty)
             throw new ArgumentException(ErrorCodes.Auth.INVALID_CREDENTIALS);
@@ -48,11 +50,12 @@ public sealed class SanitationTask : AggregateRoot, ITenantEntity
             TargetType = targetType,
             TargetId = targetId,
             Status = SanitationTaskStatus.PENDING,
-            ScheduledAt = scheduledAt
+            ScheduledAt = scheduledAt,
+            FacilityZones = facilityZones
         };
     }
 
-    public void Start(Guid performerUserId, DateTime startedAt)
+    public void Start(Guid performerUserId, DateTime startedAt, string? notes = null)
     {
         if (Status != SanitationTaskStatus.PENDING)
             throw new InvalidOperationException(ErrorCodes.Sanitation.INVALID_STATUS_TRANSITION);
@@ -62,10 +65,16 @@ public sealed class SanitationTask : AggregateRoot, ITenantEntity
 
         PerformedByUserId = performerUserId;
         StartedAt = startedAt;
+        if (!string.IsNullOrWhiteSpace(notes))
+            Notes = notes;
         Status = SanitationTaskStatus.IN_PROGRESS;
     }
 
-    public void Complete(DateTime completedAt, string chemicalsUsed, string? notes = null)
+    public void Complete(
+        DateTime completedAt,
+        string chemicalsUsed,
+        string? notes = null,
+        FacilitySanitationZone? completedZones = null)
     {
         if (Status != SanitationTaskStatus.IN_PROGRESS)
             throw new InvalidOperationException(ErrorCodes.Sanitation.INVALID_STATUS_TRANSITION);
@@ -79,7 +88,10 @@ public sealed class SanitationTask : AggregateRoot, ITenantEntity
         CompletedAt = completedAt;
         DurationMinutes = (int)(completedAt - StartedAt.Value).TotalMinutes;
         ChemicalsUsed = chemicalsUsed;
-        Notes = notes;
+        if (!string.IsNullOrWhiteSpace(notes))
+            Notes = notes;
+        if (completedZones.HasValue)
+            FacilityZones = completedZones.Value;
         Status = SanitationTaskStatus.COMPLETED;
     }
 

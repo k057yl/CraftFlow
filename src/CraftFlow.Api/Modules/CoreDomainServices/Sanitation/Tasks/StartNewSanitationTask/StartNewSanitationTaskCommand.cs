@@ -9,7 +9,8 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Tasks.StartNewSani
 public record StartNewSanitationTaskCommand(
     SanitationTargetType TargetType,
     Guid TargetId,
-    Guid? PerformerUserId = null
+    Guid? PerformerUserId = null,
+    string? Notes = null
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.SANITATION_EXECUTE;

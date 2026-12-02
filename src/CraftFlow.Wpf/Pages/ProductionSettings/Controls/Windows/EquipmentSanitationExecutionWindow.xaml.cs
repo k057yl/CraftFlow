@@ -3,38 +3,36 @@ using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.Wpf.Services;
+using CraftFlow.Wpf.Windows;
 using System.Text.Json;
 using System.Windows;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Windows;
+namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
-public partial class SanitationExecutionWindow : Window
+public partial class EquipmentSanitationExecutionWindow : Window
 {
     private readonly Guid _targetId;
-    private readonly SanitationTargetType _targetType;
     private Guid? _activeTaskId;
 
-    public SanitationExecutionWindow(
+    public EquipmentSanitationExecutionWindow(
         Guid targetId,
         string targetName,
-        SanitationTargetType targetType,
         Guid? activeTaskId = null,
         string defaultChemicals = "")
     {
         InitializeComponent();
         _targetId = targetId;
-        _targetType = targetType;
         _activeTaskId = activeTaskId;
 
-        var titleFmt = Get("UI_SANITATION_TITLE_FMT");
-        TargetTitleTextBlock.Text = string.Format(titleFmt, targetName);
+        TargetTitleTextBlock.Text = string.Format(Get("UI_SANITATION_TITLE_FMT"), targetName);
 
         ChemicalsTextBox.Text = string.IsNullOrWhiteSpace(defaultChemicals)
             ? Get("UI_SANITATION_DEFAULT_CHEMICAL")
             : defaultChemicals;
 
-        SwitchMode(_activeTaskId.HasValue);
+        StartPanel.Visibility = _activeTaskId.HasValue ? Visibility.Collapsed : Visibility.Visible;
+        CompletePanel.Visibility = _activeTaskId.HasValue ? Visibility.Visible : Visibility.Collapsed;
 
         Loaded += async (s, e) => await LoadUsersAsync();
     }
@@ -44,41 +42,24 @@ public partial class SanitationExecutionWindow : Window
         try
         {
             var users = await ApiService.Instance.GetAsync<List<LookupDto>>($"{IdentityConstants.USERS}/lookup");
-            if (users != null && users.Count > 0)
+            if (users is { Count: > 0 })
             {
                 PerformerComboBox.ItemsSource = users;
-
                 var currentUserId = ApiService.Instance.CurrentUser?.Id;
-                if (currentUserId.HasValue && users.Any(u => u.Id == currentUserId.Value))
-                {
-                    PerformerComboBox.SelectedValue = currentUserId.Value;
-                }
-                else
-                {
-                    PerformerComboBox.SelectedIndex = 0;
-                }
+                PerformerComboBox.SelectedValue = currentUserId.HasValue && users.Any(u => u.Id == currentUserId.Value)
+                    ? currentUserId.Value
+                    : users[0].Id;
                 return;
             }
         }
-        catch
-        {
-        }
+        catch { }
 
         var currentUser = ApiService.Instance.CurrentUser;
         if (currentUser != null)
         {
-            PerformerComboBox.ItemsSource = new List<LookupDto>
-            {
-                new(currentUser.Id, currentUser.FullName)
-            };
+            PerformerComboBox.ItemsSource = new List<LookupDto> { new(currentUser.Id, currentUser.FullName) };
             PerformerComboBox.SelectedIndex = 0;
         }
-    }
-
-    private void SwitchMode(bool isUnderSanitation)
-    {
-        StartPanel.Visibility = isUnderSanitation ? Visibility.Collapsed : Visibility.Visible;
-        CompletePanel.Visibility = isUnderSanitation ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void Start_Click(object sender, RoutedEventArgs e)
@@ -89,7 +70,7 @@ public partial class SanitationExecutionWindow : Window
 
         var payload = new
         {
-            TargetType = _targetType,
+            TargetType = SanitationTargetType.STORAGE_LOCATION,
             TargetId = _targetId,
             PerformerUserId = selectedPerformerId,
             Notes = StartNotesTextBox.Text.Trim()
@@ -112,24 +93,14 @@ public partial class SanitationExecutionWindow : Window
                 errorCode.Equals(ErrorCodes.Inventory.LOCATION_HAS_VOLUME, StringComparison.OrdinalIgnoreCase) ||
                 rawError.Contains("LOCATION_HAS_VOLUME", StringComparison.OrdinalIgnoreCase))
             {
-                var volumeMsg = Get("UI_SANITATION_ERR_LOCATION_HAS_VOLUME");
-                AlertWindow.ShowError(this, !string.IsNullOrWhiteSpace(volumeMsg)
-                    ? volumeMsg
-                    : "Нельзя начать мойку: в ёмкости находится продукция.");
+                AlertWindow.ShowError(this, Get("UI_SANITATION_ERR_LOCATION_HAS_VOLUME"));
             }
             else
             {
                 var localized = Get($"ERR_{errorCode}");
-                if (!string.IsNullOrEmpty(localized) && !localized.StartsWith("ERR_"))
-                {
-                    AlertWindow.ShowError(this, localized);
-                }
-                else
-                {
-                    AlertWindow.ShowError(this, !string.IsNullOrWhiteSpace(errorCode) && errorCode != "UNKNOWN_ERROR"
-                        ? errorCode
-                        : "Нельзя начать мойку: проверьте состояние ёмкости.");
-                }
+                AlertWindow.ShowError(this, !string.IsNullOrEmpty(localized) && !localized.StartsWith("ERR_")
+                    ? localized
+                    : errorCode);
             }
         }
     }
@@ -170,9 +141,7 @@ public partial class SanitationExecutionWindow : Window
                 }
             }
         }
-        catch
-        {
-        }
+        catch { }
 
         return rawResponse;
     }
@@ -188,8 +157,6 @@ public partial class SanitationExecutionWindow : Window
             return;
         }
 
-        var currentUserId = ApiService.Instance.CurrentUser?.Id ?? Guid.Empty;
-
         var (completeSuccess, completeErr) = await ApiService.Instance.PostAndReadAsync($"{SanitationConstants.TASKS}/complete", new
         {
             TaskId = _activeTaskId.Value,
@@ -203,6 +170,7 @@ public partial class SanitationExecutionWindow : Window
             return;
         }
 
+        var currentUserId = ApiService.Instance.CurrentUser?.Id ?? Guid.Empty;
         var (verifySuccess, verifyErr) = await ApiService.Instance.PostAndReadAsync(SanitationConstants.TASKS_VERIFY, new
         {
             TaskId = _activeTaskId.Value,
@@ -227,7 +195,6 @@ public partial class SanitationExecutionWindow : Window
         if (!_activeTaskId.HasValue) return;
 
         var userId = ApiService.Instance.CurrentUser?.Id ?? Guid.Empty;
-
         await ApiService.Instance.PostAndReadAsync(SanitationConstants.TASKS_VERIFY, new
         {
             TaskId = _activeTaskId.Value,

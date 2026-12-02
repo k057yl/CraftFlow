@@ -1,5 +1,6 @@
 ﻿using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Domain;
+using CraftFlow.SharedKernel.Enums.Sanitation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -27,5 +28,10 @@ public class SanitationRuleConfiguration : IEntityTypeConfiguration<SanitationRu
 
         builder.HasIndex(r => new { r.TenantId, r.TargetType, r.TargetId })
             .HasDatabaseName(DbIndexes.Sanitation.IX_SANITATION_RULES_TENANT_TARGET);
+
+        builder.Property(x => x.FacilityZones)
+            .IsRequired()
+            .HasDefaultValue(FacilitySanitationZone.NONE)
+            .HasConversion<int>();
     }
 }

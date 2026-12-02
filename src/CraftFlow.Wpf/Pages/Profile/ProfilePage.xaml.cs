@@ -172,10 +172,10 @@ public partial class ProfilePage : Page
         }
 
         bool isOwner = PermissionService.Instance.IsOwner;
-        bool isSuperAdmin = PermissionService.Instance.IsSuperAdmin;
+        bool isSuperAdmin = PermissionService.Instance.IsSuperAdmin || user.Role == TenantRole.SUPER_ADMIN;
 
         TeamManagementBorder.Visibility = (isOwner || isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
-        DangerZoneBorder.Visibility = (isOwner || isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
+        DangerZoneBorder.Visibility = (isOwner && !isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
 
         var tasks = new List<Task>
         {
@@ -611,7 +611,7 @@ public partial class ProfilePage : Page
     private async void DeleteAccount_Click(object sender, RoutedEventArgs e)
     {
         var user = ApiService.Instance.CurrentUser;
-        if (user == null) return;
+        if (user == null || PermissionService.Instance.IsSuperAdmin || user.Role == TenantRole.SUPER_ADMIN) return;
 
         var dialog = new ConfirmDeleteAccountWindow(user.Email)
         {

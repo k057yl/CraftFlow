@@ -23,7 +23,7 @@ public sealed class CompleteSanitationTaskCommandHandler : IRequestHandler<Compl
         if (task == null)
             return Result.Failure<Guid>(ErrorCodes.Sanitation.TASK_NOT_FOUND);
 
-        task.Complete(DateTime.UtcNow, request.ChemicalsUsed, request.Notes);
+        task.Complete(DateTime.UtcNow, request.ChemicalsUsed, request.Notes, request.CompletedZones);
 
         await _context.SaveChangesAsync(cancellationToken);
 

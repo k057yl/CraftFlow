@@ -5,6 +5,7 @@ using CraftFlow.SharedKernel.Dtos.Sanitation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
@@ -221,8 +222,11 @@ public partial class StorageControl : UserControl
         {
             var menu = new ContextMenu();
 
-            var planItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_PLAN") };
-            planItem.Click += (s, args) => OpenWarehouseSanitation(item);
+            var planItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
+            planItem.Click += (s, args) => OpenFacilitySanitationRule(item, SanitationTargetType.WAREHOUSE);
+
+            var executeItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
+            executeItem.Click += (s, args) => OpenFacilitySanitationExecution(item, SanitationTargetType.WAREHOUSE);
 
             var detailsItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_DETAILS") };
             detailsItem.Click += (s, args) => OpenWarehouseDetails(item);
@@ -231,6 +235,7 @@ public partial class StorageControl : UserControl
             deleteItem.Click += async (s, args) => await DeleteWarehouseAsync(item.Id);
 
             menu.Items.Add(planItem);
+            menu.Items.Add(executeItem);
             menu.Items.Add(detailsItem);
             menu.Items.Add(new Separator());
             menu.Items.Add(deleteItem);
@@ -246,8 +251,11 @@ public partial class StorageControl : UserControl
         {
             var menu = new ContextMenu();
 
-            var planItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_PLAN") };
-            planItem.Click += (s, args) => OpenChamberSanitation(item);
+            var planItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
+            planItem.Click += (s, args) => OpenFacilitySanitationRule(item, SanitationTargetType.AGING_CHAMBER);
+
+            var executeItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
+            executeItem.Click += (s, args) => OpenFacilitySanitationExecution(item, SanitationTargetType.AGING_CHAMBER);
 
             var detailsItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_DETAILS") };
             detailsItem.Click += (s, args) => OpenChamberDetails(item);
@@ -256,6 +264,7 @@ public partial class StorageControl : UserControl
             deleteItem.Click += async (s, args) => await DeleteChamberAsync(item.Id);
 
             menu.Items.Add(planItem);
+            menu.Items.Add(executeItem);
             menu.Items.Add(detailsItem);
             menu.Items.Add(new Separator());
             menu.Items.Add(deleteItem);
@@ -323,12 +332,11 @@ public partial class StorageControl : UserControl
     {
         var details = await ApiService.Instance.GetAsync<SanitationDetailsDto>($"api/sanitation/details/{SanitationTargetType.STORAGE_LOCATION}/{item.Id}");
 
-        var executionWindow = new SanitationExecutionWindow(
+        var executionWindow = new EquipmentSanitationExecutionWindow(
             item.Id,
             item.Name,
-            SanitationTargetType.STORAGE_LOCATION,
             details?.ActiveTaskId,
-            details?.RequiredChemicals ?? "CIP-30"
+            details?.RequiredChemicals ?? Get("UI_SANITATION_DEFAULT_CHEMICAL")
         )
         {
             Owner = Window.GetWindow(this)
@@ -389,13 +397,35 @@ public partial class StorageControl : UserControl
 
     #region Логика диалогов
 
-    private async void OpenWarehouseSanitation(LookupItem item)
+    private async void OpenFacilitySanitationRule(LookupItem item, SanitationTargetType targetType)
     {
-        var dialog = new SanitationRuleWindow(item.Id, item.Name, SanitationTargetType.WAREHOUSE)
+        var dialog = new FacilitySanitationRuleWindow(item.Id, item.Name, targetType)
         {
             Owner = Window.GetWindow(this)
         };
         if (dialog.ShowDialog() == true) await LoadDataAsync();
+    }
+
+    private async void OpenFacilitySanitationExecution(LookupItem item, SanitationTargetType targetType)
+    {
+        var details = await ApiService.Instance.GetAsync<SanitationDetailsDto>($"api/sanitation/details/{targetType}/{item.Id}");
+
+        var executionWindow = new FacilitySanitationExecutionWindow(
+            item.Id,
+            item.Name,
+            targetType,
+            details?.ActiveTaskId,
+            details?.RequiredChemicals ?? string.Empty,
+            details?.FacilityZones ?? FacilitySanitationZone.ALL
+        )
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (executionWindow.ShowDialog() == true)
+        {
+            await LoadDataAsync();
+        }
     }
 
     private async void OpenWarehouseDetails(LookupItem item)
@@ -406,15 +436,6 @@ public partial class StorageControl : UserControl
         };
         historyWindow.ShowDialog();
         await LoadDataAsync();
-    }
-
-    private async void OpenChamberSanitation(LookupItem item)
-    {
-        var dialog = new SanitationRuleWindow(item.Id, item.Name, SanitationTargetType.AGING_CHAMBER)
-        {
-            Owner = Window.GetWindow(this)
-        };
-        if (dialog.ShowDialog() == true) await LoadDataAsync();
     }
 
     private async void OpenChamberDetails(LookupItem item)
@@ -429,7 +450,7 @@ public partial class StorageControl : UserControl
 
     private async void OpenLocationSanitation(StorageLocationViewItem item)
     {
-        var dialog = new SanitationRuleWindow(item.Id, item.Name, SanitationTargetType.STORAGE_LOCATION)
+        var dialog = new EquipmentSanitationRuleWindow(item.Id, item.Name)
         {
             Owner = Window.GetWindow(this)
         };
