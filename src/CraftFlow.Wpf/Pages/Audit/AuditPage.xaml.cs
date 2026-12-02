@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Analytics;
 using CraftFlow.Wpf.Services;
 using System.IO;
@@ -53,11 +52,11 @@ public partial class AuditPage : Page
             _currentLogs = logs ?? [];
             AuditDataGrid.ItemsSource = _currentLogs;
 
-            SetStatus($"{UiConstants.Messages.DATA_LOADED_SUCCESS} (Записей: {_currentLogs.Count})", Brushes.Green);
+            SetStatus($"Данные загружены (Записей: {_currentLogs.Count})", Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatus($"{UiConstants.Messages.DATA_LOAD_ERROR}: {ex.Message}", Brushes.Red);
+            SetStatus($"Ошибка загрузки: {ex.Message}", Brushes.Red);
         }
     }
 
@@ -91,7 +90,7 @@ public partial class AuditPage : Page
         var filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "audit_export.csv");
         File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
 
-        SetStatus($"{UiConstants.Messages.EXPORT_SUCCESS}: {filePath}", Brushes.Green);
+        SetStatus($"Экспорт выполнен: {filePath}", Brushes.Green);
     }
 
     private void SetStatus(string msg, Brush color)

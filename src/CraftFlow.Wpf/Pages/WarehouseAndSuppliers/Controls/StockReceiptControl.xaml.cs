@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Aging;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.Wpf.Models;
@@ -72,7 +71,7 @@ public partial class StockReceiptControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            var okMsg = LocalizationService.Get(UiConstants.Messages.STOCK_LOT_CREATED_SUCCESS);
+            var okMsg = LocalizationService.Get("UI_STOCK_LOT_CREATED_SUCCESS");
             StatusUpdated?.Invoke(okMsg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), okMsg);
 
@@ -99,7 +98,7 @@ public partial class StockReceiptControl : UserControl
     {
         if (lot.Quantity <= 0m)
         {
-            var err = LocalizationService.Get(UiConstants.Messages.INVALID_INPUT_FIELDS);
+            var err = LocalizationService.Get("UI_ERR_INVALID_INPUT_FIELDS");
             StatusUpdated?.Invoke(err, Brushes.Red);
             AlertWindow.ShowError(Window.GetWindow(this), err);
             return;
@@ -130,7 +129,7 @@ public partial class StockReceiptControl : UserControl
 
         if (isSuccess)
         {
-            var msg = LocalizationService.Get(UiConstants.Messages.DATA_LOADED_SUCCESS);
+            var msg = LocalizationService.Get("UI_MSG_DATA_LOADED_SUCCESS");
             StatusUpdated?.Invoke(msg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), msg);
 

@@ -44,7 +44,7 @@ public sealed class ReceiveGoodsHandler : IRequestHandler<ReceiveGoodsCommand, R
             }
 
             var batchNumber = string.Format(
-                FormattingConstants.BATCH_NUMBER_FORMAT,
+                DomainConstants.Numbering.LOT_NUMBER_FORMAT,
                 DateTime.UtcNow,
                 order.Id.ToString()[..4].ToUpperInvariant()
             );

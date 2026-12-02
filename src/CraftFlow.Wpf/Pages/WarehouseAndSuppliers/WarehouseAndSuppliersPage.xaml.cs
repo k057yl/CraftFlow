@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Supplier;
@@ -63,7 +62,7 @@ public partial class WarehouseAndSuppliersPage : Page
             FilterSuppliers.Clear();
             SuppliersList.Clear();
 
-            FilterSuppliers.Add(new LookupItem(Guid.Empty, LocalizationService.Get(UiConstants.Filters.ALL_SUPPLIERS)));
+            FilterSuppliers.Add(new LookupItem(Guid.Empty, LocalizationService.Get("ALL_SUPPLIERS")));
 
             foreach (var s in suppliers)
             {
@@ -91,7 +90,7 @@ public partial class WarehouseAndSuppliersPage : Page
             var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES) ?? [];
             FormWarehouses.Clear();
             FilterWarehouses.Clear();
-            FilterWarehouses.Add(new LookupItem(Guid.Empty, LocalizationService.Get(UiConstants.Filters.ALL_WAREHOUSES)));
+            FilterWarehouses.Add(new LookupItem(Guid.Empty, LocalizationService.Get("ALL_WAREHOUSES")));
             foreach (var w in warehouses)
             {
                 var item = new LookupItem(w.Id, w.Name);
@@ -108,11 +107,11 @@ public partial class WarehouseAndSuppliersPage : Page
             _isDataLoaded = true;
             await RefreshCurrentStockAsync();
 
-            SetStatusRaw(LocalizationService.Get(UiConstants.Messages.DATA_LOADED_SUCCESS), Brushes.Green);
+            SetStatusRaw(LocalizationService.Get("UI_MSG_DATA_LOADED_SUCCESS"), Brushes.Green);
         }
         catch (Exception ex)
         {
-            var err = string.Format(LocalizationService.Get(UiConstants.Messages.DATA_LOAD_ERROR), ex.Message);
+            var err = string.Format(LocalizationService.Get("UI_ERR_DATA_LOAD_FMT"), ex.Message);
             SetStatusRaw(err, Brushes.Red);
             AlertWindow.ShowError(Window.GetWindow(this), ex.Message);
         }

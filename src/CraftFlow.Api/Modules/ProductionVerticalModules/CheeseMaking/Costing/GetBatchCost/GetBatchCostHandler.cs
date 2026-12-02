@@ -65,7 +65,7 @@ public class GetBatchCostHandler : IRequestHandler<GetBatchCostQuery, Result<Bat
             ? totalCostWithOverhead / outputQuantity
             : 0m;
 
-        var recipeName = recipe.Name ?? FormattingConstants.NOT_AVAILABLE;
+        var recipeName = recipe.Name ?? DomainConstants.Defaults.DEFAULT_MATERIAL_NAME;
 
         var dto = new BatchCostDto(
             batch.Id,

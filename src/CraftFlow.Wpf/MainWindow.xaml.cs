@@ -1,10 +1,10 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Dashboard;
 using CraftFlow.SharedKernel.Dtos.Subscription;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Subscription;
+using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Pages.Admin;
 using CraftFlow.Wpf.Pages.Audit;
 using CraftFlow.Wpf.Pages.Auth;
@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     public MainWindow(DashboardSummaryDto? initialSummary)
     {
         InitializeComponent();
-        Title = UiConstants.Titles.APP_TITLE;
+        Title = ClientConstants.APP_TITLE;
 
         InitSettingsControls();
 
@@ -149,12 +149,12 @@ public partial class MainWindow : Window
         UserNameTextBlock.Text = currentUser?.FullName ?? string.Empty;
         UserRoleTextBlock.Text = currentUser?.Role switch
         {
-            TenantRole.SUPER_ADMIN => LocalizationService.Get(UiConstants.Roles.SUPER_ADMIN_DISPLAY),
-            TenantRole.OWNER => LocalizationService.Get(UiConstants.Roles.OWNER_DISPLAY),
-            TenantRole.TECHNOLOGIST => LocalizationService.Get(UiConstants.Roles.TECHNOLOGIST_DISPLAY),
-            TenantRole.STOREKEEPER => LocalizationService.Get(UiConstants.Roles.STOREKEEPER_DISPLAY),
-            TenantRole.SALES_MANAGER => LocalizationService.Get(UiConstants.Roles.SALES_MANAGER_DISPLAY),
-            _ => LocalizationService.Get(UiConstants.Roles.EMPLOYEE_DISPLAY)
+            TenantRole.SUPER_ADMIN => "SuperAdmin (SaaS)",
+            TenantRole.OWNER => "Владелец",
+            TenantRole.TECHNOLOGIST => "Технолог",
+            TenantRole.STOREKEEPER => "Кладовщик",
+            TenantRole.SALES_MANAGER => "Менеджер продаж",
+            _ => "Сотрудник"
         };
 
         NavAuthButton.Visibility = Visibility.Collapsed;
@@ -270,9 +270,9 @@ public partial class MainWindow : Window
     {
         LanguageComboBox.ItemsSource = new[]
         {
-            new { Code = UiConstants.Cultures.RU, Display = LocalizationService.Get("LANG_RU_DISPLAY") },
-            new { Code = UiConstants.Cultures.UA, Display = LocalizationService.Get("LANG_UA_DISPLAY") },
-            new { Code = UiConstants.Cultures.EN, Display = LocalizationService.Get("LANG_EN_DISPLAY") }
+            new { Code = ClientConstants.Cultures.RU, Display = LocalizationService.Get("LANG_RU_DISPLAY") },
+            new { Code = ClientConstants.Cultures.UA, Display = LocalizationService.Get("LANG_UA_DISPLAY") },
+            new { Code = ClientConstants.Cultures.EN, Display = LocalizationService.Get("LANG_EN_DISPLAY") }
         };
         LanguageComboBox.DisplayMemberPath = "Display";
         LanguageComboBox.SelectedValuePath = "Code";
@@ -280,8 +280,8 @@ public partial class MainWindow : Window
 
         ThemeComboBox.ItemsSource = new[]
         {
-            new { Code = UiConstants.Themes.LIGHT, Display = LocalizationService.Get("THEME_LIGHT_DISPLAY") },
-            new { Code = UiConstants.Themes.DARK, Display = LocalizationService.Get("THEME_DARK_DISPLAY") }
+            new { Code = ClientConstants.Themes.LIGHT, Display = LocalizationService.Get("THEME_LIGHT_DISPLAY") },
+            new { Code = ClientConstants.Themes.DARK, Display = LocalizationService.Get("THEME_DARK_DISPLAY") }
         };
         ThemeComboBox.DisplayMemberPath = "Display";
         ThemeComboBox.SelectedValuePath = "Code";

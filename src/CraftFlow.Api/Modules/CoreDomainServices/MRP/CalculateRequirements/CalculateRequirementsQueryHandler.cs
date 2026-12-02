@@ -125,7 +125,7 @@ public sealed class CalculateRequirementsQueryHandler : IRequestHandler<Calculat
             new
             {
                 TenantId = _tenantContext.TenantId,
-                UnknownMaterialName = CoreConstants.Catalog.UNKNOWN_MATERIAL_NAME,
+                UnknownMaterialName = DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME,
                 FilterByBatches = request.BatchIds != null && request.BatchIds.Count > 0,
                 BatchIds = request.BatchIds?.ToArray() ?? Array.Empty<Guid>(),
                 AllowedModules = allowedModules.ToArray()

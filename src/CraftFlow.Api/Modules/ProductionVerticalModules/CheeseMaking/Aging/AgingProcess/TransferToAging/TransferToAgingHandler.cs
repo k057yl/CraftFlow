@@ -42,7 +42,7 @@ public sealed class TransferToAgingHandler : IRequestHandler<TransferToAgingComm
             ? request.CustomBatchNumber.Trim()
             : (!string.IsNullOrWhiteSpace(batch.Name)
                 ? batch.Name
-                : string.Format(FormattingConstants.BATCH_NUMBER_FORMAT, DateTime.UtcNow, batch.Id.ToString()[..4].ToUpperInvariant()));
+                : string.Format(DomainConstants.Numbering.LOT_NUMBER_FORMAT, DateTime.UtcNow, batch.Id.ToString()[..4].ToUpperInvariant()));
 
         var savedWeights = batch.GetHeadWeights();
 

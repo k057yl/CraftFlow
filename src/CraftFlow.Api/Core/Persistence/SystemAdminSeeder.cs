@@ -1,5 +1,5 @@
-﻿using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
-using CraftFlow.SharedKernel.Constants;
+﻿using CraftFlow.Api.Core.Constants;
+using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftFlow.Api.Core.Persistence;
@@ -8,9 +8,9 @@ public static class SystemAdminSeeder
 {
     public static async Task SeedBigBossAsync(IServiceProvider serviceProvider)
     {
-        var adminEmail = Environment.GetEnvironmentVariable(AuthConstants.AdminEnvironment.ADMIN_EMAIL)?.Trim().ToLowerInvariant();
-        var adminPassword = Environment.GetEnvironmentVariable(AuthConstants.AdminEnvironment.ADMIN_PASSWORD);
-        var adminName = Environment.GetEnvironmentVariable(AuthConstants.AdminEnvironment.ADMIN_NAME)?.Trim();
+        var adminEmail = Environment.GetEnvironmentVariable(SecurityConstants.AdminEnvironment.ADMIN_EMAIL)?.Trim().ToLowerInvariant();
+        var adminPassword = Environment.GetEnvironmentVariable(SecurityConstants.AdminEnvironment.ADMIN_PASSWORD);
+        var adminName = Environment.GetEnvironmentVariable(SecurityConstants.AdminEnvironment.ADMIN_NAME)?.Trim();
 
         if (string.IsNullOrEmpty(adminEmail) || string.IsNullOrEmpty(adminPassword))
         {
@@ -31,7 +31,7 @@ public static class SystemAdminSeeder
             existingUser = User.Create(
                 adminEmail,
                 passwordHash,
-                adminName ?? AuthConstants.AdminEnvironment.DEFAULT_ADMIN_NAME
+                adminName ?? SecurityConstants.AdminEnvironment.DEFAULT_ADMIN_NAME
             );
             existingUser.Activate();
 

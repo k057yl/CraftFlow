@@ -68,7 +68,7 @@ public class CheeseBatchCompletedEventHandler : INotificationHandler<CheeseBatch
 
         var lotNumber = !string.IsNullOrWhiteSpace(batch.Name)
             ? batch.Name
-            : string.Concat(FormattingConstants.BATCH_PREFIX, batch.Id.ToString()[..8].ToUpperInvariant());
+            : string.Concat(DomainConstants.Numbering.BATCH_PREFIX, batch.Id.ToString()[..8].ToUpperInvariant());
 
         var finishedStockLot = StockLot.Create(
             tenantId: batch.TenantId,

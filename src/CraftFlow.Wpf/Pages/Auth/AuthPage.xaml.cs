@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Identity;
 using CraftFlow.Wpf.Pages.Dashboard;
 using CraftFlow.Wpf.Services;
@@ -70,7 +69,7 @@ public partial class AuthPage : Page
 
             if (isSuccess)
             {
-                SetStatus(UiConstants.Messages.REGISTER_SUCCESS, Brushes.Green);
+                SetStatus("Регистрация выполнена. Код подтверждения отправлен на почту.", Brushes.Green);
                 OtpEmailTextBox.Text = RegisterEmailTextBox.Text;
                 SwitchToPanel(OtpPanel);
             }
@@ -100,7 +99,7 @@ public partial class AuthPage : Page
                 }
                 else
                 {
-                    SetStatus(UiConstants.Messages.EMPTY_TOKEN_ERROR, Brushes.Red);
+                    SetStatus("Ошибка авторизации: пустой токен.", Brushes.Red);
                 }
             }
             else
@@ -122,7 +121,7 @@ public partial class AuthPage : Page
 
             if (isSuccess)
             {
-                SetStatus(UiConstants.Messages.OTP_RESENT_SUCCESS, Brushes.Green);
+                SetStatus("Код подтверждения отправлен повторно.", Brushes.Green);
             }
             else
             {

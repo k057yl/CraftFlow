@@ -1,7 +1,7 @@
-﻿using CraftFlow.Api.Core.Persistence;
+﻿using CraftFlow.Api.Core.Constants;
+using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
-using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -64,21 +64,21 @@ public class TokenService : ITokenService
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Email, user.Email),
-            new(AuthConstants.Claims.TENANT_ID, tenantId.ToString()),
-            new(AuthConstants.Claims.FULL_NAME, user.FullName),
+            new(SecurityConstants.Claims.TENANT_ID, tenantId.ToString()),
+            new(SecurityConstants.Claims.FULL_NAME, user.FullName),
             new(ClaimTypes.Role, effectiveRole.ToString()),
-            new(AuthConstants.Claims.ROLE_ID, ((int)effectiveRole).ToString()),
-            new(AuthConstants.Claims.ROLE_SHORT, effectiveRole.ToString()),
+            new(SecurityConstants.Claims.ROLE_ID, ((int)effectiveRole).ToString()),
+            new(SecurityConstants.Claims.ROLE_SHORT, effectiveRole.ToString()),
             new("modules", ((int)activeModules).ToString()),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
-        var secretKey = _config[AuthConstants.ConfigurationKeys.JWT_SECRET_KEY_PATH]
-            ?? _config[AuthConstants.ConfigurationKeys.JWT_SECRET_KEY_ENV]
-            ?? throw new InvalidOperationException(AuthConstants.ErrorMessages.JWT_SECRET_KEY_NOT_CONFIGURED);
+        var secretKey = _config[SecurityConstants.ConfigurationKeys.JWT_SECRET_KEY_PATH]
+            ?? _config[SecurityConstants.ConfigurationKeys.JWT_SECRET_KEY_ENV]
+            ?? throw new InvalidOperationException(SecurityConstants.ErrorMessages.JWT_SECRET_KEY_NOT_CONFIGURED);
 
-        var issuer = _config[AuthConstants.ConfigurationKeys.JWT_ISSUER_PATH]?.Trim();
-        var audience = _config[AuthConstants.ConfigurationKeys.JWT_AUDIENCE_PATH]?.Trim();
+        var issuer = _config[SecurityConstants.ConfigurationKeys.JWT_ISSUER_PATH]?.Trim();
+        var audience = _config[SecurityConstants.ConfigurationKeys.JWT_AUDIENCE_PATH]?.Trim();
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -87,7 +87,7 @@ public class TokenService : ITokenService
             issuer: issuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(AuthConstants.Token.DEFAULT_EXPIRATION_DAYS),
+            expires: DateTime.UtcNow.AddDays(SecurityConstants.Token.DEFAULT_EXPIRATION_DAYS),
             signingCredentials: creds
         );
 
@@ -116,9 +116,9 @@ public class TokenService : ITokenService
 
     public ClaimsPrincipal GetPrincipalFromExpiredToken(string token)
     {
-        var secretKey = _config[AuthConstants.ConfigurationKeys.JWT_SECRET_KEY_PATH]
-            ?? _config[AuthConstants.ConfigurationKeys.JWT_SECRET_KEY_ENV]
-            ?? throw new InvalidOperationException(AuthConstants.ErrorMessages.JWT_SECRET_KEY_NOT_CONFIGURED);
+        var secretKey = _config[SecurityConstants.ConfigurationKeys.JWT_SECRET_KEY_PATH]
+            ?? _config[SecurityConstants.ConfigurationKeys.JWT_SECRET_KEY_ENV]
+            ?? throw new InvalidOperationException(SecurityConstants.ErrorMessages.JWT_SECRET_KEY_NOT_CONFIGURED);
 
         var tokenValidationParameters = new TokenValidationParameters
         {

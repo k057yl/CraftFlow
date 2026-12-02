@@ -10,6 +10,7 @@ using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Subscription;
 using CraftFlow.SharedKernel.Result;
+using CraftFlow.Wpf.Constants;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -43,7 +44,7 @@ public class ApiService
     {
         _client = new HttpClient
         {
-            BaseAddress = new Uri(CoreConstants.ApiServiceConstants.API_BASE_URL)
+            BaseAddress = new Uri(ClientConstants.API_BASE_URL)
         };
 
         _tokenFilePath = Path.Combine(
@@ -78,7 +79,7 @@ public class ApiService
     {
         JwtToken = token;
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            CoreConstants.ApiServiceConstants.BEARER_SCHEME,
+            ClientConstants.BEARER_SCHEME,
             token
         );
 
@@ -100,14 +101,14 @@ public class ApiService
     public void SetTenantHeader(Guid? tenantId)
     {
         CurrentTenantId = tenantId;
-        if (_client.DefaultRequestHeaders.Contains(CoreConstants.MultiTenancy.HEADER_TENANT_ID))
+        if (_client.DefaultRequestHeaders.Contains(HttpConstants.Headers.TENANT_ID))
         {
-            _client.DefaultRequestHeaders.Remove(CoreConstants.MultiTenancy.HEADER_TENANT_ID);
+            _client.DefaultRequestHeaders.Remove(HttpConstants.Headers.TENANT_ID);
         }
 
         if (tenantId.HasValue && tenantId.Value != Guid.Empty)
         {
-            _client.DefaultRequestHeaders.Add(CoreConstants.MultiTenancy.HEADER_TENANT_ID, tenantId.Value.ToString());
+            _client.DefaultRequestHeaders.Add(HttpConstants.Headers.TENANT_ID, tenantId.Value.ToString());
         }
     }
 
@@ -166,7 +167,7 @@ public class ApiService
                 {
                     JwtToken = savedToken;
                     _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-                        CoreConstants.ApiServiceConstants.BEARER_SCHEME,
+                        ClientConstants.BEARER_SCHEME,
                         savedToken
                     );
                     CurrentUser = ParseUserFromJwt(savedToken);
@@ -183,14 +184,14 @@ public class ApiService
 
     public void SetSubscriptionKey(string apiKey)
     {
-        if (_client.DefaultRequestHeaders.Contains(AuthConstants.Headers.SUBSCRIPTION_KEY))
+        if (_client.DefaultRequestHeaders.Contains(HttpConstants.Headers.SUBSCRIPTION_KEY))
         {
-            _client.DefaultRequestHeaders.Remove(AuthConstants.Headers.SUBSCRIPTION_KEY);
+            _client.DefaultRequestHeaders.Remove(HttpConstants.Headers.SUBSCRIPTION_KEY);
         }
 
         if (!string.IsNullOrWhiteSpace(apiKey))
         {
-            _client.DefaultRequestHeaders.Add(AuthConstants.Headers.SUBSCRIPTION_KEY, apiKey);
+            _client.DefaultRequestHeaders.Add(HttpConstants.Headers.SUBSCRIPTION_KEY, apiKey);
         }
     }
 
@@ -210,8 +211,7 @@ public class ApiService
 
             var user = new UserProfileDto();
 
-            if ((root.TryGetProperty(AuthConstants.Claims.USER_ID, out var idProp) ||
-                 root.TryGetProperty("sub", out idProp) ||
+            if ((root.TryGetProperty("sub", out var idProp) ||
                  root.TryGetProperty("nameid", out idProp) ||
                  root.TryGetProperty("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier", out idProp)) &&
                 Guid.TryParse(idProp.GetString(), out var userId))
@@ -219,21 +219,20 @@ public class ApiService
                 user.Id = userId;
             }
 
-            if (root.TryGetProperty(AuthConstants.Claims.EMAIL, out var emailProp) ||
-                root.TryGetProperty("email", out emailProp) ||
+            if (root.TryGetProperty("email", out var emailProp) ||
                 root.TryGetProperty("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", out emailProp))
             {
                 user.Email = emailProp.GetString() ?? string.Empty;
             }
 
-            if (root.TryGetProperty(AuthConstants.Claims.FULL_NAME, out var nameProp) ||
+            if (root.TryGetProperty("full_name", out var nameProp) ||
                 root.TryGetProperty("name", out nameProp) ||
                 root.TryGetProperty("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name", out nameProp))
             {
                 user.FullName = nameProp.GetString() ?? string.Empty;
             }
 
-            if (root.TryGetProperty(AuthConstants.Claims.TENANT_ID, out var tenantProp) &&
+            if (root.TryGetProperty("tenant_id", out var tenantProp) &&
                 Guid.TryParse(tenantProp.GetString(), out var tenantId))
             {
                 CurrentTenantId = tenantId;
@@ -267,8 +266,7 @@ public class ApiService
         {
             "role",
             "Role",
-            "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
-            AuthConstants.Claims.ROLE_SHORT
+            "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
         };
 
         foreach (var claimName in roleClaimNames)
@@ -339,7 +337,7 @@ public class ApiService
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 HandleUnauthorized();
-                return (false, UiConstants.Messages.RELEASE_ERROR);
+                return (false, ErrorCodes.Auth.UNAUTHORIZED);
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -366,7 +364,7 @@ public class ApiService
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 HandleUnauthorized();
-                return (false, UiConstants.Messages.RELEASE_ERROR);
+                return (false, ErrorCodes.Auth.UNAUTHORIZED);
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -412,7 +410,7 @@ public class ApiService
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 HandleUnauthorized();
-                return (false, UiConstants.Messages.RELEASE_ERROR);
+                return (false, ErrorCodes.Auth.UNAUTHORIZED);
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -449,7 +447,7 @@ public class ApiService
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-            var response = await _client.GetAsync(CoreConstants.ApiServiceConstants.API_BASE_URL, cts.Token);
+            var response = await _client.GetAsync(ClientConstants.API_BASE_URL, cts.Token);
             return true;
         }
         catch

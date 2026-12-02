@@ -1,6 +1,7 @@
 ﻿using CraftFlow.Api.Core.Authorization;
 using CraftFlow.Api.Core.BackgroundWorkers;
 using CraftFlow.Api.Core.Behaviors;
+using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Core.Infrastructure.Converters;
 using CraftFlow.Api.Core.Infrastructure.GlobalException;
 using CraftFlow.Api.Core.Infrastructure.Identity;
@@ -12,7 +13,6 @@ using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.BackgroundWorkers;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Services;
 using CraftFlow.Api.Modules.CoreDomainServices.Traceability.TraceabilityRead;
-using CraftFlow.SharedKernel.Constants;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -60,18 +60,18 @@ public static class DependencyInjection
     }
 
     private static IServiceCollection AddSecurityAndCaching(
-    this IServiceCollection services,
-    IConfiguration configuration)
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddMemoryCache();
         return services;
     }
 
     private static IServiceCollection AddDatabaseStorage(
-    this IServiceCollection services,
-    IConfiguration configuration)
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString(AuthConstants.DB_CONNECTION_STRING_PATH);
+        var connectionString = configuration.GetConnectionString(SecurityConstants.DB_CONNECTION_STRING_PATH);
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString, npgsqlOptions =>
@@ -90,9 +90,9 @@ public static class DependencyInjection
 
     private static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
-        var secretKey = configuration[AuthConstants.ConfigurationKeys.JWT_SECRET_KEY_PATH]
-                        ?? configuration[AuthConstants.ConfigurationKeys.JWT_SECRET_KEY_ENV]
-                        ?? AuthConstants.DEFAULT_JWT_SECRET;
+        var secretKey = configuration[SecurityConstants.ConfigurationKeys.JWT_SECRET_KEY_PATH]
+                        ?? configuration[SecurityConstants.ConfigurationKeys.JWT_SECRET_KEY_ENV]
+                        ?? SecurityConstants.DEFAULT_JWT_SECRET;
 
         var keyBytes = Encoding.UTF8.GetBytes(secretKey);
 

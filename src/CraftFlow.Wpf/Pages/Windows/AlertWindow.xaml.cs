@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
-using CraftFlow.SharedKernel.Constants;
 using CraftFlow.Wpf.Services;
 
 namespace CraftFlow.Wpf.Windows;
@@ -57,7 +56,7 @@ public partial class AlertWindow : Window
 
     public static void ShowError(Window owner, string rawOrKeyMessage, string? title = null)
     {
-        var localizedTitle = title ?? LocalizationService.Get(UiConstants.Dialogs.TITLE_ERROR);
+        var localizedTitle = title ?? LocalizationService.Get("TITLE_ERROR");
         var parsedMessage = ParseAndLocalizeError(rawOrKeyMessage);
 
         var win = new AlertWindow(localizedTitle, parsedMessage, AlertType.Error) { Owner = owner };
@@ -66,7 +65,7 @@ public partial class AlertWindow : Window
 
     public static void ShowSuccess(Window owner, string rawOrKeyMessage, string? title = null)
     {
-        var localizedTitle = title ?? LocalizationService.Get(UiConstants.Dialogs.TITLE_SUCCESS);
+        var localizedTitle = title ?? LocalizationService.Get("TITLE_SUCCESS");
         var parsedMessage = ParseAndLocalizeError(rawOrKeyMessage);
 
         var win = new AlertWindow(localizedTitle, parsedMessage, AlertType.Success) { Owner = owner };
@@ -75,7 +74,7 @@ public partial class AlertWindow : Window
 
     public static void ShowInfo(Window owner, string rawOrKeyMessage, string? title = null)
     {
-        var localizedTitle = title ?? LocalizationService.Get(UiConstants.Dialogs.TITLE_INFO);
+        var localizedTitle = title ?? LocalizationService.Get("TITLE_INFO");
         var parsedMessage = ParseAndLocalizeError(rawOrKeyMessage);
 
         var win = new AlertWindow(localizedTitle, parsedMessage, AlertType.Info) { Owner = owner };
@@ -84,7 +83,7 @@ public partial class AlertWindow : Window
 
     public static void ShowWarning(Window owner, string rawOrKeyMessage, string? title = null)
     {
-        var localizedTitle = title ?? LocalizationService.Get(UiConstants.Dialogs.TITLE_WARNING);
+        var localizedTitle = title ?? LocalizationService.Get("TITLE_WARNING");
         var parsedMessage = ParseAndLocalizeError(rawOrKeyMessage);
 
         var win = new AlertWindow(localizedTitle, parsedMessage, AlertType.Warning) { Owner = owner };

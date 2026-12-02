@@ -1,15 +1,9 @@
-﻿namespace CraftFlow.SharedKernel.Constants;
+﻿namespace CraftFlow.Api.Core.Constants;
 
-public static class AuthConstants
+public static class SecurityConstants
 {
     public const string DEFAULT_JWT_SECRET = "SUPER_SECRET_KEY_CRAFT_FLOW_2026_OLD_SCHULL_MUST_BE_LONG_ENOUGH";
     public const string DB_CONNECTION_STRING_PATH = "Database";
-
-    public static class Headers
-    {
-        public const string SUBSCRIPTION_KEY = "X-Subscription-Key";
-        public const string TENANT_ID = "X-Tenant-Id";
-    }
 
     public static class Cache
     {
@@ -71,5 +65,15 @@ public static class AuthConstants
     {
         public const string FORMAT_D6 = "D6";
         public const int EXPIRATION_MINUTES = 5;
+    }
+
+    public static class MultiTenancy
+    {
+        public const string TENANT_ID_ITEM_KEY = "TenantId";
+    }
+
+    public static class Audit
+    {
+        public const string AUDIT_CHANGE_FORMAT = "Entity {0} changed.";
     }
 }

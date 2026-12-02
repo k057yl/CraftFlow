@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Supplier;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Models.WarehouseAndSuppliers;
@@ -17,6 +16,7 @@ public partial class SuppliersControl : UserControl
 {
     private const string UI_SUPPLIERS_MANAGE_REQUIRED = "UI_ERR_PERMISSION_SUPPLIERS_MANAGE_REQUIRED";
     private const string UI_SUPPLIER_UPDATED_SUCCESS = "UI_MSG_SUPPLIER_UPDATED_SUCCESS";
+    private const string UI_SUPPLIER_CREATED_SUCCESS = "UI_SUPPLIER_CREATED_SUCCESS";
     private const string UI_HEADER_SUPPLIER_EDIT = "UI_HEADER_SUPPLIER_EDIT";
     private const string UI_BTN_SAVE_CHANGES = "UI_BTN_SAVE_CHANGES";
 
@@ -62,7 +62,7 @@ public partial class SuppliersControl : UserControl
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            var err = LocalizationService.Get(UiConstants.Messages.INVALID_INPUT_FIELDS);
+            var err = LocalizationService.Get("UI_ERR_INVALID_INPUT_FIELDS");
             StatusUpdated?.Invoke(err, Brushes.Red);
             AlertWindow.ShowError(Window.GetWindow(this), err);
             return;
@@ -86,9 +86,9 @@ public partial class SuppliersControl : UserControl
         {
             var okMsg = _editingSupplierId.HasValue
                 ? LocalizationService.Get(UI_SUPPLIER_UPDATED_SUCCESS)
-                : LocalizationService.Get(UiConstants.Messages.SUPPLIER_CREATED_SUCCESS);
+                : LocalizationService.Get(UI_SUPPLIER_CREATED_SUCCESS);
 
-            StatusUpdated?.Invoke(LocalizationService.Get(UiConstants.Messages.SUPPLIER_CREATED_SUCCESS), Brushes.Green);
+            StatusUpdated?.Invoke(okMsg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), okMsg);
 
             ResetSupplierForm();

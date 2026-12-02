@@ -54,7 +54,7 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
             throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_TARGET_OUTPUT);
 
         var batchId = Guid.NewGuid();
-        var defaultName = string.Concat(FormattingConstants.BATCH_PREFIX, batchId.ToString()[..8].ToUpperInvariant());
+        var defaultName = string.Concat(DomainConstants.Numbering.BATCH_PREFIX, batchId.ToString()[..8].ToUpperInvariant());
 
         var batch = new CheeseBatch
         {

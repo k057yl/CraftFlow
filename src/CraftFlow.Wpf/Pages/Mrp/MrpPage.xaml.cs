@@ -153,7 +153,7 @@ public partial class MrpPage : Page
     private void GenerateDefaultPlanBatchName()
     {
         var shortCode = Guid.NewGuid().ToString()[..8].ToUpperInvariant();
-        PlanBatchNameTextBox.Text = string.Concat(FormattingConstants.BATCH_PREFIX, shortCode);
+        PlanBatchNameTextBox.Text = string.Concat(DomainConstants.Numbering.BATCH_PREFIX, shortCode);
 
         var defaultScheduled = DateTime.Now.AddHours(1);
         PlanScheduledDatePicker.SelectedDate = defaultScheduled.Date;
@@ -239,7 +239,7 @@ public partial class MrpPage : Page
                         }
                     }
 
-                    SetStatus(UiConstants.Messages.DATA_LOADED_SUCCESS, Brushes.Green);
+                    SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
                 }
                 else
                 {
@@ -313,7 +313,7 @@ public partial class MrpPage : Page
         if (SupplierComboBox.SelectedValue is not Guid supplierId || supplierId == Guid.Empty ||
             WarehouseComboBox.SelectedValue is not Guid warehouseId || warehouseId == Guid.Empty)
         {
-            SetStatus(UiConstants.Messages.INVALID_INPUT_FIELDS, Brushes.Red);
+            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -324,7 +324,7 @@ public partial class MrpPage : Page
 
         if (shortageItems.Count == 0)
         {
-            SetStatus(UiConstants.Messages.DATA_LOADED_SUCCESS, Brushes.Orange);
+            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Orange);
             return;
         }
 
@@ -357,7 +357,7 @@ public partial class MrpPage : Page
             PlanDestWarehouseComboBox.SelectedValue is not Guid destWarehouseId ||
             !TryParseDecimal(PlanBatchQuantityTextBox.Text, out var plannedQuantity) || plannedQuantity <= 0)
         {
-            SetStatus(UiConstants.Messages.INVALID_INPUT_FIELDS, Brushes.Red);
+            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -402,7 +402,7 @@ public partial class MrpPage : Page
 
             if (isSuccess)
             {
-                SetStatus(UiConstants.Messages.BATCH_STARTED_SUCCESS, Brushes.Green);
+                SetStatus("Партия успешно запущена!", Brushes.Green);
                 await LoadPlannedBatchesAsync();
             }
             else

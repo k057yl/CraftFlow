@@ -71,7 +71,7 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
 
         var batchNumber = !string.IsNullOrWhiteSpace(request.BatchName)
             ? request.BatchName
-            : $"{FormattingConstants.BATCH_PREFIX}{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
+            : $"{DomainConstants.Numbering.BATCH_PREFIX}{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
 
         var batch = FermentationBatch.Create(
             tenantId: _tenantContext.TenantId,

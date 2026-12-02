@@ -1,5 +1,5 @@
 ﻿using System.Security.Claims;
-using CraftFlow.SharedKernel.Constants;
+using CraftFlow.Api.Core.Constants;
 using CraftFlow.SharedKernel.Enums.Identity;
 
 namespace CraftFlow.Api.Core.MultiTenancy;
@@ -50,7 +50,7 @@ public class TenantContext : ITenantContext
         }
 
         return httpContext.User.FindFirst(ClaimTypes.Email)?.Value
-            ?? httpContext.User.FindFirst("email")?.Value
+            ?? httpContext.User.FindFirst(SecurityConstants.Claims.EMAIL)?.Value
             ?? httpContext.User.FindFirst(ClaimTypes.Name)?.Value;
     }
 
@@ -63,15 +63,15 @@ public class TenantContext : ITenantContext
             return TenantRole.NONE;
         }
 
-        if (httpContext.User.IsInRole(AuthConstants.Roles.ADMIN) ||
-            httpContext.User.HasClaim(c => (c.Type == ClaimTypes.Role || c.Type == AuthConstants.Claims.ROLE_SHORT) &&
-                                           c.Value.Equals(AuthConstants.Roles.ADMIN, StringComparison.OrdinalIgnoreCase)))
+        if (httpContext.User.IsInRole(SecurityConstants.Roles.ADMIN) ||
+            httpContext.User.HasClaim(c => (c.Type == ClaimTypes.Role || c.Type == SecurityConstants.Claims.ROLE_SHORT) &&
+                                           c.Value.Equals(SecurityConstants.Roles.ADMIN, StringComparison.OrdinalIgnoreCase)))
         {
             return TenantRole.SUPER_ADMIN;
         }
 
         var roleClaim = httpContext.User.FindFirst(ClaimTypes.Role)?.Value
-                        ?? httpContext.User.FindFirst(AuthConstants.Claims.ROLE_SHORT)?.Value;
+                        ?? httpContext.User.FindFirst(SecurityConstants.Claims.ROLE_SHORT)?.Value;
 
         if (!string.IsNullOrWhiteSpace(roleClaim) && Enum.TryParse<TenantRole>(roleClaim, true, out var parsedRole))
         {
@@ -91,15 +91,14 @@ public class TenantContext : ITenantContext
             return false;
         }
 
-        if (httpContext.Items.TryGetValue(CoreConstants.MultiTenancy.TENANT_ID_ITEM_KEY, out var itemValue) &&
+        if (httpContext.Items.TryGetValue(SecurityConstants.MultiTenancy.TENANT_ID_ITEM_KEY, out var itemValue) &&
             itemValue is Guid keyTenantId && keyTenantId != Guid.Empty)
         {
             tenantId = keyTenantId;
             return true;
         }
 
-        var tenantClaim = httpContext.User.FindFirst(CoreConstants.MultiTenancy.CLAIM_TENANT_ID)?.Value
-                          ?? httpContext.User.FindFirst("tenant_id")?.Value;
+        var tenantClaim = httpContext.User.FindFirst(SecurityConstants.Claims.TENANT_ID)?.Value;
 
         if (Guid.TryParse(tenantClaim, out tenantId) && tenantId != Guid.Empty)
         {

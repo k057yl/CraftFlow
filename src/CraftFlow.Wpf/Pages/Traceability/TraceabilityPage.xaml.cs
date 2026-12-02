@@ -1,7 +1,7 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Traceability;
+using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -38,6 +38,9 @@ public sealed class TraceTreeNode
 
 public partial class TraceabilityPage : Page
 {
+    private const string DEFAULT_CUSTOMER_PLACEHOLDER = "Без покупателя";
+    private const string DEFAULT_CHAMBER_PLACEHOLDER = "Камера";
+
     public ObservableCollection<LookupItem> StockLots { get; } = [];
     public ObservableCollection<TraceTreeNode> TreeNodes { get; } = [];
 
@@ -119,7 +122,7 @@ public partial class TraceabilityPage : Page
             {
                 var rootNode = new TraceTreeNode
                 {
-                    Icon = "📦",
+                    Icon = ClientConstants.Icons.FINISHED_PRODUCT,
                     Title = traceData.RawMaterialName,
                     PrefixDetails = $"{Get("UI_LABEL_RAW_LOT")}: {traceData.RawMaterialBatchNumber}"
                 };
@@ -131,7 +134,7 @@ public partial class TraceabilityPage : Page
 
                     var batchNode = new TraceTreeNode
                     {
-                        Icon = "🧀",
+                        Icon = ClientConstants.Icons.PRODUCTION_BATCH,
                         Title = $"{Get("UI_LABEL_BATCH_COOK")} #{shortBatchId}",
                         PrefixDetails = $"{Get("UI_LABEL_STARTED_AT")}: {batch.StartedAt:dd.MM.yyyy HH:mm}"
                     };
@@ -163,13 +166,13 @@ public partial class TraceabilityPage : Page
             if (traceData != null)
             {
                 bool hasCustomer = !string.IsNullOrEmpty(traceData.CustomerName) &&
-                                  traceData.CustomerName != FormattingConstants.CONST_DEFAULT_CUSTOMER_NAME;
+                                  traceData.CustomerName != DEFAULT_CUSTOMER_PLACEHOLDER;
 
                 var defaultCustomerText = Get("UI_LABEL_IN_STOCK");
 
                 var rootNode = new TraceTreeNode
                 {
-                    Icon = FormattingConstants.ICON_FINISHED_PRODUCT,
+                    Icon = ClientConstants.Icons.FINISHED_PRODUCT,
                     Title = traceData.ProductName,
                     PrefixDetails = $"{Get("UI_LABEL_LOT")}: {traceData.ProductBatchNumber} | {Get("UI_LABEL_STOCK_REMAIN")}: {traceData.CurrentStockQuantity:N2} {Get("UI_UNIT_KG")} | {Get("UI_LABEL_CUSTOMER")}: ",
                     LinkText = hasCustomer ? traceData.CustomerName : defaultCustomerText,
@@ -183,8 +186,7 @@ public partial class TraceabilityPage : Page
 
                 bool hasRealAging = traceData.AgingDaysTotal > 0 ||
                     (!string.IsNullOrWhiteSpace(traceData.StorageChamberName)
-                     && traceData.StorageChamberName != FormattingConstants.CONST_DEFAULT_CHAMBER_NAME
-                     && traceData.StorageChamberName != "Камера");
+                     && traceData.StorageChamberName != DEFAULT_CHAMBER_PLACEHOLDER);
 
                 if (hasRealAging)
                 {
@@ -194,7 +196,7 @@ public partial class TraceabilityPage : Page
 
                     var agingNode = new TraceTreeNode
                     {
-                        Icon = "⏳",
+                        Icon = ClientConstants.Icons.AGING_LOT,
                         Title = $"{Get("UI_LABEL_AGING")}: {traceData.StorageChamberName}",
                         PrefixDetails = $"{Get("UI_LABEL_DAYS_IN_CHAMBER")}: {traceData.AgingDaysTotal}{agingLossInfo}"
                     };
@@ -214,19 +216,19 @@ public partial class TraceabilityPage : Page
 
                     var batchNode = new TraceTreeNode
                     {
-                        Icon = FormattingConstants.ICON_PRODUCTION_BATCH,
+                        Icon = ClientConstants.Icons.PRODUCTION_BATCH,
                         Title = $"{Get("UI_LABEL_BATCH_COOK")} #{shortBatchId}",
                         PrefixDetails = $"{Get("UI_LABEL_STARTED_AT")}: {traceData.OriginBatch.StartedAt:dd.MM.yyyy HH:mm}{yieldInfo}"
                     };
 
                     foreach (var ing in traceData.OriginBatch.ConsumedIngredients ?? [])
                     {
-                        bool hasSupplier = !string.IsNullOrEmpty(ing.SupplierName) && ing.SupplierName != "—" && ing.SupplierName != FormattingConstants.NOT_AVAILABLE;
+                        bool hasSupplier = !string.IsNullOrEmpty(ing.SupplierName) && ing.SupplierName != "—" && ing.SupplierName != ClientConstants.NOT_AVAILABLE;
                         var uom = !string.IsNullOrEmpty(ing.UnitOfMeasure) ? $" {ing.UnitOfMeasure}" : string.Empty;
 
                         batchNode.Children.Add(new TraceTreeNode
                         {
-                            Icon = FormattingConstants.ICON_RAW_MATERIAL,
+                            Icon = ClientConstants.Icons.RAW_MATERIAL,
                             Title = ing.RawMaterialName,
                             PrefixDetails = $"{Get("UI_LABEL_LOT")}: {ing.BatchNumber} | {Get("UI_LABEL_CONSUMPTION")}: {ing.QuantityUsed:N2}{uom}" + (hasSupplier ? $" | {Get("UI_LABEL_SUPPLIER")}: " : string.Empty),
                             LinkText = hasSupplier ? ing.SupplierName : string.Empty,

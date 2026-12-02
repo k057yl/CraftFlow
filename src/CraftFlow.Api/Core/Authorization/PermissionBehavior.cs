@@ -1,4 +1,5 @@
-﻿using CraftFlow.SharedKernel.Constants;
+﻿using CraftFlow.Api.Core.Constants;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -48,8 +49,7 @@ public class PermissionBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
     private static TenantRole GetUserRoleFromClaims(ClaimsPrincipal user)
     {
         var roleClaim = user.FindFirst(ClaimTypes.Role)?.Value
-                        ?? user.FindFirst("role")?.Value
-                        ?? user.FindFirst(AuthConstants.Claims.ROLE_SHORT)?.Value;
+                        ?? user.FindFirst(SecurityConstants.Claims.ROLE_SHORT)?.Value;
 
         if (Enum.TryParse<TenantRole>(roleClaim, ignoreCase: true, out var parsedRole)) return parsedRole;
         if (int.TryParse(roleClaim, out var roleInt)) return (TenantRole)roleInt;

@@ -1,4 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
+﻿using CraftFlow.Wpf.Constants;
 using System.IO;
 using System.Text.Json;
 
@@ -44,8 +44,8 @@ public static class UserSettingsService
                 if (loaded != null)
                 {
                     return new UserSettingsModel(
-                        string.IsNullOrWhiteSpace(loaded.Language) ? UiConstants.Cultures.RU : loaded.Language,
-                        string.IsNullOrWhiteSpace(loaded.Theme) ? UiConstants.Themes.LIGHT : loaded.Theme
+                        string.IsNullOrWhiteSpace(loaded.Language) ? ClientConstants.Cultures.RU : loaded.Language,
+                        string.IsNullOrWhiteSpace(loaded.Theme) ? ClientConstants.Themes.LIGHT : loaded.Theme
                     );
                 }
             }
@@ -54,7 +54,7 @@ public static class UserSettingsService
         {
         }
 
-        return new UserSettingsModel(UiConstants.Cultures.RU, UiConstants.Themes.LIGHT);
+        return new UserSettingsModel(ClientConstants.Cultures.RU, ClientConstants.Themes.LIGHT);
     }
 
     private static void SaveToDisk()

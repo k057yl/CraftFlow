@@ -41,7 +41,7 @@ public sealed class TraceabilityReadService
             {
                 StockLotId = stockLotId,
                 TenantId = tenantId,
-                DefaultMaterialName = FormattingConstants.CONST_DEFAULT_MATERIAL_NAME
+                DefaultMaterialName = DomainConstants.Defaults.DEFAULT_MATERIAL_NAME
             });
 
         if (header is null) return null;
@@ -160,13 +160,13 @@ public sealed class TraceabilityReadService
 
         if (agingDays == 0 && string.IsNullOrEmpty(displayLocation))
         {
-            displayLocation = FormattingConstants.CONST_DEFAULT_CHAMBER_NAME;
+            displayLocation = DomainConstants.Defaults.DEFAULT_CHAMBER_NAME;
         }
 
         return new BackwardTraceabilityDto(
             header.SalesOrderId,
             header.CustomerId,
-            header.CustomerName ?? FormattingConstants.CONST_DEFAULT_CUSTOMER_NAME,
+            header.CustomerName ?? DomainConstants.Defaults.DEFAULT_CUSTOMER_NAME,
             header.ProductStockLotId,
             header.ProductBatchNumber ?? string.Empty,
             header.ProductName ?? string.Empty,

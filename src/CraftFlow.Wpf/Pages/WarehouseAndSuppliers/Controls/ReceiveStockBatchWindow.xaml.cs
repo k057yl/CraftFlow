@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -152,7 +151,7 @@ public partial class ReceiveStockBatchWindow : Window
         var rawQuantityText = StockQuantityTextBox.Text.Replace(',', '.');
         if (!decimal.TryParse(rawQuantityText, NumberStyles.Any, CultureInfo.InvariantCulture, out var requiredQuantity) || requiredQuantity <= 0)
         {
-            CapacityWarningTextBlock.Text = LocalizationService.Get(UiConstants.Messages.INVALID_INPUT_FIELDS);
+            CapacityWarningTextBlock.Text = LocalizationService.Get("UI_ERR_INVALID_INPUT_FIELDS");
             CapacityWarningTextBlock.Foreground = Brushes.Red;
             AddDraftLineButton.IsEnabled = false;
             return;
@@ -206,7 +205,7 @@ public partial class ReceiveStockBatchWindow : Window
     {
         if (StockRawMaterialComboBox.SelectedItem is not LookupItem selectedRawMaterial)
         {
-            AlertWindow.ShowError(this, LocalizationService.Get(UiConstants.Messages.INVALID_INPUT_FIELDS));
+            AlertWindow.ShowError(this, LocalizationService.Get("UI_ERR_INVALID_INPUT_FIELDS"));
             return;
         }
 
@@ -216,7 +215,7 @@ public partial class ReceiveStockBatchWindow : Window
         if (!decimal.TryParse(rawQuantityText, NumberStyles.Any, CultureInfo.InvariantCulture, out var quantity) || quantity <= 0 ||
             !decimal.TryParse(rawPriceText, NumberStyles.Any, CultureInfo.InvariantCulture, out var unitPrice) || unitPrice < 0)
         {
-            AlertWindow.ShowError(this, LocalizationService.Get(UiConstants.Messages.INVALID_INPUT_FIELDS));
+            AlertWindow.ShowError(this, LocalizationService.Get("UI_ERR_INVALID_INPUT_FIELDS"));
             return;
         }
 
@@ -319,7 +318,7 @@ public partial class ReceiveStockBatchWindow : Window
         if (StockSupplierComboBox.SelectedItem is not LookupItem selectedSupplier ||
             StockWarehouseComboBox.SelectedItem is not LookupItem selectedWarehouse)
         {
-            AlertWindow.ShowError(this, LocalizationService.Get(UiConstants.Messages.INVALID_INPUT_FIELDS));
+            AlertWindow.ShowError(this, LocalizationService.Get("UI_ERR_INVALID_INPUT_FIELDS"));
             return;
         }
 

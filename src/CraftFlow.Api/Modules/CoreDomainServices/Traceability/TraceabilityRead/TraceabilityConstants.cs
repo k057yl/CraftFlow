@@ -1,15 +1,18 @@
 ﻿using CraftFlow.Api.Core.Constants;
-using CraftFlow.SharedKernel.Constants;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Traceability.TraceabilityRead;
 
 public static class TraceabilityConstants
 {
+    private const string DEFAULT_MATERIAL_NAME = "N/A";
+    private const string DEFAULT_BATCH_NUMBER = "N/N";
+    private const string NOT_AVAILABLE = "N/A";
+
     public const string SQL_GET_TRACEABILITY_RAW_LOTS = $"""
         SELECT 
             sl."Id" AS Id,
-            COALESCE(rm."Name", '{FormattingConstants.CONST_DEFAULT_MATERIAL_NAME}') || 
-            ' — ' || COALESCE(sl."BatchNumber", '{FormattingConstants.CONST_DEFAULT_BATCH_NUMBER}') || 
+            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') || 
+            ' — ' || COALESCE(sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') || 
             ' (' || TO_CHAR(sl."CreatedDate", 'DD.MM.YYYY') || ', ' || ROUND(sl."Quantity", 2)::text || ' ' || COALESCE(uom."Code", '') || ')' AS Name
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} sl
         JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = sl."ItemId"
@@ -21,8 +24,8 @@ public static class TraceabilityConstants
     public const string SQL_GET_TRACEABILITY_PRODUCT_LOTS = $"""
         SELECT 
             sl."Id" AS Id,
-            COALESCE(p."Name", '{FormattingConstants.CONST_DEFAULT_MATERIAL_NAME}') || 
-            ' — ' || COALESCE(sl."BatchNumber", '{FormattingConstants.CONST_DEFAULT_BATCH_NUMBER}') || 
+            COALESCE(p."Name", '{DEFAULT_MATERIAL_NAME}') || 
+            ' — ' || COALESCE(sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') || 
             ' (' || TO_CHAR(sl."CreatedDate", 'DD.MM.YYYY') || ', ' || ROUND(sl."Quantity", 2)::text || ' ' || COALESCE(uom."Code", '') || ')' AS Name
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} sl
         JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = sl."ItemId"
@@ -34,7 +37,7 @@ public static class TraceabilityConstants
     public const string SQL_GET_FORWARD_HEADER = $"""
         SELECT 
             sl."Id" AS RawMaterialStockLotId,
-            COALESCE(sl."BatchNumber", '{FormattingConstants.CONST_DEFAULT_BATCH_NUMBER}') AS RawMaterialBatchNumber,
+            COALESCE(sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS RawMaterialBatchNumber,
             COALESCE(rm."Name", @DefaultMaterialName) AS RawMaterialName
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} sl
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = sl."ItemId"
@@ -100,8 +103,8 @@ public static class TraceabilityConstants
         )
         SELECT 
             tl."Id" AS ProductStockLotId,
-            COALESCE(tl."BatchNumber", pb."Name", fb."BatchNumber", '{FormattingConstants.CONST_DEFAULT_BATCH_NUMBER}') AS ProductBatchNumber,
-            COALESCE(p."Name", '{FormattingConstants.CONST_DEFAULT_MATERIAL_NAME}') AS ProductName,
+            COALESCE(tl."BatchNumber", pb."Name", fb."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS ProductBatchNumber,
+            COALESCE(p."Name", '{DEFAULT_MATERIAL_NAME}') AS ProductName,
             tl."Quantity" AS CurrentStockQuantity,
             CASE 
                 WHEN COALESCE(lit.InitialReceivedWeight, 0) > 0 THEN lit.InitialReceivedWeight
@@ -147,12 +150,12 @@ public static class TraceabilityConstants
     public const string SQL_GET_BACKWARD_CONSUMED = $"""
         SELECT 
             COALESCE(rm_sl."Id", ci."StockLotId", ci."RawMaterialId") AS RawMaterialStockLotId,
-            COALESCE(rm."Name", '{FormattingConstants.CONST_DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
-            COALESCE(rm_sl."BatchNumber", '{FormattingConstants.CONST_DEFAULT_BATCH_NUMBER}') AS BatchNumber,
+            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
+            COALESCE(rm_sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS BatchNumber,
             ci."Quantity" AS QuantityUsed,
             COALESCE(uom."Code", '') AS UnitOfMeasure,
             sup."Id" AS SupplierId,
-            COALESCE(sup."Name", '{FormattingConstants.NOT_AVAILABLE}') AS SupplierName
+            COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName
         FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_CONSUMED_INGREDIENTS} ci
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = ci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = ci."RawMaterialId"
@@ -164,12 +167,12 @@ public static class TraceabilityConstants
 
         SELECT 
             COALESCE(rm_sl."Id", fci."StockLotId", fci."RawMaterialId") AS RawMaterialStockLotId,
-            COALESCE(rm."Name", '{FormattingConstants.CONST_DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
-            COALESCE(rm_sl."BatchNumber", '{FormattingConstants.CONST_DEFAULT_BATCH_NUMBER}') AS BatchNumber,
+            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
+            COALESCE(rm_sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS BatchNumber,
             fci."Quantity" AS QuantityUsed,
             COALESCE(uom."Code", '') AS UnitOfMeasure,
             sup."Id" AS SupplierId,
-            COALESCE(sup."Name", '{FormattingConstants.NOT_AVAILABLE}') AS SupplierName
+            COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName
         FROM {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_CONSUMED_INGREDIENTS} fci
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = fci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = fci."RawMaterialId"
