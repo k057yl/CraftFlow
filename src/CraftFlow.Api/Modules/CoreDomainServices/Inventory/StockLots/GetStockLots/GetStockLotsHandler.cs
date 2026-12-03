@@ -1,4 +1,5 @@
 ﻿using CraftFlow.Api.Core.Persistence;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -18,7 +19,7 @@ public class GetStockLotsHandler : IRequestHandler<GetStockLotsQuery, Result<Lis
     public async Task<Result<List<StockLotDto>>> Handle(GetStockLotsQuery request, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
-        var soonThreshold = now.AddDays(7);
+        var soonThreshold = now.AddDays(DomainConstants.Inventory.EXPIRING_SOON_DAYS);
 
         var query = _dbContext.StockLots
             .AsNoTracking()
@@ -41,8 +42,9 @@ public class GetStockLotsHandler : IRequestHandler<GetStockLotsQuery, Result<Lis
                 lot.Id,
                 _dbContext.RawMaterials.Where(r => r.Id == lot.ItemId).Select(r => r.Name).FirstOrDefault()
                     ?? _dbContext.Products.Where(p => p.Id == lot.ItemId).Select(p => p.Name).FirstOrDefault()
-                    ?? "—",
-                _dbContext.Warehouses.Where(w => w.Id == lot.WarehouseId).Select(w => w.Name).FirstOrDefault() ?? "—",
+                    ?? DomainConstants.Inventory.EMPTY_PLACEHOLDER,
+                _dbContext.Warehouses.Where(w => w.Id == lot.WarehouseId).Select(w => w.Name).FirstOrDefault()
+                    ?? DomainConstants.Inventory.EMPTY_PLACEHOLDER,
                 lot.SupplierId.HasValue
                     ? _dbContext.Suppliers.Where(s => s.Id == lot.SupplierId.Value).Select(s => s.Name).FirstOrDefault()
                     : null,
@@ -54,7 +56,10 @@ public class GetStockLotsHandler : IRequestHandler<GetStockLotsQuery, Result<Lis
                 lot.ExpirationDate.HasValue && lot.ExpirationDate.Value <= now,
                 lot.ExpirationDate.HasValue && lot.ExpirationDate.Value > now && lot.ExpirationDate.Value <= soonThreshold,
                 string.Join(", ", lot.StorageLocations.Select(sl =>
-                    _dbContext.StorageLocations.Where(loc => loc.Id == sl.StorageLocationId).Select(loc => loc.Name).FirstOrDefault() + " (" + sl.AllocatedQuantity + " л)"))
+                    (_dbContext.StorageLocations.Where(loc => loc.Id == sl.StorageLocationId).Select(loc => loc.Name).FirstOrDefault() ?? DomainConstants.Inventory.EMPTY_PLACEHOLDER)
+                    + " (" + sl.AllocatedQuantity + " "
+                    + (_dbContext.UnitsOfMeasure.Where(u => u.Id == lot.UnitOfMeasureId).Select(u => u.Code).FirstOrDefault() ?? DomainConstants.Inventory.DEFAULT_WEIGHT_UNIT)
+                    + ")"))
             ))
             .ToListAsync(cancellationToken);
 

@@ -1,4 +1,5 @@
-﻿using CraftFlow.SharedKernel.Domain;
+﻿using CraftFlow.SharedKernel.Constants;
+using CraftFlow.SharedKernel.Domain;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain
 {
@@ -8,6 +9,7 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain
         public string Name { get; private set; } = null!;
         public Guid UnitOfMeasureId { get; private set; }
         public UnitOfMeasure UnitOfMeasure { get; private set; } = null!;
+        public decimal DiscountPercentage { get; private set; }
 
         private Product() { }
 
@@ -22,5 +24,13 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain
         }
 
         public void Rename(string name) => Name = name;
+
+        public void SetDiscount(decimal discountPercentage)
+        {
+            if (discountPercentage < 0m || discountPercentage > 100m)
+                throw new ArgumentOutOfRangeException(nameof(discountPercentage), ErrorCodes.General.VALIDATION_ERROR);
+
+            DiscountPercentage = discountPercentage;
+        }
     }
 }

@@ -4,11 +4,14 @@ using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Identity.Auth.ResendOtp;
 
 public class ResendOtpHandler : IRequestHandler<ResendOtp, Result<bool>>
 {
+    private const int OTP_EXPIRATION_MINUTES = 5;
+
     private readonly AppDbContext _dbContext;
     private readonly IEmailService _emailService;
 
@@ -24,17 +27,22 @@ public class ResendOtpHandler : IRequestHandler<ResendOtp, Result<bool>>
 
         var user = await _dbContext.Users
             .IgnoreQueryFilters()
-            .FirstAsync(u => u.Email == normalizedEmail, cancellationToken);
+            .FirstOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
+
+        if (user is null)
+        {
+            return Result.Failure<bool>(Error.NotFound(ErrorCodes.Auth.USER_NOT_FOUND));
+        }
 
         if (user.IsActive)
         {
             return Result.Failure<bool>(Error.Validation(ErrorCodes.Auth.ALREADY_ACTIVATED));
         }
 
-        var rawOtpCode = new Random().Next(100000, 999999).ToString();
+        var rawOtpCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         var otpHash = BCrypt.Net.BCrypt.HashPassword(rawOtpCode);
 
-        user.SetOtpCode(otpHash, DateTime.UtcNow.AddMinutes(5));
+        user.SetOtpCode(otpHash, DateTime.UtcNow.AddMinutes(OTP_EXPIRATION_MINUTES));
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         await _emailService.SendOtpCodeAsync(user.Email, rawOtpCode);

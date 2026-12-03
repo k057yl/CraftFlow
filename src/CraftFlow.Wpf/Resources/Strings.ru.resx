@@ -553,6 +553,16 @@
 	<data name="BTN_CONFIRM" xml:space="preserve"><value>Подтвердить</value></data>
 	<data name="LINK_RESEND_CODE" xml:space="preserve"><value>Отправить повторно</value></data>
 	<data name="LINK_GOTO_LOGIN" xml:space="preserve"><value>На главную входа</value></data>
+	<data name="LABEL_MAIN_DIRECTION" xml:space="preserve"><value>Основное направление</value></data>
+	<data name="DIRECTION_CHEESE_FREE" xml:space="preserve"><value>Сыроварня (Бесплатно)</value></data>
+	<data name="DIRECTION_BEER_FREE" xml:space="preserve"><value>Пивоварня (Бесплатно)</value></data>
+	<data name="DIRECTION_MEAT_FREE" xml:space="preserve"><value>Мясной цех (Бесплатно)</value></data>
+	<data name="DIRECTION_FERMENTATION_FREE" xml:space="preserve"><value>Ферментация и овощи (Бесплатно)</value></data>
+	<data name="LINK_RESEND_CODE_COOLDOWN" xml:space="preserve"><value>Повторить ({0} с)</value></data>
+	<data name="AUTH_SELECT_DIRECTION_ERROR" xml:space="preserve"><value>Выберите направление производства.</value></data>
+	<data name="AUTH_REGISTER_OTP_SENT" xml:space="preserve"><value>Регистрация выполнена. Код подтверждения отправлен на почту.</value></data>
+	<data name="AUTH_OTP_RESENT" xml:space="preserve"><value>Код подтверждения отправлен повторно.</value></data>
+	<data name="AUTH_EMPTY_TOKEN_ERROR" xml:space="preserve"><value>Ошибка авторизации: пустой токен.</value></data>
 
 	<!-- ========================================== -->
 	<!-- Dashboard Page                              -->
@@ -973,10 +983,12 @@
 
 	<data name="TAB_SALES_SHIPMENT" xml:space="preserve"><value>1. Продажи и Отгрузка</value></data>
 	<data name="TAB_CUSTOMERS" xml:space="preserve"><value>2. Клиенты и Покупатели</value></data>
+	<data name="TAB_SALES_DISCOUNTS" xml:space="preserve"><value>3. Скидки и Акции</value></data>
 
 	<data name="GROUP_SALES_ORDER" xml:space="preserve"><value>Оформление и Отгрузка Заказа</value></data>
 	<data name="GROUP_REGISTER_CUSTOMER" xml:space="preserve"><value>Регистрация нового контрагента</value></data>
 	<data name="GROUP_ACTIVE_CUSTOMERS" xml:space="preserve"><value>Список активных клиентов</value></data>
+	<data name="GROUP_AVAILABLE_STOCK_LOTS" xml:space="preserve"><value>Выбор готовой продукции / партии на складе</value></data>
 
 	<data name="LABEL_SELECT_CUSTOMER" xml:space="preserve"><value>Выберите Покупателя:</value></data>
 	<data name="LABEL_FINISHED_WAREHOUSE" xml:space="preserve"><value>Склад готовой продукции:</value></data>
@@ -991,24 +1003,43 @@
 	<data name="LABEL_CUSTOMER_NAME" xml:space="preserve"><value>Наименование (Ресторан / Сетка / ФЛ):</value></data>
 	<data name="LABEL_CUSTOMER_PHONE" xml:space="preserve"><value>Контактный телефон:</value></data>
 	<data name="LABEL_PLANTED_DATE" xml:space="preserve"><value>Дата отгрузки</value></data>
+	<data name="LABEL_MANUAL_DISCOUNT_PCT" xml:space="preserve"><value>Скидка на заказ (%)</value></data>
 	<data name="NOTICE_MARKUP_APPLIED" xml:space="preserve"><value>* Автоматически применена базовая наценка x2 к себестоимости</value></data>
 
 	<data name="BTN_SHIP_ORDER" xml:space="preserve"><value>🚀 Отгрузить Заказ</value></data>
 	<data name="BTN_CREATE_CUSTOMER" xml:space="preserve"><value>➕ Зарегистрировать Клиента</value></data>
+	<data name="BTN_ADD_SELECTED_UNITS" xml:space="preserve"><value>Добавить выбранные единицы</value></data>
+	<data name="BTN_CLEAR" xml:space="preserve"><value>Очистить</value></data>
 
 	<data name="UI_COL_BATCH_NUMBER" xml:space="preserve"><value>Партия</value></data>
 	<data name="UI_COL_PRODUCT_NAME" xml:space="preserve"><value>Товар</value></data>
-	<data name="UI_COL_UNITS_COUNT" xml:space="preserve"><value>Головок</value></data>
+	<data name="UI_COL_UNITS_COUNT" xml:space="preserve"><value>Мест / Ед.</value></data>
 	<data name="UI_COL_WEIGHT_KG" xml:space="preserve"><value>Вес (кг)</value></data>
 	<data name="UI_COL_UNIT_COST" xml:space="preserve"><value>Себест./кг</value></data>
 	<data name="UI_COL_QTY_KG" xml:space="preserve"><value>Кол-во (кг)</value></data>
 	<data name="UI_COL_PRICE_PER_KG" xml:space="preserve"><value>Цена/кг ($)</value></data>
 	<data name="UI_COL_TOTAL_SUM" xml:space="preserve"><value>Сумма ($)</value></data>
+	<data name="UI_COL_AVAILABLE_QTY" xml:space="preserve"><value>Остаток (кг/л)</value></data>
+	<data name="UI_COL_COST_PER_UNIT" xml:space="preserve"><value>Себест./ед.</value></data>
+	<data name="UI_COL_SHIP_QTY" xml:space="preserve"><value>Отгрузить (кг)</value></data>
+	<data name="UI_COL_SELLING_PRICE" xml:space="preserve"><value>Цена/ед. ($)</value></data>
+	<data name="UI_COL_PERSONAL_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
+	<data name="UI_COL_TOTAL_SPENT" xml:space="preserve"><value>Оборот</value></data>
 
-	<data name="UI_LABEL_LOT_ITEMS_COMPOSITION" xml:space="preserve"><value>Состав партии (головки):</value></data>
+	<data name="UI_LABEL_LOT_ITEMS_COMPOSITION" xml:space="preserve"><value>Состав партии (выберите конкретные единицы / тару для отгрузки):</value></data>
 	<data name="UI_BTN_ADD_SELECTED_HEADS" xml:space="preserve"><value>Добавить выбранные головы</value></data>
-	<data name="UI_HINT_LOT_SELECTION" xml:space="preserve"><value>* Двойной клик — добавить ВСЮ партию. Кликните по строке для выбора отдельных голов.</value></data>
+	<data name="UI_HINT_LOT_SELECTION" xml:space="preserve"><value>* Нажмите «+» или дважды кликните по строке, чтобы добавить всю партию целиком, либо раскройте строку для поштучного выбора.</value></data>
 	<data name="UI_LABEL_PCS_SUFFIX" xml:space="preserve"><value>шт.</value></data>
+	<data name="UI_TOOLTIP_ADD_FULL_LOT" xml:space="preserve"><value>Добавить всю партию целиком</value></data>
+	<data name="UI_TOOLTIP_REMOVE_ROW" xml:space="preserve"><value>Убрать из накладной</value></data>
+	<data name="UI_EMPTY_INVOICE_HINT" xml:space="preserve"><value>Накладная пуста — выберите партии со склада слева, чтобы сформировать отгрузку</value></data>
+
+	<data name="UI_CUSTOMER_CONTACT_PERSON" xml:space="preserve"><value>Контактное лицо</value></data>
+	<data name="UI_CUSTOMER_PERSONAL_DISCOUNT" xml:space="preserve"><value>Перс. скидка (%)</value></data>
+	<data name="UI_CUSTOMER_DELIVERY_ADDRESS" xml:space="preserve"><value>Адрес доставки</value></data>
+	<data name="UI_HEADER_CUSTOMER_EDIT" xml:space="preserve"><value>Редактирование покупателя</value></data>
+	<data name="UI_MSG_CUSTOMER_UPDATED_SUCCESS" xml:space="preserve"><value>Данные покупателя обновлены.</value></data>
+	<data name="UI_DISCOUNT_PREVIEW_FMT" xml:space="preserve"><value>Учтена скидка: {0:0.##}%</value></data>
 
 	<data name="UI_STATUS_READY" xml:space="preserve"><value>Готово</value></data>
 	<data name="UI_MSG_DATA_LOADED_SUCCESS" xml:space="preserve"><value>Данные продаж загружены успешно</value></data>
@@ -1016,6 +1047,40 @@
 	<data name="UI_MSG_ORDER_SHIPPED_SUCCESS_FMT" xml:space="preserve"><value>Заказ успешно отгружен! Номер накладной: {0}</value></data>
 	<data name="UI_ERR_DATA_LOAD" xml:space="preserve"><value>Ошибка загрузки данных</value></data>
 	<data name="UI_ERR_INVALID_INPUT_FIELDS" xml:space="preserve"><value>Заполните все обязательные поля корректно!</value></data>
+	<data name="UI_ERR_INVALID_SHIP_QTY_FMT" xml:space="preserve"><value>Партия «{0}»: количество к отгрузке ({1:F2}) должно быть больше 0 и не превышать остаток ({2:F2}).</value></data>
+
+	<!-- Скидки и Промо-акции -->
+	<data name="GROUP_DISCOUNT_POLICY" xml:space="preserve"><value>Правила расчёта скидок</value></data>
+	<data name="LABEL_DISCOUNT_STACKING_MODE" xml:space="preserve"><value>Режим совмещения скидок</value></data>
+	<data name="DISCOUNT_MODE_MAX_ONLY" xml:space="preserve"><value>По максимальной (не суммировать)</value></data>
+	<data name="DISCOUNT_MODE_SUM_WITH_CAP" xml:space="preserve"><value>Суммировать до потолка</value></data>
+	<data name="DISCOUNT_MODE_PROMO_OVERRIDES" xml:space="preserve"><value>Акция перебивает остальные</value></data>
+	<data name="LABEL_MAX_DISCOUNT_CAP" xml:space="preserve"><value>Максимальный потолок скидки (%)</value></data>
+	<data name="LABEL_CUMULATIVE_TIERS" xml:space="preserve"><value>Накопительная шкала (по обороту клиента)</value></data>
+	<data name="HINT_CUMULATIVE_TIERS" xml:space="preserve"><value>Если у клиента нет личной скидки выше порога, применится скидка по сумме его покупок.</value></data>
+	<data name="LABEL_TIER_MIN_SPENT" xml:space="preserve"><value>Оборот от ($)</value></data>
+	<data name="LABEL_TIER_DISCOUNT_PCT" xml:space="preserve"><value>Скидка (%)</value></data>
+	<data name="TOOLTIP_ADD_TIER" xml:space="preserve"><value>Добавить ступень</value></data>
+	<data name="COL_TIER_MIN_SPENT" xml:space="preserve"><value>Сумма покупок от</value></data>
+	<data name="COL_TIER_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
+	<data name="BTN_SAVE_DISCOUNT_POLICY" xml:space="preserve"><value>Сохранить политику скидок</value></data>
+	<data name="UI_MSG_DISCOUNT_POLICY_SAVED" xml:space="preserve"><value>Политика скидок сохранена.</value></data>
+
+	<data name="GROUP_SALES_PROMOS" xml:space="preserve"><value>Промо-акции и периодичные скидки</value></data>
+	<data name="LABEL_PROMO_NAME" xml:space="preserve"><value>Название акции</value></data>
+	<data name="LABEL_PROMO_DISCOUNT_PCT" xml:space="preserve"><value>Скидка (%)</value></data>
+	<data name="LABEL_PROMO_PRODUCT" xml:space="preserve"><value>Область действия</value></data>
+	<data name="PROMO_ALL_PRODUCTS" xml:space="preserve"><value>Весь ассортимент</value></data>
+	<data name="BTN_CREATE_PROMO" xml:space="preserve"><value>Создать акцию</value></data>
+	<data name="COL_PROMO_NAME" xml:space="preserve"><value>Акция</value></data>
+	<data name="COL_PROMO_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
+	<data name="COL_PROMO_SCOPE" xml:space="preserve"><value>Товар / Область</value></data>
+	<data name="COL_PROMO_PERIOD" xml:space="preserve"><value>Период действия</value></data>
+	<data name="COL_PROMO_STATUS" xml:space="preserve"><value>Статус</value></data>
+	<data name="PROMO_STATUS_ACTIVE" xml:space="preserve"><value>Активна</value></data>
+	<data name="PROMO_STATUS_SCHEDULED" xml:space="preserve"><value>Запланирована</value></data>
+	<data name="PROMO_STATUS_ENDED" xml:space="preserve"><value>Завершена</value></data>
+	<data name="UI_MSG_PROMO_CREATED" xml:space="preserve"><value>Промо-акция создана.</value></data>
 
 	<!-- ========================================== -->
 	<!-- 15. Трассируемость и Генеалогия (Trace)   -->

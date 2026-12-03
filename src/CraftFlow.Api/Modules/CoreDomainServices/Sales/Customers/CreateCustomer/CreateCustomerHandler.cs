@@ -19,7 +19,16 @@ public class CreateCustomerHandler : IRequestHandler<CreateCustomerCommand, Resu
 
     public async Task<Result<Guid>> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
-        var customer = Customer.Create(_tenantContext.TenantId, request.Name, request.Phone);
+        var customer = Customer.Create(
+            _tenantContext.TenantId,
+            request.Name,
+            request.ContactPerson,
+            request.Phone,
+            request.Email,
+            request.LegalName,
+            request.TaxId,
+            request.DeliveryAddress,
+            request.Notes);
 
         _dbContext.Customers.Add(customer);
         await _dbContext.SaveChangesAsync(cancellationToken);

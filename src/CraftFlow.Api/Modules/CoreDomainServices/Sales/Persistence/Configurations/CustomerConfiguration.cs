@@ -14,7 +14,16 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasKey(c => c.Id);
 
         builder.Property(c => c.Name).IsRequired().HasMaxLength(200);
+        builder.Property(c => c.ContactPerson).HasMaxLength(150);
         builder.Property(c => c.Phone).HasMaxLength(50);
+        builder.Property(c => c.Email).HasMaxLength(150);
+        builder.Property(c => c.LegalName).HasMaxLength(250);
+        builder.Property(c => c.TaxId).HasMaxLength(50);
+        builder.Property(c => c.DeliveryAddress).HasMaxLength(500);
+        builder.Property(c => c.Notes).HasMaxLength(1000);
+
+        builder.Property(c => c.PersonalDiscountPercentage).HasPrecision(5, 2).HasDefaultValue(0m);
+        builder.Property(c => c.TotalSpentAmount).HasPrecision(18, 4).HasDefaultValue(0m);
 
         builder.HasIndex(c => new { c.TenantId, c.Name })
             .HasDatabaseName(DbIndexes.Sales.IX_CUSTOMERS_TENANT_NAME);

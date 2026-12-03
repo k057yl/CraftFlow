@@ -13,6 +13,8 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
     public Guid CustomerId { get; private set; }
     public Guid WarehouseId { get; private set; }
     public OrderState Status { get; private set; }
+    public decimal SubtotalAmount { get; private set; }
+    public decimal DiscountAmount { get; private set; }
     public decimal TotalAmount { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? ShippedAt { get; private set; }
@@ -33,6 +35,8 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
             CustomerId = customerId,
             WarehouseId = warehouseId,
             Status = OrderState.Draft,
+            SubtotalAmount = 0m,
+            DiscountAmount = 0m,
             TotalAmount = 0m,
             CreatedAt = DateTime.UtcNow
         };
@@ -41,15 +45,24 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
         return order;
     }
 
-    public void AddItem(Guid stockLotId, decimal quantity, decimal unitPrice)
+    public void AddItem(
+        Guid stockLotId,
+        decimal quantity,
+        decimal unitPrice,
+        decimal discountPercentage = 0m,
+        string discountSource = "NONE")
     {
         EnsureMachine();
         if (Status != OrderState.Draft)
             throw new InvalidOperationException(ErrorCodes.Sales.INVALID_ORDER_STATUS);
 
-        var item = SalesOrderItem.Create(stockLotId, quantity, unitPrice);
+        var item = SalesOrderItem.Create(stockLotId, quantity, unitPrice, discountPercentage, discountSource);
         _items.Add(item);
-        TotalAmount += quantity * unitPrice;
+
+        var rawLineTotal = Math.Round(quantity * unitPrice, 2);
+        SubtotalAmount += rawLineTotal;
+        TotalAmount += item.LineTotalAmount;
+        DiscountAmount = SubtotalAmount - TotalAmount;
     }
 
     public void Confirm()

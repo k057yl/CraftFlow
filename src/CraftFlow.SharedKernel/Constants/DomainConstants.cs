@@ -19,6 +19,15 @@ public static class DomainConstants
         public const decimal LOW_STOCK_MIN_QUANTITY = 50.0m;
         public const int MONITOR_INTERVAL_MINUTES = 5;
         public const string DEFAULT_WEIGHT_UNIT = "KG";
+        public const int EXPIRING_SOON_DAYS = 7;
+        public const string NO_BATCH_NUMBER = "-";
+        public const string EMPTY_PLACEHOLDER = "—";
+    }
+
+    public static class Sanitation
+    {
+        public const string DEFAULT_CHEMICALS_CODE = "DEFAULT_ALKALINE_DISINFECTANT";
+        public const int DEFAULT_INTERVAL_DAYS = 7;
     }
 
     public static class Numbering

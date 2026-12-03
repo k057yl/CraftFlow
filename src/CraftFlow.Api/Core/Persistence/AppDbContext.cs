@@ -71,6 +71,7 @@ public class AppDbContext : DbContext
     public DbSet<FermentationBatch> FermentationBatches => Set<FermentationBatch>();
     public DbSet<FermentationReading> FermentationReadings => Set<FermentationReading>();
     public DbSet<FermentationConsumedIngredient> FermentationConsumedIngredients => Set<FermentationConsumedIngredient>();
+    public DbSet<SalesPromo> SalesPromos => Set<SalesPromo>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

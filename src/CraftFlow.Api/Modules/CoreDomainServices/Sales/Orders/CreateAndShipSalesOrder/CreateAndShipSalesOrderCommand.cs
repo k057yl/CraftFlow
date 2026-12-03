@@ -9,7 +9,8 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.CreateAndShipSal
 public sealed record CreateAndShipSalesOrderCommand(
     Guid CustomerId,
     Guid WarehouseId,
-    List<SalesOrderItemRequestDto> Items
+    List<SalesOrderItemRequestDto> Items,
+    decimal ManualDiscountPercentage = 0m
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.SALES_MANAGE;

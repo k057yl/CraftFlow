@@ -1,4 +1,6 @@
-﻿using CraftFlow.SharedKernel.Domain;
+﻿using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
+using CraftFlow.SharedKernel.Constants;
+using CraftFlow.SharedKernel.Domain;
 using CraftFlow.SharedKernel.Enums.Identity;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
@@ -12,6 +14,7 @@ public sealed class Organization : AggregateRoot
     public DateTime CreatedAtUtc { get; private set; }
     public DateTime? DeactivatedAtUtc { get; private set; }
     public DateTime? LastRetentionNoticeSentAtUtc { get; private set; }
+    public string? SalesDiscountPolicyJson { get; private set; }
 
     public IReadOnlyCollection<OrganizationMember> Members => _members.AsReadOnly();
 
@@ -69,5 +72,28 @@ public sealed class Organization : AggregateRoot
     public void Deactivate()
     {
         Status = OrganizationStatus.SUSPENDED;
+    }
+
+    public SalesDiscountPolicy GetDiscountPolicy()
+    {
+        if (string.IsNullOrWhiteSpace(SalesDiscountPolicyJson))
+            return SalesDiscountPolicy.Default();
+
+        return System.Text.Json.JsonSerializer.Deserialize<SalesDiscountPolicy>(SalesDiscountPolicyJson)
+            ?? SalesDiscountPolicy.Default();
+    }
+
+    public void UpdateDiscountPolicy(SalesDiscountPolicy policy)
+    {
+        if (policy.MaxTotalDiscountPercentage < 0m || policy.MaxTotalDiscountPercentage > 100m)
+            throw new ArgumentOutOfRangeException(nameof(policy), ErrorCodes.General.VALIDATION_ERROR);
+
+        foreach (var tier in policy.CumulativeTiers)
+        {
+            if (tier.MinTotalSpent <= 0m || tier.DiscountPercentage < 0m || tier.DiscountPercentage > 100m)
+                throw new ArgumentException(ErrorCodes.General.VALIDATION_ERROR);
+        }
+
+        SalesDiscountPolicyJson = System.Text.Json.JsonSerializer.Serialize(policy);
     }
 }

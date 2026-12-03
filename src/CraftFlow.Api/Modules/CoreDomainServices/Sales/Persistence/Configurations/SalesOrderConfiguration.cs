@@ -13,6 +13,8 @@ public class SalesOrderConfiguration : IEntityTypeConfiguration<SalesOrder>
 
         builder.HasKey(o => o.Id);
 
+        builder.Property(o => o.SubtotalAmount).HasPrecision(18, 4);
+        builder.Property(o => o.DiscountAmount).HasPrecision(18, 4);
         builder.Property(o => o.TotalAmount).HasPrecision(18, 4);
         builder.Property(o => o.Status).HasConversion<int>();
 

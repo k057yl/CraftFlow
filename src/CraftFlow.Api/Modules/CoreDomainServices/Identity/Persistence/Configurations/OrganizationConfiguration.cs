@@ -30,6 +30,9 @@ public class OrganizationConfiguration : IEntityTypeConfiguration<Organization>
 
         builder.Property(o => o.LastRetentionNoticeSentAtUtc);
 
+        builder.Property(o => o.SalesDiscountPolicyJson)
+            .HasColumnType("jsonb");
+
         builder.Navigation(o => o.Members)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 

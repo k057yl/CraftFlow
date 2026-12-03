@@ -1,4 +1,5 @@
-﻿using CraftFlow.Api.Core.MultiTenancy;
+﻿using CraftFlow.Api.Core.Behaviors;
+using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
 using CraftFlow.SharedKernel.Constants;
@@ -41,8 +42,7 @@ public class CreateWarehouseHandler : IRequestHandler<CreateWarehouseCommand, Re
         _dbContext.Warehouses.Add(warehouse);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var cacheKey = $"quota:count:{nameof(Warehouse)}:{_tenantContext.TenantId}";
-        _cache.Remove(cacheKey);
+        _cache.InvalidateQuotaCache<Warehouse>(_tenantContext.TenantId);
 
         return Result.Success(warehouse.Id);
     }

@@ -1,7 +1,12 @@
 ﻿using CraftFlow.Api.Core.Extensions;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Customers.CreateCustomer;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Customers.GetCustomers;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Customers.UpdateCustomer;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Discounts.GetDiscountPolicy;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Discounts.UpdateDiscountPolicy;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.CreateAndShipSalesOrder;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Promos.CreateSalesPromo;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Promos.GetSalesPromos;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Stock.GetSalesStockInfo;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Stock.GetStockLotDetails;
 using CraftFlow.SharedKernel.Constants.Endpoints;
@@ -22,6 +27,21 @@ public static class SalesEndpoints
 
         group.MapGet(SalesConstants.CUSTOMERS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetCustomersQuery(), ct)).ToHttpResult());
+
+        group.MapPut(SalesConstants.CUSTOMERS_BY_ID, async (Guid id, UpdateCustomerCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command with { Id = id }, ct)).ToHttpResult());
+
+        group.MapGet(SalesConstants.DISCOUNT_POLICY, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetSalesDiscountPolicyQuery(), ct)).ToHttpResult());
+
+        group.MapPut(SalesConstants.DISCOUNT_POLICY, async (UpdateSalesDiscountPolicyCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command, ct)).ToHttpResult());
+
+        group.MapPost(SalesConstants.PROMOS, async (CreateSalesPromoCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command, ct)).ToHttpResult());
+
+        group.MapGet(SalesConstants.PROMOS, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetSalesPromosQuery(), ct)).ToHttpResult());
 
         group.MapPost(SalesConstants.ORDERS_SHIP, async (CreateAndShipSalesOrderCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());

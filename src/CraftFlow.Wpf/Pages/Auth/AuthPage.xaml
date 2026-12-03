@@ -4,35 +4,32 @@
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       Title="AuthPage">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Border Padding="25">
-            <StackPanel Width="400" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40,0,0">
+        <Border Style="{StaticResource PageRootBorderStyle}">
+            <StackPanel Width="400" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,32,0,0">
                 <TextBlock x:Name="HeaderTextBlock"
-                           Text="{loc:Loc Key=TITLE_AUTH}" 
-                           FontSize="24" 
-                           FontWeight="Bold" 
-                           Foreground="{DynamicResource AppForegroundBrush}" 
-                           Margin="0,0,0,20"
+                           Text="{loc:Loc Key=TITLE_AUTH}"
+                           Style="{StaticResource PageTitleTextStyle}"
                            HorizontalAlignment="Center"/>
 
-                <Border Background="{DynamicResource CardBackgroundBrush}" 
-                        BorderBrush="{DynamicResource BorderBrush}" 
-                        BorderThickness="1" 
-                        CornerRadius="8" 
-                        Padding="20">
+                <Border Style="{StaticResource CardBorderLastStyle}">
                     <Grid>
                         <!-- Панель 1: Вход -->
                         <StackPanel x:Name="LoginPanel" Visibility="Visible">
-                            <TextBlock Text="{loc:Loc Key=EMAIL}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <TextBox x:Name="LoginEmailTextBox" Text="" Height="32" Margin="0,0,0,12"/>
+                            <TextBlock Text="{loc:Loc Key=EMAIL}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="LoginEmailTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                            <TextBlock Text="{loc:Loc Key=PASSWORD}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <PasswordBox x:Name="LoginPasswordBox" Height="32" Margin="0,0,0,12"/>
+                            <TextBlock Text="{loc:Loc Key=PASSWORD}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <PasswordBox x:Name="LoginPasswordBox" Margin="0,0,0,12"/>
 
-                            <CheckBox x:Name="RememberMeCheckBox" Content="{loc:Loc Key=LABEL_REMEMBER_ME}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,16"/>
+                            <CheckBox x:Name="RememberMeCheckBox" Content="{loc:Loc Key=LABEL_REMEMBER_ME}" Margin="0,0,0,16"/>
 
-                            <Button Content="{loc:Loc Key=BTN_LOGIN}" Style="{StaticResource PrimaryButtonStyle}" Click="Login_Click" Height="36" Margin="0,0,0,12"/>
+                            <Button Content="{loc:Loc Key=BTN_LOGIN}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="{StaticResource ButtonHeight}"
+                                    Click="Login_Click"
+                                    Margin="0,0,0,12"/>
 
-                            <TextBlock HorizontalAlignment="Center" Margin="0,8,0,0">
+                            <TextBlock HorizontalAlignment="Center" Margin="0,6,0,0">
                                 <Hyperlink Click="ShowRegister_Click" Foreground="{DynamicResource AccentBrush}">
                                     <Run Text="{loc:Loc Key=LINK_NO_ACCOUNT}"/>
                                 </Hyperlink>
@@ -41,28 +38,31 @@
 
                         <!-- Панель 2: Регистрация Организации (FREE Стартовый тариф) -->
                         <StackPanel x:Name="RegisterPanel" Visibility="Collapsed">
-                            <TextBlock Text="{loc:Loc Key=LABEL_COMPANY_NAME}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <TextBox x:Name="RegisterCompanyNameTextBox" Text="Крафтовое Производство" Height="32" Margin="0,0,0,10"/>
+                            <TextBlock Text="{loc:Loc Key=LABEL_COMPANY_NAME}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="RegisterCompanyNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                            <!-- Выбор Направления (Регистрируется сразу на FREE тариф) -->
-                            <TextBlock Text="Основное направление" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <ComboBox x:Name="DirectionComboBox" SelectedIndex="0" Height="32" Margin="0,0,0,10">
-                                <ComboBoxItem Content="Сыроварня (Бесплатно)" Tag="CHEESE_FREE"/>
-                                <ComboBoxItem Content="Пивоварня (Бесплатно)" Tag="BEER_FREE"/>
-                                <ComboBoxItem Content="Мясной цех (Бесплатно)" Tag="MEAT_FREE"/>
-                                <ComboBoxItem Content="Ферментация и овощи (Бесплатно)" Tag="FERMENTATION_FREE"/>
+                            <TextBlock Text="{loc:Loc Key=LABEL_MAIN_DIRECTION}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="DirectionComboBox" SelectedIndex="0" Margin="{StaticResource FieldRowMargin}">
+                                <ComboBoxItem Content="{loc:Loc Key=DIRECTION_CHEESE_FREE}" Tag="CHEESE_FREE"/>
+                                <ComboBoxItem Content="{loc:Loc Key=DIRECTION_BEER_FREE}" Tag="BEER_FREE"/>
+                                <ComboBoxItem Content="{loc:Loc Key=DIRECTION_MEAT_FREE}" Tag="MEAT_FREE"/>
+                                <ComboBoxItem Content="{loc:Loc Key=DIRECTION_FERMENTATION_FREE}" Tag="FERMENTATION_FREE"/>
                             </ComboBox>
 
-                            <TextBlock Text="{loc:Loc Key=FULL_NAME}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <TextBox x:Name="RegisterNameTextBox" Text="Иван Мастер" Height="32" Margin="0,0,0,10"/>
+                            <TextBlock Text="{loc:Loc Key=FULL_NAME}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="RegisterNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                            <TextBlock Text="{loc:Loc Key=EMAIL}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <TextBox x:Name="RegisterEmailTextBox" Text="cheesemaker@craftflow.io" Height="32" Margin="0,0,0,10"/>
+                            <TextBlock Text="{loc:Loc Key=EMAIL}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="RegisterEmailTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                            <TextBlock Text="{loc:Loc Key=PASSWORD}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <PasswordBox x:Name="RegisterPasswordBox" Height="32" Margin="0,0,0,10"/>
+                            <TextBlock Text="{loc:Loc Key=PASSWORD}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <PasswordBox x:Name="RegisterPasswordBox" Margin="0,0,0,14"/>
 
-                            <Button Content="{loc:Loc Key=BTN_REGISTER_COMPANY}" Style="{StaticResource PrimaryButtonStyle}" Click="Register_Click" Height="36" Margin="0,10,0,12"/>
+                            <Button Content="{loc:Loc Key=BTN_REGISTER_COMPANY}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="{StaticResource ButtonHeight}"
+                                    Click="Register_Click"
+                                    Margin="0,0,0,12"/>
 
                             <TextBlock HorizontalAlignment="Center" Margin="0,4,0,0">
                                 <Hyperlink Click="ShowLogin_Click" Foreground="{DynamicResource AccentBrush}">
@@ -73,15 +73,19 @@
 
                         <!-- Панель 3: Подтверждение OTP -->
                         <StackPanel x:Name="OtpPanel" Visibility="Collapsed">
-                            <TextBlock Text="{loc:Loc Key=OTP_HINT_SENT}" Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Text="{loc:Loc Key=OTP_HINT_SENT}" Style="{StaticResource CardSubtitleTextStyle}"/>
 
-                            <TextBlock Text="{loc:Loc Key=EMAIL}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <TextBox x:Name="OtpEmailTextBox" IsReadOnly="True" Height="32" Margin="0,0,0,10"/>
+                            <TextBlock Text="{loc:Loc Key=EMAIL}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="OtpEmailTextBox" IsReadOnly="True" Opacity="0.8" Margin="{StaticResource FieldRowMargin}"/>
 
-                            <TextBlock Text="{loc:Loc Key=LABEL_OTP_CODE}" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                            <TextBox x:Name="OtpCodeTextBox" Height="32" Margin="0,0,0,16"/>
+                            <TextBlock Text="{loc:Loc Key=LABEL_OTP_CODE}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="OtpCodeTextBox" MaxLength="6" Margin="0,0,0,16"/>
 
-                            <Button Content="{loc:Loc Key=BTN_CONFIRM}" Style="{StaticResource PrimaryButtonStyle}" Click="VerifyOtp_Click" Height="36" Margin="0,0,0,10"/>
+                            <Button Content="{loc:Loc Key=BTN_CONFIRM}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="{StaticResource ButtonHeight}"
+                                    Click="VerifyOtp_Click"
+                                    Margin="0,0,0,12"/>
 
                             <Grid Margin="0,4,0,0">
                                 <Grid.ColumnDefinitions>
@@ -89,8 +93,8 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" HorizontalAlignment="Left">
-                                    <Hyperlink Click="ResendOtp_Click" Foreground="{DynamicResource AccentBrush}">
-                                        <Run Text="{loc:Loc Key=LINK_RESEND_CODE}"/>
+                                    <Hyperlink x:Name="ResendOtpLink" Click="ResendOtp_Click" Foreground="{DynamicResource AccentBrush}">
+                                        <Run x:Name="ResendOtpRun" Text="{loc:Loc Key=LINK_RESEND_CODE}"/>
                                     </Hyperlink>
                                 </TextBlock>
                                 <TextBlock Grid.Column="1" HorizontalAlignment="Right">
@@ -103,11 +107,13 @@
                     </Grid>
                 </Border>
 
-                <TextBlock x:Name="StatusTextBlock" 
-                           Foreground="{DynamicResource AccentBrush}" 
-                           FontWeight="Bold" 
-                           Margin="0,15,0,0" 
+                <TextBlock x:Name="StatusTextBlock"
+                           Foreground="{DynamicResource AccentBrush}"
+                           FontWeight="SemiBold"
+                           FontSize="12"
+                           Margin="0,14,0,0"
                            HorizontalAlignment="Center"
+                           TextAlignment="Center"
                            TextWrapping="Wrap"/>
             </StackPanel>
         </Border>

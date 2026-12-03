@@ -10,6 +10,8 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.CreateAndShipSal
 
 public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSalesOrderCommand, Result<Guid>>
 {
+    private const decimal VOLUME_EPSILON = 0.001m;
+
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
 
@@ -26,11 +28,23 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
             return Result.Failure<Guid>(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
         }
 
-        var customerExists = await _dbContext.Customers
-            .AnyAsync(c => c.Id == request.CustomerId, cancellationToken);
+        var customer = await _dbContext.Customers
+            .FirstOrDefaultAsync(c => c.Id == request.CustomerId, cancellationToken);
 
-        if (!customerExists)
-            return Result.Failure<Guid>(Error.NotFound(ErrorCodes.Sales.CUSTOMER_NAME_REQUIRED));
+        if (customer is null)
+            return Result.Failure<Guid>(Error.NotFound(ErrorCodes.General.NOT_FOUND));
+
+        var organization = await _dbContext.Organizations
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == _tenantContext.TenantId, cancellationToken);
+
+        var discountPolicy = organization?.GetDiscountPolicy() ?? SalesDiscountPolicy.Default();
+
+        var nowUtc = DateTime.UtcNow;
+        var activePromos = await _dbContext.SalesPromos
+            .AsNoTracking()
+            .Where(p => p.IsActive && p.StartsAtUtc <= nowUtc && p.EndsAtUtc >= nowUtc)
+            .ToListAsync(cancellationToken);
 
         var order = SalesOrder.Create(_tenantContext.TenantId, request.CustomerId, request.WarehouseId);
 
@@ -41,6 +55,12 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
             .Include(s => s.Items)
             .Where(s => lotIds.Contains(s.Id) && s.IsActive)
             .ToDictionaryAsync(s => s.Id, cancellationToken);
+
+        var productIds = stockLots.Values.Select(l => l.ItemId).Distinct().ToList();
+        var products = await _dbContext.Products
+            .AsNoTracking()
+            .Where(p => productIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
 
         var allStorageLocationIds = stockLots.Values
             .SelectMany(l => l.StorageLocations)
@@ -64,13 +84,14 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
 
             if (unsoldItems.Count > 0)
             {
-                var targetItemIds = (item.StockLotItemIds != null && item.StockLotItemIds.Count > 0)
-                    ? item.StockLotItemIds
-                    : unsoldItems.Select(i => i.Id).ToList();
+                if (item.StockLotItemIds is null || item.StockLotItemIds.Count == 0)
+                {
+                    return Result.Failure<Guid>(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
+                }
 
                 try
                 {
-                    shippedQuantity = lot.ShipSpecificItems(targetItemIds);
+                    shippedQuantity = lot.ShipSpecificItems(item.StockLotItemIds);
                 }
                 catch (InvalidOperationException)
                 {
@@ -88,7 +109,24 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
                 lot.AdjustQuantity(-shippedQuantity);
             }
 
-            order.AddItem(lot.Id, shippedQuantity, item.UnitPrice);
+            var productDiscount = products.TryGetValue(lot.ItemId, out var product)
+                ? product.DiscountPercentage
+                : 0m;
+
+            var lineDiscount = DiscountCalculator.CalculateForLine(
+                customer,
+                discountPolicy,
+                productDiscount,
+                activePromos,
+                lot.ItemId,
+                request.ManualDiscountPercentage);
+
+            order.AddItem(
+                lot.Id,
+                shippedQuantity,
+                item.UnitPrice,
+                lineDiscount.DiscountPercentage,
+                lineDiscount.Source);
 
             if (lot.StorageLocations.Count > 0)
             {
@@ -105,7 +143,7 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
                         location.AddVolume(-amountToFree);
                         stockLocation.UpdateQuantity(stockLocation.AllocatedQuantity - amountToFree);
 
-                        if (location.CurrentVolume <= 0.001m)
+                        if (location.CurrentVolume <= VOLUME_EPSILON)
                         {
                             location.ClearVolume();
                         }
@@ -117,6 +155,7 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
         }
 
         order.Ship();
+        customer.RegisterOrderPurchase(order.TotalAmount);
 
         _dbContext.SalesOrders.Add(order);
         await _dbContext.SaveChangesAsync(cancellationToken);

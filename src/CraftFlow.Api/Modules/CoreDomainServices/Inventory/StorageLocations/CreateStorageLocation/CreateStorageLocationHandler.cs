@@ -2,6 +2,7 @@
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Domain;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -38,9 +39,9 @@ public class CreateStorageLocationHandler : IRequestHandler<CreateStorageLocatio
             SanitationTargetType.STORAGE_LOCATION,
             storageLocation.Id,
             SanitationTriggerType.BATCH_COUNT,
-            requiredChemicals: "Щелочной раствор / Дезинфектант",
+            requiredChemicals: DomainConstants.Sanitation.DEFAULT_CHEMICALS_CODE,
             maxBatchCount: storageLocation.WashCycleBatchInterval,
-            intervalDays: 7
+            intervalDays: DomainConstants.Sanitation.DEFAULT_INTERVAL_DAYS
         );
 
         _dbContext.SanitationRules.Add(defaultRule);

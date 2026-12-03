@@ -1,4 +1,5 @@
-﻿using CraftFlow.Api.Core.MultiTenancy;
+﻿using CraftFlow.Api.Core.Constants;
+using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
 using CraftFlow.SharedKernel.Constants;
@@ -36,6 +37,7 @@ public class CreateTenantUserHandler : IRequestHandler<CreateTenantUserCommand, 
         var tenantId = _tenantContext.TenantId;
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var user = await _dbContext.Users
+            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
 
         if (user == null)
@@ -60,7 +62,7 @@ public class CreateTenantUserHandler : IRequestHandler<CreateTenantUserCommand, 
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var cacheKey = $"quota:count:{nameof(OrganizationMember)}:{_tenantContext.TenantId}";
+        var cacheKey = SecurityConstants.CacheKeys.QuotaCount<OrganizationMember>(tenantId);
         _cache.Remove(cacheKey);
 
         return Result.Success(member.Id);

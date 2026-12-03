@@ -7,11 +7,14 @@ using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Identity.Organizations.RegisterOrganization;
 
 public class RegisterOrganizationHandler : IRequestHandler<RegisterOrganizationCommand, Result<Guid>>
 {
+    private const int OTP_EXPIRATION_MINUTES = 10;
+
     private readonly AppDbContext _dbContext;
     private readonly IEmailService _emailService;
 
@@ -36,7 +39,7 @@ public class RegisterOrganizationHandler : IRequestHandler<RegisterOrganizationC
 
         if (existingUser != null)
         {
-            return Result.Failure<Guid>(Error.Validation("EMAIL_ALREADY_EXISTS"));
+            return Result.Failure<Guid>(Error.Validation(ErrorCodes.Auth.USER_ALREADY_EXISTS));
         }
 
         var selectedPlan = await _dbContext.SubscriptionPlans
@@ -58,9 +61,9 @@ public class RegisterOrganizationHandler : IRequestHandler<RegisterOrganizationC
             requireOtp: true
         );
 
-        var rawOtpCode = new Random().Next(100000, 999999).ToString();
+        var rawOtpCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         var otpHash = BCrypt.Net.BCrypt.HashPassword(rawOtpCode);
-        ownerUser.SetOtpCode(otpHash, DateTime.UtcNow.AddMinutes(10));
+        ownerUser.SetOtpCode(otpHash, DateTime.UtcNow.AddMinutes(OTP_EXPIRATION_MINUTES));
 
         _dbContext.Users.Add(ownerUser);
 

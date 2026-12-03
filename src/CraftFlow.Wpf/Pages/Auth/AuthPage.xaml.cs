@@ -3,17 +3,37 @@ using CraftFlow.SharedKernel.Dtos.Identity;
 using CraftFlow.Wpf.Pages.Dashboard;
 using CraftFlow.Wpf.Services;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace CraftFlow.Wpf.Pages.Auth;
 
 public partial class AuthPage : Page
 {
+    private const int RESEND_COOLDOWN_SECONDS = 60;
+
+    private readonly DispatcherTimer _resendTimer;
+    private int _resendSecondsRemaining;
+
     public AuthPage()
     {
         InitializeComponent();
+
+        _resendTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _resendTimer.Tick += OnResendTimerTick;
+        Unloaded += OnPageUnloaded;
+    }
+
+    private void OnPageUnloaded(object sender, RoutedEventArgs e)
+    {
+        _resendTimer.Stop();
+        _resendTimer.Tick -= OnResendTimerTick;
     }
 
     private async void Login_Click(object sender, RoutedEventArgs e)
@@ -21,10 +41,11 @@ public partial class AuthPage : Page
         await ExecuteWithLockAsync(async () =>
         {
             bool rememberMe = RememberMeCheckBox.IsChecked ?? false;
+            var email = LoginEmailTextBox.Text.Trim();
 
             var response = await ApiService.Instance.PostAsync(IdentityConstants.LOGIN, new
             {
-                Email = LoginEmailTextBox.Text,
+                Email = email,
                 Password = LoginPasswordBox.Password,
                 RememberMe = rememberMe
             });
@@ -32,15 +53,20 @@ public partial class AuthPage : Page
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<LoginResponseDto>();
-                if (result != null)
+                if (result != null && !string.IsNullOrEmpty(result.Token))
                 {
                     await ProcessSuccessfulAuthAsync(result, rememberMe);
+                }
+                else
+                {
+                    SetStatusKey("AUTH_EMPTY_TOKEN_ERROR", Brushes.Red);
                 }
             }
             else
             {
                 var rawError = await response.Content.ReadAsStringAsync();
-                SetStatus(rawError.Trim('"').Trim(), Brushes.Red);
+                var errorCode = ExtractErrorCode(rawError);
+                SetStatusKey(errorCode, Brushes.Red);
             }
         });
     }
@@ -54,28 +80,33 @@ public partial class AuthPage : Page
 
             if (string.IsNullOrWhiteSpace(selectedPlanCode))
             {
-                SetStatus("Выберите направление производства", Brushes.Red);
+                SetStatusKey("AUTH_SELECT_DIRECTION_ERROR", Brushes.Red);
                 return;
             }
 
+            var email = RegisterEmailTextBox.Text.Trim();
+
             var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(IdentityConstants.REGISTER, new
             {
-                CompanyName = RegisterCompanyNameTextBox.Text,
-                OwnerEmail = RegisterEmailTextBox.Text,
+                CompanyName = RegisterCompanyNameTextBox.Text.Trim(),
+                OwnerEmail = email,
                 OwnerPassword = RegisterPasswordBox.Password,
-                OwnerFullName = RegisterNameTextBox.Text,
+                OwnerFullName = RegisterNameTextBox.Text.Trim(),
                 PlanCode = selectedPlanCode
             });
 
             if (isSuccess)
             {
-                SetStatus("Регистрация выполнена. Код подтверждения отправлен на почту.", Brushes.Green);
-                OtpEmailTextBox.Text = RegisterEmailTextBox.Text;
+                OtpEmailTextBox.Text = email;
+                OtpCodeTextBox.Text = string.Empty;
                 SwitchToPanel(OtpPanel);
+                StartResendCooldown();
+                SetStatusKey("AUTH_REGISTER_OTP_SENT", Brushes.Green);
             }
             else
             {
-                SetStatus(contentOrError, Brushes.Red);
+                var errorCode = ExtractErrorCode(contentOrError);
+                SetStatusKey(errorCode, Brushes.Red);
             }
         });
     }
@@ -84,10 +115,17 @@ public partial class AuthPage : Page
     {
         await ExecuteWithLockAsync(async () =>
         {
+            var code = OtpCodeTextBox.Text.Trim();
+            if (code.Length != 6)
+            {
+                SetStatusKey("INVALID_CREDENTIALS", Brushes.Red);
+                return;
+            }
+
             var response = await ApiService.Instance.PostAsync(IdentityConstants.VERIFY_OTP, new
             {
-                Email = OtpEmailTextBox.Text,
-                OtpCode = OtpCodeTextBox.Text
+                Email = OtpEmailTextBox.Text.Trim(),
+                OtpCode = code
             });
 
             if (response.IsSuccessStatusCode)
@@ -95,39 +133,78 @@ public partial class AuthPage : Page
                 var result = await response.Content.ReadFromJsonAsync<LoginResponseDto>();
                 if (result != null && !string.IsNullOrEmpty(result.Token))
                 {
+                    _resendTimer.Stop();
                     await ProcessSuccessfulAuthAsync(result, true);
                 }
                 else
                 {
-                    SetStatus("Ошибка авторизации: пустой токен.", Brushes.Red);
+                    SetStatusKey("AUTH_EMPTY_TOKEN_ERROR", Brushes.Red);
                 }
             }
             else
             {
                 var rawError = await response.Content.ReadAsStringAsync();
-                SetStatus(rawError.Trim('"').Trim(), Brushes.Red);
+                var errorCode = ExtractErrorCode(rawError);
+                OtpCodeTextBox.Clear();
+                OtpCodeTextBox.Focus();
+                SetStatusKey(errorCode, Brushes.Red);
             }
         });
     }
 
     private async void ResendOtp_Click(object sender, RoutedEventArgs e)
     {
+        if (_resendSecondsRemaining > 0) return;
+
         await ExecuteWithLockAsync(async () =>
         {
             var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(IdentityConstants.RESEND_OTP, new
             {
-                Email = OtpEmailTextBox.Text
+                Email = OtpEmailTextBox.Text.Trim()
             });
 
             if (isSuccess)
             {
-                SetStatus("Код подтверждения отправлен повторно.", Brushes.Green);
+                OtpCodeTextBox.Clear();
+                StartResendCooldown();
+                SetStatusKey("AUTH_OTP_RESENT", Brushes.Green);
             }
             else
             {
-                SetStatus(contentOrError, Brushes.Red);
+                var errorCode = ExtractErrorCode(contentOrError);
+                SetStatusKey(errorCode, Brushes.Red);
             }
         });
+    }
+
+    private void StartResendCooldown()
+    {
+        _resendSecondsRemaining = RESEND_COOLDOWN_SECONDS;
+        ResendOtpLink.IsEnabled = false;
+        UpdateResendLinkText();
+        _resendTimer.Start();
+    }
+
+    private void OnResendTimerTick(object? sender, EventArgs e)
+    {
+        _resendSecondsRemaining--;
+
+        if (_resendSecondsRemaining <= 0)
+        {
+            _resendTimer.Stop();
+            ResendOtpLink.IsEnabled = true;
+            ResendOtpRun.Text = LocalizationService.Get("LINK_RESEND_CODE");
+        }
+        else
+        {
+            UpdateResendLinkText();
+        }
+    }
+
+    private void UpdateResendLinkText()
+    {
+        var template = LocalizationService.Get("LINK_RESEND_CODE_COOLDOWN");
+        ResendOtpRun.Text = string.Format(template, _resendSecondsRemaining);
     }
 
     private void ShowRegister_Click(object sender, RoutedEventArgs e) => SwitchToPanel(RegisterPanel);
@@ -159,10 +236,59 @@ public partial class AuthPage : Page
         }
     }
 
-    private void SetStatus(string msg, Brush color)
+    private void SetStatusKey(string keyOrMessage, Brush color)
     {
         StatusTextBlock.Foreground = color;
-        StatusTextBlock.Text = LocalizationService.Get(msg);
+        StatusTextBlock.Text = LocalizationService.Get(keyOrMessage);
+    }
+
+    private static string ExtractErrorCode(string rawContent)
+    {
+        if (string.IsNullOrWhiteSpace(rawContent))
+            return "INTERNAL_SERVER_ERROR";
+
+        var trimmed = rawContent.Trim().Trim('"');
+
+        if (!trimmed.StartsWith('{'))
+            return trimmed;
+
+        try
+        {
+            using var doc = JsonDocument.Parse(trimmed);
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty("errors", out var errorsElement) && errorsElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var prop in errorsElement.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Array && prop.Value.GetArrayLength() > 0)
+                    {
+                        var firstErr = prop.Value[0].GetString();
+                        if (!string.IsNullOrWhiteSpace(firstErr))
+                            return firstErr;
+                    }
+                }
+            }
+
+            if (root.TryGetProperty("detail", out var detailEl) && detailEl.ValueKind == JsonValueKind.String)
+            {
+                var detail = detailEl.GetString();
+                if (!string.IsNullOrWhiteSpace(detail))
+                    return detail;
+            }
+
+            if (root.TryGetProperty("title", out var titleEl) && titleEl.ValueKind == JsonValueKind.String)
+            {
+                var title = titleEl.GetString();
+                if (!string.IsNullOrWhiteSpace(title))
+                    return title;
+            }
+        }
+        catch
+        {
+        }
+
+        return trimmed;
     }
 
     private async Task ExecuteWithLockAsync(Func<Task> action)

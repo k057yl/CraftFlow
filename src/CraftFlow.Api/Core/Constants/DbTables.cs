@@ -32,6 +32,7 @@ public static class DbTables
     public const string CUSTOMERS = "customers";
     public const string SALES_ORDERS = "sales_orders";
     public const string SALES_ORDER_ITEMS = "sales_order_items";
+    public const string SALES_PROMOS = "sales_promos";
 
     // --- SAAS / SUBSCRIPTIONS (schema: saas) ---
     public const string SUBSCRIPTION_PLANS = "subscription_plans";

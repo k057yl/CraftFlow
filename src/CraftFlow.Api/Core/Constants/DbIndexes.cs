@@ -47,6 +47,7 @@ public static class DbIndexes
         public const string IX_SALES_ORDERS_CUSTOMER = "IX_SALES_ORDERS_CUSTOMER";
         public const string IX_SALES_ORDERS_TENANT_STATUS = "IX_SALES_ORDERS_TENANT_STATUS";
         public const string IX_SALES_ORDER_ITEMS_ORDER = "IX_SALES_ORDER_ITEMS_ORDER";
+        public const string IX_SALES_PROMOS_TENANT_ACTIVE_DATES = "IX_SALES_PROMOS_TENANT_ACTIVE_DATES";
     }
 
     public static class Subscriptions

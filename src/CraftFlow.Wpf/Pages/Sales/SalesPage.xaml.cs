@@ -2,10 +2,13 @@
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Sale;
+using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.Sales;
 using CraftFlow.Wpf.Services;
+using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -17,13 +20,14 @@ namespace CraftFlow.Wpf.Pages.Sales;
 
 public partial class SalesPage : Page
 {
-    public ObservableCollection<LookupItem> Customers { get; } = [];
+    public ObservableCollection<CustomerDto> Customers { get; } = [];
     public ObservableCollection<LookupItem> Warehouses { get; } = [];
     public ObservableCollection<SalesStockLotViewItem> AvailableLots { get; } = [];
     public ObservableCollection<InvoiceItemRow> InvoiceItems { get; } = [];
 
     private const decimal DEFAULT_MARKUP_MULTIPLIER = 1.40m;
     private bool _isInitializing = true;
+    private Guid? _editingCustomerId;
 
     public SalesPage() : this(null)
     {
@@ -40,6 +44,7 @@ public partial class SalesPage : Page
         InvoiceItemsDataGrid.ItemsSource = InvoiceItems;
 
         InvoiceItems.CollectionChanged += (s, e) => RecalculateOrderTotals();
+        DiscountsViewControl.StatusUpdated += SetStatusRaw;
 
         Loaded += async (s, e) => await LoadDataAsync();
     }
@@ -50,9 +55,11 @@ public partial class SalesPage : Page
         {
             _isInitializing = true;
 
-            var customers = await ApiService.Instance.GetAsync<List<LookupDto>>(SalesConstants.CUSTOMERS);
+            CustomerFormGroupBox.IsEnabled = PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE);
+
+            var customers = await ApiService.Instance.GetAsync<List<CustomerDto>>(SalesConstants.CUSTOMERS);
             Customers.Clear();
-            customers?.ForEach(c => Customers.Add(new LookupItem(c.Id, c.Name, c.Code)));
+            customers?.ForEach(c => Customers.Add(c));
 
             var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES);
             Warehouses.Clear();
@@ -62,21 +69,36 @@ public partial class SalesPage : Page
                 OrderCustomerComboBox.SelectedIndex = 0;
 
             if (OrderWarehouseComboBox.SelectedIndex < 0 && Warehouses.Count > 0)
-            {
                 OrderWarehouseComboBox.SelectedIndex = Warehouses.Count > 1 ? 1 : 0;
-            }
 
             _isInitializing = false;
 
             SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
 
             await RefreshWarehouseStockLotsAsync();
+
+            if (PermissionService.Instance.HasPermission(AppPermission.SALES_MANAGE))
+            {
+                await DiscountsViewControl.LoadAsync();
+            }
         }
         catch (Exception ex)
         {
             _isInitializing = false;
             SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
         }
+    }
+
+    private void OrderCustomer_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        RecalculateOrderTotals();
+    }
+
+    private void ManualDiscountTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        RecalculateOrderTotals();
     }
 
     private async void OrderWarehouse_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -153,17 +175,13 @@ public partial class SalesPage : Page
     private void AvailableLotsDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (AvailableLotsDataGrid.SelectedItem is SalesStockLotViewItem selectedLot)
-        {
             AddFullLotToInvoice(selectedLot);
-        }
     }
 
     private void AddLotButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is SalesStockLotViewItem selectedLot)
-        {
             AddFullLotToInvoice(selectedLot);
-        }
     }
 
     private void AddFullLotToInvoice(SalesStockLotViewItem lot)
@@ -242,14 +260,13 @@ public partial class SalesPage : Page
     private void RemoveInvoiceItem_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is InvoiceItemRow row)
-        {
             InvoiceItems.Remove(row);
-        }
     }
 
     private void ClearInvoice_Click(object sender, RoutedEventArgs e)
     {
         InvoiceItems.Clear();
+        ManualDiscountTextBox.Text = "0";
     }
 
     private void InvoiceItemsDataGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
@@ -257,46 +274,182 @@ public partial class SalesPage : Page
         Dispatcher.BeginInvoke(RecalculateOrderTotals);
     }
 
+    private decimal GetManualDiscount()
+    {
+        if (ManualDiscountTextBox == null) return 0m;
+        var raw = ManualDiscountTextBox.Text.Replace(',', '.').Trim();
+        return decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed)
+            ? Math.Clamp(parsed, 0m, 100m)
+            : 0m;
+    }
+
     private void RecalculateOrderTotals()
     {
         if (TotalOrderSumTextBlock == null)
             return;
 
-        decimal totalSum = InvoiceItems.Sum(i => i.TotalSum);
-        TotalOrderSumTextBlock.Text = $"${totalSum:F2}";
+        decimal subtotal = InvoiceItems.Sum(i => i.TotalSum);
+        decimal customerDiscount = (OrderCustomerComboBox?.SelectedItem as CustomerDto)?.PersonalDiscountPercentage ?? 0m;
+        decimal manualDiscount = GetManualDiscount();
+        decimal previewDiscount = Math.Max(customerDiscount, manualDiscount);
+
+        decimal finalSum = Math.Round(subtotal * (1m - previewDiscount / 100m), 2);
+        TotalOrderSumTextBlock.Text = $"${finalSum:F2}";
+
+        if (AppliedDiscountHintTextBlock != null)
+        {
+            AppliedDiscountHintTextBlock.Text = previewDiscount > 0m
+                ? string.Format(Get("UI_DISCOUNT_PREVIEW_FMT"), previewDiscount)
+                : string.Empty;
+        }
 
         if (ShipOrderButton != null)
             ShipOrderButton.IsEnabled = InvoiceItems.Count > 0;
     }
 
-    private async void CreateCustomer_Click(object sender, RoutedEventArgs e)
+    private async void SaveCustomer_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(CustomerNameTextBox.Text))
+        if (!PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE))
+        {
+            AlertWindow.ShowError(Window.GetWindow(this), Get("UI_ERR_PERMISSION_SUPPLIERS_MANAGE_REQUIRED"));
+            return;
+        }
+
+        var name = CustomerNameTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(name))
         {
             SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(SalesConstants.CUSTOMERS, new
+        var discountRaw = CustomerDiscountTextBox.Text.Replace(',', '.').Trim();
+        if (!decimal.TryParse(discountRaw, NumberStyles.Any, CultureInfo.InvariantCulture, out var personalDiscount) ||
+            personalDiscount < 0m || personalDiscount > 100m)
         {
-            Name = CustomerNameTextBox.Text.Trim(),
-            Phone = CustomerPhoneTextBox.Text.Trim()
-        });
+            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            return;
+        }
+
+        var contactPerson = NormalizeOptional(CustomerContactPersonTextBox.Text);
+        var phone = NormalizeOptional(CustomerPhoneTextBox.Text);
+        var email = NormalizeOptional(CustomerEmailTextBox.Text);
+        var legalName = NormalizeOptional(CustomerLegalNameTextBox.Text);
+        var taxId = NormalizeOptional(CustomerTaxIdTextBox.Text);
+        var deliveryAddress = NormalizeOptional(CustomerAddressTextBox.Text);
+        var notes = NormalizeOptional(CustomerNotesTextBox.Text);
+
+        bool isSuccess;
+        string contentOrError;
+
+        if (_editingCustomerId.HasValue)
+        {
+            (isSuccess, contentOrError) = await ApiService.Instance.PutAndReadAsync(
+                $"{SalesConstants.CUSTOMERS}/{_editingCustomerId.Value}",
+                new
+                {
+                    Id = _editingCustomerId.Value,
+                    Name = name,
+                    ContactPerson = contactPerson,
+                    Phone = phone,
+                    Email = email,
+                    LegalName = legalName,
+                    TaxId = taxId,
+                    DeliveryAddress = deliveryAddress,
+                    Notes = notes,
+                    PersonalDiscountPercentage = personalDiscount
+                });
+        }
+        else
+        {
+            (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
+                SalesConstants.CUSTOMERS,
+                new
+                {
+                    Name = name,
+                    ContactPerson = contactPerson,
+                    Phone = phone,
+                    Email = email,
+                    LegalName = legalName,
+                    TaxId = taxId,
+                    DeliveryAddress = deliveryAddress,
+                    Notes = notes,
+                    PersonalDiscountPercentage = personalDiscount
+                });
+        }
 
         if (isSuccess)
         {
-            SetStatus("UI_MSG_CUSTOMER_CREATED_SUCCESS", Brushes.Green);
-            CustomerNameTextBox.Clear();
-            CustomerPhoneTextBox.Clear();
+            var msgKey = _editingCustomerId.HasValue
+                ? "UI_MSG_CUSTOMER_UPDATED_SUCCESS"
+                : "UI_MSG_CUSTOMER_CREATED_SUCCESS";
 
+            SetStatus(msgKey, Brushes.Green);
+            AlertWindow.ShowSuccess(Window.GetWindow(this), Get(msgKey));
+
+            ResetCustomerForm();
             await LoadDataAsync();
-            SalesTabControl.SelectedIndex = 0;
         }
         else
         {
             SetStatusRaw(contentOrError, Brushes.Red);
+            AlertWindow.ShowError(Window.GetWindow(this), contentOrError);
         }
     }
+
+    private void EditCustomerRow_Click(object sender, RoutedEventArgs e)
+    {
+        if (!PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE)) return;
+        if (sender is Button btn && btn.Tag is CustomerDto customer)
+            PopulateCustomerFormForEdit(customer);
+    }
+
+    private void CustomersDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (!PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE)) return;
+        if (CustomersDataGrid.SelectedItem is CustomerDto customer)
+            PopulateCustomerFormForEdit(customer);
+    }
+
+    private void PopulateCustomerFormForEdit(CustomerDto customer)
+    {
+        _editingCustomerId = customer.Id;
+        CustomerNameTextBox.Text = customer.Name;
+        CustomerContactPersonTextBox.Text = customer.ContactPerson ?? string.Empty;
+        CustomerLegalNameTextBox.Text = customer.LegalName ?? string.Empty;
+        CustomerTaxIdTextBox.Text = customer.TaxId ?? string.Empty;
+        CustomerPhoneTextBox.Text = customer.Phone ?? string.Empty;
+        CustomerEmailTextBox.Text = customer.Email ?? string.Empty;
+        CustomerDiscountTextBox.Text = customer.PersonalDiscountPercentage.ToString("0.##", CultureInfo.InvariantCulture);
+        CustomerAddressTextBox.Text = customer.DeliveryAddress ?? string.Empty;
+        CustomerNotesTextBox.Text = customer.Notes ?? string.Empty;
+
+        CustomerFormGroupBox.Header = Get("UI_HEADER_CUSTOMER_EDIT");
+        SaveCustomerButton.Content = Get("UI_BTN_SAVE_CHANGES");
+        ResetCustomerFormButton.Visibility = Visibility.Visible;
+    }
+
+    private void ResetCustomerForm_Click(object sender, RoutedEventArgs e) => ResetCustomerForm();
+
+    private void ResetCustomerForm()
+    {
+        _editingCustomerId = null;
+        CustomerNameTextBox.Clear();
+        CustomerContactPersonTextBox.Clear();
+        CustomerLegalNameTextBox.Clear();
+        CustomerTaxIdTextBox.Clear();
+        CustomerPhoneTextBox.Clear();
+        CustomerEmailTextBox.Clear();
+        CustomerDiscountTextBox.Text = "0";
+        CustomerAddressTextBox.Clear();
+        CustomerNotesTextBox.Clear();
+
+        CustomerFormGroupBox.Header = Get("GROUP_REGISTER_CUSTOMER");
+        SaveCustomerButton.Content = Get("BTN_CREATE_CUSTOMER");
+        ResetCustomerFormButton.Visibility = Visibility.Collapsed;
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private async void ShipOrder_Click(object sender, RoutedEventArgs e)
     {
@@ -317,7 +470,9 @@ public partial class SalesPage : Page
         {
             if (item.Quantity <= 0 || item.Quantity > item.AvailableQuantity)
             {
-                SetStatusRaw($"Партия «{item.BatchNumber}»: количество к отгрузке ({item.Quantity:F2}) должно быть больше 0 и не превышать остаток ({item.AvailableQuantity:F2}).", Brushes.Red);
+                SetStatusRaw(
+                    string.Format(Get("UI_ERR_INVALID_SHIP_QTY_FMT"), item.BatchNumber, item.Quantity, item.AvailableQuantity),
+                    Brushes.Red);
                 return;
             }
         }
@@ -334,7 +489,8 @@ public partial class SalesPage : Page
         {
             CustomerId = customerId,
             WarehouseId = warehouseId,
-            Items = itemsPayload
+            Items = itemsPayload,
+            ManualDiscountPercentage = GetManualDiscount()
         });
 
         if (isSuccess)
@@ -345,7 +501,8 @@ public partial class SalesPage : Page
             PrintInvoiceDocument(customerId, InvoiceItems.ToList(), contentOrError);
 
             InvoiceItems.Clear();
-            await RefreshWarehouseStockLotsAsync();
+            ManualDiscountTextBox.Text = "0";
+            await LoadDataAsync();
         }
         else
         {
@@ -357,7 +514,8 @@ public partial class SalesPage : Page
     {
         try
         {
-            var customerName = (OrderCustomerComboBox.SelectedItem as LookupItem)?.Name ?? Get("LABEL_SELECT_CUSTOMER");
+            var customer = OrderCustomerComboBox.SelectedItem as CustomerDto;
+            var customerName = customer?.Name ?? Get("LABEL_SELECT_CUSTOMER");
 
             FlowDocument doc = new FlowDocument
             {
@@ -374,7 +532,13 @@ public partial class SalesPage : Page
             };
             doc.Blocks.Add(header);
 
-            Paragraph info = new Paragraph(new Run($"{Get("LABEL_PLANTED_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("LABEL_SELECT_CUSTOMER")}: {customerName}"))
+            var infoLines = $"{Get("LABEL_PLANTED_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("LABEL_SELECT_CUSTOMER")}: {customerName}";
+            if (!string.IsNullOrWhiteSpace(customer?.LegalName))
+                infoLines += $" ({customer.LegalName})";
+            if (!string.IsNullOrWhiteSpace(customer?.DeliveryAddress))
+                infoLines += $"\n{Get("UI_CUSTOMER_DELIVERY_ADDRESS")}: {customer.DeliveryAddress}";
+
+            Paragraph info = new Paragraph(new Run(infoLines))
             {
                 FontSize = 12,
                 Margin = new Thickness(0, 0, 0, 15)
@@ -409,7 +573,10 @@ public partial class SalesPage : Page
             table.RowGroups.Add(group);
             doc.Blocks.Add(table);
 
-            decimal totalSum = items.Sum(i => i.TotalSum);
+            decimal subtotal = items.Sum(i => i.TotalSum);
+            decimal previewDiscount = Math.Max(customer?.PersonalDiscountPercentage ?? 0m, GetManualDiscount());
+            decimal totalSum = Math.Round(subtotal * (1m - previewDiscount / 100m), 2);
+
             Paragraph total = new Paragraph(new Run($"\n{Get("LABEL_TOTAL_ORDER_SUM")}: $ {totalSum:F2}"))
             {
                 FontSize = 14,
