@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AUDIT_PAGE_TITLE" xml:space="preserve"><value>Audit Logs</value></data>
+  <data name="AUDIT_HEADER" xml:space="preserve"><value>System Audit Logs</value></data>
+
+  <!-- Фильтры и кнопки -->
+  <data name="AUDIT_SEARCH_LABEL" xml:space="preserve"><value>Search</value></data>
+  <data name="AUDIT_ACTION_LABEL" xml:space="preserve"><value>Action</value></data>
+  <data name="AUDIT_DATE_FROM" xml:space="preserve"><value>From Date</value></data>
+  <data name="AUDIT_DATE_TO" xml:space="preserve"><value>To Date</value></data>
+  <data name="AUDIT_BTN_REFRESH" xml:space="preserve"><value>Refresh</value></data>
+  <data name="AUDIT_BTN_RESET" xml:space="preserve"><value>Reset</value></data>
+  <data name="AUDIT_BTN_EXPORT_CSV" xml:space="preserve"><value>Export CSV</value></data>
+
+  <!-- Типы действий -->
+  <data name="AUDIT_ACTION_ALL" xml:space="preserve"><value>All</value></data>
+  <data name="AUDIT_ACTION_ADDED" xml:space="preserve"><value>Added</value></data>
+  <data name="AUDIT_ACTION_MODIFIED" xml:space="preserve"><value>Modified</value></data>
+  <data name="AUDIT_ACTION_DELETED" xml:space="preserve"><value>Deleted</value></data>
+
+  <!-- Колонки таблицы -->
+  <data name="AUDIT_COL_DATETIME" xml:space="preserve"><value>Date &amp; Time</value></data>
+  <data name="AUDIT_COL_EMPLOYEE" xml:space="preserve"><value>Employee</value></data>
+  <data name="AUDIT_COL_ACTION" xml:space="preserve"><value>Action</value></data>
+  <data name="AUDIT_COL_DETAILS" xml:space="preserve"><value>Details</value></data>
+
+  <!-- Статусы и системные подписи -->
+  <data name="AUDIT_SYSTEM_USER" xml:space="preserve"><value>System</value></data>
+  <data name="AUDIT_STATUS_READY" xml:space="preserve"><value>Ready</value></data>
+  <data name="AUDIT_STATUS_LOADED" xml:space="preserve"><value>Records loaded: {0}</value></data>
+  <data name="AUDIT_STATUS_ERROR" xml:space="preserve"><value>Error loading logs: {0}</value></data>
+  <data name="AUDIT_STATUS_EXPORTED" xml:space="preserve"><value>Exported to: {0}</value></data>
+</root>

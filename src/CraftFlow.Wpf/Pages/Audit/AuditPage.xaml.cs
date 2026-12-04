@@ -1,11 +1,13 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Analytics;
+using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Services;
 using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using static CraftFlow.Wpf.Services.LocalizationService;
 
 namespace CraftFlow.Wpf.Pages.Audit;
 
@@ -42,7 +44,7 @@ public partial class AuditPage : Page
     {
         BindActionFilter();
         ActionComboBox.SelectedIndex = 0;
-        FromDatePicker.SelectedDate = DateTime.Now.AddDays(-7);
+        FromDatePicker.SelectedDate = DateTime.Now.AddDays(AuditConstants.DEFAULT_LOOKBACK_DAYS);
         ToDatePicker.SelectedDate = DateTime.Now;
     }
 
@@ -50,10 +52,10 @@ public partial class AuditPage : Page
     {
         ActionComboBox.ItemsSource = new List<ActionFilterOption>
         {
-            new(null, LocalizationService.Get("AUDIT_ACTION_ALL")),
-            new("Added", LocalizationService.Get("AUDIT_ACTION_ADDED")),
-            new("Modified", LocalizationService.Get("AUDIT_ACTION_MODIFIED")),
-            new("Deleted", LocalizationService.Get("AUDIT_ACTION_DELETED"))
+            new(null, Get("AUDIT_ACTION_ALL")),
+            new(AuditConstants.ACTION_ADDED, Get("AUDIT_ACTION_ADDED")),
+            new(AuditConstants.ACTION_MODIFIED, Get("AUDIT_ACTION_MODIFIED")),
+            new(AuditConstants.ACTION_DELETED, Get("AUDIT_ACTION_DELETED"))
         };
     }
 
@@ -64,43 +66,45 @@ public partial class AuditPage : Page
             var queryParams = new List<string>();
 
             if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
-                queryParams.Add($"searchTerm={Uri.EscapeDataString(SearchTextBox.Text.Trim())}");
+                queryParams.Add($"{AuditConstants.QUERY_PARAM_SEARCH}={Uri.EscapeDataString(SearchTextBox.Text.Trim())}");
 
             if (ActionComboBox.SelectedItem is ActionFilterOption selectedAction && !string.IsNullOrEmpty(selectedAction.Value))
-                queryParams.Add($"action={selectedAction.Value}");
+                queryParams.Add($"{AuditConstants.QUERY_PARAM_ACTION}={selectedAction.Value}");
 
             if (FromDatePicker.SelectedDate.HasValue)
-                queryParams.Add($"fromDate={FromDatePicker.SelectedDate.Value:yyyy-MM-dd}");
+                queryParams.Add($"{AuditConstants.QUERY_PARAM_FROM_DATE}={FromDatePicker.SelectedDate.Value.ToString(AuditConstants.QUERY_DATE_FORMAT)}");
 
             if (ToDatePicker.SelectedDate.HasValue)
-                queryParams.Add($"toDate={ToDatePicker.SelectedDate.Value:yyyy-MM-dd}");
+                queryParams.Add($"{AuditConstants.QUERY_PARAM_TO_DATE}={ToDatePicker.SelectedDate.Value.ToString(AuditConstants.QUERY_DATE_FORMAT)}");
 
-            var url = $"{AnalyticConstants.AUDIT_LOGS}?{string.Join("&", queryParams)}";
+            var url = queryParams.Count > 0
+                ? $"{AnalyticConstants.AUDIT_LOGS}?{string.Join("&", queryParams)}"
+                : AnalyticConstants.AUDIT_LOGS;
 
             var logs = await ApiService.Instance.GetAsync<List<AuditLogDto>>(url);
             _rawLogs = logs ?? [];
             _currentLogs = _rawLogs.Select(MapToViewItem).ToList();
             AuditDataGrid.ItemsSource = _currentLogs;
 
-            SetStatus(string.Format(LocalizationService.Get("AUDIT_STATUS_LOADED"), _currentLogs.Count), Brushes.Green);
+            SetStatus(string.Format(Get("AUDIT_STATUS_LOADED"), _currentLogs.Count), Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatus(string.Format(LocalizationService.Get("AUDIT_STATUS_ERROR"), ex.Message), Brushes.Red);
+            SetStatus(string.Format(Get("AUDIT_STATUS_ERROR"), ex.Message), Brushes.Red);
         }
     }
 
     private static AuditLogViewItem MapToViewItem(AuditLogDto dto)
     {
         var employee = string.IsNullOrWhiteSpace(dto.UserEmail)
-            ? LocalizationService.Get("AUDIT_SYSTEM_USER")
+            ? Get("AUDIT_SYSTEM_USER")
             : dto.UserEmail;
 
         var actionDisplay = dto.Action switch
         {
-            "Added" => LocalizationService.Get("AUDIT_ACTION_ADDED"),
-            "Modified" => LocalizationService.Get("AUDIT_ACTION_MODIFIED"),
-            "Deleted" => LocalizationService.Get("AUDIT_ACTION_DELETED"),
+            AuditConstants.ACTION_ADDED => Get("AUDIT_ACTION_ADDED"),
+            AuditConstants.ACTION_MODIFIED => Get("AUDIT_ACTION_MODIFIED"),
+            AuditConstants.ACTION_DELETED => Get("AUDIT_ACTION_DELETED"),
             _ => dto.Action
         };
 
@@ -135,7 +139,7 @@ public partial class AuditPage : Page
     private static string TranslateEntityName(string entityName)
     {
         var key = $"AUDIT_ENTITY_{entityName.ToUpperInvariant()}";
-        var localized = LocalizationService.Get(key);
+        var localized = Get(key);
         return localized == key ? entityName : localized;
     }
 
@@ -148,7 +152,7 @@ public partial class AuditPage : Page
     {
         SearchTextBox.Text = string.Empty;
         ActionComboBox.SelectedIndex = 0;
-        FromDatePicker.SelectedDate = DateTime.Now.AddDays(-7);
+        FromDatePicker.SelectedDate = DateTime.Now.AddDays(AuditConstants.DEFAULT_LOOKBACK_DAYS);
         ToDatePicker.SelectedDate = DateTime.Now;
         await LoadDataAsync();
     }
@@ -158,18 +162,18 @@ public partial class AuditPage : Page
         if (_currentLogs.Count == 0) return;
 
         var sb = new StringBuilder();
-        sb.AppendLine($"{LocalizationService.Get("AUDIT_COL_DATETIME")};{LocalizationService.Get("AUDIT_COL_EMPLOYEE")};{LocalizationService.Get("AUDIT_COL_ACTION")};{LocalizationService.Get("AUDIT_COL_DETAILS")}");
+        sb.AppendLine($"{Get("AUDIT_COL_DATETIME")};{Get("AUDIT_COL_EMPLOYEE")};{Get("AUDIT_COL_ACTION")};{Get("AUDIT_COL_DETAILS")}");
 
         foreach (var log in _currentLogs)
         {
             var detailsEscaped = log.DetailsDisplay.Replace("\"", "\"\"");
-            sb.AppendLine($"{log.LocalTime:yyyy-MM-dd HH:mm:ss};{log.EmployeeDisplay};{log.ActionDisplay};\"{detailsEscaped}\"");
+            sb.AppendLine($"{log.LocalTime.ToString(AuditConstants.CSV_DATETIME_FORMAT)};{log.EmployeeDisplay};{log.ActionDisplay};\"{detailsEscaped}\"");
         }
 
-        var filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "audit_export.csv");
+        var filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AuditConstants.EXPORT_FILE_NAME);
         File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
 
-        SetStatus(string.Format(LocalizationService.Get("AUDIT_STATUS_EXPORTED"), filePath), Brushes.Green);
+        SetStatus(string.Format(Get("AUDIT_STATUS_EXPORTED"), filePath), Brushes.Green);
     }
 
     private void SetStatus(string msg, Brush color)

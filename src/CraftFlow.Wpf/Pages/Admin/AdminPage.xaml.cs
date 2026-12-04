@@ -6,6 +6,7 @@ using CraftFlow.Wpf.Windows;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using static CraftFlow.Wpf.Services.LocalizationService;
 
 namespace CraftFlow.Wpf.Pages.Admin;
 
@@ -17,7 +18,11 @@ public partial class AdminPage : Page
 
         if (!PermissionService.Instance.IsSuperAdmin)
         {
-            MessageBox.Show("Доступ запрещен. Раздел только для администратора системы.", "Ошибка доступа", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                Get("ADMIN_ERR_ACCESS_DENIED_MSG"),
+                Get("ADMIN_ERR_ACCESS_DENIED_TITLE"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
             return;
         }
 
@@ -40,7 +45,7 @@ public partial class AdminPage : Page
 
     private async Task LoadPendingInvoicesAsync()
     {
-        var invoices = await ApiService.Instance.GetAsync<List<PendingInvoiceDto>>("api/subscriptions/invoices/pending");
+        var invoices = await ApiService.Instance.GetAsync<List<PendingInvoiceDto>>(SubscriptionsConstants.PENDING_INVOICES);
         if (invoices != null)
         {
             PendingInvoicesDataGrid.ItemsSource = invoices;
@@ -53,16 +58,26 @@ public partial class AdminPage : Page
         {
             button.IsEnabled = false;
 
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"api/subscriptions/invoices/{invoiceId}/approve", new { });
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
+                SubscriptionsConstants.ApproveInvoice(invoiceId),
+                new { });
 
             if (isSuccess)
             {
-                MessageBox.Show("Оплата подтверждена! Тариф/Модуль сыроварни успешно обновлен.", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    Get("ADMIN_MSG_INVOICE_APPROVED"),
+                    Get("ADMIN_MSG_SUCCESS_TITLE"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 await LoadDataAsync();
             }
             else
             {
-                MessageBox.Show(contentOrError, "Ошибка активации", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    Get(contentOrError),
+                    Get("ADMIN_ERR_ACTIVATION_TITLE"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
                 button.IsEnabled = true;
             }
         }
@@ -73,8 +88,8 @@ public partial class AdminPage : Page
         if (sender is Button button && button.Tag is Guid invoiceId)
         {
             var confirm = MessageBox.Show(
-                "Отклонить заявку на оплату? Она будет удалена из списка входящих.",
-                "Подтверждение отклонения",
+                Get("ADMIN_CONFIRM_REJECT_MSG"),
+                Get("ADMIN_CONFIRM_REJECT_TITLE"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -82,7 +97,9 @@ public partial class AdminPage : Page
 
             button.IsEnabled = false;
 
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"api/subscriptions/invoices/{invoiceId}/reject", new { });
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
+                SubscriptionsConstants.RejectInvoice(invoiceId),
+                new { });
 
             if (isSuccess)
             {
@@ -90,7 +107,11 @@ public partial class AdminPage : Page
             }
             else
             {
-                MessageBox.Show(contentOrError, "Ошибка отклонения", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    Get(contentOrError),
+                    Get("ADMIN_ERR_REJECTION_TITLE"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
                 button.IsEnabled = true;
             }
         }

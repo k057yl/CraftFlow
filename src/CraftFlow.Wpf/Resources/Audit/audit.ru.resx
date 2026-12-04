@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="AUDIT_PAGE_TITLE" xml:space="preserve"><value>Журнал аудита</value></data>
+  <data name="AUDIT_HEADER" xml:space="preserve"><value>Журнал системного аудита</value></data>
+
+  <!-- Фильтры и кнопки -->
+  <data name="AUDIT_SEARCH_LABEL" xml:space="preserve"><value>Поиск</value></data>
+  <data name="AUDIT_ACTION_LABEL" xml:space="preserve"><value>Действие</value></data>
+  <data name="AUDIT_DATE_FROM" xml:space="preserve"><value>Дата с</value></data>
+  <data name="AUDIT_DATE_TO" xml:space="preserve"><value>Дата по</value></data>
+  <data name="AUDIT_BTN_REFRESH" xml:space="preserve"><value>Обновить</value></data>
+  <data name="AUDIT_BTN_RESET" xml:space="preserve"><value>Сброс</value></data>
+  <data name="AUDIT_BTN_EXPORT_CSV" xml:space="preserve"><value>Экспорт CSV</value></data>
+
+  <!-- Типы действий -->
+  <data name="AUDIT_ACTION_ALL" xml:space="preserve"><value>Все</value></data>
+  <data name="AUDIT_ACTION_ADDED" xml:space="preserve"><value>Добавление</value></data>
+  <data name="AUDIT_ACTION_MODIFIED" xml:space="preserve"><value>Изменение</value></data>
+  <data name="AUDIT_ACTION_DELETED" xml:space="preserve"><value>Удаление</value></data>
+
+  <!-- Колонки таблицы -->
+  <data name="AUDIT_COL_DATETIME" xml:space="preserve"><value>Дата и время</value></data>
+  <data name="AUDIT_COL_EMPLOYEE" xml:space="preserve"><value>Сотрудник</value></data>
+  <data name="AUDIT_COL_ACTION" xml:space="preserve"><value>Действие</value></data>
+  <data name="AUDIT_COL_DETAILS" xml:space="preserve"><value>Детали</value></data>
+
+  <!-- Статусы и системные подписи -->
+  <data name="AUDIT_SYSTEM_USER" xml:space="preserve"><value>Система</value></data>
+  <data name="AUDIT_STATUS_READY" xml:space="preserve"><value>Готово</value></data>
+  <data name="AUDIT_STATUS_LOADED" xml:space="preserve"><value>Загружено записей: {0}</value></data>
+  <data name="AUDIT_STATUS_ERROR" xml:space="preserve"><value>Ошибка загрузки журнала: {0}</value></data>
+  <data name="AUDIT_STATUS_EXPORTED" xml:space="preserve"><value>Экспортировано в: {0}</value></data>
+</root>

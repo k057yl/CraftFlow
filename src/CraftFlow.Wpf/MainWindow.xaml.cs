@@ -149,12 +149,12 @@ public partial class MainWindow : Window
         UserNameTextBlock.Text = currentUser?.FullName ?? string.Empty;
         UserRoleTextBlock.Text = currentUser?.Role switch
         {
-            TenantRole.SUPER_ADMIN => "SuperAdmin (SaaS)",
-            TenantRole.OWNER => "Владелец",
-            TenantRole.TECHNOLOGIST => "Технолог",
-            TenantRole.STOREKEEPER => "Кладовщик",
-            TenantRole.SALES_MANAGER => "Менеджер продаж",
-            _ => "Сотрудник"
+            TenantRole.SUPER_ADMIN => LocalizationService.Get("ROLE_SUPER_ADMIN"),
+            TenantRole.OWNER => LocalizationService.Get("ROLE_OWNER"),
+            TenantRole.TECHNOLOGIST => LocalizationService.Get("ROLE_TECHNOLOGIST"),
+            TenantRole.STOREKEEPER => LocalizationService.Get("ROLE_STOREKEEPER"),
+            TenantRole.SALES_MANAGER => LocalizationService.Get("ROLE_SALES_MANAGER"),
+            _ => LocalizationService.Get("ROLE_EMPLOYEE")
         };
 
         NavAuthButton.Visibility = Visibility.Collapsed;

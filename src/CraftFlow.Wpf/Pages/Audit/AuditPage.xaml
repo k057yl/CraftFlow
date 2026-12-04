@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
-      Title="AuditPage">
+      Title="{loc:Loc Key=AUDIT_PAGE_TITLE}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -12,7 +12,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="{loc:Loc Key=SYSTEM_AUDIT_LOGS}" FontSize="22" FontWeight="Bold" Margin="0,0,0,15" Foreground="{DynamicResource AppForegroundBrush}"/>
+        <TextBlock Grid.Row="0" Text="{loc:Loc Key=AUDIT_HEADER}" FontSize="22" FontWeight="Bold" Margin="0,0,0,15" Foreground="{DynamicResource AppForegroundBrush}"/>
 
         <Grid Grid.Row="1" Grid.RowSpan="2" Visibility="{auth:HasPermission Permission=SETTINGS_MANAGE}">
             <Grid.RowDefinitions>
@@ -44,9 +44,9 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="10,0,0,5">
-                        <Button Content="{loc:Loc Key=REFRESH_LOGS}" Click="ApplyFilter_Click" Style="{StaticResource PrimaryButtonStyle}" Height="28" Width="100" Margin="0,0,8,0"/>
-                        <Button Content="{loc:Loc Key=BTN_RESET}" Click="ResetFilter_Click" Style="{StaticResource SecondaryButtonStyle}" Height="28" Width="90" Margin="0,0,8,0"/>
-                        <Button Content="{loc:Loc Key=EXPORT_CSV}" Click="ExportCsv_Click" Style="{StaticResource SecondaryButtonStyle}" Height="28" Width="100"/>
+                        <Button Content="{loc:Loc Key=AUDIT_BTN_REFRESH}" Click="ApplyFilter_Click" Style="{StaticResource PrimaryButtonStyle}" Height="28" Width="100" Margin="0,0,8,0"/>
+                        <Button Content="{loc:Loc Key=AUDIT_BTN_RESET}" Click="ResetFilter_Click" Style="{StaticResource SecondaryButtonStyle}" Height="28" Width="90" Margin="0,0,8,0"/>
+                        <Button Content="{loc:Loc Key=AUDIT_BTN_EXPORT_CSV}" Click="ExportCsv_Click" Style="{StaticResource SecondaryButtonStyle}" Height="28" Width="100"/>
                     </StackPanel>
                 </WrapPanel>
             </Border>
@@ -62,6 +62,6 @@
             </DataGrid>
         </Grid>
 
-        <TextBlock Grid.Row="3" x:Name="StatusTextBlock" Text="{loc:Loc Key=STATUS_READY}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" Margin="0,10,0,0"/>
+        <TextBlock Grid.Row="3" x:Name="StatusTextBlock" Text="{loc:Loc Key=AUDIT_STATUS_READY}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" Margin="0,10,0,0"/>
     </Grid>
 </Page>

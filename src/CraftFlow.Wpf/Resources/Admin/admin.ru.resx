@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="ADMIN_PAGE_TITLE" xml:space="preserve"><value>Администрирование</value></data>
+  <data name="ADMIN_TITLE_SAAS" xml:space="preserve"><value>Управление клиентами и финансами SaaS</value></data>
+
+  <!-- Блок 1: Входящие заявки -->
+  <data name="ADMIN_SECTION_PENDING_INVOICES" xml:space="preserve"><value>📥 Входящие заявки на подтверждение оплаты</value></data>
+  <data name="ADMIN_COL_INVOICE_DATE" xml:space="preserve"><value>Дата</value></data>
+  <data name="ADMIN_COL_ORGANIZATION" xml:space="preserve"><value>Организация</value></data>
+  <data name="ADMIN_COL_PLAN_ADDON" xml:space="preserve"><value>Тариф/Аддон</value></data>
+  <data name="ADMIN_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
+  <data name="ADMIN_COL_ACTION" xml:space="preserve"><value>Действие</value></data>
+  <data name="ADMIN_BTN_APPROVE" xml:space="preserve"><value>✅ Подтвердить</value></data>
+  <data name="ADMIN_BTN_REJECT" xml:space="preserve"><value>❌ Отклонить</value></data>
+
+  <!-- Блок 2: Список организаций -->
+  <data name="ADMIN_SECTION_ORGANIZATIONS" xml:space="preserve"><value>Все зарегистрированные предприятия / организации</value></data>
+  <data name="ADMIN_HINT_DOUBLE_CLICK" xml:space="preserve"><value>* Нажмите дважды на строку организации для изменения подписки или блокировки</value></data>
+  <data name="ADMIN_COL_ORG_NAME" xml:space="preserve"><value>Организация</value></data>
+  <data name="ADMIN_COL_REG_DATE" xml:space="preserve"><value>Дата регистрации</value></data>
+  <data name="ADMIN_COL_TARIFF_PLAN" xml:space="preserve"><value>Тарифный план</value></data>
+  <data name="ADMIN_COL_PAID_TIL" xml:space="preserve"><value>Оплачено до</value></data>
+  <data name="ADMIN_COL_ACCESS" xml:space="preserve"><value>Доступ</value></data>
+
+  <!-- Диалоги и статусы -->
+  <data name="ADMIN_ERR_ACCESS_DENIED_TITLE" xml:space="preserve"><value>Ошибка доступа</value></data>
+  <data name="ADMIN_ERR_ACCESS_DENIED_MSG" xml:space="preserve"><value>Доступ запрещен. Раздел только для администратора системы.</value></data>
+  <data name="ADMIN_MSG_SUCCESS_TITLE" xml:space="preserve"><value>Успех</value></data>
+  <data name="ADMIN_MSG_INVOICE_APPROVED" xml:space="preserve"><value>Оплата подтверждена! Тариф/Модуль успешно обновлен.</value></data>
+  <data name="ADMIN_ERR_ACTIVATION_TITLE" xml:space="preserve"><value>Ошибка активации</value></data>
+  <data name="ADMIN_CONFIRM_REJECT_TITLE" xml:space="preserve"><value>Подтверждение отклонения</value></data>
+  <data name="ADMIN_CONFIRM_REJECT_MSG" xml:space="preserve"><value>Отклонить заявку на оплату? Она будет удалена из списка входящих.</value></data>
+  <data name="ADMIN_ERR_REJECTION_TITLE" xml:space="preserve"><value>Ошибка отклонения</value></data>
+</root>

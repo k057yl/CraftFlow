@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="AUTH_PAGE_TITLE" xml:space="preserve"><value>Авторизация</value></data>
+	<data name="AUTH_TITLE" xml:space="preserve"><value>Авторизация</value></data>
+
+	<!-- Поля ввода -->
+	<data name="AUTH_LABEL_EMAIL" xml:space="preserve"><value>Email</value></data>
+	<data name="AUTH_LABEL_PASSWORD" xml:space="preserve"><value>Пароль</value></data>
+	<data name="AUTH_LABEL_FULL_NAME" xml:space="preserve"><value>ФИО руководителя</value></data>
+	<data name="AUTH_LABEL_REMEMBER_ME" xml:space="preserve"><value>Запомнить меня</value></data>
+	<data name="AUTH_LABEL_COMPANY_NAME" xml:space="preserve"><value>Название предприятия</value></data>
+	<data name="AUTH_LABEL_MAIN_DIRECTION" xml:space="preserve"><value>Основное направление</value></data>
+	<data name="AUTH_LABEL_OTP_CODE" xml:space="preserve"><value>Код из письма (OTP)</value></data>
+
+	<!-- Направления (FREE) -->
+	<data name="AUTH_DIRECTION_CHEESE_FREE" xml:space="preserve"><value>Сыроварня (Бесплатно)</value></data>
+	<data name="AUTH_DIRECTION_BEER_FREE" xml:space="preserve"><value>Пивоварня (Бесплатно)</value></data>
+	<data name="AUTH_DIRECTION_MEAT_FREE" xml:space="preserve"><value>Мясной цех (Бесплатно)</value></data>
+	<data name="AUTH_DIRECTION_FERMENTATION_FREE" xml:space="preserve"><value>Ферментация и овощи (Бесплатно)</value></data>
+
+	<!-- Кнопки и ссылки -->
+	<data name="AUTH_BTN_LOGIN" xml:space="preserve"><value>Войти</value></data>
+	<data name="AUTH_BTN_REGISTER_COMPANY" xml:space="preserve"><value>Зарегистрировать предприятие</value></data>
+	<data name="AUTH_BTN_CONFIRM" xml:space="preserve"><value>Подтвердить</value></data>
+	<data name="AUTH_LINK_NO_ACCOUNT" xml:space="preserve"><value>Нет аккаунта? Зарегистрировать предприятие</value></data>
+	<data name="AUTH_LINK_HAS_ACCOUNT" xml:space="preserve"><value>Уже есть аккаунт? Войти</value></data>
+	<data name="AUTH_LINK_RESEND_CODE" xml:space="preserve"><value>Отправить повторно</value></data>
+	<data name="AUTH_LINK_RESEND_CODE_COOLDOWN" xml:space="preserve"><value>Повторить ({0} с)</value></data>
+	<data name="AUTH_LINK_GOTO_LOGIN" xml:space="preserve"><value>На главную входа</value></data>
+
+	<!-- Подсказки и статусы -->
+	<data name="AUTH_OTP_HINT_SENT" xml:space="preserve"><value>На ваш Email отправлен код активации предприятия</value></data>
+	<data name="AUTH_REGISTER_OTP_SENT" xml:space="preserve"><value>Регистрация выполнена. Код подтверждения отправлен на почту.</value></data>
+	<data name="AUTH_OTP_RESENT" xml:space="preserve"><value>Код подтверждения отправлен повторно.</value></data>
+
+	<!-- Клиентские ошибки валидации -->
+	<data name="AUTH_SELECT_DIRECTION_ERROR" xml:space="preserve"><value>Выберите направление производства.</value></data>
+	<data name="AUTH_EMPTY_TOKEN_ERROR" xml:space="preserve"><value>Ошибка авторизации: пустой токен.</value></data>
+	<data name="AUTH_INVALID_OTP_LENGTH_ERROR" xml:space="preserve"><value>Введите 6-значный код подтверждения.</value></data>
+	<data name="AUTH_FALLBACK_SERVER_ERROR" xml:space="preserve"><value>Внутренняя ошибка сервера.</value></data>
+</root>

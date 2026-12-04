@@ -24,6 +24,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Resources\Admin\admin.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>admin.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Audit\audit.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>audit.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Auth\auth.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>auth.resx</DependentUpon>
+    </Compile>
     <Compile Update="Resources\Strings.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
@@ -32,6 +47,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Update="Resources\Admin\admin.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>admin.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Audit\audit.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>audit.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Auth\auth.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>auth.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>Strings.Designer.cs</LastGenOutput>

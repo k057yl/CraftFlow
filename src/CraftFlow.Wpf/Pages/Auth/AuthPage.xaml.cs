@@ -14,6 +14,11 @@ namespace CraftFlow.Wpf.Pages.Auth;
 public partial class AuthPage : Page
 {
     private const int RESEND_COOLDOWN_SECONDS = 60;
+    private const int OTP_CODE_LENGTH = 6;
+
+    private const string JSON_PROP_ERRORS = "errors";
+    private const string JSON_PROP_DETAIL = "detail";
+    private const string JSON_PROP_TITLE = "title";
 
     private readonly DispatcherTimer _resendTimer;
     private int _resendSecondsRemaining;
@@ -116,9 +121,9 @@ public partial class AuthPage : Page
         await ExecuteWithLockAsync(async () =>
         {
             var code = OtpCodeTextBox.Text.Trim();
-            if (code.Length != 6)
+            if (code.Length != OTP_CODE_LENGTH)
             {
-                SetStatusKey("INVALID_CREDENTIALS", Brushes.Red);
+                SetStatusKey("AUTH_INVALID_OTP_LENGTH_ERROR", Brushes.Red);
                 return;
             }
 
@@ -193,7 +198,7 @@ public partial class AuthPage : Page
         {
             _resendTimer.Stop();
             ResendOtpLink.IsEnabled = true;
-            ResendOtpRun.Text = LocalizationService.Get("LINK_RESEND_CODE");
+            ResendOtpRun.Text = LocalizationService.Get("AUTH_LINK_RESEND_CODE");
         }
         else
         {
@@ -203,7 +208,7 @@ public partial class AuthPage : Page
 
     private void UpdateResendLinkText()
     {
-        var template = LocalizationService.Get("LINK_RESEND_CODE_COOLDOWN");
+        var template = LocalizationService.Get("AUTH_LINK_RESEND_CODE_COOLDOWN");
         ResendOtpRun.Text = string.Format(template, _resendSecondsRemaining);
     }
 
@@ -245,7 +250,7 @@ public partial class AuthPage : Page
     private static string ExtractErrorCode(string rawContent)
     {
         if (string.IsNullOrWhiteSpace(rawContent))
-            return "INTERNAL_SERVER_ERROR";
+            return "AUTH_FALLBACK_SERVER_ERROR";
 
         var trimmed = rawContent.Trim().Trim('"');
 
@@ -257,7 +262,7 @@ public partial class AuthPage : Page
             using var doc = JsonDocument.Parse(trimmed);
             var root = doc.RootElement;
 
-            if (root.TryGetProperty("errors", out var errorsElement) && errorsElement.ValueKind == JsonValueKind.Object)
+            if (root.TryGetProperty(JSON_PROP_ERRORS, out var errorsElement) && errorsElement.ValueKind == JsonValueKind.Object)
             {
                 foreach (var prop in errorsElement.EnumerateObject())
                 {
@@ -270,14 +275,14 @@ public partial class AuthPage : Page
                 }
             }
 
-            if (root.TryGetProperty("detail", out var detailEl) && detailEl.ValueKind == JsonValueKind.String)
+            if (root.TryGetProperty(JSON_PROP_DETAIL, out var detailEl) && detailEl.ValueKind == JsonValueKind.String)
             {
                 var detail = detailEl.GetString();
                 if (!string.IsNullOrWhiteSpace(detail))
                     return detail;
             }
 
-            if (root.TryGetProperty("title", out var titleEl) && titleEl.ValueKind == JsonValueKind.String)
+            if (root.TryGetProperty(JSON_PROP_TITLE, out var titleEl) && titleEl.ValueKind == JsonValueKind.String)
             {
                 var title = titleEl.GetString();
                 if (!string.IsNullOrWhiteSpace(title))

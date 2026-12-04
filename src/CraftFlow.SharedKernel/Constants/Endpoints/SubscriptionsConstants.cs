@@ -10,4 +10,5 @@ public static class SubscriptionsConstants
     public const string PLANS = "api/subscriptions/plans";
 
     public static string ApproveInvoice(Guid id) => $"api/subscriptions/invoices/{id}/approve";
+    public static string RejectInvoice(Guid id) => $"api/subscriptions/invoices/{id}/reject";
 }

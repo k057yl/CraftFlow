@@ -141,12 +141,12 @@ public static class ErrorCodes
         public const string MODULE_NOT_PURCHASED = "SAAS.MODULE_NOT_PURCHASED";
         public const string PLAN_NOT_FOUND = "SAAS.PLAN_NOT_FOUND";
         public const string FEATURE_NOT_AVAILABLE = "SAAS.FEATURE_NOT_AVAILABLE";
-        public const string ONLY_FREE_PLANS_ALLOWED = "SAAS_ONLY_FREE_PLANS_ALLOWED";
-        public const string MODULE_ALREADY_ACTIVE = "SAAS_MODULE_ALREADY_ACTIVE";
-        public const string INVOICE_NOT_FOUND_OR_PROCESSED = "SAAS_INVOICE_NOT_FOUND_OR_PROCESSED";
-        public const string INVALID_MODULE_PLAN = "SAAS_INVALID_MODULE_PLAN";
-        public const string MODULE_ALREADY_UNLOCKED = "SAAS_MODULE_ALREADY_UNLOCKED";
-        public const string REQUIRES_PAID_SUBSCRIPTION_FOR_ADDONS = "SAAS_REQUIRES_PAID_SUBSCRIPTION_FOR_ADDONS";
+        public const string ONLY_FREE_PLANS_ALLOWED = "SAAS.ONLY_FREE_PLANS_ALLOWED";
+        public const string MODULE_ALREADY_ACTIVE = "SAAS.MODULE_ALREADY_ACTIVE";
+        public const string INVOICE_NOT_FOUND_OR_PROCESSED = "SAAS.INVOICE_NOT_FOUND_OR_PROCESSED";
+        public const string INVALID_MODULE_PLAN = "SAAS.INVALID_MODULE_PLAN";
+        public const string MODULE_ALREADY_UNLOCKED = "SAAS.MODULE_ALREADY_UNLOCKED";
+        public const string REQUIRES_PAID_SUBSCRIPTION_FOR_ADDONS = "SAAS.REQUIRES_PAID_SUBSCRIPTION_FOR_ADDONS";
     }
 
     public static class Supplier
