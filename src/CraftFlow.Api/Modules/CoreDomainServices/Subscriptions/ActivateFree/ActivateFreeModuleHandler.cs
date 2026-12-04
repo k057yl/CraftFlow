@@ -22,9 +22,9 @@ public class ActivateFreeModuleHandler : IRequestHandler<ActivateFreeModuleComma
     public async Task<Result<bool>> Handle(ActivateFreeModuleCommand request, CancellationToken cancellationToken)
     {
         var code = request.PlanCode.Trim().ToUpperInvariant();
-        if (!code.EndsWith("_FREE"))
+        if (!code.EndsWith(DomainConstants.Billing.FREE_PLAN_SUFFIX))
         {
-            return Result.Failure<bool>(Error.Validation("Доступно только подключение бесплатных (FREE) тарифов."));
+            return Result.Failure<bool>(Error.Validation(ErrorCodes.Saas.ONLY_FREE_PLANS_ALLOWED));
         }
 
         var plan = await _dbContext.SubscriptionPlans
@@ -32,7 +32,7 @@ public class ActivateFreeModuleHandler : IRequestHandler<ActivateFreeModuleComma
 
         if (plan == null)
         {
-            return Result.Failure<bool>(Error.NotFound(ErrorCodes.General.NOT_FOUND));
+            return Result.Failure<bool>(Error.NotFound(ErrorCodes.Saas.PLAN_NOT_FOUND));
         }
 
         var tenantId = _tenantContext.TenantId;
@@ -46,7 +46,7 @@ public class ActivateFreeModuleHandler : IRequestHandler<ActivateFreeModuleComma
 
         if (existingActive)
         {
-            return Result.Failure<bool>(Error.Validation("Этот цех уже активирован."));
+            return Result.Failure<bool>(Error.Validation(ErrorCodes.Saas.MODULE_ALREADY_ACTIVE));
         }
 
         var subscription = TenantSubscription.Create(tenantId, plan.Id, expiresAtUtc: null);

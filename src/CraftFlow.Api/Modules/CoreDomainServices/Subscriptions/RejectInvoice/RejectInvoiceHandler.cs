@@ -33,7 +33,7 @@ public class RejectInvoiceHandler : IRequestHandler<RejectInvoiceCommand, Result
 
         if (invoice == null || invoice.Status != InvoiceStatus.PENDING)
         {
-            return Result.Failure<bool>(Error.NotFound("INVOICE_NOT_FOUND_OR_PROCESSED"));
+            return Result.Failure<bool>(Error.NotFound(ErrorCodes.Saas.INVOICE_NOT_FOUND_OR_PROCESSED));
         }
 
         invoice.Reject();
@@ -43,7 +43,7 @@ public class RejectInvoiceHandler : IRequestHandler<RejectInvoiceCommand, Result
             amount: 0,
             planCode: invoice.PlanCode,
             daysAdded: 0,
-            description: $"Отклонение заявки #{invoice.Id.ToString()[..8]} (оплата не поступила)"
+            description: $"{DomainConstants.Billing.PAYMENT_DESC_INVOICE_REJECTED}:{invoice.Id.ToString()[..8]}"
         );
         _dbContext.SubscriptionPayments.Add(paymentLog);
 

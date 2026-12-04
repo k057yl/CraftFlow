@@ -31,7 +31,7 @@ public sealed class PerformAdHocSanitationCommandHandler : IRequestHandler<Perfo
 
         task.Start(userId, now);
         task.Complete(now, request.ChemicalsUsed, request.Notes);
-        var log = task.Verify(userId, now, isPassed: true, verificationNotes: "Внеплановая экспресс-мойка");
+        var log = task.Verify(userId, now, isPassed: true, verificationNotes: DomainConstants.Sanitation.NOTE_AD_HOC_EXPRESS_WASH);
 
         _context.SanitationTasks.Add(task);
         _context.SanitationLogs.Add(log);

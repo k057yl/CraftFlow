@@ -46,12 +46,12 @@ public class ExtendSubscriptionHandler : IRequestHandler<ExtendSubscriptionComma
         if (subscription == null)
         {
             var defaultPlan = await _dbContext.SubscriptionPlans
-                .FirstOrDefaultAsync(p => p.Code == "CHEESE_FREE", cancellationToken)
+                .FirstOrDefaultAsync(p => p.Code == DomainConstants.Billing.DEFAULT_FREE_PLAN_CODE, cancellationToken)
                 ?? await _dbContext.SubscriptionPlans.FirstOrDefaultAsync(cancellationToken);
 
             if (defaultPlan == null)
             {
-                return Result.Failure<bool>(Error.NotFound("PLAN_NOT_FOUND"));
+                return Result.Failure<bool>(Error.NotFound(ErrorCodes.Saas.PLAN_NOT_FOUND));
             }
 
             subscription = TenantSubscription.Create(organization.Id, defaultPlan.Id);

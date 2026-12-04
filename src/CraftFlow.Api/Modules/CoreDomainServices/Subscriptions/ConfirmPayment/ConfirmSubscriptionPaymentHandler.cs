@@ -70,10 +70,10 @@ public class ConfirmSubscriptionPaymentHandler : IRequestHandler<ConfirmSubscrip
 
         var payment = SubscriptionPayment.Create(
             targetTenantId,
-            amount: 990m,
+            amount: DomainConstants.Billing.DEFAULT_ACTIVATION_PRICE,
             planCode: plan.Code,
             daysAdded: request.Days,
-            description: $"Активация тарифа {plan.Name}"
+            description: $"{DomainConstants.Billing.PAYMENT_DESC_PLAN_ACTIVATED}:{plan.Code}"
         );
 
         _dbContext.Set<SubscriptionPayment>().Add(payment);

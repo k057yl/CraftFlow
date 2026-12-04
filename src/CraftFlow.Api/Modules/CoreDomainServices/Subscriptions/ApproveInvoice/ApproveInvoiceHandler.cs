@@ -39,7 +39,7 @@ public class ApproveInvoiceHandler : IRequestHandler<ApproveInvoiceCommand, Resu
 
         if (invoice == null || invoice.Status != InvoiceStatus.PENDING)
         {
-            return Result.Failure<bool>(Error.NotFound("INVOICE_NOT_FOUND_OR_PROCESSED"));
+            return Result.Failure<bool>(Error.NotFound(ErrorCodes.Saas.INVOICE_NOT_FOUND_OR_PROCESSED));
         }
 
         var targetPlan = await _dbContext.SubscriptionPlans
@@ -47,7 +47,7 @@ public class ApproveInvoiceHandler : IRequestHandler<ApproveInvoiceCommand, Resu
 
         if (targetPlan == null)
         {
-            return Result.Failure<bool>(Error.NotFound("PLAN_NOT_FOUND"));
+            return Result.Failure<bool>(Error.NotFound(ErrorCodes.Saas.PLAN_NOT_FOUND));
         }
 
         var moduleSubscriptions = await _dbContext.TenantSubscriptions
@@ -102,7 +102,7 @@ public class ApproveInvoiceHandler : IRequestHandler<ApproveInvoiceCommand, Resu
             amount: invoice.Amount,
             planCode: targetPlan.Code,
             daysAdded: invoice.DaysRequested,
-            description: $"Подтверждение заявки #{invoice.Id.ToString()[..8]} ({targetPlan.Name})"
+            description: $"{DomainConstants.Billing.PAYMENT_DESC_INVOICE_APPROVED}:{invoice.Id.ToString()[..8]}:{targetPlan.Code}"
         );
         _dbContext.SubscriptionPayments.Add(payment);
 

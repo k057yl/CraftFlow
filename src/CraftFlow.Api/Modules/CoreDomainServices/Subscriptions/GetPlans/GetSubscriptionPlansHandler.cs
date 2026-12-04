@@ -1,4 +1,5 @@
 ﻿using CraftFlow.Api.Core.Persistence;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.Subscription;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -31,7 +32,7 @@ public class GetSubscriptionPlansHandler : IRequestHandler<GetSubscriptionPlansQ
 
             query = orgModules.Count > 0
                 ? query.Where(p => orgModules.Contains(p.TargetModule))
-                : query.Where(p => p.Code.EndsWith("_FREE"));
+                : query.Where(p => p.Code.EndsWith(DomainConstants.Billing.FREE_PLAN_SUFFIX));
         }
 
         var plans = await query

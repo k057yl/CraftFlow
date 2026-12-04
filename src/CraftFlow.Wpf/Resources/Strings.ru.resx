@@ -208,6 +208,12 @@
 	<data name="UI_SUB_PAYMENTS_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
 	<data name="UI_SUB_PAYMENTS_COL_DESC" xml:space="preserve"><value>Описание</value></data>
 	<data name="UI_SUB_DEFAULT_USER_NAME" xml:space="preserve"><value>Крафтовик</value></data>
+
+	<data name="SUB_MODULE_NOT_CONNECTED" xml:space="preserve"><value>Не подключен</value></data>
+	<data name="SUB_BADGE_ACTIVE" xml:space="preserve"><value>АКТИВНА</value></data>
+	<data name="SUB_BADGE_FREE" xml:space="preserve"><value>БАЗОВЫЙ (FREE)</value></data>
+	<data name="SUB_PLANS_NONE" xml:space="preserve"><value>Не подключены</value></data>
+	<data name="SUB_ORG_UNSPECIFIED" xml:space="preserve"><value>Не указана</value></data>
 	
 	<!-- ========================================== -->
 	<!-- 0: Диалоги									-->
@@ -276,6 +282,13 @@
 	<data name="ADMIN_COL_TARIFF_PLAN" xml:space="preserve"><value>Тарифный план</value></data>
 	<data name="ADMIN_COL_PAID_TIL" xml:space="preserve"><value>Оплачено до</value></data>
 	<data name="ADMIN_COL_ACCESS" xml:space="preserve"><value>Доступ</value></data>
+
+	<data name="SAAS_ONLY_FREE_PLANS_ALLOWED" xml:space="preserve"><value>Доступно только подключение бесплатных (FREE) тарифов.</value></data>
+	<data name="SAAS_MODULE_ALREADY_ACTIVE" xml:space="preserve"><value>Этот цех уже активирован.</value></data>
+	<data name="SAAS_INVOICE_NOT_FOUND_OR_PROCESSED" xml:space="preserve"><value>Заявка не найдена или уже обработана.</value></data>
+	<data name="SAAS_INVALID_MODULE_PLAN" xml:space="preserve"><value>Некорректный тарифный план модуля.</value></data>
+	<data name="SAAS_MODULE_ALREADY_UNLOCKED" xml:space="preserve"><value>Модуль уже разблокирован.</value></data>
+	<data name="SAAS_REQUIRES_PAID_SUBSCRIPTION_FOR_ADDONS" xml:space="preserve"><value>Для подключения дополнительных модулей необходима активная платная подписка.</value></data>
 
 	<!-- ========================================== -->
 	<!-- 20. Главная страница настроек производства -->
@@ -1308,12 +1321,12 @@
 	<data name="UI_SANITATION_DETAILS_CHEMICALS_FMT" xml:space="preserve"><value>Химия: {0}</value></data>
 	<data name="UI_SANITATION_DETAILS_ERR_LOAD_FMT" xml:space="preserve"><value>Ошибка загрузки данных: {0}</value></data>
 
-	<!-- Sanitation Statuses & Fallbacks -->
-	<data name="UI_SANITATION_STATUS_OK" xml:space="preserve"><value>🟢 В норме</value></data>
-	<data name="UI_SANITATION_STATUS_IN_PROGRESS" xml:space="preserve"><value>🧼 В процессе мойки</value></data>
-	<data name="UI_SANITATION_STATUS_WARNING" xml:space="preserve"><value>⚠️ Скоро мойка</value></data>
-	<data name="UI_SANITATION_STATUS_OVERDUE" xml:space="preserve"><value>🚨 Просрочено</value></data>
-	<data name="UI_SANITATION_TARGET_DEFAULT" xml:space="preserve"><value>Объект</value></data>
-	<data name="UI_SANITATION_PERFORMER_DEFAULT" xml:space="preserve"><value>Сотрудник</value></data>
-	<data name="UI_SANITATION_VERIFIER_DEFAULT" xml:space="preserve"><value>Проверяющий</value></data>
+	<data name="SANITATION_NOTE_AD_HOC_EXPRESS_WASH" xml:space="preserve"><value>Внеплановая экспресс-мойка</value></data>
+	<data name="SANITATION_TARGET_DEFAULT" xml:space="preserve"><value>Объект</value></data>
+	<data name="SANITATION_ROLE_PERFORMER" xml:space="preserve"><value>Сотрудник</value></data>
+	<data name="SANITATION_ROLE_VERIFIER" xml:space="preserve"><value>Проверяющий</value></data>
+	<data name="SANITATION_STATUS_IN_PROGRESS" xml:space="preserve"><value>🧼 В процессе мойки</value></data>
+	<data name="SANITATION_STATUS_OK" xml:space="preserve"><value>🟢 В норме</value></data>
+	<data name="SANITATION_STATUS_OVERDUE" xml:space="preserve"><value>🚨 Просрочено</value></data>
+	<data name="SANITATION_STATUS_DUE_SOON" xml:space="preserve"><value>⚠️ Скоро мойка</value></data>
 </root>

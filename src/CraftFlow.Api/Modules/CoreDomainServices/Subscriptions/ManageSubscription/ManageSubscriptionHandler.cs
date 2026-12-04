@@ -43,7 +43,7 @@ public class ManageSubscriptionHandler : IRequestHandler<ManageSubscriptionComma
 
         if (targetPlan == null)
         {
-            return Result.Failure<bool>(Error.NotFound("PLAN_NOT_FOUND"));
+            return Result.Failure<bool>(Error.NotFound(ErrorCodes.Saas.PLAN_NOT_FOUND));
         }
 
         var moduleSubscriptions = await _dbContext.TenantSubscriptions
@@ -95,16 +95,16 @@ public class ManageSubscriptionHandler : IRequestHandler<ManageSubscriptionComma
 
         if (request.AddDays != 0)
         {
-            var actionText = request.AddDays > 0
-                ? $"Продление подписки ({targetPlan.Code})"
-                : $"Корректировка/Списание дней ({targetPlan.Code})";
+            var actionCode = request.AddDays > 0
+                ? DomainConstants.Billing.PAYMENT_DESC_EXTENDED
+                : DomainConstants.Billing.PAYMENT_DESC_DAYS_ADJUSTED;
 
             var paymentRecord = SubscriptionPayment.Create(
                 organization.Id,
                 amount: 0,
                 planCode: targetPlan.Code,
                 daysAdded: request.AddDays,
-                description: actionText
+                description: $"{actionCode}:{targetPlan.Code}"
             );
 
             _dbContext.SubscriptionPayments.Add(paymentRecord);

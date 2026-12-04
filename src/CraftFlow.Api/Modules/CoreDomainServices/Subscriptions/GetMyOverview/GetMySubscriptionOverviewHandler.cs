@@ -1,6 +1,7 @@
 ﻿using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Services;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.Subscription;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Subscription;
@@ -70,7 +71,12 @@ public class GetMySubscriptionOverviewHandler : IRequestHandler<GetMySubscriptio
 
             if (sub == null)
             {
-                return new ModuleSubscriptionStatusDto(mod, false, string.Empty, "Не подключен", null);
+                return new ModuleSubscriptionStatusDto(
+                    mod,
+                    false,
+                    string.Empty,
+                    DomainConstants.Billing.MODULE_NOT_CONNECTED_CODE,
+                    null);
             }
 
             var suffix = sub.Plan.Code.Split('_').LastOrDefault() ?? string.Empty;
@@ -90,10 +96,13 @@ public class GetMySubscriptionOverviewHandler : IRequestHandler<GetMySubscriptio
             ))
             .ToListAsync(cancellationToken);
 
-        string badge = activeSubs.Any(s => s.ExpiresAtUtc.HasValue) ? "АКТИВНА" : "БАЗОВЫЙ (FREE)";
+        string badge = activeSubs.Any(s => s.ExpiresAtUtc.HasValue)
+            ? DomainConstants.Billing.BADGE_ACTIVE_CODE
+            : DomainConstants.Billing.BADGE_FREE_CODE;
+
         string plansSummary = activeSubs.Count > 0
             ? string.Join(", ", activeSubs.Select(s => s.Plan.Name))
-            : "Не подключены";
+            : DomainConstants.Billing.PLANS_NONE_CODE;
 
         DateTime? maxExpiration = activeSubs
             .Where(s => s.ExpiresAtUtc.HasValue)

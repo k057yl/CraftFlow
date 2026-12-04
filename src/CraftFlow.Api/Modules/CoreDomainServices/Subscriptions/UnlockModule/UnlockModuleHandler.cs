@@ -1,6 +1,7 @@
 ﻿using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -25,9 +26,9 @@ public class UnlockModuleHandler : IRequestHandler<UnlockModuleCommand, Result<b
         var targetFreePlan = await _dbContext.SubscriptionPlans
             .FirstOrDefaultAsync(p => p.Code == request.FreePlanCode.ToUpperInvariant(), cancellationToken);
 
-        if (targetFreePlan == null || !targetFreePlan.Code.EndsWith("_FREE"))
+        if (targetFreePlan == null || !targetFreePlan.Code.EndsWith(DomainConstants.Billing.FREE_PLAN_SUFFIX))
         {
-            return Result.Failure<bool>(Error.Validation("INVALID_MODULE_PLAN"));
+            return Result.Failure<bool>(Error.Validation(ErrorCodes.Saas.INVALID_MODULE_PLAN));
         }
 
         var tenantSubscriptions = await _dbContext.TenantSubscriptions
@@ -37,16 +38,16 @@ public class UnlockModuleHandler : IRequestHandler<UnlockModuleCommand, Result<b
 
         if (tenantSubscriptions.Any(s => s.Plan.TargetModule == targetFreePlan.TargetModule))
         {
-            return Result.Failure<bool>(Error.Validation("MODULE_ALREADY_UNLOCKED"));
+            return Result.Failure<bool>(Error.Validation(ErrorCodes.Saas.MODULE_ALREADY_UNLOCKED));
         }
 
         var hasPaidActiveSubscription = tenantSubscriptions.Any(s =>
-            !s.Plan.Code.EndsWith("_FREE") &&
+            !s.Plan.Code.EndsWith(DomainConstants.Billing.FREE_PLAN_SUFFIX) &&
             (s.State == SubscriptionState.Active || s.State == SubscriptionState.Trial));
 
         if (!hasPaidActiveSubscription)
         {
-            return Result.Failure<bool>(Error.Validation("REQUIRES_PAID_SUBSCRIPTION_TO_UNLOCK_ADDONS"));
+            return Result.Failure<bool>(Error.Validation(ErrorCodes.Saas.REQUIRES_PAID_SUBSCRIPTION_FOR_ADDONS));
         }
 
         var newSubscription = TenantSubscription.CreateFree(tenantId, targetFreePlan.Id);
@@ -54,10 +55,10 @@ public class UnlockModuleHandler : IRequestHandler<UnlockModuleCommand, Result<b
 
         var payment = SubscriptionPayment.Create(
             tenantId,
-            amount: 10m,
+            amount: DomainConstants.Billing.UNLOCK_MODULE_PRICE,
             planCode: targetFreePlan.Code,
             daysAdded: 0,
-            description: $"Единоразовая разблокировка модуля: {targetFreePlan.Name}"
+            description: $"{DomainConstants.Billing.PAYMENT_DESC_MODULE_UNLOCKED}:{targetFreePlan.Code}"
         );
         _dbContext.SubscriptionPayments.Add(payment);
 

@@ -19,7 +19,7 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
 
     public async Task<Result<SanitationDetailsDto>> Handle(GetSanitationDetailsQuery request, CancellationToken cancellationToken)
     {
-        string targetName = "Объект";
+        string targetName = DomainConstants.Sanitation.TARGET_DEFAULT;
         DateTime? lastWashedAt = null;
         DateTime? nextWashDueDate = null;
 
@@ -70,8 +70,8 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
 
         var logDtos = rawLogs.Select(l => new SanitationLogItemDto(
             l.Id,
-            users.TryGetValue(l.PerformedByUserId, out var pName) ? pName : "Сотрудник",
-            users.TryGetValue(l.VerifiedByUserId, out var vName) ? vName : "Проверяющий",
+            users.TryGetValue(l.PerformedByUserId, out var pName) ? pName : DomainConstants.Sanitation.ROLE_PERFORMER,
+            users.TryGetValue(l.VerifiedByUserId, out var vName) ? vName : DomainConstants.Sanitation.ROLE_VERIFIER,
             l.CompletedAt,
             l.VerifiedAt,
             l.DurationMinutes,
@@ -81,9 +81,9 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
         )).ToList();
 
         var lastLog = logDtos.FirstOrDefault();
-        string lastWashedByUserName = lastLog?.PerformedByUserName ?? "—";
+        string lastWashedByUserName = lastLog?.PerformedByUserName ?? DomainConstants.Inventory.EMPTY_PLACEHOLDER;
 
-        if (lastWashedByUserName == "—")
+        if (lastWashedByUserName == DomainConstants.Inventory.EMPTY_PLACEHOLDER)
         {
             var lastCompletedTask = await _context.SanitationTasks.AsNoTracking()
                 .Where(t => t.TargetType == request.TargetType
@@ -113,13 +113,16 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
             nextWashDueDate = lastWashedAt.Value.AddDays(rule.IntervalDays.Value);
         }
 
-        string statusText = isUnderSanitation ? "🧼 В процессе мойки" : "🟢 В норме";
+        string statusCode = isUnderSanitation
+            ? DomainConstants.Sanitation.STATUS_IN_PROGRESS
+            : DomainConstants.Sanitation.STATUS_OK;
+
         if (!isUnderSanitation && nextWashDueDate.HasValue)
         {
             if (nextWashDueDate.Value < DateTime.UtcNow)
-                statusText = "🚨 Просрочено";
-            else if ((nextWashDueDate.Value - DateTime.UtcNow).TotalDays <= 2)
-                statusText = "⚠️ Скоро мойка";
+                statusCode = DomainConstants.Sanitation.STATUS_OVERDUE;
+            else if ((nextWashDueDate.Value - DateTime.UtcNow).TotalDays <= DomainConstants.Sanitation.DUE_SOON_THRESHOLD_DAYS)
+                statusCode = DomainConstants.Sanitation.STATUS_DUE_SOON;
         }
 
         var facilityZones = rule?.FacilityZones
@@ -138,7 +141,7 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
             lastWashedAt,
             lastWashedByUserName,
             nextWashDueDate,
-            statusText,
+            statusCode,
             activeTaskId,
             isUnderSanitation,
             logDtos
