@@ -3,11 +3,13 @@ using CraftFlow.SharedKernel.Dtos.Aging;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Services;
+using CraftFlow.Wpf.Windows;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Windows;
+namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
 public partial class CreateStorageLocationWindow : Window
 {
@@ -77,7 +79,7 @@ public partial class CreateStorageLocationWindow : Window
 
         if (string.IsNullOrWhiteSpace(name) || (!warehouseId.HasValue && !chamberId.HasValue))
         {
-            AlertWindow.ShowError(this, "Заполните название и выберите склад или камеру.");
+            AlertWindow.ShowError(this, Get("SETTINGS_STORAGE_ERR_NAME_AND_PARENT_REQUIRED"));
             return;
         }
 

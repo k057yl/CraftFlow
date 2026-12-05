@@ -20,9 +20,9 @@ public partial class SanitationHistoryWindow : Window
 
         var typeTitle = targetType switch
         {
-            SanitationTargetType.WAREHOUSE => Get("UI_SANITATION_TARGET_WAREHOUSE"),
-            SanitationTargetType.AGING_CHAMBER => Get("UI_SANITATION_TARGET_CHAMBER"),
-            _ => Get("UI_SANITATION_TARGET_LOCATION")
+            SanitationTargetType.WAREHOUSE => Get("SETTINGS_SANITATION_TARGET_WAREHOUSE"),
+            SanitationTargetType.AGING_CHAMBER => Get("SETTINGS_SANITATION_TARGET_CHAMBER"),
+            _ => Get("SETTINGS_SANITATION_TARGET_LOCATION")
         };
 
         TargetTitleTextBlock.Text = $"{typeTitle}: {targetName}";
@@ -37,13 +37,13 @@ public partial class SanitationHistoryWindow : Window
             var data = await ApiService.Instance.GetAsync<SanitationDetailsDto>($"api/sanitation/details/{_targetType}/{_targetId}");
             if (data != null)
             {
-                StatusTextBlock.Text = $"{Get("UI_SANITATION_LABEL_STATUS")} {data.StatusText}";
+                StatusTextBlock.Text = $"{Get("SETTINGS_SANITATION_LABEL_STATUS")} {data.StatusText}";
                 LogsDataGrid.ItemsSource = data.Logs;
             }
         }
         catch (Exception ex)
         {
-            AlertWindow.ShowError(this, $"{Get("UI_SANITATION_ERR_LOAD_HISTORY")}: {ex.Message}");
+            AlertWindow.ShowError(this, $"{Get("SETTINGS_SANITATION_ERR_LOAD_HISTORY")}: {ex.Message}");
         }
     }
 

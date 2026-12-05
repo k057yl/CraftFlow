@@ -25,10 +25,10 @@ public partial class EquipmentSanitationExecutionWindow : Window
         _targetId = targetId;
         _activeTaskId = activeTaskId;
 
-        TargetTitleTextBlock.Text = string.Format(Get("UI_SANITATION_TITLE_FMT"), targetName);
+        TargetTitleTextBlock.Text = string.Format(Get("SETTINGS_SANITATION_TITLE_FMT"), targetName);
 
         ChemicalsTextBox.Text = string.IsNullOrWhiteSpace(defaultChemicals)
-            ? Get("UI_SANITATION_DEFAULT_CHEMICAL")
+            ? Get("SETTINGS_SANITATION_DEFAULT_CHEMICAL")
             : defaultChemicals;
 
         StartPanel.Visibility = _activeTaskId.HasValue ? Visibility.Collapsed : Visibility.Visible;
@@ -81,7 +81,7 @@ public partial class EquipmentSanitationExecutionWindow : Window
         if (isSuccess && !string.IsNullOrWhiteSpace(contentOrError) && Guid.TryParse(contentOrError.Trim('"'), out var taskId))
         {
             _activeTaskId = taskId;
-            AlertWindow.ShowSuccess(this, Get("UI_SANITATION_MSG_STARTED"));
+            AlertWindow.ShowSuccess(this, Get("SETTINGS_SANITATION_MSG_STARTED"));
             DialogResult = true;
         }
         else
@@ -93,7 +93,7 @@ public partial class EquipmentSanitationExecutionWindow : Window
                 errorCode.Equals(ErrorCodes.Inventory.LOCATION_HAS_VOLUME, StringComparison.OrdinalIgnoreCase) ||
                 rawError.Contains("LOCATION_HAS_VOLUME", StringComparison.OrdinalIgnoreCase))
             {
-                AlertWindow.ShowError(this, Get("UI_SANITATION_ERR_LOCATION_HAS_VOLUME"));
+                AlertWindow.ShowError(this, Get("SETTINGS_SANITATION_ERR_LOCATION_HAS_VOLUME"));
             }
             else
             {
@@ -153,7 +153,7 @@ public partial class EquipmentSanitationExecutionWindow : Window
         var chemicals = ChemicalsTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(chemicals))
         {
-            AlertWindow.ShowError(this, Get("UI_SANITATION_ERR_CHEMICALS_REQUIRED"));
+            AlertWindow.ShowError(this, Get("SETTINGS_SANITATION_ERR_CHEMICALS_REQUIRED"));
             return;
         }
 
@@ -161,7 +161,7 @@ public partial class EquipmentSanitationExecutionWindow : Window
         {
             TaskId = _activeTaskId.Value,
             ChemicalsUsed = chemicals,
-            Notes = Get("UI_SANITATION_NOTE_COMPLETED_BY_OPERATOR")
+            Notes = Get("SETTINGS_SANITATION_NOTE_COMPLETED_BY_OPERATOR")
         });
 
         if (!completeSuccess)
@@ -181,7 +181,7 @@ public partial class EquipmentSanitationExecutionWindow : Window
 
         if (verifySuccess)
         {
-            AlertWindow.ShowSuccess(this, Get("UI_SANITATION_MSG_ACCEPTED"));
+            AlertWindow.ShowSuccess(this, Get("SETTINGS_SANITATION_MSG_ACCEPTED"));
             DialogResult = true;
         }
         else
@@ -200,10 +200,10 @@ public partial class EquipmentSanitationExecutionWindow : Window
             TaskId = _activeTaskId.Value,
             VerifierUserId = userId,
             IsPassed = false,
-            VerificationNotes = Get("UI_SANITATION_NOTE_REWASH_REJECTED")
+            VerificationNotes = Get("SETTINGS_SANITATION_NOTE_REWASH_REJECTED")
         });
 
-        AlertWindow.ShowWarning(this, Get("UI_SANITATION_MSG_REJECTED"));
+        AlertWindow.ShowWarning(this, Get("SETTINGS_SANITATION_MSG_REJECTED"));
         DialogResult = true;
     }
 

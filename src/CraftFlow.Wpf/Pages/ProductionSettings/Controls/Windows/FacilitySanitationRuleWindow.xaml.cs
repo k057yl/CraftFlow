@@ -19,8 +19,8 @@ public partial class FacilitySanitationRuleWindow : Window
         _targetType = targetType;
 
         var typeTitle = targetType == SanitationTargetType.AGING_CHAMBER
-            ? Get("UI_SANITATION_TARGET_CHAMBER")
-            : Get("UI_SANITATION_TARGET_WAREHOUSE");
+            ? Get("SETTINGS_SANITATION_TARGET_CHAMBER")
+            : Get("SETTINGS_SANITATION_TARGET_WAREHOUSE");
 
         FacilityTitleTextBlock.Text = $"{typeTitle}: {facilityName}";
         ScheduledDatePicker.SelectedDate = DateTime.Today.AddDays(7);
@@ -51,7 +51,7 @@ public partial class FacilitySanitationRuleWindow : Window
         var zones = GetSelectedZones();
         if (zones == FacilitySanitationZone.NONE)
         {
-            AlertWindow.ShowError(this, Get("UI_FACILITY_SANITATION_ERR_ZONES_REQUIRED"));
+            AlertWindow.ShowError(this, Get("SETTINGS_SANITATION_FACILITY_ERR_ZONES_REQUIRED"));
             return;
         }
 
@@ -77,12 +77,12 @@ public partial class FacilitySanitationRuleWindow : Window
 
         if (result.IsSuccess)
         {
-            AlertWindow.ShowSuccess(this, Get("UI_SANITATION_RULE_MSG_SUCCESS"));
+            AlertWindow.ShowSuccess(this, Get("SETTINGS_SANITATION_RULE_MSG_SUCCESS"));
             DialogResult = true;
         }
         else
         {
-            AlertWindow.ShowError(this, $"{Get("UI_SANITATION_RULE_MSG_ERROR")}: {result.ContentOrError}");
+            AlertWindow.ShowError(this, $"{Get("SETTINGS_SANITATION_RULE_MSG_ERROR")}: {result.ContentOrError}");
         }
     }
 

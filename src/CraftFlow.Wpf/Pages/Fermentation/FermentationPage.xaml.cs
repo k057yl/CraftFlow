@@ -7,6 +7,7 @@ using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.Fermentations;
+using CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;

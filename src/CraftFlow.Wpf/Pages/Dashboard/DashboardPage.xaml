@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
-      Title="Dashboard">
+      Title="{loc:Loc Key=DASH_PAGE_TITLE}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="20" Visibility="{auth:HasPermission Permission=DASHBOARD_VIEW}">
             <Grid.RowDefinitions>
@@ -16,13 +16,13 @@
             <!-- Панель Фильтров Периода -->
             <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,15">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Loc Key=AUDIT_DATE_FROM}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
+                    <TextBlock Text="{loc:Loc Key=DASH_DATE_FROM}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
                     <DatePicker x:Name="FromDatePicker" Width="130" Height="28" Margin="0,0,15,0"/>
 
-                    <TextBlock Text="{loc:Loc Key=AUDIT_DATE_TO}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
+                    <TextBlock Text="{loc:Loc Key=DASH_DATE_TO}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
                     <DatePicker x:Name="ToDatePicker" Width="130" Height="28" Margin="0,0,15,0"/>
 
-                    <Button Content="{loc:Loc Key=REFRESH_LOGS}" Click="RefreshDashboard_Click" Style="{StaticResource PrimaryButtonStyle}" Height="28" Width="100"/>
+                    <Button Content="{loc:Loc Key=DASH_BTN_REFRESH}" Click="RefreshDashboard_Click" Style="{StaticResource PrimaryButtonStyle}" Height="28" Width="100"/>
                 </StackPanel>
             </Border>
 
@@ -51,7 +51,7 @@
             </UniformGrid>
 
             <!-- КЛЮЧЕВЫЕ ПОКАЗАТЕЛИ (ОБЗОР) -->
-            <GroupBox Grid.Row="2" Header="{loc:Loc Key=SYSTEM_DASHBOARD_OVERVIEW}" Padding="15" Background="{DynamicResource CardBackgroundBrush}" Foreground="{DynamicResource AppForegroundBrush}">
+            <GroupBox Grid.Row="2" Header="{loc:Loc Key=DASH_SECTION_OVERVIEW}" Padding="15" Background="{DynamicResource CardBackgroundBrush}" Foreground="{DynamicResource AppForegroundBrush}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -64,12 +64,12 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Grid.Column="0" Margin="10">
-                        <TextBlock Text="{loc:Loc Key=PRODUCTS_RECIPES}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7"/>
+                        <TextBlock Text="{loc:Loc Key=DASH_PRODUCTS_RECIPES}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7"/>
                         <TextBlock x:Name="ProductsCountTextBlock" Text="0 / 0" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="0" Grid.Column="1" Margin="10">
-                        <TextBlock Text="{loc:Loc Key=ACTIVE_BATCHES}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7"/>
+                        <TextBlock Text="{loc:Loc Key=DASH_ACTIVE_BATCHES}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7"/>
                         <TextBlock x:Name="ActiveBatchesTextBlock" Text="0" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     </StackPanel>
 

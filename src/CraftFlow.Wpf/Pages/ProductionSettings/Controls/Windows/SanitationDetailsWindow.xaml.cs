@@ -34,7 +34,7 @@ public partial class SanitationDetailsWindow : Window
             if (data != null)
             {
                 TargetTitleTextBlock.Text = $"{GetTypeName(_targetType)}: {data.TargetName}";
-                StatusTextBlock.Text = $"{Get("UI_SANITATION_LABEL_STATUS")} {data.StatusText}";
+                StatusTextBlock.Text = $"{Get("SETTINGS_SANITATION_LABEL_STATUS")} {data.StatusText}";
 
                 _activeTaskId = data.ActiveTaskId;
                 _facilityZones = data.FacilityZones;
@@ -53,37 +53,37 @@ public partial class SanitationDetailsWindow : Window
                 var lastWashDate = data.LastWashedAt.HasValue
                     ? data.LastWashedAt.Value.ToString("dd.MM.yyyy HH:mm")
                     : "—";
-                LastWashDateTextBlock.Text = string.Format(Get("UI_SANITATION_DETAILS_DATE_FMT"), lastWashDate);
+                LastWashDateTextBlock.Text = string.Format(Get("SETTINGS_SANITATION_DETAILS_DATE_FMT"), lastWashDate);
 
                 var performerName = string.IsNullOrWhiteSpace(data.LastWashedByUserName)
                     ? "—"
                     : data.LastWashedByUserName;
-                LastWashedByTextBlock.Text = string.Format(Get("UI_SANITATION_DETAILS_PERFORMER_FMT"), performerName);
+                LastWashedByTextBlock.Text = string.Format(Get("SETTINGS_SANITATION_DETAILS_PERFORMER_FMT"), performerName);
 
                 var nextWashDate = data.NextWashDueDate.HasValue
                     ? data.NextWashDueDate.Value.ToString("dd.MM.yyyy")
                     : "—";
-                NextWashDateTextBlock.Text = string.Format(Get("UI_SANITATION_DETAILS_DUE_DATE_FMT"), nextWashDate);
+                NextWashDateTextBlock.Text = string.Format(Get("SETTINGS_SANITATION_DETAILS_DUE_DATE_FMT"), nextWashDate);
 
                 bool isFacility = _targetType is SanitationTargetType.WAREHOUSE or SanitationTargetType.AGING_CHAMBER;
                 _defaultChemicals = data.RequiredChemicals
-                    ?? Get(isFacility ? "UI_FACILITY_SANITATION_DEFAULT_CHEMICAL" : "UI_SANITATION_DEFAULT_CHEMICAL");
-                ChemicalsTextBlock.Text = string.Format(Get("UI_SANITATION_DETAILS_CHEMICALS_FMT"), _defaultChemicals);
+                    ?? Get(isFacility ? "SETTINGS_SANITATION_FACILITY_DEFAULT_CHEMICAL" : "SETTINGS_SANITATION_DEFAULT_CHEMICAL");
+                ChemicalsTextBlock.Text = string.Format(Get("SETTINGS_SANITATION_DETAILS_CHEMICALS_FMT"), _defaultChemicals);
 
                 LogsDataGrid.ItemsSource = data.Logs;
             }
         }
         catch (Exception ex)
         {
-            AlertWindow.ShowError(this, string.Format(Get("UI_SANITATION_DETAILS_ERR_LOAD_FMT"), ex.Message));
+            AlertWindow.ShowError(this, string.Format(Get("SETTINGS_SANITATION_DETAILS_ERR_LOAD_FMT"), ex.Message));
         }
     }
 
     private static string GetTypeName(SanitationTargetType type) => type switch
     {
-        SanitationTargetType.WAREHOUSE => Get("UI_SANITATION_TARGET_WAREHOUSE"),
-        SanitationTargetType.AGING_CHAMBER => Get("UI_SANITATION_TARGET_CHAMBER"),
-        _ => Get("UI_SANITATION_TARGET_LOCATION")
+        SanitationTargetType.WAREHOUSE => Get("SETTINGS_SANITATION_TARGET_WAREHOUSE"),
+        SanitationTargetType.AGING_CHAMBER => Get("SETTINGS_SANITATION_TARGET_CHAMBER"),
+        _ => Get("SETTINGS_SANITATION_TARGET_LOCATION")
     };
 
     private async void PerformSanitation_Click(object sender, RoutedEventArgs e)

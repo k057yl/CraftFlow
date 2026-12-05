@@ -11,7 +11,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- 1. Левая колонка: Сырьё и Ингредиенты -->
-        <GroupBox Grid.Column="0" Header="{loc:Loc Key=UI_RECIPES_HEADER_RAW_MATERIALS}">
+        <GroupBox Grid.Column="0" Header="{loc:Loc Key=SETTINGS_RECIPES_HEADER_RAW_MATERIALS}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -20,13 +20,13 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                    <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_RAW_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_RAW_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="RawMaterialNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=UI_RECIPES_LABEL_SELECT_UOM}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_SELECT_UOM}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <ComboBox x:Name="RawUomComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,12"/>
 
-                    <Button Content="{loc:Loc Key=UI_RECIPES_BTN_CREATE_RAW}"
+                    <Button Content="{loc:Loc Key=SETTINGS_RECIPES_BTN_CREATE_RAW}"
                             Click="CreateRawMaterial_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ControlHeight}"/>
@@ -34,14 +34,14 @@
 
                 <CheckBox x:Name="ShowArchivedRawCheckBox"
                           Grid.Row="1"
-                          Content="{loc:Loc Key=UI_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
+                          Content="{loc:Loc Key=SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
                           Margin="{StaticResource FieldRowMargin}"
                           Checked="ShowArchived_Changed"
                           Unchecked="ShowArchived_Changed"/>
 
                 <DataGrid Grid.Row="2" x:Name="RawMaterialsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_RECIPES_LABEL_RAW_NAME}" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_RECIPES_LABEL_RAW_NAME}" Binding="{Binding Name}" Width="*"/>
                         <DataGridTemplateColumn x:Name="RawMaterialDeleteColumn" Width="45">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -55,7 +55,7 @@
         </GroupBox>
 
         <!-- 2. Правая колонка: Технологические Рецепты -->
-        <GroupBox Grid.Column="2" Header="{loc:Loc Key=UI_RECIPES_HEADER_RECIPES_LIST}">
+        <GroupBox Grid.Column="2" Header="{loc:Loc Key=SETTINGS_RECIPES_HEADER_RECIPES_LIST}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -71,7 +71,7 @@
                     </Grid.ColumnDefinitions>
 
                     <Button Grid.Column="0"
-                            Content="{loc:Loc Key=UI_RECIPES_HEADER_NEW_RECIPE}"
+                            Content="{loc:Loc Key=SETTINGS_RECIPES_HEADER_NEW_RECIPE}"
                             Click="OpenCreateRecipeModal_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ButtonHeight}"
@@ -80,7 +80,7 @@
 
                     <CheckBox x:Name="ShowArchivedRecipesCheckBox"
                               Grid.Column="2"
-                              Content="{loc:Loc Key=UI_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
+                              Content="{loc:Loc Key=SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
                               VerticalAlignment="Center"
                               Checked="ShowArchived_Changed"
                               Unchecked="ShowArchived_Changed"/>
@@ -88,7 +88,7 @@
 
                 <DataGrid Grid.Row="1" x:Name="RecipesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="{loc:Loc Key=UI_RECIPES_LABEL_RECIPE_NAME}" Width="*">
+                        <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_RECIPES_LABEL_RECIPE_NAME}" Width="*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock VerticalAlignment="Center" Margin="5,0">
@@ -100,7 +100,7 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_RECIPES_COL_MODULE}" Binding="{Binding TargetModule}" Width="160"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_RECIPES_COL_MODULE}" Binding="{Binding TargetModule}" Width="160"/>
 
                         <DataGridTemplateColumn x:Name="RecipeDeleteColumn" Width="50">
                             <DataGridTemplateColumn.CellTemplate>

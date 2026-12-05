@@ -104,6 +104,51 @@
 	<data name="LANG_EN_DISPLAY" xml:space="preserve"><value>English</value></data>
 	<data name="THEME_LIGHT_DISPLAY" xml:space="preserve"><value>Светлая</value></data>
 	<data name="THEME_DARK_DISPLAY" xml:space="preserve"><value>Тёмная</value></data>
+
+	<!-- ========================================== -->
+	<!-- Module Preview Page		                -->
+	<!-- ========================================== -->
+	<!-- Общие элементы витрины модуля -->
+	<data name="UI_SUB_PREVIEW_PAGE_TITLE" xml:space="preserve"><value>Обзор модуля</value></data>
+	<data name="UI_SUB_PREVIEW_BADGE" xml:space="preserve"><value>ДОПОЛНИТЕЛЬНЫЙ МОДУЛЬ</value></data>
+	<data name="UI_SUB_PREVIEW_WHAT_AUTOMATES" xml:space="preserve"><value>Что автоматизирует этот модуль:</value></data>
+	<data name="UI_SUB_PREVIEW_BTN_CONNECT" xml:space="preserve"><value>Перейти к тарифам и подключению</value></data>
+
+	<!-- Сыроварня -->
+	<data name="UI_SUB_MOD_CHEESE_TITLE" xml:space="preserve"><value>Модуль «Сыроварня»</value></data>
+	<data name="UI_SUB_MOD_CHEESE_SUBTITLE" xml:space="preserve"><value>Полный цикл учёта переработки молока, варки сыров и контроля созревания в камерах.</value></data>
+	<data name="UI_SUB_MOD_CHEESE_FEAT_1" xml:space="preserve"><value>Расчёт рецептур, заквасок, ферментов и нормализации молока</value></data>
+	<data name="UI_SUB_MOD_CHEESE_FEAT_2" xml:space="preserve"><value>Учёт производственных партий, выхода сырного зерна и посолки</value></data>
+	<data name="UI_SUB_MOD_CHEESE_FEAT_3" xml:space="preserve"><value>Контроль камер созревания: сроки выдержки, усушка и перевороты</value></data>
+	<data name="UI_SUB_MOD_CHEESE_FEAT_4" xml:space="preserve"><value>Сквозная прослеживаемость каждой головы от партии молока до отгрузки</value></data>
+
+	<!-- Пивоварня -->
+	<data name="UI_SUB_MOD_BREWERY_TITLE" xml:space="preserve"><value>Модуль «Пивоварня»</value></data>
+	<data name="UI_SUB_MOD_BREWERY_SUBTITLE" xml:space="preserve"><value>Управление варками, брожением в ЦКТ, дображиванием и розливом в кеги и тару.</value></data>
+	<data name="UI_SUB_MOD_BREWERY_FEAT_1" xml:space="preserve"><value>Калькуляция засыпи солода, хмеля и дрожжей под объём варки</value></data>
+	<data name="UI_SUB_MOD_BREWERY_FEAT_2" xml:space="preserve"><value>Контроль этапов затирания, кипячения, брожения и карбонизации</value></data>
+	<data name="UI_SUB_MOD_BREWERY_FEAT_3" xml:space="preserve"><value>Учёт занятости ЦКТ, потерь сусла и остатков в танках</value></data>
+	<data name="UI_SUB_MOD_BREWERY_FEAT_4" xml:space="preserve"><value>Розлив по форматам фасовки (кеги, бутылка, банка) с партионным учётом</value></data>
+
+	<!-- Мясной цех -->
+	<data name="UI_SUB_MOD_MEAT_TITLE" xml:space="preserve"><value>Модуль «Мясной цех»</value></data>
+	<data name="UI_SUB_MOD_MEAT_SUBTITLE" xml:space="preserve"><value>Автоматизация обвалки, посола, копчения, вяления и контроля климат-камер.</value></data>
+	<data name="UI_SUB_MOD_MEAT_FEAT_1" xml:space="preserve"><value>Учёт разделки сырья, выходов сортового мяса и специй</value></data>
+	<data name="UI_SUB_MOD_MEAT_FEAT_2" xml:space="preserve"><value>Контроль циклов посола, осадки, термообработки и копчения</value></data>
+	<data name="UI_SUB_MOD_MEAT_FEAT_3" xml:space="preserve"><value>Трекинг вяления (бастурма, сыровял) с расчётом фактической усушки</value></data>
+	<data name="UI_SUB_MOD_MEAT_FEAT_4" xml:space="preserve"><value>Партионная маркировка и контроль сроков годности готовых деликатесов</value></data>
+
+	<!-- Ферментация -->
+	<data name="UI_SUB_MOD_FERM_TITLE" xml:space="preserve"><value>Модуль «Ферментация и овощи»</value></data>
+	<data name="UI_SUB_MOD_FERM_SUBTITLE" xml:space="preserve"><value>Учёт квашения, лактоферментации, соусов и контроль стабильности рассолов.</value></data>
+	<data name="UI_SUB_MOD_FERM_FEAT_1" xml:space="preserve"><value>Точный расчёт концентраций рассолов, соли и специй по рецептуре</value></data>
+	<data name="UI_SUB_MOD_FERM_FEAT_2" xml:space="preserve"><value>Контроль сроков активного брожения и перекладки на холодное хранение</value></data>
+	<data name="UI_SUB_MOD_FERM_FEAT_3" xml:space="preserve"><value>Учёт ёмкостей, партий сырья и фасовки готовой продукции</value></data>
+	<data name="UI_SUB_MOD_FERM_FEAT_4" xml:space="preserve"><value>История параметров каждой закладки для повторяемости вкуса</value></data>
+
+	<!-- Заглушка по умолчанию -->
+	<data name="UI_SUB_MOD_DEFAULT_TITLE" xml:space="preserve"><value>Дополнительный производственный модуль</value></data>
+	<data name="UI_SUB_MOD_DEFAULT_SUBTITLE" xml:space="preserve"><value>Подключите модуль в настройках тарифа, чтобы открыть доступ к цеху.</value></data>
 	
 	<!-- ========================================== -->
 	<!-- Splash & Startup                           -->

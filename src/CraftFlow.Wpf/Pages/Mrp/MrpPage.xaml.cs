@@ -87,7 +87,7 @@ public partial class MrpPage : Page
         if (!PermissionService.Instance.HasPermission(AppPermission.PROCUREMENT_VIEW) &&
             !PermissionService.Instance.HasPermission(AppPermission.PRODUCTION_VIEW))
         {
-            SetStatus("UI_ERR_ACCESS_DENIED_MRP", Brushes.Red);
+            SetStatus("MRP_ERR_ACCESS_DENIED", Brushes.Red);
             return;
         }
 
@@ -239,7 +239,7 @@ public partial class MrpPage : Page
                         }
                     }
 
-                    SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+                    SetStatus("MRP_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
                 }
                 else
                 {
@@ -306,14 +306,14 @@ public partial class MrpPage : Page
     {
         if (!PermissionService.Instance.HasPermission(AppPermission.PROCUREMENT_RECEIVE))
         {
-            SetStatus("UI_ERR_ACCESS_DENIED_PURCHASE", Brushes.Red);
+            SetStatus("MRP_ERR_ACCESS_DENIED_PURCHASE", Brushes.Red);
             return;
         }
 
         if (SupplierComboBox.SelectedValue is not Guid supplierId || supplierId == Guid.Empty ||
             WarehouseComboBox.SelectedValue is not Guid warehouseId || warehouseId == Guid.Empty)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("MRP_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -324,7 +324,7 @@ public partial class MrpPage : Page
 
         if (shortageItems.Count == 0)
         {
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Orange);
+            SetStatus("MRP_MSG_DATA_LOADED_SUCCESS", Brushes.Orange);
             return;
         }
 
@@ -334,7 +334,7 @@ public partial class MrpPage : Page
 
         if (isSuccess)
         {
-            var successTemplate = LocalizationService.Get("UI_ORDER_CREATED_WITH_ID");
+            var successTemplate = LocalizationService.Get("MRP_ORDER_CREATED_WITH_ID");
             SetStatusRaw(string.Format(successTemplate, contentOrError), Brushes.Green);
             await CalculateMrpOnFlyAsync();
         }
@@ -348,7 +348,7 @@ public partial class MrpPage : Page
     {
         if (!PermissionService.Instance.HasPermission(AppPermission.PRODUCTION_EXECUTE))
         {
-            SetStatus("UI_ERR_ACCESS_DENIED_PLAN", Brushes.Red);
+            SetStatus("MRP_ERR_ACCESS_DENIED_PLAN", Brushes.Red);
             return;
         }
 
@@ -357,7 +357,7 @@ public partial class MrpPage : Page
             PlanDestWarehouseComboBox.SelectedValue is not Guid destWarehouseId ||
             !TryParseDecimal(PlanBatchQuantityTextBox.Text, out var plannedQuantity) || plannedQuantity <= 0)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("MRP_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -382,7 +382,7 @@ public partial class MrpPage : Page
 
         if (isSuccess)
         {
-            SetStatus("UI_BATCH_PLANNED_SUCCESS", Brushes.Green);
+            SetStatus("MRP_BATCH_PLANNED_SUCCESS", Brushes.Green);
             GenerateDefaultPlanBatchName();
             await LoadPlannedBatchesAsync();
         }
@@ -402,7 +402,7 @@ public partial class MrpPage : Page
 
             if (isSuccess)
             {
-                SetStatus("Партия успешно запущена!", Brushes.Green);
+                SetStatus("MRP_BATCH_STARTED_SUCCESS", Brushes.Green);
                 await LoadPlannedBatchesAsync();
             }
             else
@@ -422,7 +422,7 @@ public partial class MrpPage : Page
 
             if (isSuccess)
             {
-                SetStatus("UI_DRAFT_DELETED_SUCCESS", Brushes.OrangeRed);
+                SetStatus("MRP_DRAFT_DELETED_SUCCESS", Brushes.OrangeRed);
                 await LoadPlannedBatchesAsync();
             }
             else

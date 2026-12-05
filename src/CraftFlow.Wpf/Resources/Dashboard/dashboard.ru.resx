@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="DASH_PAGE_TITLE" xml:space="preserve"><value>Дашборд</value></data>
+
+	<!-- Фильтры -->
+	<data name="DASH_DATE_FROM" xml:space="preserve"><value>С:</value></data>
+	<data name="DASH_DATE_TO" xml:space="preserve"><value>По:</value></data>
+	<data name="DASH_BTN_REFRESH" xml:space="preserve"><value>Обновить</value></data>
+
+	<!-- Алармы -->
+	<data name="DASH_EXPIRING_LOTS" xml:space="preserve"><value>Истекает срок годности</value></data>
+	<data name="DASH_OVERDUE_SANITATION" xml:space="preserve"><value>Просроченная санитария</value></data>
+	<data name="DASH_PENDING_PROCUREMENTS" xml:space="preserve"><value>Ожидаемые поставки</value></data>
+
+	<!-- Обзор -->
+	<data name="DASH_SECTION_OVERVIEW" xml:space="preserve"><value>Обзор показателей</value></data>
+	<data name="DASH_PRODUCTS_RECIPES" xml:space="preserve"><value>Продукты / Рецепты</value></data>
+	<data name="DASH_ACTIVE_BATCHES" xml:space="preserve"><value>Активные партии</value></data>
+	<data name="DASH_RAW_STOCK" xml:space="preserve"><value>Остатки сырья</value></data>
+	<data name="DASH_FINISHED_STOCK" xml:space="preserve"><value>Готовая продукция</value></data>
+	<data name="DASH_PERIOD_REVENUE" xml:space="preserve"><value>Выручка за период</value></data>
+</root>

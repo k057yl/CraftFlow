@@ -27,9 +27,9 @@ public partial class FacilitySanitationExecutionWindow : Window
         _targetType = targetType;
         _activeTaskId = activeTaskId;
 
-        TargetTitleTextBlock.Text = string.Format(Get("UI_FACILITY_SANITATION_TITLE_FMT"), targetName);
+        TargetTitleTextBlock.Text = string.Format(Get("SETTINGS_SANITATION_FACILITY_TITLE_FMT"), targetName);
         ChemicalsTextBox.Text = string.IsNullOrWhiteSpace(defaultChemicals)
-            ? Get("UI_FACILITY_SANITATION_DEFAULT_CHEMICAL")
+            ? Get("SETTINGS_SANITATION_FACILITY_DEFAULT_CHEMICAL")
             : defaultChemicals;
 
         var zonesToShow = configuredZones == FacilitySanitationZone.NONE
@@ -101,7 +101,7 @@ public partial class FacilitySanitationExecutionWindow : Window
         if (isSuccess && !string.IsNullOrWhiteSpace(contentOrError) && Guid.TryParse(contentOrError.Trim('"'), out var taskId))
         {
             _activeTaskId = taskId;
-            AlertWindow.ShowSuccess(this, Get("UI_FACILITY_SANITATION_MSG_STARTED"));
+            AlertWindow.ShowSuccess(this, Get("SETTINGS_SANITATION_FACILITY_MSG_STARTED"));
             DialogResult = true;
         }
         else
@@ -117,14 +117,14 @@ public partial class FacilitySanitationExecutionWindow : Window
         var completedZones = GetCheckedZones();
         if (completedZones == FacilitySanitationZone.NONE)
         {
-            AlertWindow.ShowError(this, Get("UI_FACILITY_SANITATION_ERR_ZONES_REQUIRED"));
+            AlertWindow.ShowError(this, Get("SETTINGS_SANITATION_FACILITY_ERR_ZONES_REQUIRED"));
             return;
         }
 
         var chemicals = ChemicalsTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(chemicals))
         {
-            AlertWindow.ShowError(this, Get("UI_SANITATION_ERR_CHEMICALS_REQUIRED"));
+            AlertWindow.ShowError(this, Get("SETTINGS_SANITATION_ERR_CHEMICALS_REQUIRED"));
             return;
         }
 
@@ -132,7 +132,7 @@ public partial class FacilitySanitationExecutionWindow : Window
         {
             TaskId = _activeTaskId.Value,
             ChemicalsUsed = chemicals,
-            Notes = Get("UI_SANITATION_NOTE_COMPLETED_BY_OPERATOR"),
+            Notes = Get("SETTINGS_SANITATION_NOTE_COMPLETED_BY_OPERATOR"),
             CompletedZones = completedZones
         });
 
@@ -153,7 +153,7 @@ public partial class FacilitySanitationExecutionWindow : Window
 
         if (verifySuccess)
         {
-            AlertWindow.ShowSuccess(this, Get("UI_SANITATION_MSG_ACCEPTED"));
+            AlertWindow.ShowSuccess(this, Get("SETTINGS_SANITATION_MSG_ACCEPTED"));
             DialogResult = true;
         }
         else
@@ -172,10 +172,10 @@ public partial class FacilitySanitationExecutionWindow : Window
             TaskId = _activeTaskId.Value,
             VerifierUserId = userId,
             IsPassed = false,
-            VerificationNotes = Get("UI_SANITATION_NOTE_REWASH_REJECTED")
+            VerificationNotes = Get("SETTINGS_SANITATION_NOTE_REWASH_REJECTED")
         });
 
-        AlertWindow.ShowWarning(this, Get("UI_SANITATION_MSG_REJECTED"));
+        AlertWindow.ShowWarning(this, Get("SETTINGS_SANITATION_MSG_REJECTED"));
         DialogResult = true;
     }
 

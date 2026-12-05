@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="MRP_PAGE_TITLE" xml:space="preserve"><value>MRP-планирование и закупки</value></data>
+
+	<!-- Блок планирования варки -->
+	<data name="MRP_GROUP_PLAN_BATCH" xml:space="preserve"><value>Запланировать варку</value></data>
+	<data name="MRP_LABEL_BATCH_CODE" xml:space="preserve"><value>Код партии</value></data>
+	<data name="MRP_LABEL_SELECT_RECIPE" xml:space="preserve"><value>Рецепт</value></data>
+	<data name="MRP_LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад сырья</value></data>
+	<data name="MRP_LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад готовой продукции</value></data>
+	<data name="MRP_LABEL_PLANNED_OUTPUT" xml:space="preserve"><value>Плановый выход</value></data>
+	<data name="MRP_LABEL_SCHEDULED_DATE" xml:space="preserve"><value>Дата запуска</value></data>
+	<data name="MRP_LABEL_SCHEDULED_TIME" xml:space="preserve"><value>Время</value></data>
+	<data name="MRP_BTN_PLAN_BATCH" xml:space="preserve"><value>Запланировать</value></data>
+
+	<!-- Зона А: Черновики варок -->
+	<data name="MRP_GROUP_PLANNED_BATCHES" xml:space="preserve"><value>Запланированные варки (черновики)</value></data>
+	<data name="MRP_LABEL_FILTER_DATE" xml:space="preserve"><value>Фильтр варок по дате:</value></data>
+	<data name="MRP_BTN_APPLY_FILTER" xml:space="preserve"><value>Применить</value></data>
+	<data name="MRP_TOOLTIP_MOVE_TO_MRP" xml:space="preserve"><value>Перекинуть в расчет MRP</value></data>
+	<data name="MRP_COL_BATCH_CODE" xml:space="preserve"><value>Код</value></data>
+	<data name="MRP_COL_RECIPE" xml:space="preserve"><value>Рецепт</value></data>
+	<data name="MRP_COL_VOLUME" xml:space="preserve"><value>Объём</value></data>
+	<data name="MRP_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+	<data name="MRP_TOOLTIP_START" xml:space="preserve"><value>Запустить партию</value></data>
+	<data name="MRP_TOOLTIP_DELETE" xml:space="preserve"><value>Удалить черновик</value></data>
+
+	<!-- Правая колонка: Зоны Б и С -->
+	<data name="MRP_GROUP_DETAILS" xml:space="preserve"><value>Детализация потребностей и заказов (MRP)</value></data>
+	<data name="MRP_LABEL_SUPPLIER" xml:space="preserve"><value>Поставщик</value></data>
+	<data name="MRP_LABEL_RECEIVING_WAREHOUSE" xml:space="preserve"><value>Склад приёмки</value></data>
+	<data name="MRP_BTN_CREATE_PURCHASE_ORDER" xml:space="preserve"><value>Сформировать заказ поставщику</value></data>
+	<data name="MRP_TOOLTIP_REMOVE_FROM_MRP" xml:space="preserve"><value>Убрать из расчета</value></data>
+	<data name="MRP_LABEL_VOLUME_INLINE" xml:space="preserve"><value>, Объем: </value></data>
+	<data name="MRP_COL_RAW_MATERIAL" xml:space="preserve"><value>Сырье</value></data>
+	<data name="MRP_COL_REQUIRED" xml:space="preserve"><value>Потребность</value></data>
+	<data name="MRP_COL_STOCK" xml:space="preserve"><value>Остаток</value></data>
+	<data name="MRP_COL_SHORTAGE" xml:space="preserve"><value>Дефицит</value></data>
+	<data name="MRP_GROUP_SUMMARY_SHORTAGE" xml:space="preserve"><value>Сводный дефицит к закупке</value></data>
+	<data name="MRP_COL_TOTAL_REQUIRED" xml:space="preserve"><value>Всего нужно</value></data>
+	<data name="MRP_COL_WAREHOUSE_STOCK" xml:space="preserve"><value>Остаток на складе</value></data>
+	<data name="MRP_COL_PURCHASE_SHORTAGE" xml:space="preserve"><value>Дефицит к закупке</value></data>
+
+	<!-- Статусы и сообщения -->
+	<data name="MRP_STATUS_READY" xml:space="preserve"><value>Готово</value></data>
+	<data name="MRP_MSG_DATA_LOADED_SUCCESS" xml:space="preserve"><value>Расчёт MRP обновлён.</value></data>
+	<data name="MRP_ORDER_CREATED_WITH_ID" xml:space="preserve"><value>Заказ поставщику успешно создан (ID: {0}).</value></data>
+	<data name="MRP_BATCH_PLANNED_SUCCESS" xml:space="preserve"><value>Партия успешно запланирована.</value></data>
+	<data name="MRP_BATCH_STARTED_SUCCESS" xml:space="preserve"><value>Партия успешно запущена!</value></data>
+	<data name="MRP_DRAFT_DELETED_SUCCESS" xml:space="preserve"><value>Черновик партии удалён.</value></data>
+
+	<!-- Ошибки -->
+	<data name="MRP_ERR_ACCESS_DENIED" xml:space="preserve"><value>Нет прав на просмотр MRP.</value></data>
+	<data name="MRP_ERR_ACCESS_DENIED_PURCHASE" xml:space="preserve"><value>Нет прав на создание заказов поставщику.</value></data>
+	<data name="MRP_ERR_ACCESS_DENIED_PLAN" xml:space="preserve"><value>Нет прав на планирование производственных партий.</value></data>
+	<data name="MRP_ERR_INVALID_INPUT_FIELDS" xml:space="preserve"><value>Проверьте корректность заполнения полей.</value></data>
+</root>

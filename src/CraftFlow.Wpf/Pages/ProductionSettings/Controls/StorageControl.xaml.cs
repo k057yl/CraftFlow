@@ -53,11 +53,11 @@ public partial class StorageControl : UserControl
 
     private static string GetLocationTypeDisplay(StorageLocationType type) => type switch
     {
-        StorageLocationType.VAT_TANK => Get("UI_LOCATION_TYPE_VAT_TANK"),
-        StorageLocationType.RACK_SHELF => Get("UI_LOCATION_TYPE_RACK_SHELF"),
-        StorageLocationType.BARREL => Get("UI_LOCATION_TYPE_BARREL"),
-        StorageLocationType.CONTAINER => Get("UI_LOCATION_TYPE_CONTAINER"),
-        StorageLocationType.BREWING_VESSEL => Get("UI_LOCATION_TYPE_BREWING_VESSEL"),
+        StorageLocationType.VAT_TANK => Get("SETTINGS_STORAGE_LOCATION_TYPE_VAT_TANK"),
+        StorageLocationType.RACK_SHELF => Get("SETTINGS_STORAGE_LOCATION_TYPE_RACK_SHELF"),
+        StorageLocationType.BARREL => Get("SETTINGS_STORAGE_LOCATION_TYPE_BARREL"),
+        StorageLocationType.CONTAINER => Get("SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER"),
+        StorageLocationType.BREWING_VESSEL => Get("SETTINGS_STORAGE_LOCATION_TYPE_BREWING_VESSEL"),
         _ => type.ToString()
     };
 
@@ -84,28 +84,28 @@ public partial class StorageControl : UserControl
                     ? $"🏠 {l.WarehouseName}"
                     : (!string.IsNullOrWhiteSpace(l.ChamberName) ? $"❄ {l.ChamberName}" : "—");
 
-                string statusText = Get("UI_STORAGE_STATUS_OK");
+                string statusText = Get("SETTINGS_STORAGE_STATUS_OK");
                 Brush statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2E7D32"));
                 Brush backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E8F5E9"));
                 string code = "OK";
 
                 if (l.Status == StorageLocationStatus.UNDER_SANITATION)
                 {
-                    statusText = Get("UI_STORAGE_STATUS_UNDER_SANITATION");
+                    statusText = Get("SETTINGS_STORAGE_STATUS_UNDER_SANITATION");
                     statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1565C0"));
                     backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E3F2FD"));
                     code = "IN_PROGRESS";
                 }
                 else if (l.Status == StorageLocationStatus.SANITATION_REQUIRED)
                 {
-                    statusText = Get("UI_STORAGE_STATUS_SANITATION_REQUIRED");
+                    statusText = Get("SETTINGS_STORAGE_STATUS_SANITATION_REQUIRED");
                     statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF6C00"));
                     backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF3E0"));
                     code = "WARNING";
                 }
                 else if (l.IsOccupied)
                 {
-                    statusText = Get("UI_STORAGE_STATUS_OCCUPIED");
+                    statusText = Get("SETTINGS_STORAGE_STATUS_OCCUPIED");
                     statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6A1B9A"));
                     backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F3E5F5"));
                     code = "OCCUPIED";
@@ -114,14 +114,14 @@ public partial class StorageControl : UserControl
                 {
                     if (l.NextWashDueDate.Value < now)
                     {
-                        statusText = Get("UI_STORAGE_STATUS_OVERDUE");
+                        statusText = Get("SETTINGS_STORAGE_STATUS_OVERDUE");
                         statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C62828"));
                         backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFEBEE"));
                         code = "OVERDUE";
                     }
                     else if ((l.NextWashDueDate.Value - now).TotalDays <= 2)
                     {
-                        statusText = Get("UI_STORAGE_STATUS_WARNING");
+                        statusText = Get("SETTINGS_STORAGE_STATUS_WARNING");
                         statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF6C00"));
                         backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF3E0"));
                         code = "WARNING";
@@ -160,11 +160,11 @@ public partial class StorageControl : UserControl
             ApplyFilters();
             UpdateSanitationCounters();
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted("SETTINGS_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
         }
     }
 
@@ -179,7 +179,7 @@ public partial class StorageControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            SetStatus("UI_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS", Brushes.Green);
             await LoadDataAsync();
         }
     }
@@ -193,7 +193,7 @@ public partial class StorageControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            SetStatus("UI_STORAGE_MSG_CHAMBER_CREATED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_STORAGE_MSG_CHAMBER_CREATED_SUCCESS", Brushes.Green);
             await LoadDataAsync();
         }
     }
@@ -208,7 +208,7 @@ public partial class StorageControl : UserControl
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
         }
     }
 
@@ -222,16 +222,16 @@ public partial class StorageControl : UserControl
         {
             var menu = new ContextMenu();
 
-            var planItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
+            var planItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
             planItem.Click += (s, args) => OpenFacilitySanitationRule(item, SanitationTargetType.WAREHOUSE);
 
-            var executeItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
+            var executeItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
             executeItem.Click += (s, args) => OpenFacilitySanitationExecution(item, SanitationTargetType.WAREHOUSE);
 
-            var detailsItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_DETAILS") };
+            var detailsItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_SANITATION_DETAILS") };
             detailsItem.Click += (s, args) => OpenWarehouseDetails(item);
 
-            var deleteItem = new MenuItem { Header = Get("UI_STORAGE_MENU_DELETE") };
+            var deleteItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_DELETE") };
             deleteItem.Click += async (s, args) => await DeleteWarehouseAsync(item.Id);
 
             menu.Items.Add(planItem);
@@ -251,16 +251,16 @@ public partial class StorageControl : UserControl
         {
             var menu = new ContextMenu();
 
-            var planItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
+            var planItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
             planItem.Click += (s, args) => OpenFacilitySanitationRule(item, SanitationTargetType.AGING_CHAMBER);
 
-            var executeItem = new MenuItem { Header = Get("UI_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
+            var executeItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
             executeItem.Click += (s, args) => OpenFacilitySanitationExecution(item, SanitationTargetType.AGING_CHAMBER);
 
-            var detailsItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_DETAILS") };
+            var detailsItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_SANITATION_DETAILS") };
             detailsItem.Click += (s, args) => OpenChamberDetails(item);
 
-            var deleteItem = new MenuItem { Header = Get("UI_STORAGE_MENU_DELETE") };
+            var deleteItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_DELETE") };
             deleteItem.Click += async (s, args) => await DeleteChamberAsync(item.Id);
 
             menu.Items.Add(planItem);
@@ -283,7 +283,7 @@ public partial class StorageControl : UserControl
 
             var planItem = new MenuItem
             {
-                Header = Get("UI_STORAGE_MENU_SANITATION_PLAN"),
+                Header = Get("SETTINGS_STORAGE_MENU_SANITATION_PLAN"),
                 IsEnabled = !isBlockedByOccupancy
             };
             planItem.Click += (s, args) => OpenLocationSanitation(item);
@@ -291,21 +291,21 @@ public partial class StorageControl : UserControl
             var executeItem = new MenuItem
             {
                 Header = item.LocationStatus == StorageLocationStatus.UNDER_SANITATION
-                    ? Get("UI_STORAGE_MENU_SANITATION_APPROVE")
-                    : Get("UI_STORAGE_MENU_SANITATION_EXECUTE"),
+                    ? Get("SETTINGS_STORAGE_MENU_SANITATION_APPROVE")
+                    : Get("SETTINGS_STORAGE_MENU_SANITATION_EXECUTE"),
                 IsEnabled = !isBlockedByOccupancy
             };
             executeItem.Click += (s, args) => OpenLocationExecution(item);
 
-            var historyItem = new MenuItem { Header = Get("UI_STORAGE_MENU_SANITATION_HISTORY") };
+            var historyItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_SANITATION_HISTORY") };
             historyItem.Click += (s, args) => OpenLocationHistory(item);
 
-            var writeOffItem = new MenuItem { Header = Get("UI_STORAGE_MENU_WRITE_OFF") };
+            var writeOffItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_WRITE_OFF") };
             writeOffItem.Click += (s, args) => OpenLocationWriteOff(item);
 
             var deleteItem = new MenuItem
             {
-                Header = Get("UI_STORAGE_MENU_DELETE"),
+                Header = Get("SETTINGS_STORAGE_MENU_DELETE"),
                 IsEnabled = !item.IsOccupied
             };
             deleteItem.Click += async (s, args) => await DeleteStorageLocationAsync(item.Id);
@@ -464,12 +464,12 @@ public partial class StorageControl : UserControl
     private async Task DeleteWarehouseAsync(Guid id)
     {
         var owner = Window.GetWindow(this);
-        if (!ConfirmWindow.Show(owner, "UI_STORAGE_CONFIRM_DELETE_WAREHOUSE")) return;
+        if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_WAREHOUSE")) return;
 
         var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{InventoryConstants.WAREHOUSES}/{id}");
         if (isSuccess)
         {
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
             await LoadDataAsync();
         }
         else
@@ -481,12 +481,12 @@ public partial class StorageControl : UserControl
     private async Task DeleteChamberAsync(Guid id)
     {
         var owner = Window.GetWindow(this);
-        if (!ConfirmWindow.Show(owner, "UI_STORAGE_CONFIRM_DELETE_CHAMBER")) return;
+        if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_CHAMBER")) return;
 
         var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{AgingConstants.AGING_CHAMBERS}/{id}");
         if (isSuccess)
         {
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
             await LoadDataAsync();
         }
         else
@@ -498,12 +498,12 @@ public partial class StorageControl : UserControl
     private async Task DeleteStorageLocationAsync(Guid id)
     {
         var owner = Window.GetWindow(this);
-        if (!ConfirmWindow.Show(owner, "UI_STORAGE_CONFIRM_DELETE_LOCATION")) return;
+        if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_LOCATION")) return;
 
         var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{InventoryConstants.WAREHOUSES}/locations/{id}");
         if (isSuccess)
         {
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
             await LoadDataAsync();
         }
         else

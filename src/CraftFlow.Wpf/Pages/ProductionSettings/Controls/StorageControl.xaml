@@ -32,17 +32,17 @@
                                    Margin="0,1,12,0"/>
 
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_GUIDE_TITLE}"
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_TITLE}"
                                        FontWeight="Bold"
                                        FontSize="12"
                                        Foreground="{DynamicResource AccentBrush}"
                                        Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_GUIDE_STEPS}"
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_STEPS}"
                                        FontSize="11"
                                        Foreground="{DynamicResource AppForegroundBrush}"
                                        TextWrapping="Wrap"
                                        Margin="0,0,0,3"/>
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_GUIDE_DETAILS}"
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_DETAILS}"
                                        FontSize="11"
                                        Foreground="{DynamicResource AppForegroundBrush}"
                                        Opacity="0.75"
@@ -52,7 +52,7 @@
                         <Button Grid.Column="2"
                                 Content="✕"
                                 Click="ToggleGuideBanner_Click"
-                                ToolTip="{loc:Loc Key=UI_STORAGE_GUIDE_HIDE_TOOLTIP}"
+                                ToolTip="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_HIDE_TOOLTIP}"
                                 Width="22"
                                 Height="22"
                                 Padding="0"
@@ -80,7 +80,7 @@
                         Cursor="Hand">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="💡 " VerticalAlignment="Center"/>
-                        <TextBlock Text="{loc:Loc Key=UI_STORAGE_GUIDE_SHOW_BTN}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_SHOW_BTN}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </Grid>
@@ -106,7 +106,7 @@
                 <GroupBox Grid.Row="0">
                     <GroupBox.Header>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_HEADER_WAREHOUSES}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_HEADER_WAREHOUSES}" VerticalAlignment="Center"/>
                             <Border Width="16"
                                     Height="16"
                                     CornerRadius="8"
@@ -116,7 +116,7 @@
                                     Margin="6,0,0,0"
                                     VerticalAlignment="Center"
                                     Cursor="Help"
-                                    ToolTip="{loc:Loc Key=UI_STORAGE_TOOLTIP_WAREHOUSES_HELP}">
+                                    ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_WAREHOUSES_HELP}">
                                 <TextBlock Text="?"
                                            FontSize="10"
                                            FontWeight="Bold"
@@ -134,7 +134,7 @@
                         </Grid.RowDefinitions>
 
                         <Button Grid.Row="0"
-                                Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}"
+                                Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_WAREHOUSE}"
                                 Click="OpenCreateWarehouseModal_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Height="{StaticResource ControlHeight}"
@@ -143,7 +143,7 @@
 
                         <DataGrid Grid.Row="1" x:Name="WarehousesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_LABEL_WAREHOUSE_NAME}" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WAREHOUSE_NAME}" Binding="{Binding Name}" Width="*"/>
                                 <DataGridTemplateColumn Width="50">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -160,7 +160,7 @@
                 <GroupBox Grid.Row="2">
                     <GroupBox.Header>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Key=UI_STORAGE_HEADER_CHAMBERS}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_HEADER_CHAMBERS}" VerticalAlignment="Center"/>
                             <Border Width="16"
                                     Height="16"
                                     CornerRadius="8"
@@ -170,7 +170,7 @@
                                     Margin="6,0,0,0"
                                     VerticalAlignment="Center"
                                     Cursor="Help"
-                                    ToolTip="{loc:Loc Key=UI_STORAGE_TOOLTIP_CHAMBERS_HELP}">
+                                    ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_CHAMBERS_HELP}">
                                 <TextBlock Text="?"
                                            FontSize="10"
                                            FontWeight="Bold"
@@ -188,7 +188,7 @@
                         </Grid.RowDefinitions>
 
                         <Button Grid.Row="0"
-                                Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}"
+                                Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_CHAMBER}"
                                 Click="OpenCreateChamberModal_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Height="{StaticResource ControlHeight}"
@@ -197,7 +197,7 @@
 
                         <DataGrid Grid.Row="1" x:Name="ChambersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_LABEL_CHAMBER_NAME}" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CHAMBER_NAME}" Binding="{Binding Name}" Width="*"/>
                                 <DataGridTemplateColumn Width="50">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -212,7 +212,7 @@
             </Grid>
 
             <!-- Оборудование -->
-            <GroupBox Grid.Column="2" Header="{loc:Loc Key=UI_STORAGE_HEADER_EQUIPMENT}">
+            <GroupBox Grid.Column="2" Header="{loc:Loc Key=SETTINGS_STORAGE_HEADER_EQUIPMENT}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -227,7 +227,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="0" Content="{loc:Loc Key=UI_STORAGE_BTN_ADD_EQUIPMENT}" Click="OpenCreateStorageLocationModal_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ButtonHeight}" Padding="16,0" VerticalAlignment="Center"/>
+                        <Button Grid.Column="0" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_EQUIPMENT}" Click="OpenCreateStorageLocationModal_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ButtonHeight}" Padding="16,0" VerticalAlignment="Center"/>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Background="{DynamicResource AppBackgroundBrush}"
@@ -237,7 +237,7 @@
                                     Padding="10,6"
                                     Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_TOTAL_EQUIPMENT}" FontSize="11"/>
+                                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_TOTAL_EQUIPMENT}" FontSize="11"/>
                                     <TextBlock x:Name="TotalEquipmentCountTextBlock" Text="0" FontWeight="Bold" FontSize="11"/>
                                 </StackPanel>
                             </Border>
@@ -249,7 +249,7 @@
                                     Padding="10,6"
                                     Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_WASH_SOON}" FontSize="11" Foreground="#F59E0B"/>
+                                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WASH_SOON}" FontSize="11" Foreground="#F59E0B"/>
                                     <TextBlock x:Name="WarningCountTextBlock" Text="0" FontWeight="Bold" FontSize="11" Foreground="#F59E0B"/>
                                 </StackPanel>
                             </Border>
@@ -260,7 +260,7 @@
                                     CornerRadius="{StaticResource ControlCornerRadius}"
                                     Padding="10,6">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_WASH_OVERDUE}" FontSize="11" Foreground="#EF4444"/>
+                                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WASH_OVERDUE}" FontSize="11" Foreground="#EF4444"/>
                                     <TextBlock x:Name="OverdueCountTextBlock" Text="0" FontWeight="Bold" FontSize="11" Foreground="#EF4444"/>
                                 </StackPanel>
                             </Border>
@@ -273,13 +273,13 @@
                             <ColumnDefinition Width="180"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBox x:Name="SearchFilterTextBox" Grid.Column="0" Margin="0,0,10,0" TextChanged="FilterChanged" ToolTip="{loc:Loc Key=UI_STORAGE_TOOLTIP_SEARCH}"/>
+                        <TextBox x:Name="SearchFilterTextBox" Grid.Column="0" Margin="0,0,10,0" TextChanged="FilterChanged" ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_SEARCH}"/>
 
                         <ComboBox x:Name="StatusFilterComboBox" Grid.Column="1" SelectedIndex="0" SelectionChanged="FilterChanged">
-                            <ComboBoxItem Content="{loc:Loc Key=UI_STORAGE_FILTER_STATUS_ALL}"/>
-                            <ComboBoxItem Content="{loc:Loc Key=UI_STORAGE_FILTER_STATUS_OK}"/>
-                            <ComboBoxItem Content="{loc:Loc Key=UI_STORAGE_FILTER_STATUS_WARNING}"/>
-                            <ComboBoxItem Content="{loc:Loc Key=UI_STORAGE_FILTER_STATUS_OVERDUE}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_ALL}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OK}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_WARNING}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OVERDUE}"/>
                         </ComboBox>
                     </Grid>
 
@@ -287,14 +287,14 @@
                     <Grid Grid.Row="2">
                         <DataGrid x:Name="StorageLocationsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_COL_EQUIPMENT_NAME}" Binding="{Binding Name}" Width="150"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_COL_TYPE}" Binding="{Binding LocationTypeDisplay}" Width="130"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_COL_PARENT_LOCATION}" Binding="{Binding ParentName}" Width="160"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_COL_VOLUME}" Binding="{Binding VolumeInfo}" Width="180"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_COL_PREV_WASH}" Binding="{Binding LastWashedText}" Width="120"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=UI_STORAGE_COL_NEXT_WASH}" Binding="{Binding NextWashText}" Width="100"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_EQUIPMENT_NAME}" Binding="{Binding Name}" Width="150"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_TYPE}" Binding="{Binding LocationTypeDisplay}" Width="130"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_PARENT_LOCATION}" Binding="{Binding ParentName}" Width="160"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_VOLUME}" Binding="{Binding VolumeInfo}" Width="180"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_PREV_WASH}" Binding="{Binding LastWashedText}" Width="120"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_NEXT_WASH}" Binding="{Binding NextWashText}" Width="100"/>
 
-                                <DataGridTemplateColumn Header="{loc:Loc Key=UI_STORAGE_COL_WASH_STATUS}" Width="*">
+                                <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_WASH_STATUS}" Width="*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border Background="{Binding StatusBackground}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -304,7 +304,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <DataGridTemplateColumn Header="{loc:Loc Key=UI_STORAGE_COL_ACTIONS}" Width="50">
+                                <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_ACTIONS}" Width="50">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Button Style="{StaticResource ActionButtonStyle}" Click="OpenLocationMenu_Click" Tag="{Binding}" HorizontalAlignment="Center"/>
@@ -325,20 +325,20 @@
                                            FontSize="32"
                                            HorizontalAlignment="Center"
                                            Margin="0,0,0,8"/>
-                                <TextBlock Text="{loc:Loc Key=UI_STORAGE_EMPTY_TITLE}"
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_EMPTY_TITLE}"
                                            FontSize="14"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource AppForegroundBrush}"
                                            HorizontalAlignment="Center"
                                            TextAlignment="Center"
                                            Margin="0,0,0,6"/>
-                                <TextBlock Text="{loc:Loc Key=UI_STORAGE_EMPTY_DESCRIPTION}"
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_EMPTY_DESCRIPTION}"
                                            FontSize="12"
                                            Foreground="#64748B"
                                            TextWrapping="Wrap"
                                            TextAlignment="Center"
                                            Margin="0,0,0,14"/>
-                                <Button Content="{loc:Loc Key=UI_STORAGE_BTN_ADD_EQUIPMENT}"
+                                <Button Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_EQUIPMENT}"
                                         Click="OpenCreateStorageLocationModal_Click"
                                         Style="{StaticResource PrimaryButtonStyle}"
                                         Height="{StaticResource ButtonHeight}"

@@ -41,7 +41,7 @@ public partial class CreateAgingChamberWindow : Window
             !TryParseDecimal(ChamberTempTextBox.Text, out var temp) ||
             !TryParseDecimal(ChamberHumidityTextBox.Text, out var humidity))
         {
-            ErrorTextBlock.Text = Get("UI_ERR_INVALID_INPUT_FIELDS");
+            ErrorTextBlock.Text = Get("SETTINGS_ERR_INVALID_INPUT_FIELDS");
             ErrorTextBlock.Visibility = Visibility.Visible;
             return;
         }

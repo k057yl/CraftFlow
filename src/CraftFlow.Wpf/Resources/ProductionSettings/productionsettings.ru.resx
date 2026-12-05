@@ -1,0 +1,233 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Страница настроек производства -->
+	<data name="SETTINGS_TITLE" xml:space="preserve"><value>Настройки производства</value></data>
+	<data name="SETTINGS_HEADER" xml:space="preserve"><value>Настройки производства и инфраструктуры</value></data>
+	<data name="SETTINGS_TAB_TECHNOLOGY" xml:space="preserve"><value>Технология и рецепты</value></data>
+	<data name="SETTINGS_TAB_INFRASTRUCTURE" xml:space="preserve"><value>Склады, камеры и оборудование</value></data>
+	<data name="SETTINGS_STATUS_READY" xml:space="preserve"><value>Готово</value></data>
+	<data name="SETTINGS_MSG_DATA_LOADED_SUCCESS" xml:space="preserve"><value>Данные успешно загружены.</value></data>
+	<data name="SETTINGS_ERR_DATA_LOAD_FMT" xml:space="preserve"><value>Ошибка загрузки данных: {0}</value></data>
+	<data name="SETTINGS_ERR_INVALID_INPUT_FIELDS" xml:space="preserve"><value>Проверьте корректность заполнения полей.</value></data>
+
+	<!-- Склады, камеры и оборудование (StorageControl и окна создания) -->
+	<data name="SETTINGS_STORAGE_GUIDE_TITLE" xml:space="preserve"><value>Порядок настройки инфраструктуры</value></data>
+	<data name="SETTINGS_STORAGE_GUIDE_STEPS" xml:space="preserve"><value>1. Создайте склады/цеха и камеры выдержки. 2. Добавьте ёмкости, стеллажи или оборудование и привяжите их к помещениям. 3. Настройте графики санитарной обработки.</value></data>
+	<data name="SETTINGS_STORAGE_GUIDE_DETAILS" xml:space="preserve"><value>Для каждой единицы оборудования отслеживается занятость, остаточный объём и сроки плановой мойки/дезинфекции.</value></data>
+	<data name="SETTINGS_STORAGE_GUIDE_HIDE_TOOLTIP" xml:space="preserve"><value>Скрыть подсказку</value></data>
+	<data name="SETTINGS_STORAGE_GUIDE_SHOW_BTN" xml:space="preserve"><value>Подсказка по настройке</value></data>
+
+	<data name="SETTINGS_STORAGE_HEADER_WAREHOUSES" xml:space="preserve"><value>Склады и цеха</value></data>
+	<data name="SETTINGS_STORAGE_TOOLTIP_WAREHOUSES_HELP" xml:space="preserve"><value>Помещения для хранения сырья, готовой продукции и производственные цеха.</value></data>
+	<data name="SETTINGS_STORAGE_BTN_ADD_WAREHOUSE" xml:space="preserve"><value>+ Добавить склад / цех</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_WAREHOUSE_NAME" xml:space="preserve"><value>Название</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_ZONE_TYPE" xml:space="preserve"><value>Тип помещения</value></data>
+	<data name="SETTINGS_STORAGE_TYPE_WAREHOUSE" xml:space="preserve"><value>Склад</value></data>
+	<data name="SETTINGS_STORAGE_TYPE_PRODUCTION_WORKSHOP" xml:space="preserve"><value>Производственный цех</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_ADDRESS" xml:space="preserve"><value>Адрес / расположение</value></data>
+	<data name="SETTINGS_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS" xml:space="preserve"><value>Склад / цех успешно создан.</value></data>
+	<data name="SETTINGS_STORAGE_CONFIRM_DELETE_WAREHOUSE" xml:space="preserve"><value>Удалить выбранный склад / цех?</value></data>
+
+	<data name="SETTINGS_STORAGE_HEADER_CHAMBERS" xml:space="preserve"><value>Камеры выдержки</value></data>
+	<data name="SETTINGS_STORAGE_TOOLTIP_CHAMBERS_HELP" xml:space="preserve"><value>Климатические камеры созревания и выдержки с контролем температуры и влажности.</value></data>
+	<data name="SETTINGS_STORAGE_BTN_ADD_CHAMBER" xml:space="preserve"><value>+ Добавить камеру</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_CHAMBER_NAME" xml:space="preserve"><value>Название камеры</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_TEMP_SHORT" xml:space="preserve"><value>Температура (°C)</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_HUMIDITY_SHORT" xml:space="preserve"><value>Влажность (%)</value></data>
+	<data name="SETTINGS_STORAGE_MSG_CHAMBER_CREATED_SUCCESS" xml:space="preserve"><value>Камера выдержки успешно создана.</value></data>
+	<data name="SETTINGS_STORAGE_CONFIRM_DELETE_CHAMBER" xml:space="preserve"><value>Удалить выбранную камеру выдержки?</value></data>
+
+	<data name="SETTINGS_STORAGE_BTN_CREATE" xml:space="preserve"><value>Создать</value></data>
+	<data name="SETTINGS_STORAGE_BTN_SAVE" xml:space="preserve"><value>Сохранить</value></data>
+
+	<data name="SETTINGS_STORAGE_CREATE_LOCATION_TITLE" xml:space="preserve"><value>Создание ёмкости / стеллажа</value></data>
+	<data name="SETTINGS_STORAGE_CREATE_LOCATION_HEADER" xml:space="preserve"><value>Новая ёмкость / место хранения</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_LOCATION_NAME" xml:space="preserve"><value>Название / Номер:</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_LOCATION_TYPE" xml:space="preserve"><value>Тип емкости:</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_BIND_WAREHOUSE" xml:space="preserve"><value>Привязка к Складу:</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_BIND_CHAMBER" xml:space="preserve"><value>Или к Камере:</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_CAPACITY_AND_UOM" xml:space="preserve"><value>Вместимость и Ед. изм.:</value></data>
+	<data name="SETTINGS_STORAGE_ERR_NAME_AND_PARENT_REQUIRED" xml:space="preserve"><value>Заполните название и выберите склад или камеру.</value></data>
+
+	<data name="SETTINGS_STORAGE_HEADER_EQUIPMENT" xml:space="preserve"><value>Оборудование и места хранения</value></data>
+	<data name="SETTINGS_STORAGE_BTN_ADD_EQUIPMENT" xml:space="preserve"><value>+ Добавить оборудование</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_TOTAL_EQUIPMENT" xml:space="preserve"><value>Всего: </value></data>
+	<data name="SETTINGS_STORAGE_LABEL_WASH_SOON" xml:space="preserve"><value>Скоро мойка: </value></data>
+	<data name="SETTINGS_STORAGE_LABEL_WASH_OVERDUE" xml:space="preserve"><value>Просрочено: </value></data>
+	<data name="SETTINGS_STORAGE_TOOLTIP_SEARCH" xml:space="preserve"><value>Поиск по названию, типу или помещению</value></data>
+
+	<data name="SETTINGS_STORAGE_FILTER_STATUS_ALL" xml:space="preserve"><value>Все статусы</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_STATUS_OK" xml:space="preserve"><value>Готово к работе</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_STATUS_WARNING" xml:space="preserve"><value>Требуется мойка</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_STATUS_OVERDUE" xml:space="preserve"><value>Мойка просрочена</value></data>
+
+	<data name="SETTINGS_STORAGE_COL_EQUIPMENT_NAME" xml:space="preserve"><value>Наименование</value></data>
+	<data name="SETTINGS_STORAGE_COL_TYPE" xml:space="preserve"><value>Тип</value></data>
+	<data name="SETTINGS_STORAGE_COL_PARENT_LOCATION" xml:space="preserve"><value>Помещение</value></data>
+	<data name="SETTINGS_STORAGE_COL_VOLUME" xml:space="preserve"><value>Загрузка / Объём</value></data>
+	<data name="SETTINGS_STORAGE_COL_PREV_WASH" xml:space="preserve"><value>Посл. мойка</value></data>
+	<data name="SETTINGS_STORAGE_COL_NEXT_WASH" xml:space="preserve"><value>След. мойка</value></data>
+	<data name="SETTINGS_STORAGE_COL_WASH_STATUS" xml:space="preserve"><value>Санитарный статус</value></data>
+	<data name="SETTINGS_STORAGE_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_VAT_TANK" xml:space="preserve"><value>Сыродельная ванна / Танк</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_RACK_SHELF" xml:space="preserve"><value>Стеллаж / Полка</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_BARREL" xml:space="preserve"><value>Бочка / Кадка</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER" xml:space="preserve"><value>Контейнер / Ёмкость</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_BREWING_VESSEL" xml:space="preserve"><value>Варочный порядок / ЦКТ</value></data>
+
+	<data name="SETTINGS_STORAGE_STATUS_OK" xml:space="preserve"><value>Чисто / Готово</value></data>
+	<data name="SETTINGS_STORAGE_STATUS_UNDER_SANITATION" xml:space="preserve"><value>На санобработке</value></data>
+	<data name="SETTINGS_STORAGE_STATUS_SANITATION_REQUIRED" xml:space="preserve"><value>Требует мойки</value></data>
+	<data name="SETTINGS_STORAGE_STATUS_OCCUPIED" xml:space="preserve"><value>Занято</value></data>
+	<data name="SETTINGS_STORAGE_STATUS_OVERDUE" xml:space="preserve"><value>Просрочена мойка</value></data>
+	<data name="SETTINGS_STORAGE_STATUS_WARNING" xml:space="preserve"><value>Скоро мойка</value></data>
+
+	<data name="SETTINGS_STORAGE_MENU_FACILITY_SANITATION_PLAN" xml:space="preserve"><value>Регламент санобработки помещения</value></data>
+	<data name="SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE" xml:space="preserve"><value>Провести санобработку помещения</value></data>
+	<data name="SETTINGS_STORAGE_MENU_SANITATION_DETAILS" xml:space="preserve"><value>Журнал санобработки</value></data>
+	<data name="SETTINGS_STORAGE_MENU_SANITATION_PLAN" xml:space="preserve"><value>Регламент мойки</value></data>
+	<data name="SETTINGS_STORAGE_MENU_SANITATION_EXECUTE" xml:space="preserve"><value>Провести мойку</value></data>
+	<data name="SETTINGS_STORAGE_MENU_SANITATION_APPROVE" xml:space="preserve"><value>Подтвердить завершение мойки</value></data>
+	<data name="SETTINGS_STORAGE_MENU_SANITATION_HISTORY" xml:space="preserve"><value>История моек</value></data>
+	<data name="SETTINGS_STORAGE_MENU_WRITE_OFF" xml:space="preserve"><value>Списать остаток</value></data>
+	<data name="SETTINGS_STORAGE_MENU_DELETE" xml:space="preserve"><value>Удалить</value></data>
+	<data name="SETTINGS_STORAGE_CONFIRM_DELETE_LOCATION" xml:space="preserve"><value>Удалить выбранную единицу оборудования?</value></data>
+
+	<data name="SETTINGS_STORAGE_EMPTY_TITLE" xml:space="preserve"><value>Оборудование и места хранения ещё не добавлены</value></data>
+	<data name="SETTINGS_STORAGE_EMPTY_DESCRIPTION" xml:space="preserve"><value>Создайте склад или камеру выдержки слева, затем добавьте ванны, стеллажи, ёмкости или ЦКТ для учёта партий и контроля санитарии.</value></data>
+
+	<!-- Сырьё и рецепты (RecipesControl и CreateRecipeWindow) -->
+	<data name="SETTINGS_RECIPES_HEADER_RAW_MATERIALS" xml:space="preserve"><value>Сырьё и ингредиенты</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_RAW_NAME" xml:space="preserve"><value>Наименование сырья</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_SELECT_UOM" xml:space="preserve"><value>Единица измерения</value></data>
+	<data name="SETTINGS_RECIPES_BTN_CREATE_RAW" xml:space="preserve"><value>Добавить сырьё</value></data>
+	<data name="SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED" xml:space="preserve"><value>Показать архивные</value></data>
+
+	<data name="SETTINGS_RECIPES_HEADER_RECIPES_LIST" xml:space="preserve"><value>Технологические рецепты</value></data>
+	<data name="SETTINGS_RECIPES_HEADER_NEW_RECIPE" xml:space="preserve"><value>+ Новый рецепт</value></data>
+	<data name="SETTINGS_RECIPES_HEADER_NEW_VERSION_FMT" xml:space="preserve"><value>Новая версия рецепта: {0}</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_RECIPE_NAME" xml:space="preserve"><value>Название рецепта / продукта</value></data>
+	<data name="SETTINGS_RECIPES_COL_MODULE" xml:space="preserve"><value>Цех / Модуль</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_MODULE" xml:space="preserve"><value>Производственный модуль</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_TARGET_OUTPUT" xml:space="preserve"><value>Плановый выход</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_PROCESS_DURATION" xml:space="preserve"><value>Длительность процесса</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_DURATION_UNIT" xml:space="preserve"><value>Ед. времени</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_REMINDER_MINUTES" xml:space="preserve"><value>Напомнить за (мин)</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_SHELF_LIFE_DAYS" xml:space="preserve"><value>Срок годности (дн.)</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_OVERHEAD_PCT" xml:space="preserve"><value>Накладные расходы (%)</value></data>
+	<data name="SETTINGS_RECIPES_TOOLTIP_OPTIONAL" xml:space="preserve"><value>Необязательное поле</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_IS_AGING_REQUIRED" xml:space="preserve"><value>Требуется выдержка / созревание (дней)</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_INGREDIENTS_SECTION" xml:space="preserve"><value>Состав рецепта (на плановый выход)</value></data>
+	<data name="SETTINGS_RECIPES_LABEL_TECH_NOTES" xml:space="preserve"><value>Технологическая карта / примечания</value></data>
+	<data name="SETTINGS_RECIPES_BTN_CREATE_RECIPE" xml:space="preserve"><value>Сохранить рецепт</value></data>
+
+	<data name="SETTINGS_RECIPES_MENU_NEW_VERSION" xml:space="preserve"><value>Создать новую версию</value></data>
+	<data name="SETTINGS_RECIPES_MENU_HIDE" xml:space="preserve"><value>В архив</value></data>
+	<data name="SETTINGS_RECIPES_MENU_RESTORE" xml:space="preserve"><value>Восстановить из архива</value></data>
+	<data name="SETTINGS_RECIPES_CONFIRM_ARCHIVE_RAW" xml:space="preserve"><value>Переместить выбранное сырьё в архив?</value></data>
+	<data name="SETTINGS_RECIPES_CONFIRM_RESTORE_RAW" xml:space="preserve"><value>Восстановить сырьё из архива?</value></data>
+	<data name="SETTINGS_RECIPES_CONFIRM_ARCHIVE_RECIPE" xml:space="preserve"><value>Переместить рецепт в архив?</value></data>
+	<data name="SETTINGS_RECIPES_CONFIRM_RESTORE_RECIPE" xml:space="preserve"><value>Восстановить рецепт из архива?</value></data>
+
+	<!-- Санитария и мойки (Окна регламентов, выполнения, деталей и истории) -->
+	<data name="SETTINGS_SANITATION_TARGET_LOCATION" xml:space="preserve"><value>Ёмкость / Оборудование</value></data>
+	<data name="SETTINGS_SANITATION_TARGET_WAREHOUSE" xml:space="preserve"><value>Склад / Цех</value></data>
+	<data name="SETTINGS_SANITATION_TARGET_CHAMBER" xml:space="preserve"><value>Камера выдержки</value></data>
+
+	<data name="SETTINGS_SANITATION_EQUIP_EXEC_TITLE" xml:space="preserve"><value>Санобработка оборудования</value></data>
+	<data name="SETTINGS_SANITATION_TITLE_FMT" xml:space="preserve"><value>Мойка: {0}</value></data>
+	<data name="SETTINGS_SANITATION_DEFAULT_CHEMICAL" xml:space="preserve"><value>CIP-30 (щелочь / кислота)</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_PERFORMER" xml:space="preserve"><value>Исполнитель:</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_START_NOTES" xml:space="preserve"><value>Примечание к запуску:</value></data>
+	<data name="SETTINGS_SANITATION_BTN_START" xml:space="preserve"><value>Начать мойку</value></data>
+	<data name="SETTINGS_SANITATION_MSG_STARTED" xml:space="preserve"><value>Мойка запущена. Оборудование переведено в статус санобработки.</value></data>
+	<data name="SETTINGS_SANITATION_ERR_LOCATION_HAS_VOLUME" xml:space="preserve"><value>Невозможно начать мойку: в ёмкости ещё есть остаток продукции или сырья.</value></data>
+	<data name="SETTINGS_SANITATION_ERR_CHEMICALS_REQUIRED" xml:space="preserve"><value>Укажите использованное моющее / дезинфицирующее средство.</value></data>
+	<data name="SETTINGS_SANITATION_NOTE_COMPLETED_BY_OPERATOR" xml:space="preserve"><value>Мойка выполнена оператором</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_CHEMICALS" xml:space="preserve"><value>Использованные средства:</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_VERIFY_NOTES" xml:space="preserve"><value>Комментарий приёмки:</value></data>
+	<data name="SETTINGS_SANITATION_CHECKBOX_PASSED" xml:space="preserve"><value>Контроль чистоты пройден</value></data>
+	<data name="SETTINGS_SANITATION_BTN_ACCEPT" xml:space="preserve"><value>Завершить и принять</value></data>
+	<data name="SETTINGS_SANITATION_BTN_REWASH" xml:space="preserve"><value>На перемывку</value></data>
+	<data name="SETTINGS_SANITATION_MSG_ACCEPTED" xml:space="preserve"><value>Санобработка принята. Оборудование готово к работе.</value></data>
+	<data name="SETTINGS_SANITATION_NOTE_REWASH_REJECTED" xml:space="preserve"><value>Отправлено на повторную санобработку</value></data>
+	<data name="SETTINGS_SANITATION_MSG_REJECTED" xml:space="preserve"><value>Мойка не принята и отправлена на повторное выполнение.</value></data>
+
+	<data name="SETTINGS_SANITATION_RULE_TITLE" xml:space="preserve"><value>Регламент мойки оборудования</value></data>
+	<data name="SETTINGS_SANITATION_RULE_SUBTITLE" xml:space="preserve"><value>Настройка периодичности и моющих средств</value></data>
+	<data name="SETTINGS_SANITATION_RULE_GROUP_HEADER" xml:space="preserve"><value>Параметры графика мойки</value></data>
+	<data name="SETTINGS_SANITATION_RULE_LABEL_TRIGGER_TYPE" xml:space="preserve"><value>Условие запуска мойки:</value></data>
+	<data name="SETTINGS_SANITATION_TRIGGER_BATCHES" xml:space="preserve"><value>По количеству партий</value></data>
+	<data name="SETTINGS_SANITATION_TRIGGER_DAYS" xml:space="preserve"><value>По интервалу в днях</value></data>
+	<data name="SETTINGS_SANITATION_TRIGGER_DATE" xml:space="preserve"><value>По плановой дате</value></data>
+	<data name="SETTINGS_SANITATION_TRIGGER_BOTH" xml:space="preserve"><value>По партиям или дням (что раньше)</value></data>
+	<data name="SETTINGS_SANITATION_TRIGGER_UPON_EMPTY" xml:space="preserve"><value>После полного освобождения</value></data>
+	<data name="SETTINGS_SANITATION_RULE_LABEL_BATCH_INTERVAL" xml:space="preserve"><value>Максимум партий до мойки:</value></data>
+	<data name="SETTINGS_SANITATION_RULE_LABEL_DAYS_INTERVAL" xml:space="preserve"><value>Интервал между мойками (дней):</value></data>
+	<data name="SETTINGS_SANITATION_RULE_LABEL_SCHEDULED_DATE" xml:space="preserve"><value>Дата плановой мойки:</value></data>
+	<data name="SETTINGS_SANITATION_RULE_LABEL_CHEMICALS" xml:space="preserve"><value>Рекомендуемые моющие средства:</value></data>
+	<data name="SETTINGS_SANITATION_RULE_BTN_SAVE" xml:space="preserve"><value>Сохранить регламент</value></data>
+	<data name="SETTINGS_SANITATION_RULE_MSG_SUCCESS" xml:space="preserve"><value>Регламент санобработки сохранён.</value></data>
+	<data name="SETTINGS_SANITATION_RULE_MSG_ERROR" xml:space="preserve"><value>Ошибка сохранения регламента</value></data>
+
+	<data name="SETTINGS_SANITATION_FACILITY_EXEC_TITLE" xml:space="preserve"><value>Санобработка помещения</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_TITLE_FMT" xml:space="preserve"><value>Уборка помещения: {0}</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_DEFAULT_CHEMICAL" xml:space="preserve"><value>Дезинфицирующий раствор (полы / стены / трапы)</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_NO_BLOCK_HINT" xml:space="preserve"><value>Уборка помещения не блокирует работу оборудования внутри него, но фиксируется в санитарном журнале.</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_BTN_START" xml:space="preserve"><value>Начать уборку</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_MSG_STARTED" xml:space="preserve"><value>Санобработка помещения начата.</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_LABEL_ZONES_DONE" xml:space="preserve"><value>Обработанные зоны:</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_LABEL_CHEMICALS_USED" xml:space="preserve"><value>Использованные дезсредства:</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_ERR_ZONES_REQUIRED" xml:space="preserve"><value>Выберите хотя бы одну зону обработки.</value></data>
+
+	<data name="SETTINGS_SANITATION_ZONE_FLOOR" xml:space="preserve"><value>Полы</value></data>
+	<data name="SETTINGS_SANITATION_ZONE_WALLS" xml:space="preserve"><value>Стены и двери</value></data>
+	<data name="SETTINGS_SANITATION_ZONE_DRAINS" xml:space="preserve"><value>Трапы и стоки</value></data>
+	<data name="SETTINGS_SANITATION_ZONE_RACKS" xml:space="preserve"><value>Стеллажи и поверхности</value></data>
+
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_TITLE" xml:space="preserve"><value>Регламент санобработки помещения</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_SUBTITLE" xml:space="preserve"><value>Настройка зон уборки, периодичности и дезсредств</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_GROUP_HEADER" xml:space="preserve"><value>Параметры уборки помещения</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_LABEL_TRIGGER" xml:space="preserve"><value>Тип графика:</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_LABEL_DAYS" xml:space="preserve"><value>Периодичность (дней):</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_LABEL_DATE" xml:space="preserve"><value>Дата следующей уборки:</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_LABEL_ZONES" xml:space="preserve"><value>Контролируемые зоны помещения:</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_RULE_LABEL_CHEMICALS" xml:space="preserve"><value>Рекомендуемые дезсредства:</value></data>
+
+	<data name="SETTINGS_SANITATION_DETAILS_TITLE" xml:space="preserve"><value>Состояние и история сантехобслуживания</value></data>
+	<data name="SETTINGS_SANITATION_BTN_START_WASH" xml:space="preserve"><value>🧼 Начать мойку</value></data>
+	<data name="SETTINGS_SANITATION_BTN_CURRENT_WASH" xml:space="preserve"><value>⚠️ Перейти к текущей мойке</value></data>
+	<data name="SETTINGS_SANITATION_BTN_EDIT_RULES" xml:space="preserve"><value>⚙️ Настроить правила</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_LAST_SERVICE" xml:space="preserve"><value>Прошлое обслуживание</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_NEXT_SERVICE" xml:space="preserve"><value>Следующая уборка</value></data>
+	<data name="SETTINGS_SANITATION_BTN_CLOSE" xml:space="preserve"><value>Закрыть</value></data>
+	<data name="SETTINGS_SANITATION_DETAILS_DATE_FMT" xml:space="preserve"><value>Дата: {0}</value></data>
+	<data name="SETTINGS_SANITATION_DETAILS_PERFORMER_FMT" xml:space="preserve"><value>Кто убирал: {0}</value></data>
+	<data name="SETTINGS_SANITATION_DETAILS_DUE_DATE_FMT" xml:space="preserve"><value>Срок: {0}</value></data>
+	<data name="SETTINGS_SANITATION_DETAILS_CHEMICALS_FMT" xml:space="preserve"><value>Химия: {0}</value></data>
+	<data name="SETTINGS_SANITATION_DETAILS_ERR_LOAD_FMT" xml:space="preserve"><value>Ошибка загрузки данных санобработки: {0}</value></data>
+
+	<data name="SETTINGS_SANITATION_HISTORY_TITLE" xml:space="preserve"><value>Журнал санитарной обработки</value></data>
+	<data name="SETTINGS_SANITATION_LABEL_STATUS" xml:space="preserve"><value>Статус:</value></data>
+	<data name="SETTINGS_SANITATION_ERR_LOAD_HISTORY" xml:space="preserve"><value>Ошибка загрузки истории</value></data>
+	<data name="SETTINGS_SANITATION_HISTORY_GROUP_HEADER" xml:space="preserve"><value>История проведённых моек</value></data>
+	<data name="SETTINGS_SANITATION_COL_COMPLETED_AT" xml:space="preserve"><value>Дата завершения</value></data>
+	<data name="SETTINGS_SANITATION_COL_PERFORMER" xml:space="preserve"><value>Кто убирал</value></data>
+	<data name="SETTINGS_SANITATION_COL_VERIFIER" xml:space="preserve"><value>Кто принял</value></data>
+	<data name="SETTINGS_SANITATION_COL_CHEMICALS" xml:space="preserve"><value>Моющее средство</value></data>
+	<data name="SETTINGS_SANITATION_COL_NOTES" xml:space="preserve"><value>Примечания</value></data>
+</root>

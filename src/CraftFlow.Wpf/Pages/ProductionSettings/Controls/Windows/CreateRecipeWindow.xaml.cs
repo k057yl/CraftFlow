@@ -59,7 +59,7 @@ public partial class CreateRecipeWindow : Window
 
     private void ApplyTemplate(RecipeDto template, List<LookupItem> rawList)
     {
-        WindowHeaderTitleText.Text = string.Format(Get("UI_RECIPES_HEADER_NEW_VERSION_FMT"), template.Name);
+        WindowHeaderTitleText.Text = string.Format(Get("SETTINGS_RECIPES_HEADER_NEW_VERSION_FMT"), template.Name);
         ProductNameTextBox.Text = $"{template.Name} v2";
         RecipeModuleComboBox.SelectedValue = template.TargetModule.ToString();
         RecipeOutputQuantityTextBox.Text = template.TargetOutputQuantity.ToString("0.####", CultureInfo.InvariantCulture);
@@ -147,7 +147,7 @@ public partial class CreateRecipeWindow : Window
             !TryParseDecimal(RecipeIngredientQuantityTextBox.Text, out var qty) ||
             qty <= 0)
         {
-            AlertWindow.ShowError(this, Get("UI_ERR_INVALID_INPUT_FIELDS"));
+            AlertWindow.ShowError(this, Get("SETTINGS_ERR_INVALID_INPUT_FIELDS"));
             return;
         }
 
@@ -193,7 +193,7 @@ public partial class CreateRecipeWindow : Window
             durationVal <= 0 ||
             _selectedIngredients.Count == 0)
         {
-            AlertWindow.ShowError(this, Get("UI_ERR_INVALID_INPUT_FIELDS"));
+            AlertWindow.ShowError(this, Get("SETTINGS_ERR_INVALID_INPUT_FIELDS"));
             return;
         }
 
@@ -214,7 +214,7 @@ public partial class CreateRecipeWindow : Window
         {
             if (!int.TryParse(DefaultShelfLifeDaysTextBox.Text.Trim(), out var shelfDays) || shelfDays <= 0)
             {
-                AlertWindow.ShowError(this, Get("UI_ERR_INVALID_INPUT_FIELDS"));
+                AlertWindow.ShowError(this, Get("SETTINGS_ERR_INVALID_INPUT_FIELDS"));
                 return;
             }
             defaultShelfLifeDays = shelfDays;
@@ -225,7 +225,7 @@ public partial class CreateRecipeWindow : Window
         {
             if (!TryParseDecimal(DefaultOverheadPctTextBox.Text, out var parsedOh) || parsedOh < 0)
             {
-                AlertWindow.ShowError(this, Get("UI_ERR_INVALID_INPUT_FIELDS"));
+                AlertWindow.ShowError(this, Get("SETTINGS_ERR_INVALID_INPUT_FIELDS"));
                 return;
             }
             defaultOverheadPct = parsedOh;

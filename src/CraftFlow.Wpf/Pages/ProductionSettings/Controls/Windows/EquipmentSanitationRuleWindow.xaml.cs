@@ -16,7 +16,7 @@ public partial class EquipmentSanitationRuleWindow : Window
         InitializeComponent();
         _targetId = targetId;
 
-        EquipmentTitleTextBlock.Text = $"{Get("UI_SANITATION_TARGET_LOCATION")}: {equipmentName}";
+        EquipmentTitleTextBlock.Text = $"{Get("SETTINGS_SANITATION_TARGET_LOCATION")}: {equipmentName}";
 
         if (ScheduledDatePicker != null)
             ScheduledDatePicker.SelectedDate = DateTime.Today.AddDays(7);
@@ -67,12 +67,12 @@ public partial class EquipmentSanitationRuleWindow : Window
 
         if (result.IsSuccess)
         {
-            AlertWindow.ShowSuccess(this, Get("UI_SANITATION_RULE_MSG_SUCCESS"));
+            AlertWindow.ShowSuccess(this, Get("SETTINGS_SANITATION_RULE_MSG_SUCCESS"));
             DialogResult = true;
         }
         else
         {
-            AlertWindow.ShowError(this, $"{Get("UI_SANITATION_RULE_MSG_ERROR")}: {result.ContentOrError}");
+            AlertWindow.ShowError(this, $"{Get("SETTINGS_SANITATION_RULE_MSG_ERROR")}: {result.ContentOrError}");
         }
     }
 

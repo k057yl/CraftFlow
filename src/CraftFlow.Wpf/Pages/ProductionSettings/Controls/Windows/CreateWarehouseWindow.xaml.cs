@@ -33,7 +33,7 @@ public partial class CreateWarehouseWindow : Window
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            ErrorTextBlock.Text = Get("UI_ERR_INVALID_INPUT_FIELDS");
+            ErrorTextBlock.Text = Get("SETTINGS_ERR_INVALID_INPUT_FIELDS");
             ErrorTextBlock.Visibility = Visibility.Visible;
             return;
         }

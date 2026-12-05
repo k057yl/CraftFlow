@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-        Title="{loc:Loc Key=UI_STORAGE_HEADER_CHAMBERS}"
+        Title="{loc:Loc Key=SETTINGS_STORAGE_HEADER_CHAMBERS}"
         Width="400"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
@@ -11,7 +11,7 @@
 
     <Border Padding="20" Background="{DynamicResource CardBackgroundBrush}" Margin="12" CornerRadius="{StaticResource CardCornerRadius}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
         <StackPanel>
-            <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_CHAMBER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CHAMBER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
             <TextBox x:Name="ChamberNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
             <Grid Margin="0,0,0,12">
@@ -22,12 +22,12 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_TEMP_SHORT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_TEMP_SHORT}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="ChamberTempTextBox" Text="12.0"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="{loc:Loc Key=UI_STORAGE_LABEL_HUMIDITY_SHORT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_HUMIDITY_SHORT}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="ChamberHumidityTextBox" Text="85.0"/>
                 </StackPanel>
             </Grid>
@@ -42,7 +42,7 @@
                 </Grid.ColumnDefinitions>
 
                 <Button Grid.Column="0" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Height="{StaticResource ControlHeight}"/>
-                <Button Grid.Column="2" Content="{loc:Loc Key=UI_RECIPES_BTN_ADD_INGREDIENT}" Click="CreateChamber_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}"/>
+                <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_CREATE}" Click="CreateChamber_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}"/>
             </Grid>
         </StackPanel>
     </Border>

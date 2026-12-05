@@ -118,11 +118,11 @@ public partial class RecipesControl : UserControl
             Recipes.Clear();
             recs?.ForEach(r => Recipes.Add(r));
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted("SETTINGS_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
         }
     }
 
@@ -148,12 +148,12 @@ public partial class RecipesControl : UserControl
             var menu = new ContextMenu();
             var isArchived = item.IsArchived;
 
-            var actionHeader = isArchived ? Get("UI_RECIPES_MENU_RESTORE") : Get("UI_RECIPES_MENU_HIDE");
+            var actionHeader = isArchived ? Get("SETTINGS_RECIPES_MENU_RESTORE") : Get("SETTINGS_RECIPES_MENU_HIDE");
             var menuItem = new MenuItem { Header = actionHeader };
 
             menuItem.Click += async (s, args) =>
             {
-                var confirmKey = isArchived ? "UI_RECIPES_CONFIRM_RESTORE_RAW" : "UI_RECIPES_CONFIRM_ARCHIVE_RAW";
+                var confirmKey = isArchived ? "SETTINGS_RECIPES_CONFIRM_RESTORE_RAW" : "SETTINGS_RECIPES_CONFIRM_ARCHIVE_RAW";
                 bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, "UI_CONFIRM_ACTION_TITLE");
                 if (!confirmed) return;
 
@@ -181,7 +181,7 @@ public partial class RecipesControl : UserControl
             var menu = new ContextMenu();
             var isArchived = recipe.IsArchived;
 
-            var newVersionItem = new MenuItem { Header = Get("UI_RECIPES_MENU_NEW_VERSION") };
+            var newVersionItem = new MenuItem { Header = Get("SETTINGS_RECIPES_MENU_NEW_VERSION") };
             newVersionItem.Click += async (s, args) =>
             {
                 var dialog = new CreateRecipeWindow(UnitsOfMeasure, RawMaterials, AvailableModules, recipe)
@@ -197,12 +197,12 @@ public partial class RecipesControl : UserControl
             menu.Items.Add(newVersionItem);
             menu.Items.Add(new Separator());
 
-            var actionHeader = isArchived ? Get("UI_RECIPES_MENU_RESTORE") : Get("UI_RECIPES_MENU_HIDE");
+            var actionHeader = isArchived ? Get("SETTINGS_RECIPES_MENU_RESTORE") : Get("SETTINGS_RECIPES_MENU_HIDE");
             var menuItem = new MenuItem { Header = actionHeader };
 
             menuItem.Click += async (s, args) =>
             {
-                var confirmKey = isArchived ? "UI_RECIPES_CONFIRM_RESTORE_RECIPE" : "UI_RECIPES_CONFIRM_ARCHIVE_RECIPE";
+                var confirmKey = isArchived ? "SETTINGS_RECIPES_CONFIRM_RESTORE_RECIPE" : "SETTINGS_RECIPES_CONFIRM_ARCHIVE_RECIPE";
                 bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, "UI_CONFIRM_ACTION_TITLE");
                 if (!confirmed) return;
 
@@ -241,7 +241,7 @@ public partial class RecipesControl : UserControl
     {
         if (RawUomComboBox.SelectedValue is not Guid uomId || string.IsNullOrWhiteSpace(RawMaterialNameTextBox.Text))
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("SETTINGS_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 

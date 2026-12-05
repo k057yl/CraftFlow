@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.WarehouseAndSuppliers;
+using CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;

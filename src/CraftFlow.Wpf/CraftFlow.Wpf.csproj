@@ -39,6 +39,21 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>auth.resx</DependentUpon>
     </Compile>
+    <Compile Update="Resources\Dashboard\Dashboard.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>dashboard.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Mrp\mrp.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>mrp.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ProductionSettings\productionsettings.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>productionsettings.resx</DependentUpon>
+    </Compile>
     <Compile Update="Resources\Strings.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
@@ -58,6 +73,18 @@
     <EmbeddedResource Update="Resources\Auth\auth.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>auth.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Dashboard\dashboard.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Dashboard.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Mrp\mrp.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>mrp.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ProductionSettings\productionsettings.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>productionsettings.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
