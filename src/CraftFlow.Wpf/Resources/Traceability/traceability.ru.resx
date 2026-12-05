@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Заголовки и элементы управления -->
+	<data name="TRACE_TITLE" xml:space="preserve"><value>Прослеживаемость партий</value></data>
+	<data name="TRACE_GROUP_CONTROLS" xml:space="preserve"><value>Параметры трассировки</value></data>
+	<data name="TRACE_LABEL_SELECT_LOT" xml:space="preserve"><value>Выберите партию:</value></data>
+	<data name="TRACE_FORWARD" xml:space="preserve"><value>Вперёд (от сырья к продукции)</value></data>
+	<data name="TRACE_BACKWARD" xml:space="preserve"><value>Назад (от продукции к сырью)</value></data>
+	<data name="TRACE_BTN_RUN" xml:space="preserve"><value>Построить дерево</value></data>
+	<data name="TRACE_GROUP_RESULTS" xml:space="preserve"><value>Цепочка прослеживаемости</value></data>
+	<data name="TRACE_EMPTY_HINT" xml:space="preserve"><value>Выберите партию сверху, укажите направление (вперёд или назад) и запустите трассировку</value></data>
+
+	<!-- Узлы дерева и подписи -->
+	<data name="TRACE_LABEL_RAW_LOT" xml:space="preserve"><value>Партия сырья</value></data>
+	<data name="TRACE_LABEL_BATCH_COOK" xml:space="preserve"><value>Производственная варка</value></data>
+	<data name="TRACE_LABEL_STARTED_AT" xml:space="preserve"><value>Старт</value></data>
+	<data name="TRACE_LABEL_LOT" xml:space="preserve"><value>Партия</value></data>
+	<data name="TRACE_LABEL_STOCK_REMAIN" xml:space="preserve"><value>Остаток на складе</value></data>
+	<data name="TRACE_LABEL_CUSTOMER" xml:space="preserve"><value>Покупатель</value></data>
+	<data name="TRACE_LABEL_IN_STOCK" xml:space="preserve"><value>На складе (не отгружено)</value></data>
+	<data name="TRACE_LABEL_AGING" xml:space="preserve"><value>Созревание / выдержка</value></data>
+	<data name="TRACE_LABEL_DAYS_IN_CHAMBER" xml:space="preserve"><value>Дней в камере</value></data>
+	<data name="TRACE_LABEL_SHRINKAGE" xml:space="preserve"><value>Усушка</value></data>
+	<data name="TRACE_LABEL_YIELD" xml:space="preserve"><value>Выход</value></data>
+	<data name="TRACE_LABEL_OF_PLAN" xml:space="preserve"><value>от плана</value></data>
+	<data name="TRACE_LABEL_CONSUMPTION" xml:space="preserve"><value>Расход</value></data>
+	<data name="TRACE_LABEL_SUPPLIER" xml:space="preserve"><value>Поставщик</value></data>
+
+	<!-- Служебные значения и сообщения -->
+	<data name="TRACE_DEFAULT_CUSTOMER_PLACEHOLDER" xml:space="preserve"><value>Без покупателя</value></data>
+	<data name="TRACE_DEFAULT_CHAMBER_PLACEHOLDER" xml:space="preserve"><value>Камера</value></data>
+	<data name="TRACE_MSG_NOT_FOUND" xml:space="preserve"><value>Данные трассировки по выбранной партии не найдены.</value></data>
+	<data name="TRACE_MSG_CARD_IN_DEVELOPMENT_FMT" xml:space="preserve"><value>Карточка сущности «{0}: {1}» (ID: {2}) находится в разработке.</value></data>
+</root>

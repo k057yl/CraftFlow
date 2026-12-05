@@ -1,6 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Identity;
 using CraftFlow.SharedKernel.Dtos.Subscription;
+using CraftFlow.Wpf.Pages.Admin.Windows;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Windows;
@@ -123,7 +124,7 @@ public partial class AdminPage : Page
 
         if (OrganizationsDataGrid.SelectedItem is OrganizationAdminDto selectedOrg)
         {
-            var modal = new EditOrganizationWindow(selectedOrg)
+            var modal = new OrganizationAdminWindow(selectedOrg)
             {
                 Owner = Application.Current.MainWindow
             };

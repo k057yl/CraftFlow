@@ -62,7 +62,7 @@ public partial class WarehouseAndSuppliersPage : Page
             FilterSuppliers.Clear();
             SuppliersList.Clear();
 
-            FilterSuppliers.Add(new LookupItem(Guid.Empty, LocalizationService.Get("ALL_SUPPLIERS")));
+            FilterSuppliers.Add(new LookupItem(Guid.Empty, LocalizationService.Get("WH_ALL_SUPPLIERS")));
 
             foreach (var s in suppliers)
             {
@@ -90,7 +90,7 @@ public partial class WarehouseAndSuppliersPage : Page
             var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES) ?? [];
             FormWarehouses.Clear();
             FilterWarehouses.Clear();
-            FilterWarehouses.Add(new LookupItem(Guid.Empty, LocalizationService.Get("ALL_WAREHOUSES")));
+            FilterWarehouses.Add(new LookupItem(Guid.Empty, LocalizationService.Get("WH_ALL_WAREHOUSES")));
             foreach (var w in warehouses)
             {
                 var item = new LookupItem(w.Id, w.Name);

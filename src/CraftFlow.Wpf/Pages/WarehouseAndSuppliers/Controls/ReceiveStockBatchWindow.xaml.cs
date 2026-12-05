@@ -45,6 +45,8 @@ public partial class ReceiveStockBatchWindow : Window
             UpdateDraftSummary();
             ValidateCapacity();
         };
+
+        UpdateDraftSummary();
     }
 
     private void StockRawMaterialComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -72,7 +74,7 @@ public partial class ReceiveStockBatchWindow : Window
         (UnitOfMeasureComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "l";
 
     private string GetSelectedUnitDisplayText() =>
-        (UnitOfMeasureComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "л";
+        (UnitOfMeasureComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? LocalizationService.Get("UI_UOM_L");
 
     private void UnitOfMeasureComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         ValidateCapacity();
@@ -180,14 +182,14 @@ public partial class ReceiveStockBatchWindow : Window
 
         if (effectiveFreeCapacity < requiredQuantity)
         {
-            var format = LocalizationService.Get("CAPACITY_WARNING_INSUFFICIENT");
+            var format = LocalizationService.Get("WH_CAPACITY_WARNING_INSUFFICIENT");
             CapacityWarningTextBlock.Text = string.Format(format, requiredQuantity, effectiveFreeCapacity);
             CapacityWarningTextBlock.Foreground = Brushes.Red;
             AddDraftLineButton.IsEnabled = false;
         }
         else
         {
-            var format = LocalizationService.Get("CAPACITY_WARNING_SUFFICIENT");
+            var format = LocalizationService.Get("WH_CAPACITY_WARNING_SUFFICIENT");
             CapacityWarningTextBlock.Text = string.Format(format, effectiveFreeCapacity, requiredQuantity);
             CapacityWarningTextBlock.Foreground = Brushes.Green;
             AddDraftLineButton.IsEnabled = true;
@@ -283,13 +285,13 @@ public partial class ReceiveStockBatchWindow : Window
         int count = DraftItems.Count;
         decimal total = DraftItems.Sum(x => x.LineTotal);
 
-        DraftSummaryTextBlock.Text = $"Позиций в накладной: {count} | Итого: ${total:F2}";
+        DraftSummaryTextBlock.Text = string.Format(LocalizationService.Get("WH_DRAFT_SUMMARY_FMT"), count, total);
         SubmitReceiptBatchButton.IsEnabled = count > 0;
     }
 
     private void ImportInvoiceFile_Click(object sender, RoutedEventArgs e)
     {
-        AlertWindow.ShowSuccess(this, "Модуль автозагрузки накладных из Excel / PDF в разработке. Распознанные позиции будут загружаться в эту таблицу для проверки перед проведением.");
+        AlertWindow.ShowSuccess(this, LocalizationService.Get("WH_MSG_IMPORT_IN_DEV"));
     }
 
     private async void QuickCreateLocation_Click(object sender, RoutedEventArgs e)

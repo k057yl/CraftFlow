@@ -299,7 +299,7 @@ public partial class SalesPage : Page
         if (AppliedDiscountHintTextBlock != null)
         {
             AppliedDiscountHintTextBlock.Text = previewDiscount > 0m
-                ? string.Format(Get("UI_DISCOUNT_PREVIEW_FMT"), previewDiscount)
+                ? string.Format(Get("SALES_DISCOUNT_PREVIEW_FMT"), previewDiscount)
                 : string.Empty;
         }
 
@@ -311,7 +311,7 @@ public partial class SalesPage : Page
     {
         if (!PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE))
         {
-            AlertWindow.ShowError(Window.GetWindow(this), Get("UI_ERR_PERMISSION_SUPPLIERS_MANAGE_REQUIRED"));
+            AlertWindow.ShowError(Window.GetWindow(this), Get("SALES_ERR_PERMISSION_CUSTOMERS_MANAGE_REQUIRED"));
             return;
         }
 
@@ -380,8 +380,8 @@ public partial class SalesPage : Page
         if (isSuccess)
         {
             var msgKey = _editingCustomerId.HasValue
-                ? "UI_MSG_CUSTOMER_UPDATED_SUCCESS"
-                : "UI_MSG_CUSTOMER_CREATED_SUCCESS";
+                ? "SALES_MSG_CUSTOMER_UPDATED_SUCCESS"
+                : "SALES_MSG_CUSTOMER_CREATED_SUCCESS";
 
             SetStatus(msgKey, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), Get(msgKey));
@@ -423,7 +423,7 @@ public partial class SalesPage : Page
         CustomerAddressTextBox.Text = customer.DeliveryAddress ?? string.Empty;
         CustomerNotesTextBox.Text = customer.Notes ?? string.Empty;
 
-        CustomerFormGroupBox.Header = Get("UI_HEADER_CUSTOMER_EDIT");
+        CustomerFormGroupBox.Header = Get("SALES_HEADER_CUSTOMER_EDIT");
         SaveCustomerButton.Content = Get("UI_BTN_SAVE_CHANGES");
         ResetCustomerFormButton.Visibility = Visibility.Visible;
     }
@@ -443,8 +443,8 @@ public partial class SalesPage : Page
         CustomerAddressTextBox.Clear();
         CustomerNotesTextBox.Clear();
 
-        CustomerFormGroupBox.Header = Get("GROUP_REGISTER_CUSTOMER");
-        SaveCustomerButton.Content = Get("BTN_CREATE_CUSTOMER");
+        CustomerFormGroupBox.Header = Get("SALES_GROUP_REGISTER_CUSTOMER");
+        SaveCustomerButton.Content = Get("SALES_BTN_CREATE_CUSTOMER");
         ResetCustomerFormButton.Visibility = Visibility.Collapsed;
     }
 
@@ -471,7 +471,7 @@ public partial class SalesPage : Page
             if (item.Quantity <= 0 || item.Quantity > item.AvailableQuantity)
             {
                 SetStatusRaw(
-                    string.Format(Get("UI_ERR_INVALID_SHIP_QTY_FMT"), item.BatchNumber, item.Quantity, item.AvailableQuantity),
+                    string.Format(Get("SALES_ERR_INVALID_SHIP_QTY_FMT"), item.BatchNumber, item.Quantity, item.AvailableQuantity),
                     Brushes.Red);
                 return;
             }
@@ -495,7 +495,7 @@ public partial class SalesPage : Page
 
         if (isSuccess)
         {
-            var msgFormat = Get("UI_MSG_ORDER_SHIPPED_SUCCESS_FMT");
+            var msgFormat = Get("SALES_MSG_ORDER_SHIPPED_SUCCESS_FMT");
             SetStatusRaw(string.Format(msgFormat, contentOrError), Brushes.Green);
 
             PrintInvoiceDocument(customerId, InvoiceItems.ToList(), contentOrError);
@@ -515,7 +515,7 @@ public partial class SalesPage : Page
         try
         {
             var customer = OrderCustomerComboBox.SelectedItem as CustomerDto;
-            var customerName = customer?.Name ?? Get("LABEL_SELECT_CUSTOMER");
+            var customerName = customer?.Name ?? Get("SALES_LABEL_SELECT_CUSTOMER");
 
             FlowDocument doc = new FlowDocument
             {
@@ -523,7 +523,7 @@ public partial class SalesPage : Page
                 ColumnWidth = double.PositiveInfinity
             };
 
-            Paragraph header = new Paragraph(new Run($"{Get("TITLE_SALES")} № {orderId[..Math.Min(8, orderId.Length)].ToUpper()}"))
+            Paragraph header = new Paragraph(new Run($"{Get("SALES_TITLE")} № {orderId[..Math.Min(8, orderId.Length)].ToUpper()}"))
             {
                 FontSize = 18,
                 FontWeight = FontWeights.Bold,
@@ -532,11 +532,11 @@ public partial class SalesPage : Page
             };
             doc.Blocks.Add(header);
 
-            var infoLines = $"{Get("LABEL_PLANTED_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("LABEL_SELECT_CUSTOMER")}: {customerName}";
+            var infoLines = $"{Get("LABEL_PLANTED_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("SALES_LABEL_SELECT_CUSTOMER")}: {customerName}";
             if (!string.IsNullOrWhiteSpace(customer?.LegalName))
                 infoLines += $" ({customer.LegalName})";
             if (!string.IsNullOrWhiteSpace(customer?.DeliveryAddress))
-                infoLines += $"\n{Get("UI_CUSTOMER_DELIVERY_ADDRESS")}: {customer.DeliveryAddress}";
+                infoLines += $"\n{Get("SALES_CUSTOMER_DELIVERY_ADDRESS")}: {customer.DeliveryAddress}";
 
             Paragraph info = new Paragraph(new Run(infoLines))
             {
@@ -557,7 +557,7 @@ public partial class SalesPage : Page
             headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_SELECT_PRODUCT"))) { FontWeight = FontWeights.Bold }));
             headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_QTY_KG"))) { FontWeight = FontWeights.Bold }));
             headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_PRICE_PER_KG"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_TOTAL_ORDER_SUM"))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_LABEL_TOTAL_ORDER_SUM"))) { FontWeight = FontWeights.Bold }));
             group.Rows.Add(headerRow);
 
             foreach (var item in items)
@@ -577,7 +577,7 @@ public partial class SalesPage : Page
             decimal previewDiscount = Math.Max(customer?.PersonalDiscountPercentage ?? 0m, GetManualDiscount());
             decimal totalSum = Math.Round(subtotal * (1m - previewDiscount / 100m), 2);
 
-            Paragraph total = new Paragraph(new Run($"\n{Get("LABEL_TOTAL_ORDER_SUM")}: $ {totalSum:F2}"))
+            Paragraph total = new Paragraph(new Run($"\n{Get("SALES_LABEL_TOTAL_ORDER_SUM")}: $ {totalSum:F2}"))
             {
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,

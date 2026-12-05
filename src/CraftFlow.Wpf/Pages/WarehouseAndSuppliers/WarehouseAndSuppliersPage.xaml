@@ -4,7 +4,7 @@
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
       xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.WarehouseAndSuppliers.Controls"
-      Title="{loc:Loc Key=TITLE_PROCUREMENT}">
+      Title="{loc:Loc Key=WH_TITLE}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -15,18 +15,18 @@
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0"
-                       Text="{loc:Loc Key=TITLE_PROCUREMENT}"
+                       Text="{loc:Loc Key=WH_TITLE}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
             <TabControl Grid.Row="1">
                 <!-- 1. Приход, Остатки и Списание Сырья -->
-                <TabItem Header="{loc:Loc Key=TAB_STOCK_RECEIPT}">
+                <TabItem Header="{loc:Loc Key=WH_TAB_STOCK_RECEIPT}">
                     <controls:StockReceiptControl x:Name="ReceiptControl"/>
                 </TabItem>
 
                 <!-- 2. Поставщики -->
                 <TabItem x:Name="SuppliersTabItem"
-                         Header="{loc:Loc Key=TAB_SUPPLIERS}"
+                         Header="{loc:Loc Key=WH_TAB_SUPPLIERS}"
                          Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">
                     <controls:SuppliersControl x:Name="SuppliersViewControl"/>
                 </TabItem>

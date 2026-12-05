@@ -44,4 +44,20 @@
   <data name="ADMIN_CONFIRM_REJECT_TITLE" xml:space="preserve"><value>Подтверждение отклонения</value></data>
   <data name="ADMIN_CONFIRM_REJECT_MSG" xml:space="preserve"><value>Отклонить заявку на оплату? Она будет удалена из списка входящих.</value></data>
   <data name="ADMIN_ERR_REJECTION_TITLE" xml:space="preserve"><value>Ошибка отклонения</value></data>
+
+	<!-- Окно управления организацией (OrganizationAdminWindow) -->
+	<data name="ADMIN_ORG_WIN_TITLE" xml:space="preserve"><value>Управление подпиской организации</value></data>
+	<data name="ADMIN_ORG_WIN_HEADER_DEFAULT" xml:space="preserve"><value>Организация</value></data>
+	<data name="ADMIN_ORG_WIN_HEADER_FMT" xml:space="preserve"><value>Управление: {0}</value></data>
+	<data name="ADMIN_ORG_WIN_LABEL_PLAN" xml:space="preserve"><value>Тарифный план / Аддон:</value></data>
+	<data name="ADMIN_ORG_WIN_LABEL_ADD_DAYS" xml:space="preserve"><value>Изменить дни (+30 или -15):</value></data>
+	<data name="ADMIN_ORG_WIN_CHECK_IS_ACTIVE" xml:space="preserve"><value>Доступ разрешен (Организация активна)</value></data>
+	<data name="ADMIN_ORG_WIN_HISTORY_TITLE" xml:space="preserve"><value>История транзакций и изменений:</value></data>
+	<data name="ADMIN_ORG_WIN_COL_DATE" xml:space="preserve"><value>Дата</value></data>
+	<data name="ADMIN_ORG_WIN_COL_PLAN" xml:space="preserve"><value>Тариф</value></data>
+	<data name="ADMIN_ORG_WIN_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
+	<data name="ADMIN_ORG_WIN_COL_DESCRIPTION" xml:space="preserve"><value>Операция</value></data>
+	<data name="ADMIN_ORG_WIN_BTN_SAVE" xml:space="preserve"><value>Сохранить изменения</value></data>
+	<data name="ADMIN_ORG_WIN_ERR_SELECT_PLAN" xml:space="preserve"><value>Выберите тарифный план.</value></data>
+	<data name="ADMIN_ORG_WIN_ERR_SAVE_TITLE" xml:space="preserve"><value>Ошибка сохранения</value></data>
 </root>

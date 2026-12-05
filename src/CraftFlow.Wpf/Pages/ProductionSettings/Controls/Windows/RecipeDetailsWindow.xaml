@@ -1,8 +1,9 @@
-﻿<Window x:Class="CraftFlow.Wpf.Windows.RecipeDetailsWindow"
+﻿<Window x:Class="CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows.RecipeDetailsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         xmlns:conv="clr-namespace:CraftFlow.Wpf.Services.Converters"
-        Title="Состав рецепта" Height="380" Width="420"
+        Title="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_TITLE}" Height="380" Width="420"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
 
     <Window.Resources>
@@ -21,11 +22,11 @@
             <TextBlock x:Name="RecipeInfoTextBlock" FontSize="12" Foreground="Gray"/>
         </StackPanel>
 
-        <GroupBox Grid.Row="1" Header="Ингредиенты" Padding="5">
+        <GroupBox Grid.Row="1" Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS}" Padding="5">
             <DataGrid x:Name="IngredientsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Сырьё" Binding="{Binding RawMaterialName}" Width="*"/>
-                    <DataGridTemplateColumn Header="Количество" Width="140">
+                    <DataGridTextColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
+                    <DataGridTemplateColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_QTY}" Width="140">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock VerticalAlignment="Center">
@@ -43,6 +44,6 @@
             </DataGrid>
         </GroupBox>
 
-        <Button Grid.Row="2" Content="Закрыть" Click="Close_Click" Style="{StaticResource PrimaryButtonStyle}" Height="30" Margin="0,10,0,0" HorizontalAlignment="Right" Width="100"/>
+        <Button Grid.Row="2" Content="{loc:Loc Key=UI_BTN_CLOSE}" Click="Close_Click" Style="{StaticResource PrimaryButtonStyle}" Height="30" Margin="0,10,0,0" HorizontalAlignment="Right" Width="100"/>
     </Grid>
 </Window>

@@ -63,7 +63,7 @@ public partial class DiscardActsControl : UserControl
 
         if (isSuccess)
         {
-            SetStatus("UI_DISCARD_MSG_BATCH_SUCCESS", Brushes.OrangeRed);
+            SetStatus("CHEESE_DISCARD_MSG_BATCH_SUCCESS", Brushes.OrangeRed);
 
             DiscardBatchComboBox.SelectedValue = null;
             DiscardReasonTextBox.Clear();
@@ -129,7 +129,7 @@ public partial class DiscardActsControl : UserControl
 
                     if (isSuccess)
                     {
-                        SetStatus("UI_DISCARD_MSG_LOT_SUCCESS", Brushes.OrangeRed);
+                        SetStatus("CHEESE_DISCARD_MSG_LOT_SUCCESS", Brushes.OrangeRed);
 
                         if (ParentPage != null)
                         {

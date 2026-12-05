@@ -35,9 +35,9 @@ public partial class DiscountsControl : UserControl
     {
         StackingModeComboBox.ItemsSource = new List<StackingModeOption>
         {
-            new(1, Get("DISCOUNT_MODE_MAX_ONLY")),
-            new(2, Get("DISCOUNT_MODE_SUM_WITH_CAP")),
-            new(3, Get("DISCOUNT_MODE_PROMO_OVERRIDES"))
+            new(1, Get("SALES_DISCOUNT_MODE_MAX_ONLY")),
+            new(2, Get("SALES_DISCOUNT_MODE_SUM_WITH_CAP")),
+            new(3, Get("SALES_DISCOUNT_MODE_PROMO_OVERRIDES"))
         };
         StackingModeComboBox.SelectedIndex = 0;
 
@@ -64,7 +64,7 @@ public partial class DiscountsControl : UserControl
 
             var products = await ApiService.Instance.GetAsync<List<LookupDto>>(CatalogConstants.PRODUCTS) ?? [];
             Products.Clear();
-            Products.Add(new LookupItem(Guid.Empty, Get("PROMO_ALL_PRODUCTS")));
+            Products.Add(new LookupItem(Guid.Empty, Get("SALES_PROMO_ALL_PRODUCTS")));
             foreach (var p in products)
             {
                 Products.Add(new LookupItem(p.Id, p.Name));
@@ -88,16 +88,16 @@ public partial class DiscountsControl : UserControl
         foreach (var p in promos)
         {
             var scope = string.IsNullOrWhiteSpace(p.ProductName)
-                ? Get("PROMO_ALL_PRODUCTS")
+                ? Get("SALES_PROMO_ALL_PRODUCTS")
                 : p.ProductName;
 
             var period = $"{p.StartsAtUtc.ToLocalTime():dd.MM.yyyy} — {p.EndsAtUtc.ToLocalTime():dd.MM.yyyy}";
 
             var status = !p.IsActive || p.EndsAtUtc < now
-                ? Get("PROMO_STATUS_ENDED")
+                ? Get("SALES_PROMO_STATUS_ENDED")
                 : p.StartsAtUtc > now
-                    ? Get("PROMO_STATUS_SCHEDULED")
-                    : Get("PROMO_STATUS_ACTIVE");
+                    ? Get("SALES_PROMO_STATUS_SCHEDULED")
+                    : Get("SALES_PROMO_STATUS_ACTIVE");
 
             Promos.Add(new SalesPromoViewItem(
                 p.Id,
@@ -163,7 +163,7 @@ public partial class DiscountsControl : UserControl
 
         if (isSuccess)
         {
-            var msg = Get("UI_MSG_DISCOUNT_POLICY_SAVED");
+            var msg = Get("SALES_MSG_DISCOUNT_POLICY_SAVED");
             StatusUpdated?.Invoke(msg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), msg);
         }
@@ -210,7 +210,7 @@ public partial class DiscountsControl : UserControl
 
         if (isSuccess)
         {
-            var msg = Get("UI_MSG_PROMO_CREATED");
+            var msg = Get("SALES_MSG_PROMO_CREATED");
             StatusUpdated?.Invoke(msg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), msg);
 

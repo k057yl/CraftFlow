@@ -71,7 +71,7 @@ public partial class StockReceiptControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            var okMsg = LocalizationService.Get("UI_STOCK_LOT_CREATED_SUCCESS");
+            var okMsg = LocalizationService.Get("WH_STOCK_LOT_CREATED_SUCCESS");
             StatusUpdated?.Invoke(okMsg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), okMsg);
 
@@ -85,7 +85,7 @@ public partial class StockReceiptControl : UserControl
         if (sender is not Button btn || btn.Tag is not StockLotGridDto lot) return;
 
         var menu = new ContextMenu();
-        var writeOffItem = new MenuItem { Header = LocalizationService.Get("BTN_WRITE_OFF") };
+        var writeOffItem = new MenuItem { Header = LocalizationService.Get("WH_BTN_WRITE_OFF") };
 
         writeOffItem.Click += async (s, args) => await OpenWriteOffDialogAsync(lot);
 

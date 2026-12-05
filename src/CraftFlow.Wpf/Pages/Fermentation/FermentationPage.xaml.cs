@@ -24,7 +24,7 @@ public sealed class PackagingUnitRow : INotifyPropertyChanged
 {
     private string _weightText = "0";
     public int Index { get; init; }
-    public string Label => $"Место / SKU #{Index:D2}";
+    public string Label => string.Format(Get("FERM_UNIT_ROW_LABEL_FMT"), Index);
 
     public string WeightText
     {
@@ -293,11 +293,11 @@ public partial class FermentationPage : Page
             TryParseDecimal(SaltPercentageTextBox.Text, out var saltPct) && saltPct >= 0)
         {
             var grams = Math.Round(weightKg * 1000m * (saltPct / 100m), 1);
-            CalculatedSaltTextBlock.Text = string.Format(Get("UI_FERM_LABEL_SALT_GRAMS_FMT"), grams);
+            CalculatedSaltTextBlock.Text = string.Format(Get("FERM_LABEL_SALT_GRAMS_FMT"), grams);
         }
         else
         {
-            CalculatedSaltTextBlock.Text = string.Format(Get("UI_FERM_LABEL_SALT_GRAMS_FMT"), 0m);
+            CalculatedSaltTextBlock.Text = string.Format(Get("FERM_LABEL_SALT_GRAMS_FMT"), 0m);
         }
     }
 
@@ -310,7 +310,7 @@ public partial class FermentationPage : Page
             !TryParseDecimal(SubstrateWeightTextBox?.Text ?? string.Empty, out var plannedQty) || plannedQty <= 0)
         {
             _uiRequirements.Clear();
-            EstimatedCostTextBlock.Text = "Сырьё: $0.00";
+            EstimatedCostTextBlock.Text = string.Format(Get("FERM_LABEL_RAW_COST_FMT"), 0m);
             return;
         }
 
@@ -339,7 +339,7 @@ public partial class FermentationPage : Page
             var estimatedCost = await ApiService.Instance.GetAsync<decimal>(
                 $"{ProductionConstants.ESTIMATE_COST}?recipeId={recipeId}&plannedQty={qtyStr}");
 
-            EstimatedCostTextBlock.Text = $"Сырьё: ${estimatedCost:F2}";
+            EstimatedCostTextBlock.Text = string.Format(Get("FERM_LABEL_RAW_COST_FMT"), estimatedCost);
         }
         catch { }
     }
@@ -362,16 +362,16 @@ public partial class FermentationPage : Page
             {
                 var roundedQty = Math.Round(maxQty, 2);
                 SubstrateWeightTextBox.Text = roundedQty.ToString("0.##", CultureInfo.InvariantCulture);
-                SetStatusFormatted("UI_BREWHOUSE_MSG_MAX_CALCULATED_FMT", Brushes.Green, roundedQty);
+                SetStatusFormatted("FERM_MSG_MAX_CALCULATED_FMT", Brushes.Green, roundedQty);
             }
             else
             {
-                SetStatus("UI_BREWHOUSE_ERR_INSUFFICIENT_RAW_MATERIAL", Brushes.OrangeRed);
+                SetStatus("FERM_ERR_INSUFFICIENT_RAW_MATERIAL", Brushes.OrangeRed);
             }
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_BREWHOUSE_ERR_CALC_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted("FERM_ERR_CALC_FMT", Brushes.Red, ex.Message);
         }
     }
 
@@ -423,7 +423,7 @@ public partial class FermentationPage : Page
             InitialPhTextBox.Clear();
             GenerateDefaultBatchName();
             await LoadDataAsync();
-            SetStatus("UI_FERM_MSG_PASSPORT_CREATED", Brushes.Green);
+            SetStatus("FERM_MSG_PASSPORT_CREATED", Brushes.Green);
         }
         else
         {
@@ -461,7 +461,7 @@ public partial class FermentationPage : Page
         }
 
         _isSyncingWeights = true;
-        CompleteBatchNameTextBox.Text = $"{selected.BatchNumber} ({Get("UI_BREWHOUSE_LABEL_FINISHED_PRODUCTS")})";
+        CompleteBatchNameTextBox.Text = $"{selected.BatchNumber} ({Get("FERM_LABEL_FINISHED_PRODUCTS")})";
         ActualOutputQuantityTextBox.Text = selected.SubstrateWeightKg.ToString("0.##", CultureInfo.InvariantCulture);
         ActualUnitsCountTextBox.Text = "1";
         _isSyncingWeights = false;
@@ -647,7 +647,7 @@ public partial class FermentationPage : Page
             SensoryNotesTextBox.Clear();
 
             await LoadDataAsync();
-            SetStatus("UI_FERM_MSG_READING_ADDED", Brushes.Green);
+            SetStatus("FERM_MSG_READING_ADDED", Brushes.Green);
         }
         else
         {
@@ -665,7 +665,7 @@ public partial class FermentationPage : Page
         if (isSuccess)
         {
             await LoadDataAsync();
-            SetStatus("UI_FERM_MSG_MOVED_COLD", Brushes.Green);
+            SetStatus("FERM_MSG_MOVED_COLD", Brushes.Green);
         }
         else
         {
@@ -682,7 +682,7 @@ public partial class FermentationPage : Page
         {
             if (!TryParseDecimal(unit.WeightText, out var w) || w <= 0)
             {
-                SetStatusRaw($"Укажите корректный вес для {unit.Label}.", Brushes.Red);
+                SetStatusFormatted("FERM_ERR_INVALID_UNIT_WEIGHT_FMT", Brushes.Red, unit.Label);
                 return;
             }
             itemWeights.Add(w);
@@ -726,7 +726,7 @@ public partial class FermentationPage : Page
             UseOverheadCheckBox.IsChecked = false;
             OverheadPercentageTextBox.Text = "15";
             await LoadDataAsync();
-            SetStatus("UI_FERM_MSG_COMPLETED", Brushes.Green);
+            SetStatus("FERM_MSG_COMPLETED", Brushes.Green);
         }
         else
         {

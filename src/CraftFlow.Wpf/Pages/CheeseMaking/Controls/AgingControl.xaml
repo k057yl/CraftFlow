@@ -17,9 +17,9 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- 1. Перемещение на созревание -->
-                <GroupBox Grid.Column="0" Header="{loc:Loc Key=UI_AGING_GROUP_TRANSFER}" Margin="0,0,6,0" Padding="10">
+                <GroupBox Grid.Column="0" Header="{loc:Loc Key=CHEESE_AGING_GROUP_TRANSFER}" Margin="0,0,6,0" Padding="10">
                     <StackPanel>
-                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_COMPLETED_BATCH}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_COMPLETED_BATCH}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                         <ComboBox x:Name="CompletedBatchesComboBox" 
                                   DisplayMemberPath="Name" 
                                   SelectedValuePath="Id" 
@@ -27,16 +27,16 @@
                                   Margin="0,0,0,8"
                                   SelectionChanged="CompletedBatchesComboBox_SelectionChanged"/>
 
-                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_CHAMBER}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_CHAMBER}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                         <ComboBox x:Name="AgingChambersComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_LOT_NAME}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_LOT_NAME}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                         <TextBox x:Name="AgingLotNameTextBox" Padding="4,2" Height="26" Margin="0,0,0,8"/>
 
-                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_MIN_DAYS}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_MIN_DAYS}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                         <TextBox x:Name="MinAgingDaysTextBox" Text="30" Padding="4,2" Height="26" Margin="0,0,0,12"/>
 
-                        <Button Content="{loc:Loc Key=UI_AGING_BTN_TRANSFER}" 
+                        <Button Content="{loc:Loc Key=CHEESE_AGING_BTN_TRANSFER}" 
                                 Click="TransferToAging_Click" 
                                 Height="28" 
                                 HorizontalAlignment="Left"
@@ -46,7 +46,7 @@
                 </GroupBox>
 
                 <!-- 2. Текущие партии в камерах созревания -->
-                <GroupBox Grid.Column="1" Header="{loc:Loc Key=UI_AGING_GROUP_ACTIVE_LOTS}" Margin="6,0,0,0" Padding="8">
+                <GroupBox Grid.Column="1" Header="{loc:Loc Key=CHEESE_AGING_GROUP_ACTIVE_LOTS}" Margin="6,0,0,0" Padding="8">
                     <DataGrid x:Name="AgingLotsDataGrid" 
                               AutoGenerateColumns="False" 
                               IsReadOnly="True" 
@@ -57,20 +57,20 @@
                               SelectionMode="Single"
                               SelectionChanged="AgingLotsDataGrid_SelectionChanged">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_AGING_COL_LOT_BATCH}" Binding="{Binding BatchNumber}" Width="1.5*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_AGING_COL_CHAMBER}" Binding="{Binding ChamberName}" Width="1*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_AGING_COL_CURRENT_STOCK}" Binding="{Binding InitialQuantity, StringFormat={}{0:N2}}" Width="1*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_AGING_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="0.8*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_AGING_COL_DAYS_IN_CHAMBER}" Binding="{Binding DaysInChamber}" Width="0.8*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=UI_AGING_COL_TARGET_DAYS}" Binding="{Binding TargetDays}" Width="0.8*"/>
-                            <DataGridCheckBoxColumn Header="{loc:Loc Key=UI_AGING_COL_IS_READY}" Binding="{Binding IsReadyForRelease}" Width="Auto"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_LOT_BATCH}" Binding="{Binding BatchNumber}" Width="1.5*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CHAMBER}" Binding="{Binding ChamberName}" Width="1*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CURRENT_STOCK}" Binding="{Binding InitialQuantity, StringFormat={}{0:N2}}" Width="1*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="0.8*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_DAYS_IN_CHAMBER}" Binding="{Binding DaysInChamber}" Width="0.8*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_TARGET_DAYS}" Binding="{Binding TargetDays}" Width="0.8*"/>
+                            <DataGridCheckBoxColumn Header="{loc:Loc Key=CHEESE_AGING_COL_IS_READY}" Binding="{Binding IsReadyForRelease}" Width="Auto"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </GroupBox>
             </Grid>
 
             <!-- 3. НИЖНЯЯ ЧАСТЬ: Извлечение из камеры созревания -->
-            <GroupBox Grid.Row="1" Header="{loc:Loc Key=UI_AGING_GROUP_RELEASE}" Padding="10">
+            <GroupBox Grid.Row="1" Header="{loc:Loc Key=CHEESE_AGING_GROUP_RELEASE}" Padding="10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.3*"/>
@@ -90,31 +90,31 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_ACTIVE_LOT}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_ACTIVE_LOT}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                                 <ComboBox x:Name="ActiveAgingLotsComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" SelectionChanged="ActiveAgingLotsComboBox_SelectionChanged"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_TARGET_WAREHOUSE}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_TARGET_WAREHOUSE}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                                 <ComboBox x:Name="TargetWarehousesComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="26" SelectionChanged="TargetWarehousesComboBox_SelectionChanged"/>
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_RELEASE_LOT_NAME}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_RELEASE_LOT_NAME}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                         <TextBox x:Name="ReleaseLotNameTextBox" Padding="4,2" Height="26"/>
                     </StackPanel>
 
                     <!-- Ячейки хранения -->
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_TARGET_LOCATIONS}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,2"/>
+                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_TARGET_LOCATIONS}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,2"/>
                         <ListBox x:Name="TargetStorageLocationsListBox" Height="74" Background="Transparent" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" SelectionMode="Multiple">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" Margin="2">
                                         <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="0,0,8,0"/>
-                                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_FREE_CAPACITY_PREFIX}" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_FREE_CAPACITY_PREFIX}" Foreground="{DynamicResource AppForegroundBrush}"/>
                                         <TextBlock Text="{Binding FreeCapacityDisplay}" Foreground="#16A34A" FontWeight="Bold"/>
-                                        <TextBlock Text="{loc:Loc Key=UI_AGING_LABEL_FREE_CAPACITY_SUFFIX}" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                        <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_FREE_CAPACITY_SUFFIX}" Foreground="{DynamicResource AppForegroundBrush}"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -123,7 +123,7 @@
 
                     <!-- Кнопка открытия окна взвешивания -->
                     <Button Grid.Column="4"
-                            Content="{loc:Loc Key=UI_AGING_BTN_RELEASE}" 
+                            Content="{loc:Loc Key=CHEESE_AGING_BTN_RELEASE}" 
                             Click="ReleaseFromAging_Click" 
                             Height="34" 
                             VerticalAlignment="Bottom"

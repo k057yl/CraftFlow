@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- ========================================== -->
+	<!-- DomainConstants.Billing                    -->
+	<!-- ========================================== -->
+	<data name="SUB_MODULE_NOT_CONNECTED" xml:space="preserve"><value>Не подключен</value></data>
+	<data name="SUB_BADGE_ACTIVE" xml:space="preserve"><value>АКТИВНА</value></data>
+	<data name="SUB_BADGE_FREE" xml:space="preserve"><value>БАЗОВЫЙ (FREE)</value></data>
+	<data name="SUB_PLANS_NONE" xml:space="preserve"><value>Не подключены</value></data>
+	<data name="SUB_ORG_UNSPECIFIED" xml:space="preserve"><value>Не указана</value></data>
+
+	<data name="SUB_PAY_INVOICE_APPROVED" xml:space="preserve"><value>Оплата счёта подтверждена</value></data>
+	<data name="SUB_PAY_INVOICE_REJECTED" xml:space="preserve"><value>Заявка на оплату отклонена</value></data>
+	<data name="SUB_PAY_PLAN_ACTIVATED" xml:space="preserve"><value>Активация тарифного плана</value></data>
+	<data name="SUB_PAY_EXTENDED" xml:space="preserve"><value>Продление подписки</value></data>
+	<data name="SUB_PAY_DAYS_ADJUSTED" xml:space="preserve"><value>Ручная корректировка срока (Admin)</value></data>
+	<data name="SUB_PAY_MODULE_UNLOCKED" xml:space="preserve"><value>Разблокировка модуля</value></data>
+
+	<!-- ========================================== -->
+	<!-- DomainConstants.Sanitation                 -->
+	<!-- ========================================== -->
+	<data name="SANITATION_NOTE_AD_HOC_EXPRESS_WASH" xml:space="preserve"><value>Внеплановая экспресс-мойка</value></data>
+	<data name="SANITATION_TARGET_DEFAULT" xml:space="preserve"><value>Оборудование / Помещение</value></data>
+	<data name="SANITATION_ROLE_PERFORMER" xml:space="preserve"><value>Исполнитель</value></data>
+	<data name="SANITATION_ROLE_VERIFIER" xml:space="preserve"><value>Контролёр</value></data>
+	<data name="SANITATION_STATUS_IN_PROGRESS" xml:space="preserve"><value>В процессе</value></data>
+	<data name="SANITATION_STATUS_OK" xml:space="preserve"><value>В норме</value></data>
+	<data name="SANITATION_STATUS_OVERDUE" xml:space="preserve"><value>Просрочено</value></data>
+	<data name="SANITATION_STATUS_DUE_SOON" xml:space="preserve"><value>Скоро плановая мойка</value></data>
+
+	<!-- ========================================== -->
+	<!-- DomainConstants.Defaults / Catalog         -->
+	<!-- ========================================== -->
+	<data name="UNKNOWN_MATERIAL" xml:space="preserve"><value>Неизвестное сырьё</value></data>
+	<data name="NO_AGING" xml:space="preserve"><value>Без созревания</value></data>
+	<data name="RETAIL_OR_UNASSIGNED" xml:space="preserve"><value>Розничный покупатель</value></data>
+
+	<!-- ========================================== -->
+	<!-- Коды ошибок валидации API (ErrorCodes)     -->
+	<!-- ========================================== -->
+	<data name="GENERAL_INVALID_EMAIL_FORMAT" xml:space="preserve"><value>Некорректный формат Email адреса</value></data>
+	<data name="SUPPLIER_PHONE_NUMBER_INVALID_FORMAT" xml:space="preserve"><value>Некорректный формат номера телефона (требуется от 7 до 15 цифр)</value></data>
+	<data name="GENERAL_VALUE_REQUIRED" xml:space="preserve"><value>Обязательное поле не заполнено</value></data>
+	<data name="GENERAL_INVALID_TENANT" xml:space="preserve"><value>Недействительный идентификатор организации (Tenant)</value></data>
+	<data name="GENERAL_NOT_FOUND" xml:space="preserve"><value>Запрашиваемый ресурс не найден</value></data>
+</root>

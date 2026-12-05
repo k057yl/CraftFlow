@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Заголовки и вкладки -->
+	<data name="FERM_TITLE_PAGE" xml:space="preserve"><value>Ферментация и заквашивание</value></data>
+	<data name="FERM_PAGE_HEADER" xml:space="preserve"><value>Ферментация — журнал брожения и фасовка</value></data>
+	<data name="FERM_TAB_LOG" xml:space="preserve"><value>Закладка и журнал брожения</value></data>
+	<data name="FERM_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
+
+	<!-- Левая колонка: Закладка новой партии -->
+	<data name="FERM_GROUP_NEW_PASSPORT" xml:space="preserve"><value>Закладка новой партии</value></data>
+	<data name="FERM_LABEL_BATCH_NAME" xml:space="preserve"><value>Наименование партии</value></data>
+	<data name="FERM_LABEL_RECIPE" xml:space="preserve"><value>Рецептура</value></data>
+	<data name="FERM_LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списания сырья</value></data>
+	<data name="FERM_LABEL_WORKSHOP" xml:space="preserve"><value>Цех ферментации</value></data>
+	<data name="FERM_LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад продукции</value></data>
+	<data name="FERM_LABEL_VESSEL" xml:space="preserve"><value>Ёмкость / Бочка</value></data>
+	<data name="FERM_LABEL_SUBSTRATE_KG" xml:space="preserve"><value>Масса субстрата (кг)</value></data>
+	<data name="FERM_BTN_CALC_MAX" xml:space="preserve"><value>Макс.</value></data>
+	<data name="FERM_LABEL_SALT_PERCENT" xml:space="preserve"><value>Соль (%)</value></data>
+	<data name="FERM_LABEL_TARGET_TEMP" xml:space="preserve"><value>Темп. (°C)</value></data>
+	<data name="FERM_LABEL_INITIAL_PH" xml:space="preserve"><value>Нач. pH</value></data>
+	<data name="FERM_LABEL_SALT_GRAMS_FMT" xml:space="preserve"><value>Соль по расчёту: {0:0.#} г</value></data>
+	<data name="FERM_LABEL_RAW_COST_FMT" xml:space="preserve"><value>Сырьё: ${0:F2}</value></data>
+	<data name="FERM_LABEL_RAW_REQUIREMENTS" xml:space="preserve"><value>Потребность в сырье</value></data>
+	<data name="FERM_BTN_CREATE_BATCH" xml:space="preserve"><value>Заложить на ферментацию</value></data>
+
+	<!-- Центральная колонка: Активные партии -->
+	<data name="FERM_GROUP_ACTIVE_LOTS" xml:space="preserve"><value>Активные партии в ферментации</value></data>
+	<data name="FERM_COL_BATCH" xml:space="preserve"><value>Партия</value></data>
+	<data name="FERM_COL_PRODUCT" xml:space="preserve"><value>Продукт / Рецепт</value></data>
+	<data name="FERM_COL_STAGE" xml:space="preserve"><value>Стадия</value></data>
+	<data name="FERM_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
+	<data name="FERM_COL_SALT" xml:space="preserve"><value>Соль</value></data>
+	<data name="FERM_COL_PH" xml:space="preserve"><value>pH</value></data>
+	<data name="FERM_COL_VESSEL" xml:space="preserve"><value>Ёмкость</value></data>
+	<data name="FERM_BTN_MOVE_COLD" xml:space="preserve"><value>Перевести в холод</value></data>
+
+	<!-- Завершение и фасовка SKU -->
+	<data name="FERM_GROUP_COMPLETE" xml:space="preserve"><value>Завершение брожения и фасовка SKU</value></data>
+	<data name="FERM_LABEL_COMPLETE_BATCH_NAME" xml:space="preserve"><value>Маркировка готовой партии</value></data>
+	<data name="FERM_LABEL_FINISHED_PRODUCTS" xml:space="preserve"><value>Готовая продукция</value></data>
+	<data name="FERM_LABEL_UNITS_COUNT" xml:space="preserve"><value>Тар / мест</value></data>
+	<data name="FERM_LABEL_TOTAL_OUTPUT_WEIGHT" xml:space="preserve"><value>Общий вес (кг/л)</value></data>
+	<data name="FERM_LABEL_UNIT_WEIGHT_HEADER" xml:space="preserve"><value>Вес каждой единицы / тары (кг):</value></data>
+	<data name="FERM_BTN_DISTRIBUTE_EVENLY" xml:space="preserve"><value>Раскидать поровну</value></data>
+	<data name="FERM_UNIT_ROW_LABEL_FMT" xml:space="preserve"><value>Место / SKU #{0:D2}</value></data>
+	<data name="FERM_CHECK_OVERHEAD" xml:space="preserve"><value>Накладные (%)</value></data>
+	<data name="FERM_LABEL_COST_PREFIX" xml:space="preserve"><value>Себестоимость: </value></data>
+	<data name="FERM_BTN_COMPLETE" xml:space="preserve"><value>Завершить ферментацию и оприходовать</value></data>
+
+	<!-- Правая колонка: Замеры и история -->
+	<data name="FERM_GROUP_ADD_READING" xml:space="preserve"><value>Новый контрольный замер</value></data>
+	<data name="FERM_LABEL_PH" xml:space="preserve"><value>Текущий pH</value></data>
+	<data name="FERM_LABEL_TEMP" xml:space="preserve"><value>Темп. (°C)</value></data>
+	<data name="FERM_CHECK_DEGASSED" xml:space="preserve"><value>Стравлен газ (CO2 / дегазация)</value></data>
+	<data name="FERM_CHECK_BRINE" xml:space="preserve"><value>Долит рассол</value></data>
+	<data name="FERM_LABEL_NOTES" xml:space="preserve"><value>Органолептика / заметки</value></data>
+	<data name="FERM_BTN_ADD_READING" xml:space="preserve"><value>Записать замер</value></data>
+	<data name="FERM_GROUP_HISTORY" xml:space="preserve"><value>История замеров и операций</value></data>
+
+	<!-- Сообщения и ошибки -->
+	<data name="FERM_MSG_PASSPORT_CREATED" xml:space="preserve"><value>Партия успешно заложена на ферментацию.</value></data>
+	<data name="FERM_MSG_READING_ADDED" xml:space="preserve"><value>Контрольный замер добавлен в журнал.</value></data>
+	<data name="FERM_MSG_MOVED_COLD" xml:space="preserve"><value>Партия переведена на холодное дображивание / хранение.</value></data>
+	<data name="FERM_MSG_COMPLETED" xml:space="preserve"><value>Ферментация завершена, продукция оприходована на склад.</value></data>
+	<data name="FERM_MSG_MAX_CALCULATED_FMT" xml:space="preserve"><value>Максимальная закладка по остаткам сырья: {0:0.##} кг</value></data>
+	<data name="FERM_ERR_INSUFFICIENT_RAW_MATERIAL" xml:space="preserve"><value>Недостаточно сырья на складе для закладки партии.</value></data>
+	<data name="FERM_ERR_CALC_FMT" xml:space="preserve"><value>Ошибка расчёта: {0}</value></data>
+	<data name="FERM_ERR_INVALID_UNIT_WEIGHT_FMT" xml:space="preserve"><value>Укажите корректный вес для {0}.</value></data>
+</root>

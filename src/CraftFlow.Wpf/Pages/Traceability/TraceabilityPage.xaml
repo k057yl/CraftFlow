@@ -2,7 +2,7 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-      Title="{loc:Loc Key=TITLE_TRACEABILITY}">
+      Title="{loc:Loc Key=TRACE_TITLE}">
 
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
@@ -19,12 +19,12 @@
 
             <!-- Заголовок страницы -->
             <TextBlock Grid.Row="0"
-                       Text="{loc:Loc Key=TITLE_TRACEABILITY}"
+                       Text="{loc:Loc Key=TRACE_TITLE}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
             <!-- Панель управления трассировкой -->
             <GroupBox Grid.Row="1"
-                      Header="{loc:Loc Key=GROUP_TRACE_CONTROLS}"
+                      Header="{loc:Loc Key=TRACE_GROUP_CONTROLS}"
                       Margin="0,0,0,16">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -36,7 +36,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="{loc:Loc Key=LABEL_SELECT_LOT_TRACE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
                         <ComboBox x:Name="StockLotsComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
                     </StackPanel>
 
@@ -59,7 +59,7 @@
                     </StackPanel>
 
                     <Button Grid.Column="4"
-                            Content="{loc:Loc Key=RUN_TRACEABILITY}"
+                            Content="{loc:Loc Key=TRACE_BTN_RUN}"
                             Click="RunTraceability_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ButtonHeight}"
@@ -69,7 +69,7 @@
             </GroupBox>
 
             <!-- Дерево результатов -->
-            <GroupBox Grid.Row="2" Header="{loc:Loc Key=GROUP_TRACE_RESULTS}">
+            <GroupBox Grid.Row="2" Header="{loc:Loc Key=TRACE_GROUP_RESULTS}">
                 <Grid>
                     <TreeView x:Name="TraceTreeView"
                               FontSize="14"
@@ -120,7 +120,7 @@
                         </TreeView.ItemTemplate>
                     </TreeView>
 
-                    <TextBlock Text="Выберите партию сверху, укажите направление (вперёд или назад) и запустите трассировку"
+                    <TextBlock Text="{loc:Loc Key=TRACE_EMPTY_HINT}"
                                FontSize="12"
                                Foreground="#94A3B8"
                                HorizontalAlignment="Center"

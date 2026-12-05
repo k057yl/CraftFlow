@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.Production;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -108,7 +109,7 @@ public partial class BrewhouseControl : UserControl
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted("CHEESE_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT", Brushes.Red, ex.Message);
         }
     }
 
@@ -121,7 +122,7 @@ public partial class BrewhouseControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            SetStatus("UI_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS", Brushes.Green);
+            SetStatus("CHEESE_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS", Brushes.Green);
             await LoadDataAsync();
             if (ParentPage != null) await ParentPage.LoadDataExternalAsync();
         }
@@ -190,7 +191,7 @@ public partial class BrewhouseControl : UserControl
 
         if (isSuccess)
         {
-            SetStatus("UI_BREWHOUSE_MSG_BATCH_COMPLETED_SUCCESS", Brushes.Green);
+            SetStatus("CHEESE_BREWHOUSE_MSG_BATCH_COMPLETED_SUCCESS", Brushes.Green);
 
             await LoadDataAsync();
 

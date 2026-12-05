@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls;
+namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class CompleteBatchWindow : Window
 {
@@ -34,8 +34,8 @@ public partial class CompleteBatchWindow : Window
         _rawMaterialCost = rawMaterialCost;
 
         var kgUnit = Get("UI_UNIT_KG");
-        RecipeTitleTextBlock.Text = string.Format(Get("UI_COMPLETE_WIN_RECIPE_FMT"), recipeName);
-        PlannedInfoTextBlock.Text = string.Format(Get("UI_COMPLETE_WIN_PLANNED_FMT"), plannedOutput, kgUnit);
+        RecipeTitleTextBlock.Text = string.Format(Get("CHEESE_COMPLETE_WIN_RECIPE_FMT"), recipeName);
+        PlannedInfoTextBlock.Text = string.Format(Get("CHEESE_COMPLETE_WIN_PLANNED_FMT"), plannedOutput, kgUnit);
         BatchNumberTextBox.Text = batchName;
 
         if (existingOverheadPercentage.HasValue)
@@ -128,8 +128,8 @@ public partial class CompleteBatchWindow : Window
         if (!TryParseDecimal(TotalWeightInputTextBox.Text, out decimal totalWeight) || totalWeight <= 0)
         {
             MessageBox.Show(
-                Get("UI_COMPLETE_WIN_ERR_INVALID_TOTAL_WEIGHT"),
-                Get("UI_WEIGH_WIN_ERR_TITLE"),
+                Get("CHEESE_COMPLETE_WIN_ERR_INVALID_TOTAL_WEIGHT"),
+                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -196,8 +196,8 @@ public partial class CompleteBatchWindow : Window
         if (UnitsCount == 0 || TotalWeight <= 0)
         {
             MessageBox.Show(
-                Get("UI_COMPLETE_WIN_ERR_NO_WEIGHT"),
-                Get("UI_WEIGH_WIN_ERR_TITLE"),
+                Get("CHEESE_COMPLETE_WIN_ERR_NO_WEIGHT"),
+                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -212,8 +212,8 @@ public partial class CompleteBatchWindow : Window
             else
             {
                 MessageBox.Show(
-                    Get("UI_COMPLETE_WIN_ERR_INVALID_OVERHEAD"),
-                    Get("UI_WEIGH_WIN_ERR_TITLE"),
+                    Get("CHEESE_COMPLETE_WIN_ERR_INVALID_OVERHEAD"),
+                    Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;

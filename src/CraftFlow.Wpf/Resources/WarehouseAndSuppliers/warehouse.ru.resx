@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Страница и вкладки -->
+	<data name="WH_TITLE" xml:space="preserve"><value>Склад, приход и поставщики</value></data>
+	<data name="WH_TAB_STOCK_RECEIPT" xml:space="preserve"><value>Остатки и приход сырья</value></data>
+	<data name="WH_TAB_SUPPLIERS" xml:space="preserve"><value>Поставщики</value></data>
+
+	<!-- Фильтры и общие подписи -->
+	<data name="WH_ALL_SUPPLIERS" xml:space="preserve"><value>Все поставщики</value></data>
+	<data name="WH_ALL_WAREHOUSES" xml:space="preserve"><value>Все склады</value></data>
+	<data name="WH_GROUP_CURRENT_STOCK" xml:space="preserve"><value>Текущие остатки сырья на складах</value></data>
+	<data name="WH_GROUP_RECEIVE_STOCK_LOT" xml:space="preserve"><value>Оприходовать приходную накладную</value></data>
+	<data name="WH_LABEL_SUPPLIER_FILTER" xml:space="preserve"><value>Поставщик</value></data>
+	<data name="WH_LABEL_WAREHOUSE_FILTER" xml:space="preserve"><value>Склад</value></data>
+	<data name="WH_CHECK_EXPIRING_SOON" xml:space="preserve"><value>Истекает срок годности</value></data>
+
+	<!-- Таблица остатков -->
+	<data name="WH_LABEL_RAW_MATERIAL" xml:space="preserve"><value>Сырьё / Ингредиент</value></data>
+	<data name="WH_LABEL_STORAGE_CONTAINERS" xml:space="preserve"><value>Тара / Ёмкости</value></data>
+	<data name="WH_LABEL_REMAINING_STOCK" xml:space="preserve"><value>Остаток</value></data>
+	<data name="WH_UNIT_PRICE" xml:space="preserve"><value>Цена за ед.</value></data>
+	<data name="WH_BATCH_NUMBER" xml:space="preserve"><value>Партия</value></data>
+	<data name="WH_COL_EXPIRATION_DATE" xml:space="preserve"><value>Срок годности</value></data>
+	<data name="WH_BTN_WRITE_OFF" xml:space="preserve"><value>Списать остаток</value></data>
+	<data name="WH_STOCK_LOT_CREATED_SUCCESS" xml:space="preserve"><value>Приходная накладная успешно проведена.</value></data>
+
+	<!-- Поставщики -->
+	<data name="WH_HEADER_SUPPLIERS" xml:space="preserve"><value>Регистрация поставщика</value></data>
+	<data name="WH_HEADER_SUPPLIER_EDIT" xml:space="preserve"><value>Редактирование поставщика</value></data>
+	<data name="WH_SUPPLIER_NAME" xml:space="preserve"><value>Название поставщика:</value></data>
+	<data name="WH_SUPPLIER_PHONE" xml:space="preserve"><value>Телефон:</value></data>
+	<data name="WH_SUPPLIER_EMAIL" xml:space="preserve"><value>Email:</value></data>
+	<data name="WH_BTN_CREATE_SUPPLIER" xml:space="preserve"><value>Добавить поставщика</value></data>
+	<data name="WH_HEADER_SUPPLIERS_REGISTRY" xml:space="preserve"><value>Реестр поставщиков</value></data>
+	<data name="WH_CHECK_SHOW_INACTIVE_SUPPLIERS" xml:space="preserve"><value>Показывать неактивных поставщиков</value></data>
+	<data name="WH_MSG_SUPPLIER_UPDATED_SUCCESS" xml:space="preserve"><value>Данные поставщика обновлены.</value></data>
+	<data name="WH_MSG_SUPPLIER_CREATED_SUCCESS" xml:space="preserve"><value>Поставщик успешно добавлен.</value></data>
+
+	<!-- Форма поставщика -->
+	<data name="WH_SUPPLIER_LEGAL_NAME" xml:space="preserve"><value>Юридическое лицо (ФОП / ООО):</value></data>
+	<data name="WH_SUPPLIER_TAX_ID" xml:space="preserve"><value>ИНН / ЕГРПОУ:</value></data>
+	<data name="WH_SUPPLIER_ADDRESS" xml:space="preserve"><value>Адрес:</value></data>
+	<data name="WH_SUPPLIER_NOTES" xml:space="preserve"><value>Примечания:</value></data>
+
+	<!-- Колонки реестра поставщиков -->
+	<data name="WH_COL_SUPPLIER_NAME" xml:space="preserve"><value>Поставщик</value></data>
+	<data name="WH_COL_SUPPLIER_LEGAL_NAME" xml:space="preserve"><value>Юр. лицо</value></data>
+	<data name="WH_COL_SUPPLIER_TAX_ID" xml:space="preserve"><value>ИНН / ЕГРПОУ</value></data>
+	<data name="WH_COL_SUPPLIER_PHONE" xml:space="preserve"><value>Телефон</value></data>
+	<data name="WH_COL_SUPPLIER_EMAIL" xml:space="preserve"><value>Email</value></data>
+	<data name="WH_COL_SUPPLIER_ADDRESS" xml:space="preserve"><value>Адрес</value></data>
+	<data name="WH_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+
+	<!-- Окно приходной накладной (ReceiveStockBatchWindow) -->
+	<data name="WH_LABEL_SELECT_SUPPLIER" xml:space="preserve"><value>Поставщик:</value></data>
+	<data name="WH_SELECT_WAREHOUSE" xml:space="preserve"><value>Склад приёмки:</value></data>
+	<data name="WH_LABEL_INVOICE_DEFAULT_BATCH" xml:space="preserve"><value>№ Накладной / Партия по умолч.</value></data>
+	<data name="WH_BTN_IMPORT_INVOICE" xml:space="preserve"><value>📥 Импорт Excel / PDF</value></data>
+	<data name="WH_MSG_IMPORT_IN_DEV" xml:space="preserve"><value>Модуль автозагрузки накладных из Excel / PDF в разработке. Распознанные позиции будут загружаться в эту таблицу для проверки перед проведением.</value></data>
+	<data name="WH_SELECT_RAW_MATERIAL" xml:space="preserve"><value>Сырьё:</value></data>
+	<data name="WH_LABEL_QTY_WEIGHT" xml:space="preserve"><value>Кол-во / Вес</value></data>
+	<data name="WH_LABEL_EXPIRATION_DATE" xml:space="preserve"><value>Срок годности:</value></data>
+	<data name="WH_BTN_ADD_TO_LIST" xml:space="preserve"><value>+ В список</value></data>
+	<data name="WH_EXPANDER_DISTRIBUTE_LOCATIONS" xml:space="preserve"><value>Распределить по ёмкостям / таре (опционально)</value></data>
+	<data name="WH_BTN_QUICK_NEW_LOCATION" xml:space="preserve"><value>+ Создать тару</value></data>
+	<data name="WH_CAPACITY_WARNING_INSUFFICIENT" xml:space="preserve"><value>Недостаточно места: требуется {0:0.##}, свободно {1:0.##}</value></data>
+	<data name="WH_CAPACITY_WARNING_SUFFICIENT" xml:space="preserve"><value>Доступно места: {0:0.##} (будет занято {1:0.##})</value></data>
+	<data name="WH_COL_QTY_SHORT" xml:space="preserve"><value>Кол-во</value></data>
+	<data name="WH_COL_UOM_SHORT" xml:space="preserve"><value>ЕИ</value></data>
+	<data name="WH_COL_LINE_TOTAL" xml:space="preserve"><value>Сумма</value></data>
+	<data name="WH_COL_LOCATIONS_SHORT" xml:space="preserve"><value>Тара</value></data>
+	<data name="WH_EMPTY_DRAFT_HINT" xml:space="preserve"><value>Список прихода пуст — выберите сырьё, введите количество и нажмите «+ В список» (или Enter)</value></data>
+	<data name="WH_DRAFT_SUMMARY_FMT" xml:space="preserve"><value>Позиций в накладной: {0} | Итого: ${1:F2}</value></data>
+	<data name="WH_BTN_CLEAR_DRAFT_LIST" xml:space="preserve"><value>Очистить список</value></data>
+	<data name="WH_BTN_SUBMIT_RECEIPT" xml:space="preserve"><value>✔ Оприходовать накладную</value></data>
+</root>

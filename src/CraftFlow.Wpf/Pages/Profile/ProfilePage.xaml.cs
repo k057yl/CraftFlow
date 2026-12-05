@@ -1,8 +1,10 @@
-﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants;
+using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Identity;
 using CraftFlow.SharedKernel.Dtos.Subscription;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
+using CraftFlow.Wpf.Pages.Profile.Windows;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
@@ -70,16 +72,16 @@ public class TierCardVm
     private static Brush InactiveFeatureBrush =>
         new SolidColorBrush(Color.FromRgb(148, 163, 184));
 
-    public string PdfExportText => HasPdfExport ? Get("UI_SUB_FEAT_PDF_YES") : Get("UI_SUB_FEAT_PDF_NO");
+    public string PdfExportText => HasPdfExport ? Get("PROFILE_SUB_FEAT_PDF_YES") : Get("PROFILE_SUB_FEAT_PDF_NO");
     public Brush PdfExportBrush => HasPdfExport ? ActiveFeatureBrush : InactiveFeatureBrush;
 
-    public string ExcelExportText => HasExcelExport ? Get("UI_SUB_FEAT_EXCEL_YES") : Get("UI_SUB_FEAT_EXCEL_NO");
+    public string ExcelExportText => HasExcelExport ? Get("PROFILE_SUB_FEAT_EXCEL_YES") : Get("PROFILE_SUB_FEAT_EXCEL_NO");
     public Brush ExcelExportBrush => HasExcelExport ? ActiveFeatureBrush : InactiveFeatureBrush;
 
-    public string AnalyticsText => HasAnalytics ? Get("UI_SUB_FEAT_ANALYTICS_YES") : Get("UI_SUB_FEAT_ANALYTICS_NO");
+    public string AnalyticsText => HasAnalytics ? Get("PROFILE_SUB_FEAT_ANALYTICS_YES") : Get("PROFILE_SUB_FEAT_ANALYTICS_NO");
     public Brush AnalyticsBrush => HasAnalytics ? ActiveFeatureBrush : InactiveFeatureBrush;
 
-    public string MrpText => HasMrp ? Get("UI_SUB_FEAT_MRP_YES") : Get("UI_SUB_FEAT_MRP_NO");
+    public string MrpText => HasMrp ? Get("PROFILE_SUB_FEAT_MRP_YES") : Get("PROFILE_SUB_FEAT_MRP_NO");
     public Brush MrpBrush => HasMrp ? ActiveFeatureBrush : InactiveFeatureBrush;
 
     public Visibility CurrentBadgeVisibility => IsCurrent ? Visibility.Visible : Visibility.Collapsed;
@@ -99,15 +101,15 @@ public class TierCardVm
         get
         {
             if (IsFreeTier)
-                return IsCurrent ? Get("UI_SUB_BTN_ACTIVE") : Get("UI_SUB_BTN_BASIC");
+                return IsCurrent ? Get("PROFILE_SUB_BTN_ACTIVE") : Get("PROFILE_SUB_BTN_BASIC");
 
             if (IsCurrent)
-                return Get("UI_SUB_BTN_RENEW");
+                return Get("PROFILE_SUB_BTN_RENEW");
 
             if (IsModuleConnected)
-                return Get("UI_SUB_BTN_SWITCH");
+                return Get("PROFILE_SUB_BTN_SWITCH");
 
-            return Get("UI_SUB_BTN_CONNECT");
+            return Get("PROFILE_SUB_BTN_CONNECT");
         }
     }
 }
@@ -138,12 +140,12 @@ public partial class ProfilePage : Page
     {
         NewUserRoleComboBox.ItemsSource = new[]
         {
-            new { Role = TenantRole.ACCOUNTANT, Display = Get("UI_ROLE_ACCOUNTANT") },
-            new { Role = TenantRole.TECHNOLOGIST, Display = Get("UI_ROLE_TECHNOLOGIST") },
-            new { Role = TenantRole.OPERATOR, Display = Get("UI_ROLE_OPERATOR") },
-            new { Role = TenantRole.STOREKEEPER, Display = Get("UI_ROLE_STOREKEEPER") },
-            new { Role = TenantRole.SALES_MANAGER, Display = Get("UI_ROLE_SALES_MANAGER") },
-            new { Role = TenantRole.AUDITOR, Display = Get("UI_ROLE_AUDITOR") }
+            new { Role = TenantRole.ACCOUNTANT, Display = Get("ROLE_ACCOUNTANT") },
+            new { Role = TenantRole.TECHNOLOGIST, Display = Get("ROLE_TECHNOLOGIST") },
+            new { Role = TenantRole.OPERATOR, Display = Get("ROLE_OPERATOR") },
+            new { Role = TenantRole.STOREKEEPER, Display = Get("ROLE_STOREKEEPER") },
+            new { Role = TenantRole.SALES_MANAGER, Display = Get("ROLE_SALES_MANAGER") },
+            new { Role = TenantRole.AUDITOR, Display = Get("ROLE_AUDITOR") }
         };
         NewUserRoleComboBox.DisplayMemberPath = "Display";
         NewUserRoleComboBox.SelectedValuePath = "Role";
@@ -204,14 +206,14 @@ public partial class ProfilePage : Page
         if (status.IsLinked)
         {
             TelegramStatusBadge.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74));
-            TelegramStatusBadgeText.Text = Get("UI_TG_STATUS_LINKED");
+            TelegramStatusBadgeText.Text = Get("PROFILE_TG_STATUS_LINKED");
 
             TelegramNotLinkedPanel.Visibility = Visibility.Collapsed;
             TelegramLinkedPanel.Visibility = Visibility.Visible;
 
             TelegramUsernameText.Text = !string.IsNullOrWhiteSpace(status.Username)
                 ? $"@{status.Username}"
-                : Get("UI_TG_USERNAME_HIDDEN");
+                : Get("PROFILE_TG_USERNAME_HIDDEN");
 
             TelegramLinkedAtText.Text = status.LinkedAtUtc.HasValue
                 ? status.LinkedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
@@ -222,7 +224,7 @@ public partial class ProfilePage : Page
         else
         {
             TelegramStatusBadge.Background = new SolidColorBrush(Color.FromRgb(148, 163, 184));
-            TelegramStatusBadgeText.Text = Get("UI_TG_STATUS_NOT_LINKED");
+            TelegramStatusBadgeText.Text = Get("PROFILE_TG_STATUS_NOT_LINKED");
 
             TelegramNotLinkedPanel.Visibility = Visibility.Visible;
             TelegramLinkedPanel.Visibility = Visibility.Collapsed;
@@ -238,7 +240,7 @@ public partial class ProfilePage : Page
 
             if (linkDto == null || string.IsNullOrWhiteSpace(linkDto.DeepLinkUrl))
             {
-                MessageBox.Show(Get("UI_TG_ERR_LINK_GENERATE"), Get("UI_CAPTION_ERROR"), MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Get("PROFILE_TG_ERR_LINK_GENERATE"), Get("UI_CAPTION_ERROR"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -248,7 +250,7 @@ public partial class ProfilePage : Page
                 UseShellExecute = true
             });
 
-            MessageBox.Show(Get("UI_TG_MSG_LINK_OPENED"), Get("UI_CAPTION_NOTIFICATION"), MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(Get("PROFILE_TG_MSG_LINK_OPENED"), Get("UI_CAPTION_NOTIFICATION"), MessageBoxButton.OK, MessageBoxImage.Information);
             await LoadTelegramStatusAsync();
         }
         finally
@@ -294,7 +296,7 @@ public partial class ProfilePage : Page
     private async void UnlinkTelegram_Click(object sender, RoutedEventArgs e)
     {
         var confirm = MessageBox.Show(
-            Get("UI_TG_CONFIRM_UNLINK"),
+            Get("PROFILE_TG_CONFIRM_UNLINK"),
             Get("UI_CAPTION_WARNING"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -326,17 +328,28 @@ public partial class ProfilePage : Page
         var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(SubscriptionsConstants.MY_SUBSCRIPTIONS);
         if (overview == null)
         {
-            CurrentPlanTitleText.Text = Get("UI_SUB_PROFILE_LOAD_FAILED");
+            CurrentPlanTitleText.Text = Get("PROFILE_SUB_LOAD_FAILED");
             return;
         }
 
-        SubscriptionStatusBadge.Text = overview.StatusBadge;
-        CurrentPlanTitleText.Text = overview.ActivePlansSummary;
+        SubscriptionStatusBadge.Text = Get(overview.StatusBadge);
+        CurrentPlanTitleText.Text = overview.ActivePlansSummary == DomainConstants.Billing.PLANS_NONE_CODE
+            ? Get(overview.ActivePlansSummary)
+            : overview.ActivePlansSummary;
+
         SubscriptionExpiresText.Text = overview.NearestExpirationUtc.HasValue
             ? overview.NearestExpirationUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-            : Get("UI_SUB_PROFILE_PERPETUAL");
+            : Get("PROFILE_SUB_PERPETUAL");
 
-        PaymentsDataGrid.ItemsSource = overview.Payments;
+        PaymentsDataGrid.ItemsSource = overview.Payments
+            .Select(p => new
+            {
+                p.CreatedAtUtc,
+                p.PlanCode,
+                p.DaysAdded,
+                Description = Get(p.Description)
+            })
+            .ToList();
 
         ApiService.Instance.ActiveModules = overview.ActiveModules;
         if (Application.Current.MainWindow is MainWindow mainWindow)
@@ -349,10 +362,10 @@ public partial class ProfilePage : Page
         {
             var (prefix, shortTitle, fullTitle) = mod.Module switch
             {
-                AppModule.CHEESE_MAKING => ("CHEESE", Get("UI_SUB_TAB_CHEESE_SHORT"), Get("UI_SUB_TAB_CHEESE_FULL")),
-                AppModule.BREWERY => ("BEER", Get("UI_SUB_TAB_BREWERY_SHORT"), Get("UI_SUB_TAB_BREWERY_FULL")),
-                AppModule.MEAT_PROCESSING => ("MEAT", Get("UI_SUB_TAB_MEAT_SHORT"), Get("UI_SUB_TAB_MEAT_FULL")),
-                AppModule.FERMENTATION => ("FERMENTATION", Get("UI_SUB_TAB_FERM_SHORT"), Get("UI_SUB_TAB_FERM_FULL")),
+                AppModule.CHEESE_MAKING => ("CHEESE", Get("PROFILE_SUB_TAB_CHEESE_SHORT"), Get("PROFILE_SUB_TAB_CHEESE_FULL")),
+                AppModule.BREWERY => ("BEER", Get("PROFILE_SUB_TAB_BREWERY_SHORT"), Get("PROFILE_SUB_TAB_BREWERY_FULL")),
+                AppModule.MEAT_PROCESSING => ("MEAT", Get("PROFILE_SUB_TAB_MEAT_SHORT"), Get("PROFILE_SUB_TAB_MEAT_FULL")),
+                AppModule.FERMENTATION => ("FERMENTATION", Get("PROFILE_SUB_TAB_FERM_SHORT"), Get("PROFILE_SUB_TAB_FERM_FULL")),
                 _ => ("", mod.Module.ToString(), mod.Module.ToString())
             };
 
@@ -403,24 +416,24 @@ public partial class ProfilePage : Page
 
         if (!activeTab.IsConnected)
         {
-            SelectedModuleStatusText.Text = Get("UI_SUB_STATUS_NOT_CONNECTED");
+            SelectedModuleStatusText.Text = Get("PROFILE_SUB_STATUS_NOT_CONNECTED");
             SelectedModuleStatusText.Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139));
         }
         else
         {
             var tierLabel = activeTab.CurrentTier switch
             {
-                "FREE" => Get("UI_SUB_TIER_FREE_FULL"),
-                "STARTER" => Get("UI_SUB_TIER_STARTER_NAME"),
-                "STANDARD" => Get("UI_SUB_TIER_STANDARD_NAME"),
-                "PRO" => Get("UI_SUB_TIER_PRO_NAME"),
-                _ => Get("UI_SUB_TIER_ACTIVE_DEFAULT")
+                "FREE" => Get("PROFILE_SUB_TIER_FREE_FULL"),
+                "STARTER" => Get("PROFILE_SUB_TIER_STARTER_NAME"),
+                "STANDARD" => Get("PROFILE_SUB_TIER_STANDARD_NAME"),
+                "PRO" => Get("PROFILE_SUB_TIER_PRO_NAME"),
+                _ => Get("PROFILE_SUB_TIER_ACTIVE_DEFAULT")
             };
             var expiry = activeTab.ExpiresAtUtc.HasValue
-                ? string.Format(Get("UI_SUB_STATUS_UNTIL_FMT"), activeTab.ExpiresAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
-                : Get("UI_SUB_STATUS_PERPETUAL_LOWER");
+                ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), activeTab.ExpiresAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
+                : Get("PROFILE_SUB_STATUS_PERPETUAL_LOWER");
 
-            SelectedModuleStatusText.Text = string.Format(Get("UI_SUB_STATUS_CONNECTED_FMT"), tierLabel, expiry);
+            SelectedModuleStatusText.Text = string.Format(Get("PROFILE_SUB_STATUS_CONNECTED_FMT"), tierLabel, expiry);
             SelectedModuleStatusText.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
         }
 
@@ -430,13 +443,13 @@ public partial class ProfilePage : Page
             {
                 TierCode = "FREE",
                 PlanCode = $"{activeTab.Prefix}_FREE",
-                TierTitle = Get("UI_SUB_TIER_FREE_NAME"),
-                Subtitle = Get("UI_SUB_TIER_FREE_SUB"),
-                BatchesText = string.Format(Get("UI_SUB_LIMIT_BATCHES_FMT"), 8),
-                WarehousesText = string.Format(Get("UI_SUB_LIMIT_WAREHOUSES_FMT"), 2),
-                ChambersText = Get("UI_SUB_LIMIT_CHAMBERS_ONE"),
-                UsersText = Get("UI_SUB_LIMIT_USERS_ONE"),
-                AuditText = string.Format(Get("UI_SUB_LIMIT_AUDIT_DAYS_FMT"), 7),
+                TierTitle = Get("PROFILE_SUB_TIER_FREE_NAME"),
+                Subtitle = Get("PROFILE_SUB_TIER_FREE_SUB"),
+                BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 8),
+                WarehousesText = string.Format(Get("PROFILE_SUB_LIMIT_WAREHOUSES_FMT"), 2),
+                ChambersText = Get("PROFILE_SUB_LIMIT_CHAMBERS_ONE"),
+                UsersText = Get("PROFILE_SUB_LIMIT_USERS_ONE"),
+                AuditText = string.Format(Get("PROFILE_SUB_LIMIT_AUDIT_DAYS_FMT"), 7),
                 HasPdfExport = false,
                 HasExcelExport = false,
                 HasAnalytics = false,
@@ -449,13 +462,13 @@ public partial class ProfilePage : Page
             {
                 TierCode = "STARTER",
                 PlanCode = $"{activeTab.Prefix}_STARTER",
-                TierTitle = Get("UI_SUB_TIER_STARTER_NAME"),
-                Subtitle = Get("UI_SUB_TIER_STARTER_SUB"),
-                BatchesText = string.Format(Get("UI_SUB_LIMIT_BATCHES_FMT"), 20),
-                WarehousesText = string.Format(Get("UI_SUB_LIMIT_WAREHOUSES_FMT"), 3),
-                ChambersText = string.Format(Get("UI_SUB_LIMIT_CHAMBERS_FMT"), 2),
-                UsersText = string.Format(Get("UI_SUB_LIMIT_USERS_FMT"), 2),
-                AuditText = string.Format(Get("UI_SUB_LIMIT_AUDIT_DAYS_FMT"), 30),
+                TierTitle = Get("PROFILE_SUB_TIER_STARTER_NAME"),
+                Subtitle = Get("PROFILE_SUB_TIER_STARTER_SUB"),
+                BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 20),
+                WarehousesText = string.Format(Get("PROFILE_SUB_LIMIT_WAREHOUSES_FMT"), 3),
+                ChambersText = string.Format(Get("PROFILE_SUB_LIMIT_CHAMBERS_FMT"), 2),
+                UsersText = string.Format(Get("PROFILE_SUB_LIMIT_USERS_FMT"), 2),
+                AuditText = string.Format(Get("PROFILE_SUB_LIMIT_AUDIT_DAYS_FMT"), 30),
                 HasPdfExport = true,
                 HasExcelExport = false,
                 HasAnalytics = false,
@@ -468,13 +481,13 @@ public partial class ProfilePage : Page
             {
                 TierCode = "STANDARD",
                 PlanCode = $"{activeTab.Prefix}_STANDARD",
-                TierTitle = Get("UI_SUB_TIER_STANDARD_NAME"),
-                Subtitle = Get("UI_SUB_TIER_STANDARD_SUB"),
-                BatchesText = string.Format(Get("UI_SUB_LIMIT_BATCHES_FMT"), 60),
-                WarehousesText = string.Format(Get("UI_SUB_LIMIT_WAREHOUSES_FMT"), 5),
-                ChambersText = string.Format(Get("UI_SUB_LIMIT_CHAMBERS_FMT"), 5),
-                UsersText = string.Format(Get("UI_SUB_LIMIT_USERS_FMT"), 5),
-                AuditText = string.Format(Get("UI_SUB_LIMIT_AUDIT_DAYS_FMT"), 180),
+                TierTitle = Get("PROFILE_SUB_TIER_STANDARD_NAME"),
+                Subtitle = Get("PROFILE_SUB_TIER_STANDARD_SUB"),
+                BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 60),
+                WarehousesText = string.Format(Get("PROFILE_SUB_LIMIT_WAREHOUSES_FMT"), 5),
+                ChambersText = string.Format(Get("PROFILE_SUB_LIMIT_CHAMBERS_FMT"), 5),
+                UsersText = string.Format(Get("PROFILE_SUB_LIMIT_USERS_FMT"), 5),
+                AuditText = string.Format(Get("PROFILE_SUB_LIMIT_AUDIT_DAYS_FMT"), 180),
                 HasPdfExport = true,
                 HasExcelExport = true,
                 HasAnalytics = true,
@@ -487,13 +500,13 @@ public partial class ProfilePage : Page
             {
                 TierCode = "PRO",
                 PlanCode = $"{activeTab.Prefix}_PRO",
-                TierTitle = Get("UI_SUB_TIER_PRO_NAME"),
-                Subtitle = Get("UI_SUB_TIER_PRO_SUB"),
-                BatchesText = string.Format(Get("UI_SUB_LIMIT_BATCHES_FMT"), 200),
-                WarehousesText = string.Format(Get("UI_SUB_LIMIT_WAREHOUSES_FMT"), 10),
-                ChambersText = string.Format(Get("UI_SUB_LIMIT_CHAMBERS_FMT"), 12),
-                UsersText = string.Format(Get("UI_SUB_LIMIT_USERS_FMT"), 10),
-                AuditText = string.Format(Get("UI_SUB_LIMIT_AUDIT_YEARS_FMT"), 10),
+                TierTitle = Get("PROFILE_SUB_TIER_PRO_NAME"),
+                Subtitle = Get("PROFILE_SUB_TIER_PRO_SUB"),
+                BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 200),
+                WarehousesText = string.Format(Get("PROFILE_SUB_LIMIT_WAREHOUSES_FMT"), 10),
+                ChambersText = string.Format(Get("PROFILE_SUB_LIMIT_CHAMBERS_FMT"), 12),
+                UsersText = string.Format(Get("PROFILE_SUB_LIMIT_USERS_FMT"), 10),
+                AuditText = string.Format(Get("PROFILE_SUB_LIMIT_AUDIT_YEARS_FMT"), 10),
                 HasPdfExport = true,
                 HasExcelExport = true,
                 HasAnalytics = true,
@@ -520,7 +533,7 @@ public partial class ProfilePage : Page
 
                 if (isSuccess)
                 {
-                    var userOrgName = ApiService.Instance.CurrentUser?.FullName ?? Get("UI_SUB_DEFAULT_USER_NAME");
+                    var userOrgName = ApiService.Instance.CurrentUser?.FullName ?? Get("PROFILE_SUB_DEFAULT_USER_NAME");
                     var requisitesWin = new PaymentRequisitesWindow(planCode, userOrgName)
                     {
                         Owner = Window.GetWindow(this)
@@ -571,7 +584,7 @@ public partial class ProfilePage : Page
             }
             else
             {
-                MessageBox.Show(contentOrError, Get("UI_ERR_STATUS_CHANGE"), MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(contentOrError, Get("PROFILE_TEAM_ERR_STATUS_CHANGE"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -584,7 +597,7 @@ public partial class ProfilePage : Page
 
         if (string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            MessageBox.Show(Get("UI_ERR_FILL_ALL_NEW_EMPLOYEE_FIELDS"), Get("UI_CAPTION_WARNING"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Get("PROFILE_TEAM_ERR_FILL_ALL_FIELDS"), Get("UI_CAPTION_WARNING"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -595,7 +608,7 @@ public partial class ProfilePage : Page
 
         if (isSuccess)
         {
-            var msgFormat = Get("UI_MSG_EMPLOYEE_CREATED_FMT");
+            var msgFormat = Get("PROFILE_TEAM_MSG_EMPLOYEE_CREATED_FMT");
             MessageBox.Show(string.Format(msgFormat, fullName), Get("UI_CAPTION_SUCCESS"), MessageBoxButton.OK, MessageBoxImage.Information);
             NewUserFullNameTextBox.Clear();
             NewUserEmailTextBox.Clear();
@@ -604,7 +617,7 @@ public partial class ProfilePage : Page
         }
         else
         {
-            MessageBox.Show(contentOrError, Get("UI_ERR_CREATE_USER"), MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(contentOrError, Get("PROFILE_TEAM_ERR_CREATE_USER"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -632,8 +645,8 @@ public partial class ProfilePage : Page
         if (isSuccess)
         {
             string message = dialog.ActionType == AccountDeleteAction.Deactivate
-                ? Get("UI_MSG_ACCOUNT_DEACTIVATED_INFO")
-                : Get("UI_MSG_ACCOUNT_DELETED_INFO");
+                ? Get("PROFILE_DANGER_MSG_DEACTIVATED_INFO")
+                : Get("PROFILE_DANGER_MSG_DELETED_INFO");
 
             MessageBox.Show(message, Get("UI_CAPTION_NOTIFICATION"), MessageBoxButton.OK, MessageBoxImage.Information);
 
@@ -652,14 +665,14 @@ public partial class ProfilePage : Page
 
     private static string GetRoleDisplayName(TenantRole role) => role switch
     {
-        TenantRole.SUPER_ADMIN => Get("UI_ROLE_SUPER_ADMIN"),
-        TenantRole.OWNER => Get("UI_ROLE_OWNER"),
-        TenantRole.ACCOUNTANT => Get("UI_ROLE_ACCOUNTANT"),
-        TenantRole.TECHNOLOGIST => Get("UI_ROLE_TECHNOLOGIST"),
-        TenantRole.OPERATOR => Get("UI_ROLE_OPERATOR"),
-        TenantRole.STOREKEEPER => Get("UI_ROLE_STOREKEEPER"),
-        TenantRole.SALES_MANAGER => Get("UI_ROLE_SALES_MANAGER"),
-        TenantRole.AUDITOR => Get("UI_ROLE_AUDITOR"),
-        _ => Get("UI_ROLE_EMPLOYEE")
+        TenantRole.SUPER_ADMIN => Get("ROLE_SUPER_ADMIN"),
+        TenantRole.OWNER => Get("ROLE_OWNER"),
+        TenantRole.ACCOUNTANT => Get("ROLE_ACCOUNTANT"),
+        TenantRole.TECHNOLOGIST => Get("ROLE_TECHNOLOGIST"),
+        TenantRole.OPERATOR => Get("ROLE_OPERATOR"),
+        TenantRole.STOREKEEPER => Get("ROLE_STOREKEEPER"),
+        TenantRole.SALES_MANAGER => Get("ROLE_SALES_MANAGER"),
+        TenantRole.AUDITOR => Get("ROLE_AUDITOR"),
+        _ => Get("ROLE_EMPLOYEE")
     };
 }

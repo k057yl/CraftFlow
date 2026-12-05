@@ -4,7 +4,7 @@
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
       xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.Sales.Controls"
-      Title="{loc:Loc Key=TITLE_SALES}">
+      Title="{loc:Loc Key=SALES_TITLE}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -21,7 +21,7 @@
 
             <TabControl Grid.Row="1" x:Name="SalesTabControl">
                 <!-- Вкладка 1: Оформление заказа и Накладной -->
-                <TabItem Header="{loc:Loc Key=TAB_SALES_SHIPMENT}">
+                <TabItem Header="{loc:Loc Key=SALES_TAB_SHIPMENT}">
                     <Grid Margin="0,16,0,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -40,7 +40,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:Loc Key=LABEL_SELECT_CUSTOMER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_SELECT_CUSTOMER}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <ComboBox x:Name="OrderCustomerComboBox"
                                               DisplayMemberPath="Name"
                                               SelectedValuePath="Id"
@@ -48,7 +48,7 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{loc:Loc Key=LABEL_FINISHED_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_FINISHED_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <ComboBox x:Name="OrderWarehouseComboBox"
                                               DisplayMemberPath="Name"
                                               SelectedValuePath="Id"
@@ -56,7 +56,7 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="{loc:Loc Key=LABEL_MANUAL_DISCOUNT_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_MANUAL_DISCOUNT_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="ManualDiscountTextBox"
                                              Text="0"
                                              TextChanged="ManualDiscountTextBox_TextChanged"/>
@@ -73,7 +73,7 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- Слева: Доступные партии на складе -->
-                            <GroupBox Grid.Column="0" Header="{loc:Loc Key=GROUP_AVAILABLE_STOCK_LOTS}">
+                            <GroupBox Grid.Column="0" Header="{loc:Loc Key=SALES_GROUP_AVAILABLE_STOCK_LOTS}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*"/>
@@ -98,7 +98,7 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <Button Content="+"
-                                                                ToolTip="{loc:Loc Key=UI_TOOLTIP_ADD_FULL_LOT}"
+                                                                ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_FULL_LOT}"
                                                                 Click="AddLotButton_Click"
                                                                 Tag="{Binding}"
                                                                 Style="{StaticResource PrimaryButtonStyle}"
@@ -125,7 +125,7 @@
                                                     </Border.Style>
 
                                                     <StackPanel>
-                                                        <TextBlock Text="{loc:Loc Key=UI_LABEL_LOT_ITEMS_COMPOSITION}"
+                                                        <TextBlock Text="{loc:Loc Key=SALES_LABEL_LOT_ITEMS_COMPOSITION}"
                                                                    Style="{StaticResource FieldLabelTextStyle}"
                                                                    FontSize="11"
                                                                    Margin="0,0,0,6"/>
@@ -140,7 +140,7 @@
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
-                                                        <Button Content="{loc:Loc Key=BTN_ADD_SELECTED_UNITS}"
+                                                        <Button Content="{loc:Loc Key=SALES_BTN_ADD_SELECTED_UNITS}"
                                                                 Click="AddSelectedUnitsToInvoice_Click"
                                                                 Tag="{Binding}"
                                                                 Style="{StaticResource PrimaryButtonStyle}"
@@ -155,7 +155,7 @@
                                     </DataGrid>
 
                                     <TextBlock Grid.Row="1"
-                                               Text="{loc:Loc Key=UI_HINT_LOT_SELECTION}"
+                                               Text="{loc:Loc Key=SALES_HINT_LOT_SELECTION}"
                                                FontSize="11"
                                                Foreground="{DynamicResource AppForegroundBrush}"
                                                Opacity="0.65"
@@ -165,7 +165,7 @@
                             </GroupBox>
 
                             <!-- Справа: Позиции Накладной -->
-                            <GroupBox Grid.Column="2" Header="{loc:Loc Key=GROUP_SALES_ORDER}">
+                            <GroupBox Grid.Column="2" Header="{loc:Loc Key=SALES_GROUP_ORDER}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*"/>
@@ -181,8 +181,8 @@
                                                   CellEditEnding="InvoiceItemsDataGrid_CellEditEnding">
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="{loc:Loc Key=UI_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" IsReadOnly="True" Width="*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=UI_COL_SHIP_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" IsReadOnly="True" Width="95"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=UI_COL_SELLING_PRICE}" Binding="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SHIP_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" IsReadOnly="True" Width="95"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SELLING_PRICE}" Binding="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
                                                 <DataGridTextColumn Header="{loc:Loc Key=UI_COL_TOTAL_SUM}" Binding="{Binding TotalSum, StringFormat={}${0:F2}}" IsReadOnly="True" Width="95"/>
                                                 <DataGridTemplateColumn Width="42">
                                                     <DataGridTemplateColumn.CellTemplate>
@@ -201,7 +201,7 @@
                                             </DataGrid.Columns>
                                         </DataGrid>
 
-                                        <TextBlock Text="{loc:Loc Key=UI_EMPTY_INVOICE_HINT}"
+                                        <TextBlock Text="{loc:Loc Key=SALES_EMPTY_INVOICE_HINT}"
                                                    FontSize="12"
                                                    Foreground="#94A3B8"
                                                    HorizontalAlignment="Center"
@@ -227,7 +227,7 @@
                                     <Border Grid.Row="1" Style="{StaticResource SubCardBorderStyle}" Margin="0,12,0,12">
                                         <Grid>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{loc:Loc Key=LABEL_TOTAL_ORDER_SUM}"
+                                                <TextBlock Text="{loc:Loc Key=SALES_LABEL_TOTAL_ORDER_SUM}"
                                                            Style="{StaticResource FieldLabelTextStyle}"/>
                                                 <TextBlock x:Name="AppliedDiscountHintTextBlock"
                                                            FontSize="11"
@@ -261,7 +261,7 @@
 
                                         <Button Grid.Column="2"
                                                 x:Name="ShipOrderButton"
-                                                Content="{loc:Loc Key=BTN_SHIP_ORDER}"
+                                                Content="{loc:Loc Key=SALES_BTN_SHIP_ORDER}"
                                                 Click="ShipOrder_Click"
                                                 Style="{StaticResource PrimaryButtonStyle}"
                                                 Height="{StaticResource ButtonHeight}"
@@ -274,7 +274,7 @@
                 </TabItem>
 
                 <!-- Вкладка 2: Клиенты и Покупатели -->
-                <TabItem Header="{loc:Loc Key=TAB_CUSTOMERS}">
+                <TabItem Header="{loc:Loc Key=SALES_TAB_CUSTOMERS}">
                     <Grid Margin="0,16,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="380"/>
@@ -285,13 +285,13 @@
                         <!-- Слева: Форма покупателя -->
                         <GroupBox Grid.Column="0"
                                   x:Name="CustomerFormGroupBox"
-                                  Header="{loc:Loc Key=GROUP_REGISTER_CUSTOMER}">
+                                  Header="{loc:Loc Key=SALES_GROUP_REGISTER_CUSTOMER}">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
-                                    <TextBlock Text="{loc:Loc Key=LABEL_CUSTOMER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUSTOMER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                                    <TextBlock Text="{loc:Loc Key=UI_CUSTOMER_CONTACT_PERSON}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_CONTACT_PERSON}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerContactPersonTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
                                     <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_LEGAL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
@@ -308,7 +308,7 @@
                                             <TextBox x:Name="CustomerTaxIdTextBox"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="{loc:Loc Key=LABEL_CUSTOMER_PHONE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUSTOMER_PHONE}" Style="{StaticResource InputCaptionTextStyle}"/>
                                             <TextBox x:Name="CustomerPhoneTextBox"/>
                                         </StackPanel>
                                     </Grid>
@@ -324,12 +324,12 @@
                                             <TextBox x:Name="CustomerEmailTextBox"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="{loc:Loc Key=UI_CUSTOMER_PERSONAL_DISCOUNT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_PERSONAL_DISCOUNT}" Style="{StaticResource InputCaptionTextStyle}"/>
                                             <TextBox x:Name="CustomerDiscountTextBox" Text="0"/>
                                         </StackPanel>
                                     </Grid>
 
-                                    <TextBlock Text="{loc:Loc Key=UI_CUSTOMER_DELIVERY_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_DELIVERY_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerAddressTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
                                     <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
@@ -342,7 +342,7 @@
 
                                     <StackPanel Orientation="Horizontal">
                                         <Button x:Name="SaveCustomerButton"
-                                                Content="{loc:Loc Key=BTN_CREATE_CUSTOMER}"
+                                                Content="{loc:Loc Key=SALES_BTN_CREATE_CUSTOMER}"
                                                 Click="SaveCustomer_Click"
                                                 Style="{StaticResource PrimaryButtonStyle}"
                                                 Height="{StaticResource ButtonHeight}"
@@ -362,20 +362,20 @@
                         </GroupBox>
 
                         <!-- Справа: Реестр покупателей -->
-                        <GroupBox Grid.Column="2" Header="{loc:Loc Key=GROUP_ACTIVE_CUSTOMERS}">
+                        <GroupBox Grid.Column="2" Header="{loc:Loc Key=SALES_GROUP_ACTIVE_CUSTOMERS}">
                             <DataGrid x:Name="CustomersDataGrid"
                                       AutoGenerateColumns="False"
                                       IsReadOnly="True"
                                       CanUserAddRows="False"
                                       MouseDoubleClick="CustomersDataGrid_MouseDoubleClick">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{loc:Loc Key=LABEL_CUSTOMER_NAME}" Binding="{Binding Name}" Width="150"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_CUSTOMER_CONTACT_PERSON}" Binding="{Binding ContactPerson}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=LABEL_CUSTOMER_PHONE}" Binding="{Binding Phone}" Width="105"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_LABEL_CUSTOMER_NAME}" Binding="{Binding Name}" Width="150"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_CUSTOMER_CONTACT_PERSON}" Binding="{Binding ContactPerson}" Width="120"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_LABEL_CUSTOMER_PHONE}" Binding="{Binding Phone}" Width="105"/>
                                     <DataGridTextColumn Header="{loc:Loc Key=UI_SUPPLIER_LEGAL_NAME}" Binding="{Binding LegalName}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_CUSTOMER_DELIVERY_ADDRESS}" Binding="{Binding DeliveryAddress}" Width="*"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_PERSONAL_DISCOUNT}" Binding="{Binding PersonalDiscountPercentage, StringFormat={}{0:0.##}%}" Width="80"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_COL_TOTAL_SPENT}" Binding="{Binding TotalSpentAmount, StringFormat={}${0:F2}}" Width="95"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_CUSTOMER_DELIVERY_ADDRESS}" Binding="{Binding DeliveryAddress}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PERSONAL_DISCOUNT}" Binding="{Binding PersonalDiscountPercentage, StringFormat={}{0:0.##}%}" Width="80"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SPENT}" Binding="{Binding TotalSpentAmount, StringFormat={}${0:F2}}" Width="95"/>
 
                                     <DataGridTemplateColumn Header="{loc:Loc Key=LABEL_ACTION}" Width="56" Visibility="{auth:HasPermission Permission=CUSTOMERS_MANAGE}">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -398,7 +398,7 @@
                 </TabItem>
 
                 <!-- Вкладка 3: Скидки и Промо-акции -->
-                <TabItem Header="{loc:Loc Key=TAB_SALES_DISCOUNTS}"
+                <TabItem Header="{loc:Loc Key=SALES_TAB_DISCOUNTS}"
                          Visibility="{auth:HasPermission Permission=SALES_MANAGE}">
                     <controls:DiscountsControl x:Name="DiscountsViewControl"/>
                 </TabItem>

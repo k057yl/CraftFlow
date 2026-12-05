@@ -18,13 +18,13 @@
         </Grid.ColumnDefinitions>
 
         <!-- СЕКЦИЯ A: ФОРМА -->
-        <GroupBox Grid.Column="0" x:Name="SupplierFormGroupBox" Header="{loc:Loc Key=HEADER_SUPPLIERS}">
+        <GroupBox Grid.Column="0" x:Name="SupplierFormGroupBox" Header="{loc:Loc Key=WH_HEADER_SUPPLIERS}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=SUPPLIER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="NameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_LEGAL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_LEGAL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="LegalNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
                     <Grid Margin="{StaticResource FieldRowMargin}">
@@ -34,27 +34,27 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_TAX_ID}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_TAX_ID}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <TextBox x:Name="TaxIdTextBox"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="{loc:Loc Key=SUPPLIER_PHONE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_PHONE}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <TextBox x:Name="PhoneTextBox"/>
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Text="{loc:Loc Key=SUPPLIER_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="EmailTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="AddressTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="NotesTextBox" Height="64" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Margin="0,0,0,14"/>
 
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="SaveSupplierButton" 
-                                Content="{loc:Loc Key=CREATE_SUPPLIER}" 
+                                Content="{loc:Loc Key=WH_BTN_CREATE_SUPPLIER}" 
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Height="{StaticResource ButtonHeight}"
                                 Padding="16,0"
@@ -74,7 +74,7 @@
         </GroupBox>
 
         <!-- СЕКЦИЯ B: ТАБЛИЦА С ПОСТАВЩИКАМИ -->
-        <GroupBox Grid.Column="2" Header="{loc:Loc Key=UI_HEADER_SUPPLIERS_REGISTRY}">
+        <GroupBox Grid.Column="2" Header="{loc:Loc Key=WH_HEADER_SUPPLIERS_REGISTRY}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -83,7 +83,7 @@
 
                 <CheckBox Grid.Row="0"
                           x:Name="ShowInactiveSuppliersCheckBox" 
-                          Content="{loc:Loc Key=UI_CHECK_SHOW_INACTIVE_SUPPLIERS}" 
+                          Content="{loc:Loc Key=WH_CHECK_SHOW_INACTIVE_SUPPLIERS}" 
                           Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}"
                           Margin="{StaticResource FieldRowMargin}" 
                           Click="ShowInactiveSuppliers_Click"/>
@@ -95,14 +95,14 @@
                           CanUserAddRows="False"
                           MouseDoubleClick="SuppliersDataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_NAME}" Binding="{Binding Name}" Width="140"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_LEGAL_NAME}" Binding="{Binding LegalName}" Width="120"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_TAX_ID}" Binding="{Binding TaxId}" Width="90"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_PHONE}" Binding="{Binding Phone}" Width="100"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_EMAIL}" Binding="{Binding Email}" Width="120"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_ADDRESS}" Binding="{Binding Address}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_NAME}" Binding="{Binding Name}" Width="140"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_LEGAL_NAME}" Binding="{Binding LegalName}" Width="120"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_TAX_ID}" Binding="{Binding TaxId}" Width="90"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_PHONE}" Binding="{Binding Phone}" Width="100"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_EMAIL}" Binding="{Binding Email}" Width="120"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_ADDRESS}" Binding="{Binding Address}" Width="*"/>
 
-                        <DataGridTemplateColumn x:Name="SupplierActionsColumn" Header="{loc:Loc Key=LABEL_ACTION}" Width="170" Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">
+                        <DataGridTemplateColumn x:Name="SupplierActionsColumn" Header="{loc:Loc Key=WH_COL_ACTIONS}" Width="170" Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

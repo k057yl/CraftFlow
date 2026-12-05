@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Профиль пользователя -->
+	<data name="PROFILE_TITLE" xml:space="preserve"><value>Профиль и подписка</value></data>
+	<data name="PROFILE_DATA_HEADER" xml:space="preserve"><value>Данные аккаунта</value></data>
+	<data name="PROFILE_LABEL_NAME" xml:space="preserve"><value>Имя / Организация:</value></data>
+	<data name="PROFILE_LABEL_EMAIL" xml:space="preserve"><value>Email:</value></data>
+	<data name="PROFILE_LABEL_SYSTEM_ROLE" xml:space="preserve"><value>Роль в системе:</value></data>
+
+	<!-- Подписка и тарифы -->
+	<data name="PROFILE_SUB_CARD_TITLE" xml:space="preserve"><value>Текущая подписка</value></data>
+	<data name="PROFILE_SUB_ACTIVE_PLAN" xml:space="preserve"><value>Активные модули:</value></data>
+	<data name="PROFILE_SUB_LOADING" xml:space="preserve"><value>Загрузка...</value></data>
+	<data name="PROFILE_SUB_LOAD_FAILED" xml:space="preserve"><value>Не удалось загрузить данные подписки</value></data>
+	<data name="PROFILE_SUB_EXPIRES_AT" xml:space="preserve"><value>Действует до:</value></data>
+	<data name="PROFILE_SUB_PERPETUAL" xml:space="preserve"><value>Бессрочно</value></data>
+	<data name="PROFILE_SUB_DEFAULT_USER_NAME" xml:space="preserve"><value>Пользователь</value></data>
+
+	<data name="PROFILE_SUB_SHOWCASE_TITLE" xml:space="preserve"><value>Модули и тарифные планы</value></data>
+	<data name="PROFILE_SUB_SHOWCASE_SUBTITLE" xml:space="preserve"><value>Выберите производственный модуль для просмотра лимитов и подключения</value></data>
+
+	<data name="PROFILE_SUB_TAB_CHEESE_SHORT" xml:space="preserve"><value>Сыроделие</value></data>
+	<data name="PROFILE_SUB_TAB_CHEESE_FULL" xml:space="preserve"><value>Модуль «Сыроделие»</value></data>
+	<data name="PROFILE_SUB_TAB_BREWERY_SHORT" xml:space="preserve"><value>Пивоварение</value></data>
+	<data name="PROFILE_SUB_TAB_BREWERY_FULL" xml:space="preserve"><value>Модуль «Пивоварение»</value></data>
+	<data name="PROFILE_SUB_TAB_MEAT_SHORT" xml:space="preserve"><value>Мясопереработка</value></data>
+	<data name="PROFILE_SUB_TAB_MEAT_FULL" xml:space="preserve"><value>Модуль «Мясопереработка»</value></data>
+	<data name="PROFILE_SUB_TAB_FERM_SHORT" xml:space="preserve"><value>Ферментация</value></data>
+	<data name="PROFILE_SUB_TAB_FERM_FULL" xml:space="preserve"><value>Модуль «Ферментация»</value></data>
+
+	<data name="PROFILE_SUB_STATUS_NOT_CONNECTED" xml:space="preserve"><value>Модуль не подключён</value></data>
+	<data name="PROFILE_SUB_STATUS_CONNECTED_FMT" xml:space="preserve"><value>Подключён: {0} ({1})</value></data>
+	<data name="PROFILE_SUB_STATUS_UNTIL_FMT" xml:space="preserve"><value>до {0}</value></data>
+	<data name="PROFILE_SUB_STATUS_PERPETUAL_LOWER" xml:space="preserve"><value>бессрочно</value></data>
+
+	<data name="PROFILE_SUB_BADGE_CURRENT" xml:space="preserve"><value>ТЕКУЩИЙ</value></data>
+	<data name="PROFILE_SUB_TIER_FREE_NAME" xml:space="preserve"><value>Free</value></data>
+	<data name="PROFILE_SUB_TIER_FREE_FULL" xml:space="preserve"><value>Базовый (Free)</value></data>
+	<data name="PROFILE_SUB_TIER_FREE_SUB" xml:space="preserve"><value>Для старта и ознакомления</value></data>
+	<data name="PROFILE_SUB_TIER_STARTER_NAME" xml:space="preserve"><value>Starter</value></data>
+	<data name="PROFILE_SUB_TIER_STARTER_SUB" xml:space="preserve"><value>Для небольшой крафтовой мастерской</value></data>
+	<data name="PROFILE_SUB_TIER_STANDARD_NAME" xml:space="preserve"><value>Standard</value></data>
+	<data name="PROFILE_SUB_TIER_STANDARD_SUB" xml:space="preserve"><value>Для растущего производства</value></data>
+	<data name="PROFILE_SUB_TIER_PRO_NAME" xml:space="preserve"><value>Pro</value></data>
+	<data name="PROFILE_SUB_TIER_PRO_SUB" xml:space="preserve"><value>Максимальные лимиты и архив</value></data>
+	<data name="PROFILE_SUB_TIER_ACTIVE_DEFAULT" xml:space="preserve"><value>Активный тариф</value></data>
+
+	<data name="PROFILE_SUB_LIMIT_BATCHES_FMT" xml:space="preserve"><value>• До {0} активных партий</value></data>
+	<data name="PROFILE_SUB_LIMIT_WAREHOUSES_FMT" xml:space="preserve"><value>• До {0} складов / цехов</value></data>
+	<data name="PROFILE_SUB_LIMIT_CHAMBERS_ONE" xml:space="preserve"><value>• 1 камера выдержки</value></data>
+	<data name="PROFILE_SUB_LIMIT_CHAMBERS_FMT" xml:space="preserve"><value>• До {0} камер выдержки</value></data>
+	<data name="PROFILE_SUB_LIMIT_USERS_ONE" xml:space="preserve"><value>• 1 пользователь</value></data>
+	<data name="PROFILE_SUB_LIMIT_USERS_FMT" xml:space="preserve"><value>• До {0} сотрудников</value></data>
+	<data name="PROFILE_SUB_LIMIT_AUDIT_DAYS_FMT" xml:space="preserve"><value>• Журнал аудита: {0} дн.</value></data>
+	<data name="PROFILE_SUB_LIMIT_AUDIT_YEARS_FMT" xml:space="preserve"><value>• Журнал аудита: {0} лет</value></data>
+
+	<data name="PROFILE_SUB_FEAT_PDF_YES" xml:space="preserve"><value>✓ Экспорт паспортов в PDF</value></data>
+	<data name="PROFILE_SUB_FEAT_PDF_NO" xml:space="preserve"><value>✕ Экспорт в PDF</value></data>
+	<data name="PROFILE_SUB_FEAT_EXCEL_YES" xml:space="preserve"><value>✓ Выгрузка отчётов в Excel</value></data>
+	<data name="PROFILE_SUB_FEAT_EXCEL_NO" xml:space="preserve"><value>✕ Выгрузка в Excel</value></data>
+	<data name="PROFILE_SUB_FEAT_ANALYTICS_YES" xml:space="preserve"><value>✓ Аналитика и себестоимость</value></data>
+	<data name="PROFILE_SUB_FEAT_ANALYTICS_NO" xml:space="preserve"><value>✕ Аналитика и себестоимость</value></data>
+	<data name="PROFILE_SUB_FEAT_MRP_YES" xml:space="preserve"><value>✓ Планирование закупок (MRP)</value></data>
+	<data name="PROFILE_SUB_FEAT_MRP_NO" xml:space="preserve"><value>✕ Планирование закупок (MRP)</value></data>
+
+	<data name="PROFILE_SUB_BTN_ACTIVE" xml:space="preserve"><value>Активен</value></data>
+	<data name="PROFILE_SUB_BTN_BASIC" xml:space="preserve"><value>Базовый</value></data>
+	<data name="PROFILE_SUB_BTN_RENEW" xml:space="preserve"><value>Продлить</value></data>
+	<data name="PROFILE_SUB_BTN_SWITCH" xml:space="preserve"><value>Перейти</value></data>
+	<data name="PROFILE_SUB_BTN_CONNECT" xml:space="preserve"><value>Подключить</value></data>
+
+	<data name="PROFILE_SUB_PAYMENTS_TITLE" xml:space="preserve"><value>История активаций и платежей</value></data>
+	<data name="PROFILE_SUB_PAYMENTS_COL_DATE" xml:space="preserve"><value>Дата</value></data>
+	<data name="PROFILE_SUB_PAYMENTS_COL_PLAN" xml:space="preserve"><value>Тариф</value></data>
+	<data name="PROFILE_SUB_PAYMENTS_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
+	<data name="PROFILE_SUB_PAYMENTS_COL_DESC" xml:space="preserve"><value>Описание</value></data>
+
+	<!-- Telegram интеграция -->
+	<data name="PROFILE_TG_CARD_TITLE" xml:space="preserve"><value>Telegram-уведомления</value></data>
+	<data name="PROFILE_TG_STATUS_LINKED" xml:space="preserve"><value>ПОДКЛЮЧЁН</value></data>
+	<data name="PROFILE_TG_STATUS_NOT_LINKED" xml:space="preserve"><value>НЕ ПОДКЛЮЧЁН</value></data>
+	<data name="PROFILE_TG_NOT_LINKED_DESC" xml:space="preserve"><value>Привяжите Telegram-бота для получения напоминаний о таймерах варки, сроках мойки и критических остатках.</value></data>
+	<data name="PROFILE_TG_BTN_CONNECT" xml:space="preserve"><value>Подключить Telegram</value></data>
+	<data name="PROFILE_TG_BTN_REFRESH" xml:space="preserve"><value>Обновить статус</value></data>
+	<data name="PROFILE_TG_LABEL_ACCOUNT" xml:space="preserve"><value>Аккаунт:</value></data>
+	<data name="PROFILE_TG_USERNAME_HIDDEN" xml:space="preserve"><value>Скрыт настройками приватности</value></data>
+	<data name="PROFILE_TG_LABEL_LINKED_AT" xml:space="preserve"><value>Дата привязки:</value></data>
+	<data name="PROFILE_TG_CHK_NOTIFICATIONS" xml:space="preserve"><value>Получать уведомления в Telegram</value></data>
+	<data name="PROFILE_TG_BTN_UNLINK" xml:space="preserve"><value>Отвязать Telegram</value></data>
+	<data name="PROFILE_TG_ERR_LINK_GENERATE" xml:space="preserve"><value>Не удалось сгенерировать ссылку для привязки Telegram.</value></data>
+	<data name="PROFILE_TG_MSG_LINK_OPENED" xml:space="preserve"><value>Открыт бот в Telegram. Нажмите «Запустить» (Start) в чате, затем нажмите «Обновить статус».</value></data>
+	<data name="PROFILE_TG_CONFIRM_UNLINK" xml:space="preserve"><value>Отвязать Telegram-аккаунт от профиля?</value></data>
+
+	<!-- Управление командой -->
+	<data name="PROFILE_TEAM_HEADER" xml:space="preserve"><value>Управление командой</value></data>
+	<data name="PROFILE_TEAM_LABEL_FULL_NAME" xml:space="preserve"><value>ФИО:</value></data>
+	<data name="PROFILE_TEAM_LABEL_PASSWORD" xml:space="preserve"><value>Пароль:</value></data>
+	<data name="PROFILE_TEAM_LABEL_ROLE" xml:space="preserve"><value>Роль:</value></data>
+	<data name="PROFILE_TEAM_BTN_ADD_EMPLOYEE" xml:space="preserve"><value>+ Добавить</value></data>
+	<data name="PROFILE_TEAM_EMPLOYEES_LIST_HEADER" xml:space="preserve"><value>Сотрудники организации</value></data>
+	<data name="PROFILE_TEAM_COL_FULL_NAME" xml:space="preserve"><value>ФИО</value></data>
+	<data name="PROFILE_TEAM_COL_EMAIL" xml:space="preserve"><value>Email</value></data>
+	<data name="PROFILE_TEAM_COL_ROLE" xml:space="preserve"><value>Роль</value></data>
+	<data name="PROFILE_TEAM_COL_STATUS" xml:space="preserve"><value>Статус</value></data>
+	<data name="PROFILE_TEAM_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+	<data name="PROFILE_TEAM_ERR_STATUS_CHANGE" xml:space="preserve"><value>Ошибка изменения статуса сотрудника</value></data>
+	<data name="PROFILE_TEAM_ERR_FILL_ALL_FIELDS" xml:space="preserve"><value>Заполните ФИО, email и пароль нового сотрудника.</value></data>
+	<data name="PROFILE_TEAM_MSG_EMPLOYEE_CREATED_FMT" xml:space="preserve"><value>Сотрудник «{0}» успешно добавлен.</value></data>
+	<data name="PROFILE_TEAM_ERR_CREATE_USER" xml:space="preserve"><value>Ошибка создания сотрудника</value></data>
+
+	<!-- Опасная зона -->
+	<data name="PROFILE_DANGER_HEADER" xml:space="preserve"><value>Опасная зона</value></data>
+	<data name="PROFILE_DANGER_EXIT_OPTIONS_INFO" xml:space="preserve"><value>Управление доступом и удалением аккаунта организации:</value></data>
+	<data name="PROFILE_DANGER_DEACTIVATION_OPTION" xml:space="preserve"><value>• Деактивация — временная заморозка доступа с сохранением всех данных.</value></data>
+	<data name="PROFILE_DANGER_DELETE_OPTION" xml:space="preserve"><value>• Полное удаление — безвозвратное удаление организации, рецептов и журналов.</value></data>
+	<data name="PROFILE_DANGER_BTN_MANAGE_EXIT" xml:space="preserve"><value>Деактивировать / удалить аккаунт</value></data>
+	<data name="PROFILE_DANGER_MSG_DEACTIVATED_INFO" xml:space="preserve"><value>Аккаунт организации деактивирован. Вы будете перенаправлены на экран входа.</value></data>
+	<data name="PROFILE_DANGER_MSG_DELETED_INFO" xml:space="preserve"><value>Аккаунт организации и все данные удалены. Вы будете перенаправлены на экран входа.</value></data>
+
+	<!-- Окно подтверждения удаления/заморозки аккаунта (ConfirmDeleteAccountWindow) -->
+	<data name="PROFILE_DEL_WIN_TITLE" xml:space="preserve"><value>Управление аккаунтом</value></data>
+	<data name="PROFILE_DEL_WIN_HEADER" xml:space="preserve"><value>Управление учетной записью</value></data>
+	<data name="PROFILE_DEL_WIN_WARNING_BANNER" xml:space="preserve"><value>⚠️ Внимание! Введите ваш Email для подтверждения операции. Далее выберите требуемое действие:</value></data>
+	<data name="PROFILE_DEL_WIN_LABEL_CURRENT_EMAIL" xml:space="preserve"><value>Ваш текущий Email:</value></data>
+	<data name="PROFILE_DEL_WIN_BTN_DEACTIVATE" xml:space="preserve"><value>Заморозить (Soft)</value></data>
+	<data name="PROFILE_DEL_WIN_BTN_PURGE" xml:space="preserve"><value>Удалить насовсем (Hard)</value></data>
+	<data name="PROFILE_DEL_WIN_ERR_EMAIL_MISMATCH" xml:space="preserve"><value>Введённый Email не совпадает с вашим текущим адресом!</value></data>
+</root>

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using CraftFlow.SharedKernel.Dtos.Aging;
+using static CraftFlow.Wpf.Services.LocalizationService;
 
 namespace CraftFlow.Wpf.Pages;
 
@@ -30,7 +31,7 @@ public partial class WriteOffDialog : Window
             }
         }
 
-        public string DisplayInfo => $"{ItemNumber} ({CurrentWeight:F2} кг)";
+        public string DisplayInfo => string.Format(Get("WRITEOFF_ITEM_DISPLAY_FMT"), ItemNumber, CurrentWeight);
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -58,8 +59,13 @@ public partial class WriteOffDialog : Window
 
         _maxQuantity = currentQuantity;
         LotTitleTextBlock.Text = $"{batchNumber} ({chamberName})";
-        CurrentQuantityTextBlock.Text = $"Доступный остаток: {currentQuantity:N2} кг" +
-            (items != null && items.Count > 0 ? $" | Головок: {items.Count} шт." : string.Empty);
+
+        var stockText = string.Format(Get("WRITEOFF_AVAILABLE_STOCK_FMT"), currentQuantity);
+        var itemsText = items != null && items.Count > 0
+            ? string.Format(Get("WRITEOFF_ITEMS_COUNT_SUFFIX_FMT"), items.Count)
+            : string.Empty;
+
+        CurrentQuantityTextBlock.Text = stockText + itemsText;
 
         if (items == null || items.Count == 0)
         {
@@ -113,7 +119,7 @@ public partial class WriteOffDialog : Window
     {
         var selectedItems = LotItems.Where(i => i.IsSelected).ToList();
 
-        SelectedCountTextBox.Text = $"{selectedItems.Count} шт.";
+        SelectedCountTextBox.Text = string.Format(Get("WRITEOFF_SELECTED_COUNT_FMT"), selectedItems.Count);
 
         if (selectedItems.Count > 0)
         {
@@ -144,18 +150,28 @@ public partial class WriteOffDialog : Window
 
         if (!hasValidQty && !hasSelectedItems)
         {
-            MessageBox.Show("Укажите списываемый вес или выберите конкретные головки!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                Get("WRITEOFF_ERR_EMPTY_SELECTION"),
+                Get("TITLE_ERROR"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
             return;
         }
 
         if (qty > _maxQuantity)
         {
-            MessageBox.Show($"Списываемый вес ({qty:N2} кг) превышает доступный остаток ({_maxQuantity:N2} кг)!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                string.Format(Get("WRITEOFF_ERR_EXCEEDS_STOCK_FMT"), qty, _maxQuantity),
+                Get("TITLE_ERROR"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
             return;
         }
 
         QuantityToWriteOff = qty;
-        Reason = string.IsNullOrWhiteSpace(ReasonTextBox.Text) ? "Технические потери / Усушка" : ReasonTextBox.Text.Trim();
+        Reason = string.IsNullOrWhiteSpace(ReasonTextBox.Text)
+            ? Get("WRITEOFF_DEFAULT_REASON_FALLBACK")
+            : ReasonTextBox.Text.Trim();
 
         DialogResult = true;
     }

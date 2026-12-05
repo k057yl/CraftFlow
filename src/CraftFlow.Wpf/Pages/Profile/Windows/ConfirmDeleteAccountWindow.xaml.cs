@@ -3,7 +3,7 @@ using CraftFlow.Wpf.Services;
 using System.Windows;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Windows;
+namespace CraftFlow.Wpf.Pages.Profile.Windows;
 
 public enum AccountDeleteAction
 {
@@ -56,8 +56,8 @@ public partial class ConfirmDeleteAccountWindow : Window
         if (!string.Equals(EnteredEmail, _expectedEmail, StringComparison.OrdinalIgnoreCase))
         {
             MessageBox.Show(
-                Get("UI_ERR_CONFIRMATION_EMAIL_MISMATCH"),
-                Get("UI_CAPTION_ERROR"),
+                Get("PROFILE_DEL_WIN_ERR_EMAIL_MISMATCH"),
+                Get("TITLE_ERROR"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             return false;

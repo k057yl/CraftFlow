@@ -86,8 +86,8 @@ public partial class MainWindow : Window
         if (overview == null) return;
 
         SidebarPlanBorder.Visibility = Visibility.Visible;
-        SidebarPlanBadgeText.Text = overview.StatusBadge;
-        SidebarPlanTitleText.Text = overview.ActivePlansSummary;
+        SidebarPlanBadgeText.Text = LocalizationService.Get(overview.StatusBadge);
+        SidebarPlanTitleText.Text = LocalizationService.Get(overview.ActivePlansSummary);
         SidebarPlanDetailsText.Text = overview.NearestExpirationUtc.HasValue
             ? string.Format(LocalizationService.Get("UI_SUB_SIDEBAR_EXPIRES_FMT"), overview.NearestExpirationUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
             : LocalizationService.Get("UI_SUB_SIDEBAR_FREE_PERPETUAL");
@@ -154,6 +154,9 @@ public partial class MainWindow : Window
             TenantRole.TECHNOLOGIST => LocalizationService.Get("ROLE_TECHNOLOGIST"),
             TenantRole.STOREKEEPER => LocalizationService.Get("ROLE_STOREKEEPER"),
             TenantRole.SALES_MANAGER => LocalizationService.Get("ROLE_SALES_MANAGER"),
+            TenantRole.ACCOUNTANT => LocalizationService.Get("ROLE_ACCOUNTANT"),
+            TenantRole.OPERATOR => LocalizationService.Get("ROLE_OPERATOR"),
+            TenantRole.AUDITOR => LocalizationService.Get("ROLE_AUDITOR"),
             _ => LocalizationService.Get("ROLE_EMPLOYEE")
         };
 

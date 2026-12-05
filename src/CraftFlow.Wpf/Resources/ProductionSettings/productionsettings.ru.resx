@@ -143,6 +143,15 @@
 	<data name="SETTINGS_RECIPES_CONFIRM_ARCHIVE_RECIPE" xml:space="preserve"><value>Переместить рецепт в архив?</value></data>
 	<data name="SETTINGS_RECIPES_CONFIRM_RESTORE_RECIPE" xml:space="preserve"><value>Восстановить рецепт из архива?</value></data>
 
+	<!-- Окно состава рецепта (RecipeDetailsWindow) -->
+	<data name="PROD_SET_RECIPE_DETAILS_TITLE" xml:space="preserve"><value>Состав рецепта</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_INFO_FMT" xml:space="preserve"><value>Выход: {0} | Созревание: {1}</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_AGING_DAYS_FMT" xml:space="preserve"><value>{0} дн.</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_AGING_NOT_REQUIRED" xml:space="preserve"><value>Не требуется</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS" xml:space="preserve"><value>Ингредиенты</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_COL_MATERIAL" xml:space="preserve"><value>Сырьё</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_COL_QTY" xml:space="preserve"><value>Количество</value></data>
+
 	<!-- Санитария и мойки (Окна регламентов, выполнения, деталей и истории) -->
 	<data name="SETTINGS_SANITATION_TARGET_LOCATION" xml:space="preserve"><value>Ёмкость / Оборудование</value></data>
 	<data name="SETTINGS_SANITATION_TARGET_WAREHOUSE" xml:space="preserve"><value>Склад / Цех</value></data>

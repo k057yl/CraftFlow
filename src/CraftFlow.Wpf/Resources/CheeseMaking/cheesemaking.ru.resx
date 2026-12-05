@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Главная страница и вкладки -->
+	<data name="CHEESE_TITLE_PRODUCTION" xml:space="preserve"><value>Сыроварение и производство</value></data>
+	<data name="CHEESE_PRODUCTION_HEADER" xml:space="preserve"><value>Сыроварение — управление производством</value></data>
+	<data name="CHEESE_TAB_BREWHOUSE" xml:space="preserve"><value>Варочный цех</value></data>
+	<data name="CHEESE_TAB_AGING" xml:space="preserve"><value>Созревание и аффинаж</value></data>
+	<data name="CHEESE_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
+
+	<!-- Варочный цех (BrewhouseControl) -->
+	<data name="CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES" xml:space="preserve"><value>Активные варки в процессе</value></data>
+	<data name="CHEESE_BREWHOUSE_COL_BATCH_NAME" xml:space="preserve"><value>Партия / Варка</value></data>
+	<data name="CHEESE_BREWHOUSE_COL_RECIPE" xml:space="preserve"><value>Рецептура</value></data>
+	<data name="CHEESE_BREWHOUSE_COL_PLANNED_QTY" xml:space="preserve"><value>План. выход</value></data>
+	<data name="CHEESE_BREWHOUSE_COL_STARTED_AT" xml:space="preserve"><value>Старт</value></data>
+	<data name="CHEESE_BREWHOUSE_COL_ELAPSED" xml:space="preserve"><value>В работе</value></data>
+	<data name="CHEESE_BREWHOUSE_COL_TARGET_DURATION" xml:space="preserve"><value>Норма (мин)</value></data>
+	<data name="CHEESE_BREWHOUSE_GROUP_START_BATCH" xml:space="preserve"><value>Запуск новой варки</value></data>
+	<data name="CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW" xml:space="preserve"><value>+ Запустить варку</value></data>
+	<data name="CHEESE_BREWHOUSE_GROUP_COMPLETE_BATCH" xml:space="preserve"><value>Завершение варки и съём сыра</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_ACTIVE_BATCH" xml:space="preserve"><value>Выберите активную варку:</value></data>
+	<data name="CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW" xml:space="preserve"><value>Завершить и взвесить</value></data>
+	<data name="CHEESE_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS" xml:space="preserve"><value>Новая варка успешно запущена.</value></data>
+	<data name="CHEESE_BREWHOUSE_MSG_BATCH_COMPLETED_SUCCESS" xml:space="preserve"><value>Варка завершена, сыр оприходован.</value></data>
+	<data name="CHEESE_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT" xml:space="preserve"><value>Ошибка загрузки активных варок: {0}</value></data>
+
+	<!-- Созревание и аффинаж (AgingControl) -->
+	<data name="CHEESE_AGING_GROUP_TRANSFER" xml:space="preserve"><value>Перемещение в камеру созревания</value></data>
+	<data name="CHEESE_AGING_LABEL_COMPLETED_BATCH" xml:space="preserve"><value>Готовая варка для закладки:</value></data>
+	<data name="CHEESE_AGING_LABEL_CHAMBER" xml:space="preserve"><value>Камера созревания:</value></data>
+	<data name="CHEESE_AGING_LABEL_LOT_NAME" xml:space="preserve"><value>Маркировка лота:</value></data>
+	<data name="CHEESE_AGING_LABEL_MIN_DAYS" xml:space="preserve"><value>Мин. срок выдержки (дней):</value></data>
+	<data name="CHEESE_AGING_BTN_TRANSFER" xml:space="preserve"><value>Закладка в камеру</value></data>
+	<data name="CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT" xml:space="preserve"><value>Максимальная длина маркировки — {0} символов.</value></data>
+	<data name="CHEESE_AGING_MSG_TRANSFER_SUCCESS" xml:space="preserve"><value>Партия успешно перемещена в камеру созревания.</value></data>
+	<data name="CHEESE_AGING_GROUP_ACTIVE_LOTS" xml:space="preserve"><value>Партии в камерах созревания</value></data>
+	<data name="CHEESE_AGING_COL_LOT_BATCH" xml:space="preserve"><value>Лот / Партия</value></data>
+	<data name="CHEESE_AGING_COL_CHAMBER" xml:space="preserve"><value>Камера</value></data>
+	<data name="CHEESE_AGING_COL_CURRENT_STOCK" xml:space="preserve"><value>Нач. вес (кг)</value></data>
+	<data name="CHEESE_AGING_COL_UNITS_COUNT" xml:space="preserve"><value>Голов (шт)</value></data>
+	<data name="CHEESE_AGING_COL_DAYS_IN_CHAMBER" xml:space="preserve"><value>Дней</value></data>
+	<data name="CHEESE_AGING_COL_TARGET_DAYS" xml:space="preserve"><value>Норма</value></data>
+	<data name="CHEESE_AGING_COL_IS_READY" xml:space="preserve"><value>Готов</value></data>
+	<data name="CHEESE_AGING_GROUP_RELEASE" xml:space="preserve"><value>Выпуск готового сыра из камеры</value></data>
+	<data name="CHEESE_AGING_LABEL_ACTIVE_LOT" xml:space="preserve"><value>Лот в камере:</value></data>
+	<data name="CHEESE_AGING_LABEL_TARGET_WAREHOUSE" xml:space="preserve"><value>Целевой склад:</value></data>
+	<data name="CHEESE_AGING_LABEL_RELEASE_LOT_NAME" xml:space="preserve"><value>Итоговая маркировка партии на складе:</value></data>
+	<data name="CHEESE_AGING_LABEL_TARGET_LOCATIONS" xml:space="preserve"><value>Размещение по стеллажам / полкам (опционально):</value></data>
+	<data name="CHEESE_AGING_LABEL_FREE_CAPACITY_PREFIX" xml:space="preserve"><value>(свободно: </value></data>
+	<data name="CHEESE_AGING_LABEL_FREE_CAPACITY_SUFFIX" xml:space="preserve"><value>)</value></data>
+	<data name="CHEESE_AGING_BTN_RELEASE" xml:space="preserve"><value>Взвесить и выпустить на склад</value></data>
+	<data name="CHEESE_AGING_ERR_SELECT_LOT" xml:space="preserve"><value>Выберите лот из камеры созревания.</value></data>
+	<data name="CHEESE_AGING_ERR_SELECT_WAREHOUSE" xml:space="preserve"><value>Выберите целевой склад для оприходования.</value></data>
+	<data name="CHEESE_AGING_MSG_RELEASE_SUCCESS" xml:space="preserve"><value>Сыр выпущен из камеры созревания и оприходован на склад.</value></data>
+
+	<!-- Брак и списание (DiscardActsControl) -->
+	<data name="CHEESE_DISCARD_GROUP_KETTLE" xml:space="preserve"><value>Браковка варки в котле</value></data>
+	<data name="CHEESE_DISCARD_LABEL_SELECT_BATCH" xml:space="preserve"><value>Выберите активную варку:</value></data>
+	<data name="CHEESE_DISCARD_LABEL_REASON" xml:space="preserve"><value>Причина брака / списания:</value></data>
+	<data name="CHEESE_DISCARD_BTN_SUBMIT_BATCH" xml:space="preserve"><value>Списать варку в брак</value></data>
+	<data name="CHEESE_DISCARD_MSG_BATCH_SUCCESS" xml:space="preserve"><value>Варка списана в брак.</value></data>
+	<data name="CHEESE_DISCARD_GROUP_AGING_LOTS" xml:space="preserve"><value>Списание лотов / голов на созревании</value></data>
+	<data name="CHEESE_DISCARD_COL_LOT_BATCH" xml:space="preserve"><value>Лот / Партия</value></data>
+	<data name="CHEESE_DISCARD_COL_CHAMBER" xml:space="preserve"><value>Камера</value></data>
+	<data name="CHEESE_DISCARD_COL_CURRENT_STOCK" xml:space="preserve"><value>Вес (кг)</value></data>
+	<data name="CHEESE_DISCARD_COL_UNITS_COUNT" xml:space="preserve"><value>Голов (шт)</value></data>
+	<data name="CHEESE_DISCARD_COL_DAYS_IN_AGING" xml:space="preserve"><value>Дней в камере</value></data>
+	<data name="CHEESE_DISCARD_COL_ACTION" xml:space="preserve"><value>Действие</value></data>
+	<data name="CHEESE_DISCARD_BTN_ROW" xml:space="preserve"><value>Списать</value></data>
+	<data name="CHEESE_DISCARD_MSG_LOT_SUCCESS" xml:space="preserve"><value>Списание по лоту созревания выполнено.</value></data>
+
+	<!-- Окно запуска варки (StartBatchWindow) -->
+	<data name="CHEESE_START_WIN_TITLE" xml:space="preserve"><value>Запуск новой производственной варки</value></data>
+	<data name="CHEESE_START_WIN_BADGE" xml:space="preserve"><value>НОВАЯ ВАРКА</value></data>
+	<data name="CHEESE_START_WIN_HEADER_TITLE" xml:space="preserve"><value>Параметры запуска и расчёт сырья</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_BATCH_CODE" xml:space="preserve"><value>Код / Название партии:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_SELECT_RECIPE" xml:space="preserve"><value>Технологическая карта (рецепт):</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списания сырья:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад готовой продукции:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_BREWERY_ROOM" xml:space="preserve"><value>Производственный цех:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_BREWING_VESSEL" xml:space="preserve"><value>Сыроизготовитель / Котёл:</value></data>
+	<data name="CHEESE_BREWHOUSE_TOOLTIP_ADD_VESSEL" xml:space="preserve"><value>Добавить новую ёмкость / котёл</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_PLANNED_OUTPUT" xml:space="preserve"><value>Плановый выход:</value></data>
+	<data name="CHEESE_BREWHOUSE_BTN_CALC_MAX" xml:space="preserve"><value>Макс.</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_RESPONSIBLE_USER" xml:space="preserve"><value>Ответственный сыродел:</value></data>
+	<data name="CHEESE_BREWHOUSE_RESPONSIBLE_CURRENT_USER" xml:space="preserve"><value>Текущий пользователь</value></data>
+	<data name="CHEESE_BREWHOUSE_GROUP_RAW_REQUIREMENTS" xml:space="preserve"><value>Потребность в сырье по рецепту</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_REQ_NEED" xml:space="preserve"><value>нужно</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_REQ_AVAIL" xml:space="preserve"><value>остаток</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_ESTIMATED_RAW_COST" xml:space="preserve"><value>Расчётная стоимость сырья:</value></data>
+	<data name="CHEESE_BREWHOUSE_BTN_PRINT_CARD" xml:space="preserve"><value>🖨 Печать маршрутной карты</value></data>
+	<data name="CHEESE_START_WIN_FOOTER_NOTE" xml:space="preserve"><value>Сырьё будет зарезервировано и списано по методу FIFO при запуске.</value></data>
+	<data name="CHEESE_BREWHOUSE_BTN_START_BATCH" xml:space="preserve"><value>▶ Запустить варку</value></data>
+	<data name="CHEESE_BREWHOUSE_ERR_EQUIPMENT_LOAD_FMT" xml:space="preserve"><value>Ошибка загрузки оборудования: {0}</value></data>
+	<data name="CHEESE_BREWHOUSE_MSG_MAX_CALCULATED_FMT" xml:space="preserve"><value>Максимально возможный выход по остаткам сырья: {0:0.##}</value></data>
+	<data name="CHEESE_BREWHOUSE_ERR_INSUFFICIENT_RAW_MATERIAL" xml:space="preserve"><value>Недостаточно сырья на выбранном складе для запуска варки.</value></data>
+	<data name="CHEESE_BREWHOUSE_ERR_CALC_FMT" xml:space="preserve"><value>Ошибка расчёта: {0}</value></data>
+	<data name="CHEESE_BREWHOUSE_ERR_RECIPE_CARD_EMPTY" xml:space="preserve"><value>Нет данных о сырье для печати маршрутной карты.</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_RECIPE_DEFAULT" xml:space="preserve"><value>Рецептура</value></data>
+	<data name="CHEESE_BREWHOUSE_TITLE_RECIPE_CARD" xml:space="preserve"><value>МАРШРУТНАЯ КАРТА ВАРКИ</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_PRINT_DATE" xml:space="preserve"><value>Дата печати</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_VOLUME" xml:space="preserve"><value>План. выход</value></data>
+
+	<!-- Окно завершения варки (CompleteBatchWindow) -->
+	<data name="CHEESE_COMPLETE_WIN_TITLE" xml:space="preserve"><value>Завершение варки и поштучное взвешивание</value></data>
+	<data name="CHEESE_COMPLETE_WIN_BADGE" xml:space="preserve"><value>СЪЁМ СЫРА</value></data>
+	<data name="CHEESE_COMPLETE_WIN_RECIPE_FMT" xml:space="preserve"><value>Рецептура: {0}</value></data>
+	<data name="CHEESE_COMPLETE_WIN_PLANNED_FMT" xml:space="preserve"><value>План: {0:N2} {1}</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_COMPLETE_BATCH_NAME" xml:space="preserve"><value>Маркировка партии:</value></data>
+	<data name="CHEESE_COMPLETE_WIN_GRID_TITLE" xml:space="preserve"><value>Поштучный учёт голов / единиц продукции</value></data>
+	<data name="CHEESE_COMPLETE_WIN_LABEL_UNITS_COUNT" xml:space="preserve"><value>Кол-во голов:</value></data>
+	<data name="CHEESE_COMPLETE_WIN_LABEL_TOTAL_WEIGHT" xml:space="preserve"><value>Общий вес (кг):</value></data>
+	<data name="CHEESE_COMPLETE_WIN_BTN_DISTRIBUTE_EVENLY" xml:space="preserve"><value>Распределить поровну</value></data>
+	<data name="CHEESE_COMPLETE_WIN_COL_UNIT_CODE" xml:space="preserve"><value>Код единицы / головы</value></data>
+	<data name="CHEESE_COMPLETE_WIN_COL_WEIGHT" xml:space="preserve"><value>Факт. вес (кг)</value></data>
+	<data name="CHEESE_COMPLETE_WIN_COST_TITLE" xml:space="preserve"><value>Калькуляция себестоимости</value></data>
+	<data name="CHEESE_COMPLETE_WIN_LABEL_FINAL_TOTAL_WEIGHT" xml:space="preserve"><value>Итоговый вес партии:</value></data>
+	<data name="CHEESE_BREWHOUSE_CHECKBOX_OVERHEAD" xml:space="preserve"><value>Накладные расходы</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_RAW_COST" xml:space="preserve"><value>Сырьё (FIFO):</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_OVERHEAD_COST" xml:space="preserve"><value>Накладные:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_TOTAL_COST" xml:space="preserve"><value>Итого затраты:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_UNIT_COST" xml:space="preserve"><value>Себестоимость 1 кг:</value></data>
+	<data name="CHEESE_COMPLETE_WIN_EXPIRATION_TITLE" xml:space="preserve"><value>Срок годности</value></data>
+	<data name="CHEESE_COMPLETE_WIN_EXPIRATION_SUBTITLE" xml:space="preserve"><value>Укажите дату для свежих сыров без аффинажа</value></data>
+	<data name="CHEESE_COMPLETE_WIN_FOOTER_NOTE" xml:space="preserve"><value>После завершения партия станет доступна для закладки в камеру созревания.</value></data>
+	<data name="CHEESE_COMPLETE_WIN_BTN_CONFIRM" xml:space="preserve"><value>✔ Завершить варку</value></data>
+	<data name="CHEESE_COMPLETE_WIN_ERR_INVALID_TOTAL_WEIGHT" xml:space="preserve"><value>Укажите корректный общий вес больше нуля.</value></data>
+	<data name="CHEESE_COMPLETE_WIN_ERR_NO_WEIGHT" xml:space="preserve"><value>Укажите вес хотя бы для одной головы сыра.</value></data>
+	<data name="CHEESE_COMPLETE_WIN_ERR_INVALID_OVERHEAD" xml:space="preserve"><value>Укажите корректный процент накладных расходов.</value></data>
+
+	<!-- Окно выпуска из созревания (LotReleaseWeighingWindow) -->
+	<data name="CHEESE_WEIGH_WIN_TITLE" xml:space="preserve"><value>Выпуск партии из камеры созревания</value></data>
+	<data name="CHEESE_WEIGH_WIN_BADGE" xml:space="preserve"><value>ВЫПУСК ИЗ КАМЕРЫ</value></data>
+	<data name="CHEESE_WEIGH_WIN_LOT_FMT" xml:space="preserve"><value>Лот: {0}</value></data>
+	<data name="CHEESE_WEIGH_WIN_CHAMBER_FMT" xml:space="preserve"><value>Камера: {0}</value></data>
+	<data name="CHEESE_WEIGH_WIN_HINT_TITLE" xml:space="preserve"><value>Памятка при выпуске:</value></data>
+	<data name="CHEESE_WEIGH_WIN_HINT_LINE1" xml:space="preserve"><value>• Введите актуальный вес каждой головы после усушки</value></data>
+	<data name="CHEESE_WEIGH_WIN_HINT_LINE2" xml:space="preserve"><value>• Отметьте бракованные головы для автоматического списания</value></data>
+	<data name="CHEESE_WEIGH_WIN_GRID_TITLE" xml:space="preserve"><value>Контрольное взвешивание голов</value></data>
+	<data name="CHEESE_WEIGH_WIN_GRID_SUBTITLE" xml:space="preserve"><value>Кликните по ячейке «Итоговый вес» для ввода</value></data>
+	<data name="CHEESE_WEIGH_WIN_COL_ITEM_CODE" xml:space="preserve"><value>Маркировка головы</value></data>
+	<data name="CHEESE_WEIGH_WIN_COL_INITIAL_WEIGHT" xml:space="preserve"><value>Нач. вес (кг)</value></data>
+	<data name="CHEESE_WEIGH_WIN_COL_FINAL_WEIGHT" xml:space="preserve"><value>Итоговый вес (кг)</value></data>
+	<data name="CHEESE_WEIGH_WIN_COL_SHRINKAGE" xml:space="preserve"><value>Усушка</value></data>
+	<data name="CHEESE_WEIGH_WIN_COL_DISCARDED" xml:space="preserve"><value>Брак</value></data>
+	<data name="CHEESE_WEIGH_WIN_SUMMARY_TITLE" xml:space="preserve"><value>Сводка выпуска и усушки</value></data>
+	<data name="CHEESE_WEIGH_WIN_LABEL_VALID_WEIGHT" xml:space="preserve"><value>Годный вес к оприходованию:</value></data>
+	<data name="CHEESE_WEIGH_WIN_SHRINKAGE_FMT" xml:space="preserve"><value>Усушка: {0:N1}% (-{1:N3} {2})</value></data>
+	<data name="CHEESE_WEIGH_WIN_SHRINKAGE_EMPTY" xml:space="preserve"><value>Усушка: —</value></data>
+	<data name="CHEESE_WEIGH_WIN_LABEL_VALID_UNITS" xml:space="preserve"><value>Годных голов:</value></data>
+	<data name="CHEESE_WEIGH_WIN_LABEL_INITIAL_TOTAL" xml:space="preserve"><value>Вес при закладке:</value></data>
+	<data name="CHEESE_WEIGH_WIN_LABEL_UNIT_COST" xml:space="preserve"><value>Факт. себестоимость 1 кг:</value></data>
+	<data name="CHEESE_WEIGH_WIN_RELEASE_PARAMS_TITLE" xml:space="preserve"><value>Параметры оприходования</value></data>
+	<data name="CHEESE_WEIGH_WIN_LABEL_SELLING_PRICE" xml:space="preserve"><value>Учётная / отпускная цена (за 1 кг):</value></data>
+	<data name="CHEESE_WEIGH_WIN_CHECK_PRINT_LABELS" xml:space="preserve"><value>Сформировать этикетки после выпуска</value></data>
+	<data name="CHEESE_WEIGH_WIN_FOOTER_NOTE" xml:space="preserve"><value>Себестоимость автоматически пересчитается на фактический годный вес.</value></data>
+	<data name="CHEESE_WEIGH_WIN_BTN_CONFIRM" xml:space="preserve"><value>✔ Оприходовать на склад</value></data>
+	<data name="CHEESE_WEIGH_WIN_ERR_TITLE" xml:space="preserve"><value>Ошибка валидации</value></data>
+	<data name="CHEESE_WEIGH_WIN_ERR_NO_VALID_HEADS" xml:space="preserve"><value>Нет ни одной годной головы с весом больше нуля.</value></data>
+</root>

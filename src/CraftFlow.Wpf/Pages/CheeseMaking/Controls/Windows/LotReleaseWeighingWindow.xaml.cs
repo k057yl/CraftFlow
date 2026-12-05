@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls;
+namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class LotReleaseWeighingWindow : Window
 {
@@ -33,8 +33,8 @@ public partial class LotReleaseWeighingWindow : Window
 
         _totalBatchCost = totalBatchCost;
 
-        LotNameTextBlock.Text = string.Format(Get("UI_WEIGH_WIN_LOT_FMT"), lotName);
-        ChamberInfoTextBlock.Text = string.Format(Get("UI_WEIGH_WIN_CHAMBER_FMT"), chamberName);
+        LotNameTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_LOT_FMT"), lotName);
+        ChamberInfoTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_CHAMBER_FMT"), chamberName);
 
         ItemsDataGrid.ItemsSource = CheeseHeads;
 
@@ -96,11 +96,11 @@ public partial class LotReleaseWeighingWindow : Window
         {
             var shrinkagePct = ((initialWeight - totalWeight) / initialWeight) * 100m;
             var lossKg = Math.Max(0, initialWeight - totalWeight);
-            TotalShrinkageTextBlock.Text = string.Format(Get("UI_WEIGH_WIN_SHRINKAGE_FMT"), shrinkagePct, lossKg, kgUnit);
+            TotalShrinkageTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_SHRINKAGE_FMT"), shrinkagePct, lossKg, kgUnit);
         }
         else
         {
-            TotalShrinkageTextBlock.Text = Get("UI_WEIGH_WIN_SHRINKAGE_EMPTY");
+            TotalShrinkageTextBlock.Text = Get("CHEESE_WEIGH_WIN_SHRINKAGE_EMPTY");
         }
 
         if (totalWeight > 0)
@@ -137,8 +137,8 @@ public partial class LotReleaseWeighingWindow : Window
         if (ValidUnitsCount == 0 || TotalWeight <= 0)
         {
             MessageBox.Show(
-                Get("UI_WEIGH_WIN_ERR_NO_VALID_HEADS"),
-                Get("UI_WEIGH_WIN_ERR_TITLE"),
+                Get("CHEESE_WEIGH_WIN_ERR_NO_VALID_HEADS"),
+                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;

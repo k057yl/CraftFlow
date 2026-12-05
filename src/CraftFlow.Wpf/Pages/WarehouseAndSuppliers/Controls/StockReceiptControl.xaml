@@ -4,7 +4,7 @@
              xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization">
 
     <Grid Margin="0,16,0,0">
-        <GroupBox Header="{loc:Loc Key=GROUP_CURRENT_STOCK}">
+        <GroupBox Header="{loc:Loc Key=WH_GROUP_CURRENT_STOCK}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -21,7 +21,7 @@
                     </Grid.ColumnDefinitions>
 
                     <Button Grid.Column="0"
-                            Content="{loc:Loc Key=GROUP_RECEIVE_STOCK_LOT}"
+                            Content="{loc:Loc Key=WH_GROUP_RECEIVE_STOCK_LOT}"
                             Click="OpenReceiveStockModal_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ButtonHeight}"
@@ -47,18 +47,18 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="{loc:Loc Key=LABEL_SUPPLIER_FILTER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBlock Text="{loc:Loc Key=WH_LABEL_SUPPLIER_FILTER}" Style="{StaticResource InputCaptionTextStyle}"/>
                         <ComboBox x:Name="FilterSupplierComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="FilterStockLots_Changed"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="{loc:Loc Key=LABEL_WAREHOUSE_FILTER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBlock Text="{loc:Loc Key=WH_LABEL_WAREHOUSE_FILTER}" Style="{StaticResource InputCaptionTextStyle}"/>
                         <ComboBox x:Name="FilterWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="FilterStockLots_Changed"/>
                     </StackPanel>
 
                     <CheckBox Grid.Column="4"
                               x:Name="FilterExpiringCheckBox"
-                              Content="{loc:Loc Key=CHECK_EXPIRING_SOON}"
+                              Content="{loc:Loc Key=WH_CHECK_EXPIRING_SOON}"
                               VerticalAlignment="Bottom"
                               Margin="0,0,0,6"
                               Click="FilterStockLots_Changed"/>
@@ -71,14 +71,14 @@
                           IsReadOnly="True"
                           CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=LABEL_RAW_MATERIAL}" Binding="{Binding ItemName}" Width="180"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_RAW_MATERIAL}" Binding="{Binding ItemName}" Width="180"/>
                         <DataGridTextColumn Header="{loc:Loc Key=UI_COL_WAREHOUSE_NAME}" Binding="{Binding WarehouseName}" Width="140"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=LABEL_STORAGE_CONTAINERS}" Binding="{Binding StorageLocationsInfo}" Width="*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=LABEL_SUPPLIER_FILTER}" Binding="{Binding SupplierName}" Width="150"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=LABEL_REMAINING_STOCK}" Binding="{Binding Quantity, StringFormat={}{0:0.####}}" Width="110"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:C2}}" Width="95"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="130"/>
-                        <DataGridTextColumn Header="Срок годности" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="115"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_STORAGE_CONTAINERS}" Binding="{Binding StorageLocationsInfo}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_SUPPLIER_FILTER}" Binding="{Binding SupplierName}" Width="150"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_REMAINING_STOCK}" Binding="{Binding Quantity, StringFormat={}{0:0.####}}" Width="110"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:C2}}" Width="95"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="130"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_EXPIRATION_DATE}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="115"/>
 
                         <DataGridTemplateColumn Width="50">
                             <DataGridTemplateColumn.CellTemplate>

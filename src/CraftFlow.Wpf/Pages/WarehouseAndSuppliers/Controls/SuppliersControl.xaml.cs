@@ -15,9 +15,9 @@ namespace CraftFlow.Wpf.Pages.WarehouseAndSuppliers.Controls;
 public partial class SuppliersControl : UserControl
 {
     private const string UI_SUPPLIERS_MANAGE_REQUIRED = "UI_ERR_PERMISSION_SUPPLIERS_MANAGE_REQUIRED";
-    private const string UI_SUPPLIER_UPDATED_SUCCESS = "UI_MSG_SUPPLIER_UPDATED_SUCCESS";
-    private const string UI_SUPPLIER_CREATED_SUCCESS = "UI_SUPPLIER_CREATED_SUCCESS";
-    private const string UI_HEADER_SUPPLIER_EDIT = "UI_HEADER_SUPPLIER_EDIT";
+    private const string WH_SUPPLIER_UPDATED_SUCCESS = "WH_MSG_SUPPLIER_UPDATED_SUCCESS";
+    private const string WH_SUPPLIER_CREATED_SUCCESS = "WH_MSG_SUPPLIER_CREATED_SUCCESS";
+    private const string WH_HEADER_SUPPLIER_EDIT = "WH_HEADER_SUPPLIER_EDIT";
     private const string UI_BTN_SAVE_CHANGES = "UI_BTN_SAVE_CHANGES";
 
     private Guid? _editingSupplierId = null;
@@ -85,8 +85,8 @@ public partial class SuppliersControl : UserControl
         if (isSuccess)
         {
             var okMsg = _editingSupplierId.HasValue
-                ? LocalizationService.Get(UI_SUPPLIER_UPDATED_SUCCESS)
-                : LocalizationService.Get(UI_SUPPLIER_CREATED_SUCCESS);
+                ? LocalizationService.Get(WH_SUPPLIER_UPDATED_SUCCESS)
+                : LocalizationService.Get(WH_SUPPLIER_CREATED_SUCCESS);
 
             StatusUpdated?.Invoke(okMsg, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), okMsg);
@@ -127,7 +127,7 @@ public partial class SuppliersControl : UserControl
         AddressTextBox.Text = supplier.Address;
         NotesTextBox.Text = supplier.Notes;
 
-        SupplierFormGroupBox.Header = LocalizationService.Get(UI_HEADER_SUPPLIER_EDIT);
+        SupplierFormGroupBox.Header = LocalizationService.Get(WH_HEADER_SUPPLIER_EDIT);
         SaveSupplierButton.Content = LocalizationService.Get(UI_BTN_SAVE_CHANGES);
         ResetFormButton.Visibility = Visibility.Visible;
     }
@@ -145,8 +145,8 @@ public partial class SuppliersControl : UserControl
         AddressTextBox.Clear();
         NotesTextBox.Clear();
 
-        SupplierFormGroupBox.Header = LocalizationService.Get("HEADER_SUPPLIERS");
-        SaveSupplierButton.Content = LocalizationService.Get("CREATE_SUPPLIER");
+        SupplierFormGroupBox.Header = LocalizationService.Get("WH_HEADER_SUPPLIERS");
+        SaveSupplierButton.Content = LocalizationService.Get("WH_BTN_CREATE_SUPPLIER");
         ResetFormButton.Visibility = Visibility.Collapsed;
     }
 

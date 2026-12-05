@@ -3,21 +3,22 @@ using CraftFlow.SharedKernel.Dtos.Identity;
 using CraftFlow.SharedKernel.Dtos.Subscription;
 using CraftFlow.Wpf.Services;
 using System.Windows;
+using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Windows;
+namespace CraftFlow.Wpf.Pages.Admin.Windows;
 
 public record PaymentDto(Guid Id, DateTime CreatedAtUtc, string PlanCode, int DaysAdded, string Description);
 
-public partial class EditOrganizationWindow : Window
+public partial class OrganizationAdminWindow : Window
 {
     private readonly OrganizationAdminDto _org;
 
-    public EditOrganizationWindow(OrganizationAdminDto org)
+    public OrganizationAdminWindow(OrganizationAdminDto org)
     {
         InitializeComponent();
         _org = org;
 
-        OrgNameTextBlock.Text = $"Управление: {org.Name}";
+        OrgNameTextBlock.Text = string.Format(Get("ADMIN_ORG_WIN_HEADER_FMT"), Get(org.Name));
         IsActiveCheckBox.IsChecked = org.IsActive;
 
         _ = LoadInitialDataAsync();
@@ -49,7 +50,9 @@ public partial class EditOrganizationWindow : Window
         var payments = await ApiService.Instance.GetAsync<List<PaymentDto>>($"/api/identity/organizations/{_org.Id}/payments");
         if (payments != null)
         {
-            PaymentsDataGrid.ItemsSource = payments;
+            PaymentsDataGrid.ItemsSource = payments
+                .Select(p => p with { Description = Get(p.Description) })
+                .ToList();
         }
     }
 
@@ -57,7 +60,11 @@ public partial class EditOrganizationWindow : Window
     {
         if (PlanComboBox.SelectedValue is not string planCode || string.IsNullOrWhiteSpace(planCode))
         {
-            MessageBox.Show("Выберите тарифный план.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                Get("ADMIN_ORG_WIN_ERR_SELECT_PLAN"),
+                Get("TITLE_WARNING"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
             return;
         }
 
@@ -78,7 +85,11 @@ public partial class EditOrganizationWindow : Window
         }
         else
         {
-            MessageBox.Show(contentOrError, "Ошибка сохранения", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(
+                Get(contentOrError.Trim('"')),
+                Get("ADMIN_ORG_WIN_ERR_SAVE_TITLE"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 

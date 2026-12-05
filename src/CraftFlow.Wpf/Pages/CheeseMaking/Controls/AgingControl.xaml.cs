@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.Aging;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Production;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -95,7 +96,7 @@ public partial class AgingControl : UserControl
         var customLotName = AgingLotNameTextBox.Text?.Trim();
         if (!string.IsNullOrEmpty(customLotName) && customLotName.Length > MaxBatchNameLength)
         {
-            SetStatusRaw($"Максимальная длина маркировки — {MaxBatchNameLength} символов.", Brushes.Red);
+            SetStatusFormatted("CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT", Brushes.Red, MaxBatchNameLength);
             return;
         }
 
@@ -111,7 +112,7 @@ public partial class AgingControl : UserControl
 
         if (isSuccess)
         {
-            SetStatus("UI_AGING_MSG_TRANSFER_SUCCESS", Brushes.Green);
+            SetStatus("CHEESE_AGING_MSG_TRANSFER_SUCCESS", Brushes.Green);
 
             CompletedBatchesComboBox.SelectedValue = null;
             AgingChambersComboBox.SelectedValue = null;
@@ -166,20 +167,20 @@ public partial class AgingControl : UserControl
     {
         if (ActiveAgingLotsComboBox.SelectedValue is not Guid lotId)
         {
-            SetStatus("UI_AGING_ERR_SELECT_LOT", Brushes.Red);
+            SetStatus("CHEESE_AGING_ERR_SELECT_LOT", Brushes.Red);
             return;
         }
 
         if (TargetWarehousesComboBox.SelectedValue is not Guid warehouseId)
         {
-            SetStatus("UI_AGING_ERR_SELECT_WAREHOUSE", Brushes.Red);
+            SetStatus("CHEESE_AGING_ERR_SELECT_WAREHOUSE", Brushes.Red);
             return;
         }
 
         var customLotName = ReleaseLotNameTextBox.Text?.Trim();
         if (!string.IsNullOrEmpty(customLotName) && customLotName.Length > MaxBatchNameLength)
         {
-            SetStatusRaw($"Максимальная длина маркировки — {MaxBatchNameLength} символов.", Brushes.Red);
+            SetStatusFormatted("CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT", Brushes.Red, MaxBatchNameLength);
             return;
         }
 
@@ -224,7 +225,7 @@ public partial class AgingControl : UserControl
 
             if (response.IsSuccess)
             {
-                SetStatus("UI_AGING_MSG_RELEASE_SUCCESS", Brushes.Green);
+                SetStatus("CHEESE_AGING_MSG_RELEASE_SUCCESS", Brushes.Green);
                 ReleaseLotNameTextBox.Clear();
                 TargetStorageLocations.Clear();
 

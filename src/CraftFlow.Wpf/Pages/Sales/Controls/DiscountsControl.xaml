@@ -11,24 +11,24 @@
         </Grid.ColumnDefinitions>
 
         <!-- СЛЕВА: ПОЛИТИКА СКИДОК ОРГАНИЗАЦИИ -->
-        <GroupBox Grid.Column="0" Header="{loc:Loc Key=GROUP_DISCOUNT_POLICY}">
+        <GroupBox Grid.Column="0" Header="{loc:Loc Key=SALES_GROUP_DISCOUNT_POLICY}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=LABEL_DISCOUNT_STACKING_MODE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_DISCOUNT_STACKING_MODE}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <ComboBox x:Name="StackingModeComboBox"
                               DisplayMemberPath="DisplayName"
                               SelectedValuePath="Value"
                               Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=LABEL_MAX_DISCOUNT_CAP}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_MAX_DISCOUNT_CAP}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="MaxCapTextBox" Text="30" Margin="0,0,0,14"/>
 
                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
 
-                    <TextBlock Text="{loc:Loc Key=LABEL_CUMULATIVE_TIERS}"
+                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUMULATIVE_TIERS}"
                                Style="{StaticResource FieldLabelTextStyle}"
                                Margin="0,0,0,6"/>
-                    <TextBlock Text="{loc:Loc Key=HINT_CUMULATIVE_TIERS}"
+                    <TextBlock Text="{loc:Loc Key=SALES_HINT_CUMULATIVE_TIERS}"
                                Style="{StaticResource CardSubtitleTextStyle}"
                                Margin="0,0,0,10"/>
 
@@ -43,18 +43,18 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="{loc:Loc Key=LABEL_TIER_MIN_SPENT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_TIER_MIN_SPENT}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <TextBox x:Name="NewTierSpentTextBox"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="{loc:Loc Key=LABEL_TIER_DISCOUNT_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_TIER_DISCOUNT_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <TextBox x:Name="NewTierDiscountTextBox"/>
                         </StackPanel>
 
                         <Button Grid.Column="4"
                                 Content="+"
-                                ToolTip="{loc:Loc Key=TOOLTIP_ADD_TIER}"
+                                ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_TIER}"
                                 Click="AddTier_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Height="{StaticResource ControlHeight}"
@@ -70,8 +70,8 @@
                               Height="170"
                               Margin="0,0,0,14">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=COL_TIER_MIN_SPENT}" Binding="{Binding MinTotalSpent, StringFormat={}${0:N2}}" Width="*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=COL_TIER_DISCOUNT}" Binding="{Binding DiscountPercentage, StringFormat={}{0:0.##}%}" Width="90"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TIER_MIN_SPENT}" Binding="{Binding MinTotalSpent, StringFormat={}${0:N2}}" Width="*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TIER_DISCOUNT}" Binding="{Binding DiscountPercentage, StringFormat={}{0:0.##}%}" Width="90"/>
                             <DataGridTemplateColumn Width="40">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -88,7 +88,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Button Content="{loc:Loc Key=BTN_SAVE_DISCOUNT_POLICY}"
+                    <Button Content="{loc:Loc Key=SALES_BTN_SAVE_DISCOUNT_POLICY}"
                             Click="SavePolicy_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ButtonHeight}"
@@ -98,7 +98,7 @@
         </GroupBox>
 
         <!-- СПРАВА: ПРОМО-АКЦИИ И ПЕРИОДИЧНЫЕ СКИДКИ -->
-        <GroupBox Grid.Column="2" Header="{loc:Loc Key=GROUP_SALES_PROMOS}">
+        <GroupBox Grid.Column="2" Header="{loc:Loc Key=SALES_GROUP_PROMOS}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -123,17 +123,17 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="{loc:Loc Key=LABEL_PROMO_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <TextBox x:Name="PromoNameTextBox"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Key=LABEL_PROMO_DISCOUNT_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_DISCOUNT_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <TextBox x:Name="PromoDiscountTextBox"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="4">
-                                <TextBlock Text="{loc:Loc Key=LABEL_PROMO_PRODUCT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_PRODUCT}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <ComboBox x:Name="PromoProductComboBox"
                                           DisplayMemberPath="Name"
                                           SelectedValuePath="Id"/>
@@ -160,7 +160,7 @@
                             </StackPanel>
 
                             <Button Grid.Column="4"
-                                    Content="{loc:Loc Key=BTN_CREATE_PROMO}"
+                                    Content="{loc:Loc Key=SALES_BTN_CREATE_PROMO}"
                                     Click="CreatePromo_Click"
                                     Style="{StaticResource PrimaryButtonStyle}"
                                     Height="{StaticResource ControlHeight}"
@@ -177,11 +177,11 @@
                           IsReadOnly="True"
                           CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=COL_PROMO_NAME}" Binding="{Binding Name}" Width="1.2*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=COL_PROMO_DISCOUNT}" Binding="{Binding DiscountPercentage, StringFormat={}{0:0.##}%}" Width="80"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=COL_PROMO_SCOPE}" Binding="{Binding ScopeDisplay}" Width="*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=COL_PROMO_PERIOD}" Binding="{Binding PeriodDisplay}" Width="170"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=COL_PROMO_STATUS}" Binding="{Binding StatusDisplay}" Width="95"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PROMO_NAME}" Binding="{Binding Name}" Width="1.2*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PROMO_DISCOUNT}" Binding="{Binding DiscountPercentage, StringFormat={}{0:0.##}%}" Width="80"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PROMO_SCOPE}" Binding="{Binding ScopeDisplay}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PROMO_PERIOD}" Binding="{Binding PeriodDisplay}" Width="170"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PROMO_STATUS}" Binding="{Binding StatusDisplay}" Width="95"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

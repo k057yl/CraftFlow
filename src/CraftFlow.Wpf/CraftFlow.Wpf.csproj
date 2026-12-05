@@ -39,10 +39,25 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>auth.resx</DependentUpon>
     </Compile>
+    <Compile Update="Resources\CheeseMaking\cheesemaking.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>cheesemaking.resx</DependentUpon>
+    </Compile>
     <Compile Update="Resources\Dashboard\Dashboard.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>dashboard.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Domain\domain.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>domain.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Fermentation\fermentation.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>fermentation.resx</DependentUpon>
     </Compile>
     <Compile Update="Resources\Mrp\mrp.Designer.cs">
       <DesignTime>True</DesignTime>
@@ -54,10 +69,35 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>productionsettings.resx</DependentUpon>
     </Compile>
+    <Compile Update="Resources\Profile\profile.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>profile.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Sales\sales.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>sales.resx</DependentUpon>
+    </Compile>
     <Compile Update="Resources\Strings.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>Strings.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Subscriptions\subscriptions.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>subscriptions.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\Traceability\traceability.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>traceability.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\WarehouseAndSuppliers\warehouse.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>warehouse.resx</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -74,9 +114,21 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>auth.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Resources\CheeseMaking\cheesemaking.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>cheesemaking.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="Resources\Dashboard\dashboard.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Dashboard.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Domain\domain.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>domain.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Fermentation\fermentation.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>fermentation.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Mrp\mrp.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -86,9 +138,29 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>productionsettings.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Profile\profile.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>profile.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Sales\sales.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>sales.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="Resources\Strings.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>Strings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Subscriptions\subscriptions.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>subscriptions.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Traceability\traceability.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>traceability.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\WarehouseAndSuppliers\warehouse.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>warehouse.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
 

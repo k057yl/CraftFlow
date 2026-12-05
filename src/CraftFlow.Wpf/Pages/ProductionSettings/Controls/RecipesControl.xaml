@@ -93,7 +93,7 @@
                                 <DataTemplate>
                                     <TextBlock VerticalAlignment="Center" Margin="5,0">
                                         <Hyperlink Click="OpenRecipeDetails_Click" Foreground="{DynamicResource AccentBrush}">
-                                            <Run Text="{Binding Name}"/>
+                                            <Run Text="{Binding Name, Mode=OneWay}"/>
                                         </Hyperlink>
                                     </TextBlock>
                                 </DataTemplate>

@@ -10,7 +10,7 @@
             </Grid.RowDefinitions>
 
             <!-- 1. Варки в процессе (во всю ширину) -->
-            <GroupBox Grid.Row="0" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_ACTIVE_BATCHES}" Margin="0,0,0,6" Padding="8">
+            <GroupBox Grid.Row="0" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES}" Margin="0,0,0,6" Padding="8">
                 <DataGrid x:Name="ActiveBatchesDataGrid" 
                           ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
                           AutoGenerateColumns="False" 
@@ -20,11 +20,11 @@
                           SelectionMode="Single"
                           SelectionChanged="ActiveBatchesDataGrid_SelectionChanged">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_BATCH_NAME}" Binding="{Binding BatchName}" Width="1.2*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_RECIPE}" Binding="{Binding RecipeName}" Width="1.5*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_PLANNED_QTY}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F2}}" Width="0.9*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_STARTED_AT}" Binding="{Binding StartedAt, StringFormat={}{0:HH:mm}}" Width="0.8*"/>
-                        <DataGridTemplateColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_ELAPSED}" Width="1*">
+                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_BATCH_NAME}" Binding="{Binding BatchName}" Width="1.2*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_RECIPE}" Binding="{Binding RecipeName}" Width="1.5*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_PLANNED_QTY}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F2}}" Width="0.9*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_STARTED_AT}" Binding="{Binding StartedAt, StringFormat={}{0:HH:mm}}" Width="0.8*"/>
+                        <DataGridTemplateColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_ELAPSED}" Width="1*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding FormattedElapsed}" FontWeight="Bold" HorizontalAlignment="Center">
@@ -42,7 +42,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_BREWHOUSE_COL_TARGET_DURATION}" Binding="{Binding TargetDurationMinutes}" Width="0.9*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_TARGET_DURATION}" Binding="{Binding TargetDurationMinutes}" Width="0.9*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </GroupBox>
@@ -55,8 +55,8 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <GroupBox Grid.Column="0" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_START_BATCH}" Padding="10">
-                    <Button Content="{loc:Loc Key=UI_BREWHOUSE_BTN_OPEN_START_WINDOW}"
+                <GroupBox Grid.Column="0" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_START_BATCH}" Padding="10">
+                    <Button Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
                             Click="OpenStartBatchWindow_Click"
                             Height="28"
                             Padding="18,0"
@@ -64,7 +64,7 @@
                             Style="{StaticResource PrimaryButtonStyle}"/>
                 </GroupBox>
 
-                <GroupBox Grid.Column="2" Header="{loc:Loc Key=UI_BREWHOUSE_GROUP_COMPLETE_BATCH}" Padding="10">
+                <GroupBox Grid.Column="2" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_COMPLETE_BATCH}" Padding="10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -73,13 +73,13 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="{loc:Loc Key=UI_BREWHOUSE_LABEL_ACTIVE_BATCH}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
+                            <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_ACTIVE_BATCH}" Margin="0,0,0,2" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}"/>
                             <ComboBox x:Name="ActiveBatchComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="28"/>
                         </StackPanel>
 
                         <Button Grid.Column="2"
                                 x:Name="CompleteBatchButton"
-                                Content="{loc:Loc Key=UI_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
+                                Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
                                 Click="CompleteBatch_Click"
                                 Height="28"
                                 Padding="16,0"

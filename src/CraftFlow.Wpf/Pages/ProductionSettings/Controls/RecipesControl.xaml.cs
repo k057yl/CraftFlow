@@ -16,13 +16,20 @@ using static CraftFlow.Wpf.Services.LocalizationService;
 
 namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls;
 
+public class RecipeGridItem
+{
+    public RecipeDto Recipe { get; init; } = null!;
+    public string Name { get => Recipe.Name; set { } }
+    public string TargetModuleDisplay { get; init; } = string.Empty;
+}
+
 public partial class RecipesControl : UserControl
 {
     public event Action<string, Brush>? StatusUpdated;
 
     public ObservableCollection<LookupItem> UnitsOfMeasure { get; } = [];
     public ObservableCollection<LookupItem> RawMaterials { get; } = [];
-    public ObservableCollection<RecipeDto> Recipes { get; } = [];
+    public ObservableCollection<RecipeGridItem> Recipes { get; } = [];
     public ObservableCollection<LookupItem> AvailableModules { get; } = [];
 
     public RecipesControl()
@@ -116,7 +123,11 @@ public partial class RecipesControl : UserControl
             var recs = await ApiService.Instance.GetAsync<List<RecipeDto>>(recipesUrl);
 
             Recipes.Clear();
-            recs?.ForEach(r => Recipes.Add(r));
+            recs?.ForEach(r => Recipes.Add(new RecipeGridItem
+            {
+                Recipe = r,
+                TargetModuleDisplay = GetModuleDisplayName(r.TargetModule)
+            }));
 
             SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
         }
@@ -176,8 +187,9 @@ public partial class RecipesControl : UserControl
 
     private void OpenRecipeMenu_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is RecipeDto recipe)
+        if (sender is Button btn && btn.Tag is RecipeGridItem item)
         {
+            var recipe = item.Recipe;
             var menu = new ContextMenu();
             var isArchived = recipe.IsArchived;
 
@@ -227,9 +239,9 @@ public partial class RecipesControl : UserControl
 
     private void OpenRecipeDetails_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Hyperlink link && link.DataContext is RecipeDto recipe)
+        if (sender is Hyperlink link && link.DataContext is RecipeGridItem item)
         {
-            var dialog = new RecipeDetailsWindow(recipe)
+            var dialog = new RecipeDetailsWindow(item.Recipe)
             {
                 Owner = Window.GetWindow(this)
             };
@@ -261,6 +273,15 @@ public partial class RecipesControl : UserControl
             SetStatusRaw(contentOrError, Brushes.Red);
         }
     }
+
+    private static string GetModuleDisplayName(AppModule targetModule) => targetModule switch
+    {
+        AppModule.CHEESE_MAKING => Get("UI_MODULE_CHEESE_MAKING"),
+        AppModule.FERMENTATION => Get("UI_MODULE_FERMENTATION"),
+        AppModule.BREWERY => Get("UI_MODULE_BREWERY"),
+        AppModule.MEAT_PROCESSING => Get("UI_MODULE_MEAT_PROCESSING"),
+        _ => Get(targetModule.ToString())
+    };
 
     private void SetStatus(string resourceKey, Brush color)
     {
