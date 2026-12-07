@@ -150,12 +150,12 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="{loc:Loc Key=AUDIT_DATE_FROM}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_DATE_FROM}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <DatePicker x:Name="PromoStartDatePicker" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Key=AUDIT_DATE_TO}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_DATE_TO}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <DatePicker x:Name="PromoEndDatePicker" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
 

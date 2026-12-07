@@ -26,6 +26,11 @@
 	<data name="SALES_LABEL_MANUAL_DISCOUNT_PCT" xml:space="preserve"><value>Ручная скидка (%):</value></data>
 
 	<data name="SALES_GROUP_AVAILABLE_STOCK_LOTS" xml:space="preserve"><value>Доступные партии на складе</value></data>
+	<data name="SALES_COL_BATCH_NUMBER" xml:space="preserve"><value>Партия</value></data>
+	<data name="SALES_COL_PRODUCT_NAME" xml:space="preserve"><value>Продукция</value></data>
+	<data name="SALES_COL_UNITS_COUNT" xml:space="preserve"><value>Единиц</value></data>
+	<data name="SALES_COL_AVAILABLE_QTY" xml:space="preserve"><value>Остаток</value></data>
+	<data name="SALES_COL_COST_PER_UNIT" xml:space="preserve"><value>Себест.</value></data>
 	<data name="SALES_TOOLTIP_ADD_FULL_LOT" xml:space="preserve"><value>Добавить всю партию в накладную</value></data>
 	<data name="SALES_LABEL_LOT_ITEMS_COMPOSITION" xml:space="preserve"><value>Поштучный состав партии (выберите единицы):</value></data>
 	<data name="SALES_BTN_ADD_SELECTED_UNITS" xml:space="preserve"><value>Добавить выбранные в накладную</value></data>
@@ -34,27 +39,47 @@
 	<data name="SALES_GROUP_ORDER" xml:space="preserve"><value>Позиции накладной</value></data>
 	<data name="SALES_COL_SHIP_QTY" xml:space="preserve"><value>Отгрузка</value></data>
 	<data name="SALES_COL_SELLING_PRICE" xml:space="preserve"><value>Цена продажи</value></data>
+	<data name="SALES_COL_TOTAL_SUM" xml:space="preserve"><value>Сумма</value></data>
 	<data name="SALES_EMPTY_INVOICE_HINT" xml:space="preserve"><value>Добавьте партии из списка слева для формирования расходной накладной</value></data>
 	<data name="SALES_LABEL_TOTAL_ORDER_SUM" xml:space="preserve"><value>Итого к оплате</value></data>
 	<data name="SALES_DISCOUNT_PREVIEW_FMT" xml:space="preserve"><value>Предварительная скидка: {0:0.##}%</value></data>
 	<data name="SALES_BTN_SHIP_ORDER" xml:space="preserve"><value>Провести отгрузку и печать</value></data>
+	<data name="SALES_UNIT_PCS" xml:space="preserve"><value>шт.</value></data>
 
 	<data name="SALES_ERR_INVALID_SHIP_QTY_FMT" xml:space="preserve"><value>Некорректное количество для партии {0}: указано {1:F2}, доступно {2:F2}.</value></data>
 	<data name="SALES_MSG_ORDER_SHIPPED_SUCCESS_FMT" xml:space="preserve"><value>Отгрузка проведена. Заказ № {0}</value></data>
+
+	<!-- Печать накладной -->
+	<data name="SALES_PRINT_DOC_TITLE" xml:space="preserve"><value>Расходная накладная CraftFlow</value></data>
+	<data name="SALES_PRINT_HEADER_FMT" xml:space="preserve"><value>Расходная накладная № {0}</value></data>
+	<data name="SALES_PRINT_DATE" xml:space="preserve"><value>Дата</value></data>
+	<data name="SALES_PRINT_COL_PRODUCT" xml:space="preserve"><value>Наименование</value></data>
+	<data name="SALES_PRINT_COL_QTY" xml:space="preserve"><value>Кол-во</value></data>
+	<data name="SALES_PRINT_COL_PRICE" xml:space="preserve"><value>Цена</value></data>
 
 	<!-- Клиенты -->
 	<data name="SALES_GROUP_REGISTER_CUSTOMER" xml:space="preserve"><value>Регистрация покупателя</value></data>
 	<data name="SALES_HEADER_CUSTOMER_EDIT" xml:space="preserve"><value>Редактирование покупателя</value></data>
 	<data name="SALES_LABEL_CUSTOMER_NAME" xml:space="preserve"><value>Название / Имя:</value></data>
 	<data name="SALES_CUSTOMER_CONTACT_PERSON" xml:space="preserve"><value>Контактное лицо:</value></data>
+	<data name="SALES_CUSTOMER_LEGAL_NAME" xml:space="preserve"><value>Юридическое лицо (ФОП / ООО):</value></data>
+	<data name="SALES_CUSTOMER_TAX_ID" xml:space="preserve"><value>ИНН / ЕГРПОУ:</value></data>
 	<data name="SALES_LABEL_CUSTOMER_PHONE" xml:space="preserve"><value>Телефон:</value></data>
+	<data name="SALES_LABEL_CUSTOMER_EMAIL" xml:space="preserve"><value>Email:</value></data>
 	<data name="SALES_CUSTOMER_PERSONAL_DISCOUNT" xml:space="preserve"><value>Перс. скидка (%):</value></data>
 	<data name="SALES_CUSTOMER_DELIVERY_ADDRESS" xml:space="preserve"><value>Адрес доставки:</value></data>
+	<data name="SALES_CUSTOMER_NOTES" xml:space="preserve"><value>Примечания:</value></data>
 	<data name="SALES_BTN_CREATE_CUSTOMER" xml:space="preserve"><value>Добавить покупателя</value></data>
 
 	<data name="SALES_GROUP_ACTIVE_CUSTOMERS" xml:space="preserve"><value>Реестр покупателей</value></data>
+	<data name="SALES_COL_CUSTOMER_NAME" xml:space="preserve"><value>Покупатель</value></data>
+	<data name="SALES_COL_CONTACT_PERSON" xml:space="preserve"><value>Контактное лицо</value></data>
+	<data name="SALES_COL_CUSTOMER_PHONE" xml:space="preserve"><value>Телефон</value></data>
+	<data name="SALES_COL_LEGAL_NAME" xml:space="preserve"><value>Юр. лицо</value></data>
+	<data name="SALES_COL_DELIVERY_ADDRESS" xml:space="preserve"><value>Адрес доставки</value></data>
 	<data name="SALES_COL_PERSONAL_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
 	<data name="SALES_COL_TOTAL_SPENT" xml:space="preserve"><value>Выкуплено</value></data>
+	<data name="SALES_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
 
 	<data name="SALES_ERR_PERMISSION_CUSTOMERS_MANAGE_REQUIRED" xml:space="preserve"><value>Недостаточно прав для управления базой покупателей.</value></data>
 	<data name="SALES_MSG_CUSTOMER_UPDATED_SUCCESS" xml:space="preserve"><value>Данные покупателя обновлены.</value></data>
@@ -76,12 +101,15 @@
 	<data name="SALES_COL_TIER_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
 	<data name="SALES_BTN_SAVE_DISCOUNT_POLICY" xml:space="preserve"><value>Сохранить политику скидок</value></data>
 	<data name="SALES_MSG_DISCOUNT_POLICY_SAVED" xml:space="preserve"><value>Политика скидок сохранена.</value></data>
+	<data name="SALES_BTN_CLEAR" xml:space="preserve"><value>Очистить</value></data>
 
 	<data name="SALES_GROUP_PROMOS" xml:space="preserve"><value>Промо-акции и периодичные скидки</value></data>
 	<data name="SALES_LABEL_PROMO_NAME" xml:space="preserve"><value>Название акции:</value></data>
 	<data name="SALES_LABEL_PROMO_DISCOUNT_PCT" xml:space="preserve"><value>Скидка (%):</value></data>
 	<data name="SALES_LABEL_PROMO_PRODUCT" xml:space="preserve"><value>Товар / Ассортимент:</value></data>
 	<data name="SALES_PROMO_ALL_PRODUCTS" xml:space="preserve"><value>Весь ассортимент</value></data>
+	<data name="SALES_LABEL_PROMO_DATE_FROM" xml:space="preserve"><value>Дата начала:</value></data>
+	<data name="SALES_LABEL_PROMO_DATE_TO" xml:space="preserve"><value>Дата окончания:</value></data>
 	<data name="SALES_BTN_CREATE_PROMO" xml:space="preserve"><value>Запустить акцию</value></data>
 	<data name="SALES_MSG_PROMO_CREATED" xml:space="preserve"><value>Промо-акция создана.</value></data>
 

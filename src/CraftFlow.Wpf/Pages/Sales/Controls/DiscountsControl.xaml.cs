@@ -75,7 +75,7 @@ public partial class DiscountsControl : UserControl
         }
         catch (Exception ex)
         {
-            StatusUpdated?.Invoke($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            StatusUpdated?.Invoke($"{Get("UI_MSG_DATA_LOAD_ERROR")}: {ex.Message}", Brushes.Red);
         }
     }
 
@@ -115,7 +115,7 @@ public partial class DiscountsControl : UserControl
         if (!TryParseDecimal(NewTierSpentTextBox.Text, out var minSpent) || minSpent <= 0m ||
             !TryParseDecimal(NewTierDiscountTextBox.Text, out var discount) || discount <= 0m || discount > 100m)
         {
-            StatusUpdated?.Invoke(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+            StatusUpdated?.Invoke(Get("UI_MSG_INVALID_INPUT_FIELDS"), Brushes.Red);
             return;
         }
 
@@ -144,7 +144,7 @@ public partial class DiscountsControl : UserControl
         if (StackingModeComboBox.SelectedValue is not int stackingMode ||
             !TryParseDecimal(MaxCapTextBox.Text, out var maxCap) || maxCap < 0m || maxCap > 100m)
         {
-            StatusUpdated?.Invoke(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+            StatusUpdated?.Invoke(Get("UI_MSG_INVALID_INPUT_FIELDS"), Brushes.Red);
             return;
         }
 
@@ -182,7 +182,7 @@ public partial class DiscountsControl : UserControl
             !PromoStartDatePicker.SelectedDate.HasValue ||
             !PromoEndDatePicker.SelectedDate.HasValue)
         {
-            StatusUpdated?.Invoke(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+            StatusUpdated?.Invoke(Get("UI_MSG_INVALID_INPUT_FIELDS"), Brushes.Red);
             return;
         }
 
@@ -191,7 +191,7 @@ public partial class DiscountsControl : UserControl
 
         if (endsAtUtc <= startsAtUtc)
         {
-            StatusUpdated?.Invoke(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+            StatusUpdated?.Invoke(Get("UI_MSG_INVALID_INPUT_FIELDS"), Brushes.Red);
             return;
         }
 

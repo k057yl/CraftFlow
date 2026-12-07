@@ -85,7 +85,7 @@ public partial class SalesPage : Page
         catch (Exception ex)
         {
             _isInitializing = false;
-            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get("UI_MSG_DATA_LOAD_ERROR")}: {ex.Message}", Brushes.Red);
         }
     }
 
@@ -166,7 +166,7 @@ public partial class SalesPage : Page
         catch (Exception ex)
         {
             AvailableLots.Clear();
-            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get("UI_MSG_DATA_LOAD_ERROR")}: {ex.Message}", Brushes.Red);
         }
 
         RecalculateOrderTotals();
@@ -212,7 +212,7 @@ public partial class SalesPage : Page
 
             if (selectedUnits.Count == 0)
             {
-                SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+                SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
                 return;
             }
 
@@ -225,7 +225,7 @@ public partial class SalesPage : Page
 
     private void AddLotToInvoice(SalesStockLotViewItem lot, decimal weight, int unitsCount, List<Guid> selectedItemIds)
     {
-        string unitsSuffix = Get("UI_LABEL_PCS_SUFFIX");
+        string unitsSuffix = Get("SALES_UNIT_PCS");
         string displayUnits = unitsCount > 0 ? $" ({unitsCount} {unitsSuffix})" : string.Empty;
         string displayBatch = $"{lot.BatchNumber}{displayUnits}";
 
@@ -318,7 +318,7 @@ public partial class SalesPage : Page
         var name = CustomerNameTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(name))
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -326,7 +326,7 @@ public partial class SalesPage : Page
         if (!decimal.TryParse(discountRaw, NumberStyles.Any, CultureInfo.InvariantCulture, out var personalDiscount) ||
             personalDiscount < 0m || personalDiscount > 100m)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -456,13 +456,13 @@ public partial class SalesPage : Page
         if (OrderCustomerComboBox.SelectedValue is not Guid customerId ||
             OrderWarehouseComboBox.SelectedValue is not Guid warehouseId)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
         if (InvoiceItems.Count == 0)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
             return;
         }
 
@@ -523,7 +523,7 @@ public partial class SalesPage : Page
                 ColumnWidth = double.PositiveInfinity
             };
 
-            Paragraph header = new Paragraph(new Run($"{Get("SALES_TITLE")} № {orderId[..Math.Min(8, orderId.Length)].ToUpper()}"))
+            Paragraph header = new Paragraph(new Run(string.Format(Get("SALES_PRINT_HEADER_FMT"), orderId[..Math.Min(8, orderId.Length)].ToUpper())))
             {
                 FontSize = 18,
                 FontWeight = FontWeights.Bold,
@@ -532,11 +532,11 @@ public partial class SalesPage : Page
             };
             doc.Blocks.Add(header);
 
-            var infoLines = $"{Get("LABEL_PLANTED_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("SALES_LABEL_SELECT_CUSTOMER")}: {customerName}";
+            var infoLines = $"{Get("SALES_PRINT_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("SALES_LABEL_SELECT_CUSTOMER")} {customerName}";
             if (!string.IsNullOrWhiteSpace(customer?.LegalName))
                 infoLines += $" ({customer.LegalName})";
             if (!string.IsNullOrWhiteSpace(customer?.DeliveryAddress))
-                infoLines += $"\n{Get("SALES_CUSTOMER_DELIVERY_ADDRESS")}: {customer.DeliveryAddress}";
+                infoLines += $"\n{Get("SALES_CUSTOMER_DELIVERY_ADDRESS")} {customer.DeliveryAddress}";
 
             Paragraph info = new Paragraph(new Run(infoLines))
             {
@@ -554,10 +554,10 @@ public partial class SalesPage : Page
             TableRowGroup group = new TableRowGroup();
 
             TableRow headerRow = new TableRow { Background = Brushes.LightGray };
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_SELECT_PRODUCT"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_QTY_KG"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("LABEL_PRICE_PER_KG"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_LABEL_TOTAL_ORDER_SUM"))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_PRINT_COL_PRODUCT"))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_PRINT_COL_QTY"))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_PRINT_COL_PRICE"))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_COL_TOTAL_SUM"))) { FontWeight = FontWeights.Bold }));
             group.Rows.Add(headerRow);
 
             foreach (var item in items)
@@ -577,7 +577,7 @@ public partial class SalesPage : Page
             decimal previewDiscount = Math.Max(customer?.PersonalDiscountPercentage ?? 0m, GetManualDiscount());
             decimal totalSum = Math.Round(subtotal * (1m - previewDiscount / 100m), 2);
 
-            Paragraph total = new Paragraph(new Run($"\n{Get("SALES_LABEL_TOTAL_ORDER_SUM")}: $ {totalSum:F2}"))
+            Paragraph total = new Paragraph(new Run($"\n{Get("SALES_LABEL_TOTAL_ORDER_SUM")}: ${totalSum:F2}"))
             {
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,
@@ -589,7 +589,7 @@ public partial class SalesPage : Page
             if (printDialog.ShowDialog() == true)
             {
                 IDocumentPaginatorSource idpSource = doc;
-                printDialog.PrintDocument(idpSource.DocumentPaginator, "CraftFlow Sales Invoice");
+                printDialog.PrintDocument(idpSource.DocumentPaginator, Get("SALES_PRINT_DOC_TITLE"));
             }
         }
         catch { }

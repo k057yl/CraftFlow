@@ -89,11 +89,11 @@
                                               RowDetailsVisibilityMode="VisibleWhenSelected"
                                               MouseDoubleClick="AvailableLotsDataGrid_MouseDoubleClick">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{loc:Loc Key=UI_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=UI_COL_PRODUCT_NAME}" Binding="{Binding ProductName}" Width="*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=UI_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="75"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=UI_COL_AVAILABLE_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" Width="95"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=UI_COL_COST_PER_UNIT}" Binding="{Binding UnitPrice, StringFormat={}${0:F2}}" Width="80"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PRODUCT_NAME}" Binding="{Binding ProductName}" Width="*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="75"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_AVAILABLE_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" Width="95"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_COST_PER_UNIT}" Binding="{Binding UnitPrice, StringFormat={}${0:F2}}" Width="80"/>
                                             <DataGridTemplateColumn Width="44">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
@@ -180,10 +180,10 @@
                                                   CanUserDeleteRows="True"
                                                   CellEditEnding="InvoiceItemsDataGrid_CellEditEnding">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="{loc:Loc Key=UI_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" IsReadOnly="True" Width="*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" IsReadOnly="True" Width="*"/>
                                                 <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SHIP_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" IsReadOnly="True" Width="95"/>
                                                 <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SELLING_PRICE}" Binding="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=UI_COL_TOTAL_SUM}" Binding="{Binding TotalSum, StringFormat={}${0:F2}}" IsReadOnly="True" Width="95"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SUM}" Binding="{Binding TotalSum, StringFormat={}${0:F2}}" IsReadOnly="True" Width="95"/>
                                                 <DataGridTemplateColumn Width="42">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
@@ -253,7 +253,7 @@
                                         </Grid.ColumnDefinitions>
 
                                         <Button Grid.Column="0"
-                                                Content="{loc:Loc Key=BTN_CLEAR}"
+                                                Content="{loc:Loc Key=SALES_BTN_CLEAR}"
                                                 Click="ClearInvoice_Click"
                                                 Style="{StaticResource SecondaryButtonStyle}"
                                                 Height="{StaticResource ButtonHeight}"
@@ -294,7 +294,7 @@
                                     <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_CONTACT_PERSON}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerContactPersonTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                                    <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_LEGAL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_LEGAL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerLegalNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
                                     <Grid Margin="{StaticResource FieldRowMargin}">
@@ -304,7 +304,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_TAX_ID}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_TAX_ID}" Style="{StaticResource InputCaptionTextStyle}"/>
                                             <TextBox x:Name="CustomerTaxIdTextBox"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
@@ -320,7 +320,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{loc:Loc Key=EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUSTOMER_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
                                             <TextBox x:Name="CustomerEmailTextBox"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
@@ -332,7 +332,7 @@
                                     <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_DELIVERY_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerAddressTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                                    <TextBlock Text="{loc:Loc Key=UI_SUPPLIER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerNotesTextBox"
                                              Height="60"
                                              TextWrapping="Wrap"
@@ -369,15 +369,15 @@
                                       CanUserAddRows="False"
                                       MouseDoubleClick="CustomersDataGrid_MouseDoubleClick">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_LABEL_CUSTOMER_NAME}" Binding="{Binding Name}" Width="150"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_CUSTOMER_CONTACT_PERSON}" Binding="{Binding ContactPerson}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_LABEL_CUSTOMER_PHONE}" Binding="{Binding Phone}" Width="105"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=UI_SUPPLIER_LEGAL_NAME}" Binding="{Binding LegalName}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_CUSTOMER_DELIVERY_ADDRESS}" Binding="{Binding DeliveryAddress}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_NAME}" Binding="{Binding Name}" Width="150"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CONTACT_PERSON}" Binding="{Binding ContactPerson}" Width="120"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_PHONE}" Binding="{Binding Phone}" Width="105"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_LEGAL_NAME}" Binding="{Binding LegalName}" Width="120"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_DELIVERY_ADDRESS}" Binding="{Binding DeliveryAddress}" Width="*"/>
                                     <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PERSONAL_DISCOUNT}" Binding="{Binding PersonalDiscountPercentage, StringFormat={}{0:0.##}%}" Width="80"/>
                                     <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SPENT}" Binding="{Binding TotalSpentAmount, StringFormat={}${0:F2}}" Width="95"/>
 
-                                    <DataGridTemplateColumn Header="{loc:Loc Key=LABEL_ACTION}" Width="56" Visibility="{auth:HasPermission Permission=CUSTOMERS_MANAGE}">
+                                    <DataGridTemplateColumn Header="{loc:Loc Key=SALES_COL_ACTIONS}" Width="56" Visibility="{auth:HasPermission Permission=CUSTOMERS_MANAGE}">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="✏️"
@@ -406,7 +406,7 @@
 
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="2"
-                       Text="{loc:Loc Key=UI_STATUS_READY}"
+                       Text="{loc:Loc Key=UI_MSG_STATUS_READY}"
                        Foreground="{DynamicResource AccentBrush}"
                        FontWeight="SemiBold"
                        Margin="0,14,0,0"/>
