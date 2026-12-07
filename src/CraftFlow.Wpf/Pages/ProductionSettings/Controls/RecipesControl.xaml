@@ -10,11 +10,24 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- 1. Левая колонка: Сырьё и Ингредиенты -->
-        <GroupBox Grid.Column="0" Header="{loc:Loc Key=SETTINGS_RECIPES_HEADER_RAW_MATERIALS}">
+        <!-- Сырьё и Ингредиенты -->
+        <GroupBox Grid.Column="0">
+            <GroupBox.Header>
+                <DockPanel>
+                    <CheckBox x:Name="ShowArchivedRawCheckBox"
+                              DockPanel.Dock="Right"
+                              Content="{loc:Loc Key=SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
+                              FontWeight="Normal"
+                              VerticalAlignment="Center"
+                              Checked="ShowArchived_Changed"
+                              Unchecked="ShowArchived_Changed"/>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_HEADER_RAW_MATERIALS}"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
+            </GroupBox.Header>
+
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
@@ -28,18 +41,10 @@
 
                     <Button Content="{loc:Loc Key=SETTINGS_RECIPES_BTN_CREATE_RAW}"
                             Click="CreateRawMaterial_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Height="{StaticResource ControlHeight}"/>
+                            Style="{StaticResource PrimaryButtonStyle}"/>
                 </StackPanel>
 
-                <CheckBox x:Name="ShowArchivedRawCheckBox"
-                          Grid.Row="1"
-                          Content="{loc:Loc Key=SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
-                          Margin="{StaticResource FieldRowMargin}"
-                          Checked="ShowArchived_Changed"
-                          Unchecked="ShowArchived_Changed"/>
-
-                <DataGrid Grid.Row="2" x:Name="RawMaterialsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                <DataGrid Grid.Row="1" x:Name="RawMaterialsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_RECIPES_LABEL_RAW_NAME}" Binding="{Binding Name}" Width="*"/>
                         <DataGridTemplateColumn x:Name="RawMaterialDeleteColumn" Width="45">
@@ -54,37 +59,34 @@
             </Grid>
         </GroupBox>
 
-        <!-- 2. Правая колонка: Технологические Рецепты -->
-        <GroupBox Grid.Column="2" Header="{loc:Loc Key=SETTINGS_RECIPES_HEADER_RECIPES_LIST}">
+        <!-- Технологические Рецепты -->
+        <GroupBox Grid.Column="2">
+            <GroupBox.Header>
+                <DockPanel>
+                    <CheckBox x:Name="ShowArchivedRecipesCheckBox"
+                              DockPanel.Dock="Right"
+                              Content="{loc:Loc Key=SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
+                              FontWeight="Normal"
+                              VerticalAlignment="Center"
+                              Checked="ShowArchived_Changed"
+                              Unchecked="ShowArchived_Changed"/>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_HEADER_RECIPES_LIST}"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
+            </GroupBox.Header>
+
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Верхняя панель действий (зеркально кнопке "Добавить оборудование" в StorageControl) -->
-                <Grid Grid.Row="0" Margin="0,0,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Button Grid.Column="0"
-                            Content="{loc:Loc Key=SETTINGS_RECIPES_HEADER_NEW_RECIPE}"
-                            Click="OpenCreateRecipeModal_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Height="{StaticResource ButtonHeight}"
-                            Padding="16,0"
-                            VerticalAlignment="Center"/>
-
-                    <CheckBox x:Name="ShowArchivedRecipesCheckBox"
-                              Grid.Column="2"
-                              Content="{loc:Loc Key=SETTINGS_RECIPES_CHECKBOX_SHOW_ARCHIVED}"
-                              VerticalAlignment="Center"
-                              Checked="ShowArchived_Changed"
-                              Unchecked="ShowArchived_Changed"/>
-                </Grid>
+                <Button Grid.Row="0"
+                        Content="{loc:Loc Key=SETTINGS_RECIPES_HEADER_NEW_RECIPE}"
+                        Click="OpenCreateRecipeModal_Click"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Left"
+                        Margin="0,0,0,14"/>
 
                 <DataGrid Grid.Row="1" x:Name="RecipesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                     <DataGrid.Columns>
@@ -92,7 +94,7 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock VerticalAlignment="Center" Margin="5,0">
-                                        <Hyperlink Click="OpenRecipeDetails_Click" Foreground="{DynamicResource AccentBrush}">
+                                        <Hyperlink Click="OpenRecipeDetails_Click">
                                             <Run Text="{Binding Name, Mode=OneWay}"/>
                                         </Hyperlink>
                                     </TextBlock>

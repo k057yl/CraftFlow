@@ -4,10 +4,10 @@
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=WH_GROUP_RECEIVE_STOCK_LOT}"
         Height="640"
-        Width="980"
+        Width="1020"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResize"
-        MinWidth="860"
+        MinWidth="900"
         MinHeight="540"
         Background="{DynamicResource CardBackgroundBrush}">
 
@@ -16,19 +16,12 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок окна -->
-            <TextBlock Grid.Row="0"
-                       Text="{loc:Loc Key=WH_GROUP_RECEIVE_STOCK_LOT}"
-                       Style="{StaticResource CardTitleTextStyle}"
-                       Margin="0,0,0,16"/>
-
             <!-- 1. Шапка накладной -->
-            <Grid Grid.Row="1" Margin="0,0,0,14">
+            <Grid Grid.Row="0" Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="12"/>
@@ -58,13 +51,13 @@
                         Content="{loc:Loc Key=WH_BTN_IMPORT_INVOICE}"
                         Click="ImportInvoiceFile_Click"
                         Style="{StaticResource SecondaryButtonStyle}"
+                        MinHeight="{StaticResource ControlHeight}"
                         Height="{StaticResource ControlHeight}"
-                        Padding="14,0"
                         VerticalAlignment="Bottom"/>
             </Grid>
 
             <!-- 2. Блок быстрого ввода позиции -->
-            <Border Grid.Row="2" Style="{StaticResource SubCardBorderStyle}" Margin="0,0,0,14">
+            <Border Grid.Row="1" Style="{StaticResource SubCardBorderStyle}" Margin="0,0,0,14">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -74,11 +67,11 @@
                     <!-- Строка полей ввода -->
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2.2*" MinWidth="180"/>
+                            <ColumnDefinition Width="2*" MinWidth="180"/>
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="105"/>
                             <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="95"/>
+                            <ColumnDefinition Width="90"/>
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="95"/>
                             <ColumnDefinition Width="8"/>
@@ -108,13 +101,13 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="4">
-                            <TextBlock Text="{loc:Loc Key=UI_LABEL_UNIT_OF_MEASURE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBlock Text="{loc:Loc Key=WH_LABEL_UNIT_OF_MEASURE}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <ComboBox x:Name="UnitOfMeasureComboBox" SelectedIndex="0" SelectionChanged="UnitOfMeasureComboBox_SelectionChanged">
-                                <ComboBoxItem Content="{loc:Loc Key=UI_UOM_L}" Tag="l"/>
-                                <ComboBoxItem Content="{loc:Loc Key=UI_UOM_ML}" Tag="ml"/>
-                                <ComboBoxItem Content="{loc:Loc Key=UI_UOM_KG}" Tag="kg"/>
-                                <ComboBoxItem Content="{loc:Loc Key=UI_UOM_G}" Tag="g"/>
-                                <ComboBoxItem Content="{loc:Loc Key=UI_UOM_PCS}" Tag="pcs"/>
+                                <ComboBoxItem Content="{loc:Loc Key=UOM_L}" Tag="l"/>
+                                <ComboBoxItem Content="{loc:Loc Key=UOM_ML}" Tag="ml"/>
+                                <ComboBoxItem Content="{loc:Loc Key=UOM_KG}" Tag="kg"/>
+                                <ComboBoxItem Content="{loc:Loc Key=UOM_G}" Tag="g"/>
+                                <ComboBoxItem Content="{loc:Loc Key=UOM_PCS}" Tag="pcs"/>
                             </ComboBox>
                         </StackPanel>
 
@@ -130,7 +123,7 @@
 
                         <StackPanel Grid.Column="10">
                             <TextBlock Text="{loc:Loc Key=WH_LABEL_EXPIRATION_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <DatePicker x:Name="ExpirationDatePicker" Height="{StaticResource ControlHeight}"/>
+                            <DatePicker x:Name="ExpirationDatePicker"/>
                         </StackPanel>
 
                         <Button Grid.Column="12"
@@ -138,8 +131,8 @@
                                 Content="{loc:Loc Key=WH_BTN_ADD_TO_LIST}"
                                 Click="AddDraftLine_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
+                                MinHeight="{StaticResource ControlHeight}"
                                 Height="{StaticResource ControlHeight}"
-                                Padding="14,0"
                                 VerticalAlignment="Bottom"/>
                     </Grid>
 
@@ -153,7 +146,8 @@
                             <DockPanel Margin="0,0,0,6">
                                 <Button Content="{loc:Loc Key=WH_BTN_QUICK_NEW_LOCATION}"
                                         Click="QuickCreateLocation_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        MinHeight="26"
                                         Height="26"
                                         Padding="10,0"
                                         FontSize="11"
@@ -168,7 +162,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
@@ -185,7 +179,7 @@
                                                     <TextBlock Text="{Binding FreeCapacity, StringFormat=[{0:N0}}" Foreground="{DynamicResource AccentBrush}"/>
                                                     <TextBlock Text="{Binding Capacity, StringFormat= / {0:N0}]}"/>
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="+" Click="AddLocationToSelected_Click" Style="{StaticResource PrimaryButtonStyle}" Height="18" Padding="6,0"/>
+                                                <Button Grid.Column="1" Content="+" Click="AddLocationToSelected_Click" Style="{StaticResource PrimaryButtonStyle}" MinHeight="18" Height="18" Padding="6,0"/>
                                             </Grid>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -216,58 +210,66 @@
             </Border>
 
             <!-- 3. Буферная таблица позиций накладной -->
-            <Grid Grid.Row="3">
-                <DataGrid x:Name="ReceiptDraftDataGrid"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          CellEditEnding="ReceiptDraftDataGrid_CellEditEnding">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_RAW_MATERIAL}" Binding="{Binding ItemName}" IsReadOnly="True" Width="2*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_QTY_SHORT}" Binding="{Binding Quantity, StringFormat={}{0:0.####}}" Width="90"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_UOM_SHORT}" Binding="{Binding UnitOfMeasureDisplay}" IsReadOnly="True" Width="65"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:0.##}}" Width="90"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_LINE_TOTAL}" Binding="{Binding LineTotal, StringFormat={}{0:C2}}" IsReadOnly="True" Width="105"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="125"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_EXPIRATION_DATE}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" IsReadOnly="True" Width="110"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_LOCATIONS_SHORT}" Binding="{Binding StorageLocationsDisplay}" IsReadOnly="True" Width="*"/>
-                        <DataGridTemplateColumn Width="45">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="✕"
-                                            Click="RemoveDraftLine_Click"
-                                            Tag="{Binding}"
-                                            Style="{StaticResource DangerButtonStyle}"
-                                            Width="22"
-                                            Height="22"
-                                            Padding="0"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+            <Border Grid.Row="2"
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}">
+                <Grid>
+                    <DataGrid x:Name="ReceiptDraftDataGrid"
+                              BorderThickness="0"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CellEditEnding="ReceiptDraftDataGrid_CellEditEnding">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_RAW_MATERIAL}" Binding="{Binding ItemName}" IsReadOnly="True" Width="2*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_COL_QTY_SHORT}" Binding="{Binding Quantity, StringFormat={}{0:0.####}}" Width="90"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_COL_UOM_SHORT}" Binding="{Binding UnitOfMeasureDisplay}" IsReadOnly="True" Width="65"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:0.##}}" Width="90"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_COL_LINE_TOTAL}" Binding="{Binding LineTotal, StringFormat={}{0:C2}}" IsReadOnly="True" Width="105"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="125"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_COL_EXPIRATION_DATE}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" IsReadOnly="True" Width="110"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=WH_COL_LOCATIONS_SHORT}" Binding="{Binding StorageLocationsDisplay}" IsReadOnly="True" Width="*"/>
+                            <DataGridTemplateColumn Width="45">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="✕"
+                                                Click="RemoveDraftLine_Click"
+                                                Tag="{Binding}"
+                                                Style="{StaticResource DangerButtonStyle}"
+                                                Width="22"
+                                                Height="22"
+                                                Padding="0"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
 
-                <TextBlock Text="{loc:Loc Key=WH_EMPTY_DRAFT_HINT}"
-                           FontSize="12"
-                           Foreground="#94A3B8"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Margin="0,24,0,0"
-                           IsHitTestVisible="False">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Items.Count, ElementName=ReceiptDraftDataGrid}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </Grid>
+                    <TextBlock Text="{loc:Loc Key=WH_EMPTY_DRAFT_HINT}"
+                               FontSize="12"
+                               Foreground="{DynamicResource AppForegroundBrush}"
+                               Opacity="0.55"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="0,24,0,0"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Items.Count, ElementName=ReceiptDraftDataGrid}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
 
             <!-- 4. Итоги и отправка накладной -->
-            <Grid Grid.Row="4" Margin="0,16,0,0">
+            <Grid Grid.Row="3" Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -286,16 +288,12 @@
                         Content="{loc:Loc Key=WH_BTN_CLEAR_DRAFT_LIST}"
                         Click="ClearDraftLines_Click"
                         Style="{StaticResource SecondaryButtonStyle}"
-                        Height="{StaticResource ButtonHeight}"
-                        Padding="14,0"
                         Margin="0,0,8,0"/>
 
                 <Button Grid.Column="2"
                         Content="{loc:Loc Key=UI_BTN_CANCEL}"
                         Click="Cancel_Click"
                         Style="{StaticResource SecondaryButtonStyle}"
-                        Height="{StaticResource ButtonHeight}"
-                        Padding="14,0"
                         Margin="0,0,8,0"/>
 
                 <Button Grid.Column="3"
@@ -303,8 +301,6 @@
                         Content="{loc:Loc Key=WH_BTN_SUBMIT_RECEIPT}"
                         Click="SubmitReceiptBatch_Click"
                         Style="{StaticResource PrimaryButtonStyle}"
-                        Height="{StaticResource ButtonHeight}"
-                        Padding="18,0"
                         IsEnabled="False"/>
             </Grid>
         </Grid>

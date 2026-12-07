@@ -17,12 +17,10 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок страницы (ровно 20px снизу, как в ProfilePage) -->
             <TextBlock Grid.Row="0"
                        Text="{loc:Loc Key=SETTINGS_HEADER}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
-            <!-- 2 Основные Вкладки -->
             <TabControl Grid.Row="1">
                 <TabItem Header="{loc:Loc Key=SETTINGS_TAB_TECHNOLOGY}">
                     <ctrl:RecipesControl x:Name="RecipesView" StatusUpdated="OnStatusUpdated"/>
@@ -32,7 +30,6 @@
                 </TabItem>
             </TabControl>
 
-            <!-- Общий StatusBlock снизу -->
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="2"
                        Text="{loc:Loc Key=SETTINGS_STATUS_READY}"

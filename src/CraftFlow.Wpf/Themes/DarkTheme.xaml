@@ -1,10 +1,28 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Базовые -->
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0F172A"/>
     <SolidColorBrush x:Key="AppForegroundBrush" Color="#F8FAFC"/>
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1E293B"/>
     <SolidColorBrush x:Key="CardHoverBrush" Color="#334155"/>
     <SolidColorBrush x:Key="BorderBrush" Color="#334155"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#38BDF8"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
+
+    <!-- Статусы -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#22C55E"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/>
+    <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#22F59E0B"/>
+    <SolidColorBrush x:Key="WarningBorderBrush" Color="#66F59E0B"/>
     <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/>
+    <SolidColorBrush x:Key="DangerBackgroundBrush" Color="#22EF4444"/>
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="#66EF4444"/>
+
+    <!-- Интерактив и скролл -->
+    <SolidColorBrush x:Key="HoverOverlayBrush" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="PressedOverlayBrush" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#26EF4444"/>
+    <SolidColorBrush x:Key="SelectionOverlayBrush" Color="#333B82F6"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#4DFFFFFF"/>
 </ResourceDictionary>

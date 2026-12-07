@@ -12,7 +12,11 @@
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar Navigation -->
-        <Border Grid.Column="0" Background="{DynamicResource CardBackgroundBrush}" Padding="15">
+        <Border Grid.Column="0"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,1,0"
+                Padding="15">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -22,23 +26,28 @@
 
                 <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="CRAFTFLOW" Foreground="{DynamicResource AppForegroundBrush}" FontSize="20" FontWeight="Bold" Margin="0,10,0,25" HorizontalAlignment="Center"/>
+                        <TextBlock Text="CRAFTFLOW"
+                                   Foreground="{DynamicResource AppForegroundBrush}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Margin="0,10,0,25"
+                                   HorizontalAlignment="Center"/>
 
-                        <!-- ОСНОВНОЕ МЕНЮ СТРОГО ПО ЦЕПОЧКЕ ПРОЦЕССА -->
+                        <!-- Основное меню по цепочке процесса -->
                         <StackPanel x:Name="MainMenuPanel" Visibility="Collapsed">
                             <Button x:Name="NavDashboardButton" Content="{loc:Loc Key=NAV_DASHBOARD}" Click="NavDashboard_Click" Style="{StaticResource NavButtonStyle}"/>
                             <Button x:Name="NavProductionSettingsButton" Content="{loc:Loc Key=NAV_PRODUCTION_SETTINGS}" Click="NavProductionSettings_Click" Style="{StaticResource NavButtonStyle}"/>
                             <Button x:Name="NavWarehouseAndSuppliersButton" Content="{loc:Loc Key=NAV_WAREHOUSE_AND_SUPPLIERS}" Click="NavWarehouseAndSuppliers_Click" Style="{StaticResource NavButtonStyle}"/>
                             <Button x:Name="NavMrpButton" Content="{loc:Loc Key=NAV_MRP}" Click="NavMrp_Click" Style="{StaticResource NavButtonStyle}"/>
 
-                            <Separator Background="{DynamicResource BorderBrush}" Margin="0,6,0,6" Opacity="0.6"/>
+                            <Separator Margin="0,6"/>
 
-                            <!-- Цеха (активные + витрина неподключённых) -->
+                            <!-- Цеха -->
                             <Button x:Name="NavCheeseMakingButton" Click="NavCheeseMaking_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
                                 <Grid>
                                     <TextBlock Text="{loc:Loc Key=NAV_CHEESE_MAKING}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeCheese" Visibility="Collapsed" HorizontalAlignment="Right" Background="#E2E8F0" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="#475569" FontWeight="SemiBold"/>
+                                    <Border x:Name="BadgeCheese" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
+                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
                                     </Border>
                                 </Grid>
                             </Button>
@@ -46,8 +55,8 @@
                             <Button x:Name="NavBreweryButton" Click="NavBrewery_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
                                 <Grid>
                                     <TextBlock Text="{loc:Loc Key=NAV_BREWERY}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeBrewery" Visibility="Collapsed" HorizontalAlignment="Right" Background="#E2E8F0" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="#475569" FontWeight="SemiBold"/>
+                                    <Border x:Name="BadgeBrewery" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
+                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
                                     </Border>
                                 </Grid>
                             </Button>
@@ -55,8 +64,8 @@
                             <Button x:Name="NavMeatProcessingButton" Click="NavMeatProcessing_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
                                 <Grid>
                                     <TextBlock Text="{loc:Loc Key=NAV_MEAT_PROCESSING}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeMeat" Visibility="Collapsed" HorizontalAlignment="Right" Background="#E2E8F0" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="#475569" FontWeight="SemiBold"/>
+                                    <Border x:Name="BadgeMeat" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
+                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
                                     </Border>
                                 </Grid>
                             </Button>
@@ -64,20 +73,20 @@
                             <Button x:Name="NavFermentationButton" Click="NavFermentation_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
                                 <Grid>
                                     <TextBlock Text="{loc:Loc Key=NAV_FERMENTATION}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeFermentation" Visibility="Collapsed" HorizontalAlignment="Right" Background="#E2E8F0" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="#475569" FontWeight="SemiBold"/>
+                                    <Border x:Name="BadgeFermentation" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
+                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
                                     </Border>
                                 </Grid>
                             </Button>
 
-                            <Separator Background="{DynamicResource BorderBrush}" Margin="0,6,0,6" Opacity="0.6"/>
+                            <Separator Margin="0,6"/>
 
                             <Button x:Name="NavSalesButton" Content="{loc:Loc Key=NAV_SALES}" Click="NavSales_Click" Style="{StaticResource NavButtonStyle}"/>
                             <Button x:Name="NavTraceabilityButton" Content="{loc:Loc Key=NAV_TRACEABILITY}" Click="NavTraceability_Click" Style="{StaticResource NavButtonStyle}"/>
                             <Button x:Name="NavAuditButton" Content="{loc:Loc Key=NAV_AUDIT}" Click="NavAudit_Click" Style="{StaticResource NavButtonStyle}"/>
                         </StackPanel>
 
-                        <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="0,10,0,10"/>
+                        <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="0,10,0,4"/>
                         <Button x:Name="NavAuthButton" Content="{loc:Loc Key=NAV_AUTH}" Click="NavAuth_Click" Style="{StaticResource NavButtonStyle}" Visibility="Visible"/>
                         <Button x:Name="NavProfileButton" Content="{loc:Loc Key=NAV_PROFILE}" Click="NavProfile_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed"/>
                     </StackPanel>
@@ -85,13 +94,9 @@
 
                 <!-- Плашка тарифа + Профиль пользователя -->
                 <StackPanel Grid.Row="1" Margin="0,8,0,10">
-                    <!-- Компактная карточка активного тарифа -->
                     <Border x:Name="SidebarPlanBorder"
                             Visibility="Collapsed"
-                            Background="{DynamicResource AppBackgroundBrush}"
-                            BorderBrush="{DynamicResource BorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="6"
+                            Style="{StaticResource SubCardBorderStyle}"
                             Padding="10,8"
                             Margin="0,0,0,10"
                             Cursor="Hand"
@@ -99,8 +104,17 @@
                             ToolTip="{loc:Loc Key=UI_SUB_SIDEBAR_TOOLTIP}">
                         <StackPanel>
                             <Grid>
-                                <TextBlock Text="{loc:Loc Key=UI_SUB_SIDEBAR_HEADER}" FontSize="9" FontWeight="Bold" Foreground="#64748B"/>
-                                <TextBlock x:Name="SidebarPlanBadgeText" Text="FREE" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{loc:Loc Key=UI_SUB_SIDEBAR_HEADER}"
+                                           FontSize="9"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AppForegroundBrush}"
+                                           Opacity="0.6"/>
+                                <TextBlock x:Name="SidebarPlanBadgeText"
+                                           Text="FREE"
+                                           FontSize="9"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           HorizontalAlignment="Right"/>
                             </Grid>
                             <TextBlock x:Name="SidebarPlanTitleText"
                                        Text="{loc:Loc Key=UI_SUB_PROFILE_LOADING}"
@@ -108,15 +122,16 @@
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource AppForegroundBrush}"
                                        TextTrimming="CharacterEllipsis"
-                                       Margin="0,2,0,2"/>
+                                       Margin="0,2"/>
                             <TextBlock x:Name="SidebarPlanDetailsText"
                                        Text="{loc:Loc Key=UI_SUB_SIDEBAR_CLICK_HINT}"
                                        FontSize="10"
-                                       Foreground="#64748B"/>
+                                       Foreground="{DynamicResource AppForegroundBrush}"
+                                       Opacity="0.65"/>
                         </StackPanel>
                     </Border>
 
-                    <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,10"/>
+                    <Separator Margin="0,0,0,10"/>
 
                     <StackPanel x:Name="UserProfilePanel" Visibility="Collapsed">
                         <TextBlock x:Name="UserNameTextBlock" Text="User" Foreground="{DynamicResource AppForegroundBrush}" FontWeight="Bold" FontSize="12"/>
@@ -131,22 +146,23 @@
 
                 <!-- Переключатели темы и языка -->
                 <StackPanel Grid.Row="2">
-                    <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
+                    <Separator Margin="0,0,0,12"/>
 
-                    <Grid Margin="0,0,0,8">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Margin="0,0,4,0">
-                            <TextBlock Text="{loc:Loc Key=LABEL_LANGUAGE}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="10" Margin="0,0,0,3"/>
-                            <ComboBox x:Name="LanguageComboBox" SelectionChanged="LanguageComboBox_SelectionChanged" Height="26"/>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Key=LABEL_LANGUAGE}" Style="{StaticResource InputCaptionTextStyle}" FontSize="10"/>
+                            <ComboBox x:Name="LanguageComboBox" SelectionChanged="LanguageComboBox_SelectionChanged"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Margin="4,0,0,0">
-                            <TextBlock Text="{loc:Loc Key=LABEL_THEME}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="10" Margin="0,0,0,3"/>
-                            <ComboBox x:Name="ThemeComboBox" SelectionChanged="ThemeComboBox_SelectionChanged" Height="26"/>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{loc:Loc Key=LABEL_THEME}" Style="{StaticResource InputCaptionTextStyle}" FontSize="10"/>
+                            <ComboBox x:Name="ThemeComboBox" SelectionChanged="ThemeComboBox_SelectionChanged"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>

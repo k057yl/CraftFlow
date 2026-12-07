@@ -111,7 +111,7 @@ public partial class WarehouseAndSuppliersPage : Page
         }
         catch (Exception ex)
         {
-            var err = string.Format(LocalizationService.Get("UI_ERR_DATA_LOAD_FMT"), ex.Message);
+            var err = $"{LocalizationService.Get("UI_MSG_DATA_LOAD_ERROR")}: {ex.Message}";
             SetStatusRaw(err, Brushes.Red);
             AlertWindow.ShowError(Window.GetWindow(this), ex.Message);
         }

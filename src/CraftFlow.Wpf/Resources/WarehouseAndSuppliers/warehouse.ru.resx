@@ -15,20 +15,27 @@
 
 	<!-- Страница и вкладки -->
 	<data name="WH_TITLE" xml:space="preserve"><value>Склад, приход и поставщики</value></data>
-	<data name="WH_TAB_STOCK_RECEIPT" xml:space="preserve"><value>Остатки и приход сырья</value></data>
+	<data name="WH_TAB_STOCK_RECEIPT" xml:space="preserve"><value>Остатки и приход</value></data>
 	<data name="WH_TAB_SUPPLIERS" xml:space="preserve"><value>Поставщики</value></data>
+
+	<!-- Локальные кнопки и подписи модуля -->
+	<data name="WH_BTN_REFRESH" xml:space="preserve"><value>Обновить</value></data>
+	<data name="WH_BTN_RESET" xml:space="preserve"><value>Сбросить</value></data>
+	<data name="WH_TOOLTIP_EDIT" xml:space="preserve"><value>Редактировать</value></data>
+	<data name="WH_COL_WAREHOUSE_NAME" xml:space="preserve"><value>Склад</value></data>
+	<data name="WH_LABEL_UNIT_OF_MEASURE" xml:space="preserve"><value>Ед. изм.</value></data>
 
 	<!-- Фильтры и общие подписи -->
 	<data name="WH_ALL_SUPPLIERS" xml:space="preserve"><value>Все поставщики</value></data>
 	<data name="WH_ALL_WAREHOUSES" xml:space="preserve"><value>Все склады</value></data>
-	<data name="WH_GROUP_CURRENT_STOCK" xml:space="preserve"><value>Текущие остатки сырья на складах</value></data>
+	<data name="WH_GROUP_CURRENT_STOCK" xml:space="preserve"><value>Текущие остатки на складах</value></data>
 	<data name="WH_GROUP_RECEIVE_STOCK_LOT" xml:space="preserve"><value>Оприходовать приходную накладную</value></data>
 	<data name="WH_LABEL_SUPPLIER_FILTER" xml:space="preserve"><value>Поставщик</value></data>
 	<data name="WH_LABEL_WAREHOUSE_FILTER" xml:space="preserve"><value>Склад</value></data>
 	<data name="WH_CHECK_EXPIRING_SOON" xml:space="preserve"><value>Истекает срок годности</value></data>
 
 	<!-- Таблица остатков -->
-	<data name="WH_LABEL_RAW_MATERIAL" xml:space="preserve"><value>Сырьё / Ингредиент</value></data>
+	<data name="WH_LABEL_RAW_MATERIAL" xml:space="preserve"><value>Наименование</value></data>
 	<data name="WH_LABEL_STORAGE_CONTAINERS" xml:space="preserve"><value>Тара / Ёмкости</value></data>
 	<data name="WH_LABEL_REMAINING_STOCK" xml:space="preserve"><value>Остаток</value></data>
 	<data name="WH_UNIT_PRICE" xml:space="preserve"><value>Цена за ед.</value></data>

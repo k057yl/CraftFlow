@@ -23,16 +23,12 @@
                     <Button Grid.Column="0"
                             Content="{loc:Loc Key=WH_GROUP_RECEIVE_STOCK_LOT}"
                             Click="OpenReceiveStockModal_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Height="{StaticResource ButtonHeight}"
-                            Padding="16,0"/>
+                            Style="{StaticResource PrimaryButtonStyle}"/>
 
                     <Button Grid.Column="2"
-                            Content="{loc:Loc Key=BTN_REFRESH}"
+                            Content="{loc:Loc Key=WH_BTN_REFRESH}"
                             Click="RefreshStockLots_Click"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Height="{StaticResource ButtonHeight}"
-                            Padding="14,0"/>
+                            Style="{StaticResource SecondaryButtonStyle}"/>
                 </Grid>
 
                 <!-- Панель фильтров -->
@@ -64,20 +60,20 @@
                               Click="FilterStockLots_Changed"/>
                 </Grid>
 
-                <!-- Таблица остатков с действием списания -->
+                <!-- Таблица остатков -->
                 <DataGrid Grid.Row="2"
                           x:Name="StockLotsDataGrid"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
                           CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_RAW_MATERIAL}" Binding="{Binding ItemName}" Width="180"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=UI_COL_WAREHOUSE_NAME}" Binding="{Binding WarehouseName}" Width="140"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_STORAGE_CONTAINERS}" Binding="{Binding StorageLocationsInfo}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_RAW_MATERIAL}" Binding="{Binding ItemName}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_WAREHOUSE_NAME}" Binding="{Binding WarehouseName}" Width="140"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_STORAGE_CONTAINERS}" Binding="{Binding StorageLocationsInfo}" Width="210"/>
                         <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_SUPPLIER_FILTER}" Binding="{Binding SupplierName}" Width="150"/>
                         <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_REMAINING_STOCK}" Binding="{Binding Quantity, StringFormat={}{0:0.####}}" Width="110"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:C2}}" Width="95"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=WH_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="130"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:C2}}" Width="100"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="120"/>
                         <DataGridTextColumn Header="{loc:Loc Key=WH_COL_EXPIRATION_DATE}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="115"/>
 
                         <DataGridTemplateColumn Width="50">

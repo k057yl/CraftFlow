@@ -19,12 +19,10 @@
                        Style="{StaticResource PageTitleTextStyle}"/>
 
             <TabControl Grid.Row="1">
-                <!-- 1. Приход, Остатки и Списание Сырья -->
                 <TabItem Header="{loc:Loc Key=WH_TAB_STOCK_RECEIPT}">
                     <controls:StockReceiptControl x:Name="ReceiptControl"/>
                 </TabItem>
 
-                <!-- 2. Поставщики -->
                 <TabItem x:Name="SuppliersTabItem"
                          Header="{loc:Loc Key=WH_TAB_SUPPLIERS}"
                          Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">
@@ -34,7 +32,7 @@
 
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="2"
-                       Text="{loc:Loc Key=UI_STATUS_READY}"
+                       Text="{loc:Loc Key=UI_MSG_STATUS_READY}"
                        Foreground="{DynamicResource AccentBrush}"
                        FontWeight="SemiBold"
                        Margin="0,14,0,0"/>
