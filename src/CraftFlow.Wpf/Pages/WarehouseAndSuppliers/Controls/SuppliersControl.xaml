@@ -6,7 +6,7 @@
 
     <Grid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="380"/>
+            <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
             <ColumnDefinition Width="{StaticResource ColumnGap}"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>

@@ -18,5 +18,6 @@
 
     <GridLength x:Key="ColumnGap">20</GridLength>
     <GridLength x:Key="HalfColumnGap">10</GridLength>
+    <GridLength x:Key="SidePanelWidth">380</GridLength>
 
 </ResourceDictionary>

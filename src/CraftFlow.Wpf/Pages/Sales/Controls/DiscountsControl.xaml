@@ -5,7 +5,7 @@
 
     <Grid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="400"/>
+            <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
             <ColumnDefinition Width="{StaticResource ColumnGap}"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
@@ -23,7 +23,7 @@
                     <TextBlock Text="{loc:Loc Key=SALES_LABEL_MAX_DISCOUNT_CAP}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="MaxCapTextBox" Text="30" Margin="0,0,0,14"/>
 
-                    <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
+                    <Separator Margin="0,0,0,12"/>
 
                     <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUMULATIVE_TIERS}"
                                Style="{StaticResource FieldLabelTextStyle}"
@@ -57,6 +57,7 @@
                                 ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_TIER}"
                                 Click="AddTier_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
+                                MinHeight="{StaticResource ControlHeight}"
                                 Height="{StaticResource ControlHeight}"
                                 VerticalAlignment="Bottom"
                                 Padding="0"/>
@@ -67,6 +68,7 @@
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
                               CanUserAddRows="False"
+                              VerticalAlignment="Stretch"
                               Height="170"
                               Margin="0,0,0,14">
                         <DataGrid.Columns>
@@ -91,7 +93,6 @@
                     <Button Content="{loc:Loc Key=SALES_BTN_SAVE_DISCOUNT_POLICY}"
                             Click="SavePolicy_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Height="{StaticResource ButtonHeight}"
                             HorizontalAlignment="Stretch"/>
                 </StackPanel>
             </ScrollViewer>
@@ -116,9 +117,9 @@
                         <Grid Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.4*"/>
-                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                 <ColumnDefinition Width="110"/>
-                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                 <ColumnDefinition Width="1.2*"/>
                             </Grid.ColumnDefinitions>
 
@@ -143,29 +144,29 @@
                         <Grid Grid.Row="1">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_DATE_FROM}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <DatePicker x:Name="PromoStartDatePicker" Height="{StaticResource ControlHeight}"/>
+                                <DatePicker x:Name="PromoStartDatePicker"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{loc:Loc Key=SALES_LABEL_PROMO_DATE_TO}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <DatePicker x:Name="PromoEndDatePicker" Height="{StaticResource ControlHeight}"/>
+                                <DatePicker x:Name="PromoEndDatePicker"/>
                             </StackPanel>
 
                             <Button Grid.Column="4"
                                     Content="{loc:Loc Key=SALES_BTN_CREATE_PROMO}"
                                     Click="CreatePromo_Click"
                                     Style="{StaticResource PrimaryButtonStyle}"
+                                    MinHeight="{StaticResource ControlHeight}"
                                     Height="{StaticResource ControlHeight}"
-                                    VerticalAlignment="Bottom"
-                                    Padding="16,0"/>
+                                    VerticalAlignment="Bottom"/>
                         </Grid>
                     </Grid>
                 </Border>

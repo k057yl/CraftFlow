@@ -49,6 +49,10 @@
 	<data name="SALES_ERR_INVALID_SHIP_QTY_FMT" xml:space="preserve"><value>Некорректное количество для партии {0}: указано {1:F2}, доступно {2:F2}.</value></data>
 	<data name="SALES_MSG_ORDER_SHIPPED_SUCCESS_FMT" xml:space="preserve"><value>Отгрузка проведена. Заказ № {0}</value></data>
 
+	<data name="SALES_TOOLTIP_REMOVE_ROW" xml:space="preserve"><value>Удалить позицию</value></data>
+	<data name="SALES_BTN_RESET" xml:space="preserve"><value>Сбросить</value></data>
+	<data name="SALES_TOOLTIP_EDIT" xml:space="preserve"><value>Редактировать</value></data>
+
 	<!-- Печать накладной -->
 	<data name="SALES_PRINT_DOC_TITLE" xml:space="preserve"><value>Расходная накладная CraftFlow</value></data>
 	<data name="SALES_PRINT_HEADER_FMT" xml:space="preserve"><value>Расходная накладная № {0}</value></data>

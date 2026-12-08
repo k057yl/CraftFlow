@@ -25,7 +25,9 @@
 
 	<!-- Склады, камеры и оборудование (StorageControl и окна создания) -->
 	<data name="SETTINGS_STORAGE_GUIDE_TITLE" xml:space="preserve"><value>Порядок настройки инфраструктуры</value></data>
-	<data name="SETTINGS_STORAGE_GUIDE_STEPS" xml:space="preserve"><value>1. Создайте склады/цеха и камеры выдержки. 2. Добавьте ёмкости, стеллажи или оборудование и привяжите их к помещениям. 3. Настройте графики санитарной обработки.</value></data>
+	<data name="SETTINGS_STORAGE_GUIDE_STEPS" xml:space="preserve"><value>1. Создайте склады/цеха и камеры выдержки.
+2. Добавьте ёмкости, стеллажи или оборудование и привяжите их к помещениям.
+3. Настройте графики санитарной обработки.</value></data>
 	<data name="SETTINGS_STORAGE_GUIDE_DETAILS" xml:space="preserve"><value>Для каждой единицы оборудования отслеживается занятость, остаточный объём и сроки плановой мойки/дезинфекции.</value></data>
 	<data name="SETTINGS_STORAGE_GUIDE_HIDE_TOOLTIP" xml:space="preserve"><value>Скрыть подсказку</value></data>
 	<data name="SETTINGS_STORAGE_GUIDE_SHOW_BTN" xml:space="preserve"><value>Подсказка по настройке</value></data>

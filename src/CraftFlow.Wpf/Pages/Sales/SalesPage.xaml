@@ -102,6 +102,7 @@
                                                                 Click="AddLotButton_Click"
                                                                 Tag="{Binding}"
                                                                 Style="{StaticResource PrimaryButtonStyle}"
+                                                                MinHeight="22"
                                                                 Height="22"
                                                                 Width="26"
                                                                 Padding="0"/>
@@ -144,6 +145,7 @@
                                                                 Click="AddSelectedUnitsToInvoice_Click"
                                                                 Tag="{Binding}"
                                                                 Style="{StaticResource PrimaryButtonStyle}"
+                                                                MinHeight="{StaticResource ControlHeight}"
                                                                 Height="{StaticResource ControlHeight}"
                                                                 HorizontalAlignment="Left"
                                                                 Margin="0,8,0,0"
@@ -188,7 +190,7 @@
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
                                                             <Button Content="✕"
-                                                                    ToolTip="{loc:Loc Key=UI_TOOLTIP_REMOVE_ROW}"
+                                                                    ToolTip="{loc:Loc Key=SALES_TOOLTIP_REMOVE_ROW}"
                                                                     Click="RemoveInvoiceItem_Click"
                                                                     Tag="{Binding}"
                                                                     Style="{StaticResource DangerButtonStyle}"
@@ -203,7 +205,8 @@
 
                                         <TextBlock Text="{loc:Loc Key=SALES_EMPTY_INVOICE_HINT}"
                                                    FontSize="12"
-                                                   Foreground="#94A3B8"
+                                                   Foreground="{DynamicResource AppForegroundBrush}"
+                                                   Opacity="0.55"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"
                                                    Margin="16,24,16,0"
@@ -224,13 +227,14 @@
                                     </Grid>
 
                                     <!-- Итоговая сумма -->
-                                    <Border Grid.Row="1" Style="{StaticResource SubCardBorderStyle}" Margin="0,12,0,12">
+                                    <Border Grid.Row="1" Style="{StaticResource SubCardBorderStyle}" Margin="0,12">
                                         <Grid>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{loc:Loc Key=SALES_LABEL_TOTAL_ORDER_SUM}"
                                                            Style="{StaticResource FieldLabelTextStyle}"/>
                                                 <TextBlock x:Name="AppliedDiscountHintTextBlock"
                                                            FontSize="11"
+                                                           Foreground="{DynamicResource AppForegroundBrush}"
                                                            Opacity="0.7"
                                                            Margin="0,2,0,0"/>
                                             </StackPanel>
@@ -248,23 +252,20 @@
                                     <Grid Grid.Row="2">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
 
                                         <Button Grid.Column="0"
                                                 Content="{loc:Loc Key=SALES_BTN_CLEAR}"
                                                 Click="ClearInvoice_Click"
-                                                Style="{StaticResource SecondaryButtonStyle}"
-                                                Height="{StaticResource ButtonHeight}"
-                                                Padding="14,0"/>
+                                                Style="{StaticResource SecondaryButtonStyle}"/>
 
                                         <Button Grid.Column="2"
                                                 x:Name="ShipOrderButton"
                                                 Content="{loc:Loc Key=SALES_BTN_SHIP_ORDER}"
                                                 Click="ShipOrder_Click"
                                                 Style="{StaticResource PrimaryButtonStyle}"
-                                                Height="{StaticResource ButtonHeight}"
                                                 IsEnabled="False"/>
                                     </Grid>
                                 </Grid>
@@ -277,7 +278,7 @@
                 <TabItem Header="{loc:Loc Key=SALES_TAB_CUSTOMERS}">
                     <Grid Margin="0,16,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="380"/>
+                            <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
                             <ColumnDefinition Width="{StaticResource ColumnGap}"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
@@ -300,7 +301,7 @@
                                     <Grid Margin="{StaticResource FieldRowMargin}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
@@ -316,7 +317,7 @@
                                     <Grid Margin="{StaticResource FieldRowMargin}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="1.4*"/>
-                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
@@ -335,6 +336,8 @@
                                     <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerNotesTextBox"
                                              Height="60"
+                                             VerticalContentAlignment="Top"
+                                             Padding="8,6"
                                              TextWrapping="Wrap"
                                              AcceptsReturn="True"
                                              VerticalScrollBarVisibility="Auto"
@@ -344,18 +347,14 @@
                                         <Button x:Name="SaveCustomerButton"
                                                 Content="{loc:Loc Key=SALES_BTN_CREATE_CUSTOMER}"
                                                 Click="SaveCustomer_Click"
-                                                Style="{StaticResource PrimaryButtonStyle}"
-                                                Height="{StaticResource ButtonHeight}"
-                                                Padding="16,0"/>
+                                                Style="{StaticResource PrimaryButtonStyle}"/>
 
                                         <Button x:Name="ResetCustomerFormButton"
-                                                Content="{loc:Loc Key=UI_BTN_RESET}"
+                                                Content="{loc:Loc Key=SALES_BTN_RESET}"
                                                 Visibility="Collapsed"
                                                 Click="ResetCustomerForm_Click"
                                                 Style="{StaticResource SecondaryButtonStyle}"
-                                                Height="{StaticResource ButtonHeight}"
-                                                Margin="8,0,0,0"
-                                                Padding="12,0"/>
+                                                Margin="8,0,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
                             </ScrollViewer>
@@ -381,11 +380,10 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="✏️"
-                                                        ToolTip="{loc:Loc Key=UI_TOOLTIP_EDIT}"
+                                                        ToolTip="{loc:Loc Key=SALES_TOOLTIP_EDIT}"
                                                         Click="EditCustomerRow_Click"
                                                         Tag="{Binding}"
-                                                        Style="{StaticResource SecondaryButtonStyle}"
-                                                        Height="24"
+                                                        Style="{StaticResource TableCellButtonStyle}"
                                                         Width="28"
                                                         Padding="0"/>
                                             </DataTemplate>

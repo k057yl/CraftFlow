@@ -4,340 +4,266 @@
              xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization">
 
     <Grid Margin="0,16,0,0">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
+            <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Плашка-руководство по настройке инфраструктуры -->
-        <Border Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
-            <Grid>
-                <Border x:Name="GuideBannerBorder"
-                        Background="{DynamicResource CardBackgroundBrush}"
-                        BorderBrush="{DynamicResource AccentBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        Padding="16,12">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+        <!-- Левый блок: Склады и Камеры -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="{StaticResource ColumnGap}"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Column="0"
-                                   Text="💡"
-                                   FontSize="16"
-                                   VerticalAlignment="Top"
-                                   Margin="0,1,12,0"/>
-
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_TITLE}"
+            <!-- Склады и цеха -->
+            <GroupBox Grid.Row="0">
+                <GroupBox.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_HEADER_WAREHOUSES}" VerticalAlignment="Center"/>
+                        <Border Width="16"
+                                Height="16"
+                                CornerRadius="8"
+                                Background="{DynamicResource AppBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                Cursor="Help"
+                                ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_WAREHOUSES_HELP}">
+                            <TextBlock Text="?"
+                                       FontSize="10"
                                        FontWeight="Bold"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource AccentBrush}"
-                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_STEPS}"
-                                       FontSize="11"
                                        Foreground="{DynamicResource AppForegroundBrush}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,0,0,3"/>
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_DETAILS}"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource AppForegroundBrush}"
-                                       Opacity="0.75"
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
-
-                        <Button Grid.Column="2"
-                                Content="✕"
-                                Click="ToggleGuideBanner_Click"
-                                ToolTip="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_HIDE_TOOLTIP}"
-                                Style="{StaticResource ActionButtonStyle}"
-                                FontWeight="Bold"
-                                Opacity="0.7"
-                                VerticalAlignment="Top"/>
-                    </Grid>
-                </Border>
-
-                <Button x:Name="ShowGuideButton"
-                        Visibility="Collapsed"
-                        HorizontalAlignment="Right"
-                        Click="ToggleGuideBanner_Click"
-                        Style="{StaticResource OutlineButtonStyle}"
-                        FontSize="11"
-                        MinHeight="{StaticResource ControlHeight}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="💡 " VerticalAlignment="Center"/>
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_SHOW_BTN}" VerticalAlignment="Center"/>
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
                     </StackPanel>
-                </Button>
-            </Grid>
-        </Border>
+                </GroupBox.Header>
 
-        <!-- Основная рабочая область -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="330"/>
-                <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Левый блок: Склады и Камеры -->
-            <Grid Grid.Column="0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="{StaticResource ColumnGap}"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- Склады и цеха -->
-                <GroupBox Grid.Row="0">
-                    <GroupBox.Header>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_HEADER_WAREHOUSES}" VerticalAlignment="Center"/>
-                            <Border Width="16"
-                                    Height="16"
-                                    CornerRadius="8"
-                                    Background="{DynamicResource AppBackgroundBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    Margin="6,0,0,0"
-                                    VerticalAlignment="Center"
-                                    Cursor="Help"
-                                    ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_WAREHOUSES_HELP}">
-                                <TextBlock Text="?"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AppForegroundBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-                        </StackPanel>
-                    </GroupBox.Header>
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <Button Grid.Row="0"
-                                Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_WAREHOUSE}"
-                                Click="OpenCreateWarehouseModal_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,0,0,12"/>
-
-                        <DataGrid Grid.Row="1" x:Name="WarehousesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WAREHOUSE_NAME}" Binding="{Binding Name}" Width="*"/>
-                                <DataGridTemplateColumn Width="50">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Style="{StaticResource ActionButtonStyle}" Click="OpenWarehouseMenu_Click" Tag="{Binding}"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Grid>
-                </GroupBox>
-
-                <!-- Камеры выдержки -->
-                <GroupBox Grid.Row="2">
-                    <GroupBox.Header>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_HEADER_CHAMBERS}" VerticalAlignment="Center"/>
-                            <Border Width="16"
-                                    Height="16"
-                                    CornerRadius="8"
-                                    Background="{DynamicResource AppBackgroundBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    Margin="6,0,0,0"
-                                    VerticalAlignment="Center"
-                                    Cursor="Help"
-                                    ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_CHAMBERS_HELP}">
-                                <TextBlock Text="?"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AppForegroundBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-                        </StackPanel>
-                    </GroupBox.Header>
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <Button Grid.Row="0"
-                                Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_CHAMBER}"
-                                Click="OpenCreateChamberModal_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,0,0,12"/>
-
-                        <DataGrid Grid.Row="1" x:Name="ChambersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CHAMBER_NAME}" Binding="{Binding Name}" Width="*"/>
-                                <DataGridTemplateColumn Width="50">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Style="{StaticResource ActionButtonStyle}" Click="OpenChamberMenu_Click" Tag="{Binding}"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Grid>
-                </GroupBox>
-            </Grid>
-
-            <!-- Оборудование -->
-            <GroupBox Grid.Column="2" Header="{loc:Loc Key=SETTINGS_STORAGE_HEADER_EQUIPMENT}">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <Button Grid.Row="0"
+                            Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_WAREHOUSE}"
+                            Click="OpenCreateWarehouseModal_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,12"/>
 
-                        <Button Grid.Column="0"
-                                Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_EQUIPMENT}"
-                                Click="OpenCreateStorageLocationModal_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                VerticalAlignment="Center"/>
+                    <DataGrid Grid.Row="1" x:Name="WarehousesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WAREHOUSE_NAME}" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTemplateColumn Width="50">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionButtonStyle}" Click="OpenWarehouseMenu_Click" Tag="{Binding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </GroupBox>
 
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="{DynamicResource AppBackgroundBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Padding="10,6"
-                                    Margin="0,0,8,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_TOTAL_EQUIPMENT}" FontSize="11"/>
-                                    <TextBlock x:Name="TotalEquipmentCountTextBlock" Text="0" FontWeight="Bold" FontSize="11"/>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Background="{DynamicResource WarningBackgroundBrush}"
-                                    BorderBrush="{DynamicResource WarningBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Padding="10,6"
-                                    Margin="0,0,8,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WASH_SOON}" FontSize="11" Foreground="{DynamicResource WarningBrush}"/>
-                                    <TextBlock x:Name="WarningCountTextBlock" Text="0" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource WarningBrush}"/>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Background="{DynamicResource DangerBackgroundBrush}"
-                                    BorderBrush="{DynamicResource DangerBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Padding="10,6">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WASH_OVERDUE}" FontSize="11" Foreground="{DynamicResource DangerBrush}"/>
-                                    <TextBlock x:Name="OverdueCountTextBlock" Text="0" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource DangerBrush}"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Grid.Row="1" Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="180"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBox x:Name="SearchFilterTextBox" Grid.Column="0" Margin="0,0,10,0" TextChanged="FilterChanged" ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_SEARCH}"/>
-
-                        <ComboBox x:Name="StatusFilterComboBox" Grid.Column="1" SelectedIndex="0" SelectionChanged="FilterChanged">
-                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_ALL}"/>
-                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OK}"/>
-                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_WARNING}"/>
-                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OVERDUE}"/>
-                        </ComboBox>
-                    </Grid>
-
-                    <!-- Таблица + Empty State -->
-                    <Grid Grid.Row="2">
-                        <DataGrid x:Name="StorageLocationsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_EQUIPMENT_NAME}" Binding="{Binding Name}" Width="150"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_TYPE}" Binding="{Binding LocationTypeDisplay}" Width="130"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_PARENT_LOCATION}" Binding="{Binding ParentName}" Width="160"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_VOLUME}" Binding="{Binding VolumeInfo}" Width="180"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_PREV_WASH}" Binding="{Binding LastWashedText}" Width="120"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_NEXT_WASH}" Binding="{Binding NextWashText}" Width="100"/>
-
-                                <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_WASH_STATUS}" Width="*">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border Background="{Binding StatusBackground}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding SanitationStatusText}" Foreground="{Binding StatusForeground}" FontWeight="Bold" FontSize="11"/>
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-
-                                <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_ACTIONS}" Width="50">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Style="{StaticResource ActionButtonStyle}" Click="OpenLocationMenu_Click" Tag="{Binding}" HorizontalAlignment="Center"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                        <Border x:Name="EmptyEquipmentOverlay"
-                                Visibility="Collapsed"
-                                Background="{DynamicResource CardBackgroundBrush}"
-                                Margin="0,29,0,0"
-                                Padding="24">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
-                                <TextBlock Text="🏭"
-                                           FontSize="32"
-                                           HorizontalAlignment="Center"
-                                           Margin="0,0,0,8"/>
-                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_EMPTY_TITLE}"
-                                           FontSize="14"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AppForegroundBrush}"
-                                           HorizontalAlignment="Center"
-                                           TextAlignment="Center"
-                                           Margin="0,0,0,6"/>
-                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_EMPTY_DESCRIPTION}"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource AppForegroundBrush}"
-                                           Opacity="0.65"
-                                           TextWrapping="Wrap"
-                                           TextAlignment="Center"
-                                           Margin="0,0,0,14"/>
-                                <Button Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_EQUIPMENT}"
-                                        Click="OpenCreateStorageLocationModal_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        HorizontalAlignment="Center"/>
-                            </StackPanel>
+            <!-- Камеры выдержки -->
+            <GroupBox Grid.Row="2">
+                <GroupBox.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_HEADER_CHAMBERS}" VerticalAlignment="Center"/>
+                        <Border Width="16"
+                                Height="16"
+                                CornerRadius="8"
+                                Background="{DynamicResource AppBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                Cursor="Help"
+                                ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_CHAMBERS_HELP}">
+                            <TextBlock Text="?"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AppForegroundBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
                         </Border>
-                    </Grid>
+                    </StackPanel>
+                </GroupBox.Header>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Button Grid.Row="0"
+                            Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_CHAMBER}"
+                            Click="OpenCreateChamberModal_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,12"/>
+
+                    <DataGrid Grid.Row="1" x:Name="ChambersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CHAMBER_NAME}" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTemplateColumn Width="50">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionButtonStyle}" Click="OpenChamberMenu_Click" Tag="{Binding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </Grid>
             </GroupBox>
         </Grid>
+
+        <!-- Оборудование -->
+        <GroupBox Grid.Column="2" Header="{loc:Loc Key=SETTINGS_STORAGE_HEADER_EQUIPMENT}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_EQUIPMENT}"
+                            Click="OpenCreateStorageLocationModal_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource AppBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Padding="10,6"
+                                Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_TOTAL_EQUIPMENT}" FontSize="11"/>
+                                <TextBlock x:Name="TotalEquipmentCountTextBlock" Text="0" FontWeight="Bold" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource WarningBackgroundBrush}"
+                                BorderBrush="{DynamicResource WarningBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Padding="10,6"
+                                Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WASH_SOON}" FontSize="11" Foreground="{DynamicResource WarningBrush}"/>
+                                <TextBlock x:Name="WarningCountTextBlock" Text="0" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource WarningBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource DangerBackgroundBrush}"
+                                BorderBrush="{DynamicResource DangerBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Padding="10,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_WASH_OVERDUE}" FontSize="11" Foreground="{DynamicResource DangerBrush}"/>
+                                <TextBlock x:Name="OverdueCountTextBlock" Text="0" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource DangerBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="180"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="SearchFilterTextBox" Grid.Column="0" Margin="0,0,10,0" TextChanged="FilterChanged" ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_SEARCH}"/>
+
+                    <ComboBox x:Name="StatusFilterComboBox" Grid.Column="1" SelectedIndex="0" SelectionChanged="FilterChanged">
+                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_ALL}"/>
+                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OK}"/>
+                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_WARNING}"/>
+                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OVERDUE}"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Таблица + Empty State -->
+                <Grid Grid.Row="2">
+                    <DataGrid x:Name="StorageLocationsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_EQUIPMENT_NAME}" Binding="{Binding Name}" Width="150"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_TYPE}" Binding="{Binding LocationTypeDisplay}" Width="130"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_PARENT_LOCATION}" Binding="{Binding ParentName}" Width="160"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_VOLUME}" Binding="{Binding VolumeInfo}" Width="180"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_PREV_WASH}" Binding="{Binding LastWashedText}" Width="120"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_NEXT_WASH}" Binding="{Binding NextWashText}" Width="100"/>
+
+                            <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_WASH_STATUS}" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding StatusBackground}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SanitationStatusText}" Foreground="{Binding StatusForeground}" FontWeight="Bold" FontSize="11"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_ACTIONS}" Width="50">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionButtonStyle}" Click="OpenLocationMenu_Click" Tag="{Binding}" HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border x:Name="EmptyEquipmentOverlay"
+                            Visibility="Collapsed"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            Margin="0,29,0,0"
+                            Padding="24">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                            <TextBlock Text="🏭"
+                                       FontSize="32"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,8"/>
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_EMPTY_TITLE}"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AppForegroundBrush}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       Margin="0,0,0,6"/>
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_EMPTY_DESCRIPTION}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AppForegroundBrush}"
+                                       Opacity="0.65"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="0,0,0,14"/>
+                            <Button Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_ADD_EQUIPMENT}"
+                                    Click="OpenCreateStorageLocationModal_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </GroupBox>
     </Grid>
 </UserControl>

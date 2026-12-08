@@ -19,9 +19,11 @@ namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls;
 public partial class StorageControl : UserControl
 {
     public event Action<string, Brush>? StatusUpdated;
+    public event Action<bool>? GuideBannerVisibilityChanged;
 
     private List<StorageLocationViewItem> _allStorageLocations = [];
-    private bool _isGuideManuallyToggled;
+
+    public bool IsGuideManuallyToggled { get; set; }
 
     public ObservableCollection<LookupItem> Warehouses { get; } = [];
     public ObservableCollection<LookupItem> Chambers { get; } = [];
@@ -36,19 +38,6 @@ public partial class StorageControl : UserControl
         StorageLocationsDataGrid.ItemsSource = StorageLocations;
 
         Loaded += async (s, e) => await LoadDataAsync();
-    }
-
-    private void ToggleGuideBanner_Click(object sender, RoutedEventArgs e)
-    {
-        _isGuideManuallyToggled = true;
-        bool isCurrentlyVisible = GuideBannerBorder.Visibility == Visibility.Visible;
-        SetGuideVisibility(!isCurrentlyVisible);
-    }
-
-    private void SetGuideVisibility(bool isExpanded)
-    {
-        GuideBannerBorder.Visibility = isExpanded ? Visibility.Visible : Visibility.Collapsed;
-        ShowGuideButton.Visibility = isExpanded ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private static string GetLocationTypeDisplay(StorageLocationType type) => type switch
@@ -148,9 +137,9 @@ public partial class StorageControl : UserControl
                 });
             });
 
-            if (!_isGuideManuallyToggled)
+            if (!IsGuideManuallyToggled)
             {
-                SetGuideVisibility(_allStorageLocations.Count == 0);
+                GuideBannerVisibilityChanged?.Invoke(_allStorageLocations.Count == 0);
             }
 
             EmptyEquipmentOverlay.Visibility = _allStorageLocations.Count == 0
