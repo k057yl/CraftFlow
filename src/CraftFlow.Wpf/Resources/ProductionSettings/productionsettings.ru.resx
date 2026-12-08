@@ -241,4 +241,10 @@
 	<data name="SETTINGS_SANITATION_COL_VERIFIER" xml:space="preserve"><value>Кто принял</value></data>
 	<data name="SETTINGS_SANITATION_COL_CHEMICALS" xml:space="preserve"><value>Моющее средство</value></data>
 	<data name="SETTINGS_SANITATION_COL_NOTES" xml:space="preserve"><value>Примечания</value></data>
+
+	<data name="SETTINGS_SANITATION_FACILITY_CREATE_HINT" xml:space="preserve"><value>По желанию можно сразу задать периодичность санобработки помещения (полы, стены, трапы, стеллажи) или настроить её позже в меню.</value></data>
+	<data name="SETTINGS_SANITATION_FACILITY_CONFIGURE_NOW" xml:space="preserve"><value>Настроить регламент санобработки сейчас</value></data>
+	<data name="SETTINGS_SANITATION_BADGE_NO_RULE" xml:space="preserve"><value>Без регламента</value></data>
+	<data name="SETTINGS_SANITATION_TOOLTIP_NO_RULE" xml:space="preserve"><value>Регламент санобработки не задан. Нажмите, чтобы настроить график уборки.</value></data>
+	<data name="SETTINGS_SANITATION_LOCATION_CREATE_HINT" xml:space="preserve"><value>Для ёмкости автоматически создаётся базовый регламент санобработки. При желании вы можете сразу задать индивидуальный график мойки.</value></data>
 </root>

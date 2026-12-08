@@ -1,5 +1,4 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Identity;
 using CraftFlow.SharedKernel.Dtos.Subscription;
 using CraftFlow.SharedKernel.Enums;
@@ -16,20 +15,22 @@ using static CraftFlow.Wpf.Services.LocalizationService;
 
 namespace CraftFlow.Wpf.Pages.Profile;
 
+public class ModuleOverviewRowVm
+{
+    public string ModuleTitle { get; init; } = string.Empty;
+    public string StatusText { get; init; } = string.Empty;
+    public Brush StatusBrush { get; init; } = Brushes.Gray;
+}
+
 public class ModuleTabVm
 {
     public AppModule Module { get; init; }
     public string Prefix { get; init; } = string.Empty;
     public string ShortTitle { get; init; } = string.Empty;
     public string FullTitle { get; init; } = string.Empty;
-    public bool IsConnected { get; init; }
-    public string CurrentTier { get; init; } = string.Empty;
+    public string CurrentTier { get; init; } = "FREE";
     public DateTime? ExpiresAtUtc { get; init; }
     public bool IsSelected { get; set; }
-
-    public Brush StatusDotBrush => IsConnected
-        ? new SolidColorBrush(Color.FromRgb(22, 163, 74))
-        : new SolidColorBrush(Color.FromRgb(148, 163, 184));
 
     public Brush TabBackground => IsSelected
         ? new SolidColorBrush(Color.FromArgb(25, 37, 99, 235))
@@ -64,7 +65,6 @@ public class TierCardVm
 
     public bool IsCurrent { get; init; }
     public bool IsFreeTier { get; init; }
-    public bool IsModuleConnected { get; init; }
 
     private static Brush ActiveFeatureBrush =>
         Application.Current.TryFindResource("AppForegroundBrush") as Brush ?? Brushes.Black;
@@ -106,10 +106,7 @@ public class TierCardVm
             if (IsCurrent)
                 return Get("PROFILE_SUB_BTN_RENEW");
 
-            if (IsModuleConnected)
-                return Get("PROFILE_SUB_BTN_SWITCH");
-
-            return Get("PROFILE_SUB_BTN_CONNECT");
+            return Get("PROFILE_SUB_BTN_SWITCH");
         }
     }
 }
@@ -328,18 +325,12 @@ public partial class ProfilePage : Page
         var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(SubscriptionsConstants.MY_SUBSCRIPTIONS);
         if (overview == null)
         {
-            CurrentPlanTitleText.Text = Get("PROFILE_SUB_LOAD_FAILED");
+            SubscriptionLoadErrorText.Visibility = Visibility.Visible;
             return;
         }
 
+        SubscriptionLoadErrorText.Visibility = Visibility.Collapsed;
         SubscriptionStatusBadge.Text = Get(overview.StatusBadge);
-        CurrentPlanTitleText.Text = overview.ActivePlansSummary == DomainConstants.Billing.PLANS_NONE_CODE
-            ? Get(overview.ActivePlansSummary)
-            : overview.ActivePlansSummary;
-
-        SubscriptionExpiresText.Text = overview.NearestExpirationUtc.HasValue
-            ? overview.NearestExpirationUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-            : Get("PROFILE_SUB_PERPETUAL");
 
         PaymentsDataGrid.ItemsSource = overview.Payments
             .Select(p => new
@@ -369,22 +360,43 @@ public partial class ProfilePage : Page
                 _ => ("", mod.Module.ToString(), mod.Module.ToString())
             };
 
+            var tier = string.IsNullOrWhiteSpace(mod.TierSuffix) ? "FREE" : mod.TierSuffix;
+
             return new ModuleTabVm
             {
                 Module = mod.Module,
                 Prefix = prefix,
                 ShortTitle = shortTitle,
                 FullTitle = fullTitle,
-                IsConnected = mod.IsConnected,
-                CurrentTier = mod.TierSuffix,
+                CurrentTier = tier,
                 ExpiresAtUtc = mod.ExpiresAtUtc
+            };
+        }).ToList();
+
+        // Сводка по каждому цеху отдельно с его собственной датой
+        var paidBrush = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+        var freeBrush = new SolidColorBrush(Color.FromRgb(100, 116, 139));
+
+        ActiveModulesOverviewControl.ItemsSource = _moduleTabs.Select(tab =>
+        {
+            var tierLabel = GetTierDisplayName(tab.CurrentTier);
+            var isPaid = tab.ExpiresAtUtc.HasValue && tab.CurrentTier != "FREE";
+            var expiry = isPaid
+                ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), tab.ExpiresAtUtc!.Value.ToLocalTime().ToString("dd.MM.yyyy"))
+                : Get("PROFILE_SUB_STATUS_PERPETUAL_LOWER");
+
+            return new ModuleOverviewRowVm
+            {
+                ModuleTitle = tab.ShortTitle,
+                StatusText = $"{tierLabel} ({expiry})",
+                StatusBrush = isPaid ? paidBrush : freeBrush
             };
         }).ToList();
 
         if (_selectedModule == AppModule.NONE)
         {
-            var firstConnected = _moduleTabs.FirstOrDefault(m => m.IsConnected);
-            _selectedModule = firstConnected?.Module ?? _moduleTabs.FirstOrDefault()?.Module ?? AppModule.CHEESE_MAKING;
+            var firstPaid = _moduleTabs.FirstOrDefault(m => m.CurrentTier != "FREE");
+            _selectedModule = firstPaid?.Module ?? _moduleTabs.FirstOrDefault()?.Module ?? AppModule.CHEESE_MAKING;
         }
 
         RenderModuleShowcase();
@@ -414,28 +426,13 @@ public partial class ProfilePage : Page
 
         SelectedModuleTitleText.Text = activeTab.FullTitle;
 
-        if (!activeTab.IsConnected)
-        {
-            SelectedModuleStatusText.Text = Get("PROFILE_SUB_STATUS_NOT_CONNECTED");
-            SelectedModuleStatusText.Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139));
-        }
-        else
-        {
-            var tierLabel = activeTab.CurrentTier switch
-            {
-                "FREE" => Get("PROFILE_SUB_TIER_FREE_FULL"),
-                "STARTER" => Get("PROFILE_SUB_TIER_STARTER_NAME"),
-                "STANDARD" => Get("PROFILE_SUB_TIER_STANDARD_NAME"),
-                "PRO" => Get("PROFILE_SUB_TIER_PRO_NAME"),
-                _ => Get("PROFILE_SUB_TIER_ACTIVE_DEFAULT")
-            };
-            var expiry = activeTab.ExpiresAtUtc.HasValue
-                ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), activeTab.ExpiresAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
-                : Get("PROFILE_SUB_STATUS_PERPETUAL_LOWER");
+        var tierLabel = GetTierDisplayName(activeTab.CurrentTier);
+        var expiry = activeTab.ExpiresAtUtc.HasValue
+            ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), activeTab.ExpiresAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
+            : Get("PROFILE_SUB_STATUS_PERPETUAL_LOWER");
 
-            SelectedModuleStatusText.Text = string.Format(Get("PROFILE_SUB_STATUS_CONNECTED_FMT"), tierLabel, expiry);
-            SelectedModuleStatusText.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
-        }
+        SelectedModuleStatusText.Text = $"{tierLabel} ({expiry})";
+        SelectedModuleStatusText.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
 
         var cards = new ObservableCollection<TierCardVm>
         {
@@ -455,8 +452,7 @@ public partial class ProfilePage : Page
                 HasAnalytics = false,
                 HasMrp = false,
                 IsFreeTier = true,
-                IsModuleConnected = activeTab.IsConnected,
-                IsCurrent = activeTab.IsConnected && activeTab.CurrentTier == "FREE"
+                IsCurrent = activeTab.CurrentTier == "FREE"
             },
             new()
             {
@@ -474,8 +470,7 @@ public partial class ProfilePage : Page
                 HasAnalytics = false,
                 HasMrp = false,
                 IsFreeTier = false,
-                IsModuleConnected = activeTab.IsConnected,
-                IsCurrent = activeTab.IsConnected && activeTab.CurrentTier == "STARTER"
+                IsCurrent = activeTab.CurrentTier == "STARTER"
             },
             new()
             {
@@ -493,8 +488,7 @@ public partial class ProfilePage : Page
                 HasAnalytics = true,
                 HasMrp = true,
                 IsFreeTier = false,
-                IsModuleConnected = activeTab.IsConnected,
-                IsCurrent = activeTab.IsConnected && activeTab.CurrentTier == "STANDARD"
+                IsCurrent = activeTab.CurrentTier == "STANDARD"
             },
             new()
             {
@@ -512,13 +506,21 @@ public partial class ProfilePage : Page
                 HasAnalytics = true,
                 HasMrp = true,
                 IsFreeTier = false,
-                IsModuleConnected = activeTab.IsConnected,
-                IsCurrent = activeTab.IsConnected && activeTab.CurrentTier == "PRO"
+                IsCurrent = activeTab.CurrentTier == "PRO"
             }
         };
 
         TierCardsControl.ItemsSource = cards;
     }
+
+    private static string GetTierDisplayName(string tierCode) => tierCode switch
+    {
+        "FREE" => Get("PROFILE_SUB_TIER_FREE_NAME"),
+        "STARTER" => Get("PROFILE_SUB_TIER_STARTER_NAME"),
+        "STANDARD" => Get("PROFILE_SUB_TIER_STANDARD_NAME"),
+        "PRO" => Get("PROFILE_SUB_TIER_PRO_NAME"),
+        _ => Get("PROFILE_SUB_TIER_ACTIVE_DEFAULT")
+    };
 
     private async void TierCardAction_Click(object sender, RoutedEventArgs e)
     {

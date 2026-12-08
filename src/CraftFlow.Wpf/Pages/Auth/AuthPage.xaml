@@ -36,18 +36,10 @@
                             </TextBlock>
                         </StackPanel>
 
-                        <!-- Панель 2: Регистрация Организации (FREE Стартовый тариф) -->
+                        <!-- Панель 2: Регистрация Организации -->
                         <StackPanel x:Name="RegisterPanel" Visibility="Collapsed">
                             <TextBlock Text="{loc:Loc Key=AUTH_LABEL_COMPANY_NAME}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
                             <TextBox x:Name="RegisterCompanyNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
-
-                            <TextBlock Text="{loc:Loc Key=AUTH_LABEL_MAIN_DIRECTION}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
-                            <ComboBox x:Name="DirectionComboBox" SelectedIndex="0" Margin="{StaticResource FieldRowMargin}">
-                                <ComboBoxItem Content="{loc:Loc Key=AUTH_DIRECTION_CHEESE_FREE}" Tag="CHEESE_FREE"/>
-                                <ComboBoxItem Content="{loc:Loc Key=AUTH_DIRECTION_BEER_FREE}" Tag="BEER_FREE"/>
-                                <ComboBoxItem Content="{loc:Loc Key=AUTH_DIRECTION_MEAT_FREE}" Tag="MEAT_FREE"/>
-                                <ComboBoxItem Content="{loc:Loc Key=AUTH_DIRECTION_FERMENTATION_FREE}" Tag="FERMENTATION_FREE"/>
-                            </ComboBox>
 
                             <TextBlock Text="{loc:Loc Key=AUTH_LABEL_FULL_NAME}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,4"/>
                             <TextBox x:Name="RegisterNameTextBox" Margin="{StaticResource FieldRowMargin}"/>

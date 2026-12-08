@@ -80,4 +80,17 @@
 	<data name="FERM_ERR_INSUFFICIENT_RAW_MATERIAL" xml:space="preserve"><value>Недостаточно сырья на складе для закладки партии.</value></data>
 	<data name="FERM_ERR_CALC_FMT" xml:space="preserve"><value>Ошибка расчёта: {0}</value></data>
 	<data name="FERM_ERR_INVALID_UNIT_WEIGHT_FMT" xml:space="preserve"><value>Укажите корректный вес для {0}.</value></data>
+
+	<!-- Новые ключи для модалок и верхней панели -->
+	<data name="FERM_LABEL_ACTIVE_BATCH" xml:space="preserve"><value>Активная партия</value></data>
+	<data name="FERM_BTN_OPEN_COMPLETE_WINDOW" xml:space="preserve"><value>Завершить и фасовать</value></data>
+
+	<data name="FERM_START_WIN_TITLE" xml:space="preserve"><value>Закладка партии на ферментацию</value></data>
+	<data name="FERM_START_WIN_BADGE" xml:space="preserve"><value>ФЕРМЕНТАЦИЯ</value></data>
+	<data name="FERM_START_WIN_FOOTER_NOTE" xml:space="preserve"><value>Сырьё будет списано со склада, а ёмкость занята партией</value></data>
+
+	<data name="FERM_COMPLETE_WIN_TITLE" xml:space="preserve"><value>Завершение брожения и фасовка SKU</value></data>
+	<data name="FERM_COMPLETE_WIN_BADGE" xml:space="preserve"><value>ФАСОВКА И ПРИХОД</value></data>
+	<data name="FERM_COMPLETE_WIN_COST_TITLE" xml:space="preserve"><value>Калькуляция себестоимости</value></data>
+	<data name="FERM_COMPLETE_WIN_FOOTER_NOTE" xml:space="preserve"><value>Готовая продукция будет оприходована на выбранный склад, а тара освобождена</value></data>
 </root>

@@ -15,10 +15,11 @@ using CraftFlow.Wpf.Pages.Mrp;
 using CraftFlow.Wpf.Pages.ProductionSettings;
 using CraftFlow.Wpf.Pages.Profile;
 using CraftFlow.Wpf.Pages.Sales;
-using CraftFlow.Wpf.Pages.Subscriptions;
 using CraftFlow.Wpf.Pages.Traceability;
 using CraftFlow.Wpf.Pages.WarehouseAndSuppliers;
 using CraftFlow.Wpf.Services;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -27,7 +28,14 @@ namespace CraftFlow.Wpf;
 
 public partial class MainWindow : Window
 {
+    private static readonly string HiddenModulesFilePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "CraftFlow",
+        "hidden_modules.json");
+
     private bool _isInitializing = true;
+    private bool _isUpdatingModuleCheckboxes;
+    private HashSet<AppModule> _hiddenModules = new();
 
     public MainWindow() : this(null) { }
 
@@ -36,6 +44,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Title = ClientConstants.APP_TITLE;
 
+        LoadHiddenModules();
         InitSettingsControls();
 
         LocalizationService.LanguageChanged += OnLanguageChanged;
@@ -140,7 +149,6 @@ public partial class MainWindow : Window
 
         var currentUser = ApiService.Instance.CurrentUser;
         var ps = PermissionService.Instance;
-        var activeModules = ApiService.Instance.ActiveModules;
 
         GuestPanel.Visibility = Visibility.Collapsed;
         UserProfilePanel.Visibility = Visibility.Visible;
@@ -173,10 +181,16 @@ public partial class MainWindow : Window
 
         var canViewProduction = ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PRODUCTION_EXECUTE);
 
-        ConfigureModuleButton(NavCheeseMakingButton, BadgeCheese, canViewProduction, ps.IsSuperAdmin || activeModules.HasFlag(AppModule.CHEESE_MAKING));
-        ConfigureModuleButton(NavBreweryButton, BadgeBrewery, canViewProduction, ps.IsSuperAdmin || activeModules.HasFlag(AppModule.BREWERY));
-        ConfigureModuleButton(NavMeatProcessingButton, BadgeMeat, canViewProduction, ps.IsSuperAdmin || activeModules.HasFlag(AppModule.MEAT_PROCESSING));
-        ConfigureModuleButton(NavFermentationButton, BadgeFermentation, canViewProduction, ps.IsSuperAdmin || activeModules.HasFlag(AppModule.FERMENTATION));
+        ModulesHeaderGrid.Visibility = canViewProduction ? Visibility.Visible : Visibility.Collapsed;
+        if (!canViewProduction)
+        {
+            ModulesConfigPanel.Visibility = Visibility.Collapsed;
+        }
+
+        ConfigureModuleButton(NavCheeseMakingButton, canViewProduction && !_hiddenModules.Contains(AppModule.CHEESE_MAKING));
+        ConfigureModuleButton(NavBreweryButton, canViewProduction && !_hiddenModules.Contains(AppModule.BREWERY));
+        ConfigureModuleButton(NavMeatProcessingButton, canViewProduction && !_hiddenModules.Contains(AppModule.MEAT_PROCESSING));
+        ConfigureModuleButton(NavFermentationButton, canViewProduction && !_hiddenModules.Contains(AppModule.FERMENTATION));
 
         SetButtonVisibility(NavSalesButton, ps.HasPermission(AppPermission.SALES_VIEW) || ps.HasPermission(AppPermission.SALES_MANAGE));
         SetButtonVisibility(NavTraceabilityButton, ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PROCUREMENT_VIEW));
@@ -198,16 +212,18 @@ public partial class MainWindow : Window
 
         if (ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PRODUCTION_EXECUTE))
         {
-            if (HasModuleAccess(AppModule.CHEESE_MAKING))
+            if (!_hiddenModules.Contains(AppModule.CHEESE_MAKING))
             {
                 MainFrame.Navigate(new CheeseMakingPage());
                 return;
             }
-            if (HasModuleAccess(AppModule.FERMENTATION))
+            if (!_hiddenModules.Contains(AppModule.FERMENTATION))
             {
                 MainFrame.Navigate(new FermentationPage());
                 return;
             }
+            MainFrame.Navigate(new CheeseMakingPage());
+            return;
         }
 
         if (ps.HasPermission(AppPermission.RECIPES_MANAGE) || ps.HasPermission(AppPermission.RAW_MATERIALS_MANAGE))
@@ -222,21 +238,84 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void ConfigureModuleButton(Button? button, Border? badge, bool canViewProduction, bool isConnected)
+    private void ToggleModulesConfig_Click(object sender, RoutedEventArgs e)
     {
-        if (button == null) return;
+        ModulesConfigPanel.Visibility = ModulesConfigPanel.Visibility == Visibility.Visible
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+    }
 
-        if (!canViewProduction)
+    private void ModuleVisibilityCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing || _isUpdatingModuleCheckboxes) return;
+
+        UpdateHiddenModuleState(AppModule.CHEESE_MAKING, ChkModuleCheese.IsChecked != true);
+        UpdateHiddenModuleState(AppModule.BREWERY, ChkModuleBrewery.IsChecked != true);
+        UpdateHiddenModuleState(AppModule.MEAT_PROCESSING, ChkModuleMeat.IsChecked != true);
+        UpdateHiddenModuleState(AppModule.FERMENTATION, ChkModuleFermentation.IsChecked != true);
+
+        SaveHiddenModules();
+        UpdateNavigationPermissions();
+    }
+
+    private void UpdateHiddenModuleState(AppModule module, bool isHidden)
+    {
+        if (isHidden)
+            _hiddenModules.Add(module);
+        else
+            _hiddenModules.Remove(module);
+    }
+
+    private void LoadHiddenModules()
+    {
+        try
         {
-            button.Visibility = Visibility.Collapsed;
-            return;
+            if (File.Exists(HiddenModulesFilePath))
+            {
+                var json = File.ReadAllText(HiddenModulesFilePath);
+                var list = JsonSerializer.Deserialize<List<AppModule>>(json);
+                if (list != null)
+                {
+                    _hiddenModules = new HashSet<AppModule>(list);
+                }
+            }
+        }
+        catch
+        {
+            _hiddenModules = new HashSet<AppModule>();
         }
 
-        button.Visibility = Visibility.Visible;
-        button.Opacity = isConnected ? 1.0 : 0.65;
-        if (badge != null)
+        _isUpdatingModuleCheckboxes = true;
+        ChkModuleCheese.IsChecked = !_hiddenModules.Contains(AppModule.CHEESE_MAKING);
+        ChkModuleBrewery.IsChecked = !_hiddenModules.Contains(AppModule.BREWERY);
+        ChkModuleMeat.IsChecked = !_hiddenModules.Contains(AppModule.MEAT_PROCESSING);
+        ChkModuleFermentation.IsChecked = !_hiddenModules.Contains(AppModule.FERMENTATION);
+        _isUpdatingModuleCheckboxes = false;
+    }
+
+    private void SaveHiddenModules()
+    {
+        try
         {
-            badge.Visibility = isConnected ? Visibility.Collapsed : Visibility.Visible;
+            var dir = Path.GetDirectoryName(HiddenModulesFilePath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            var json = JsonSerializer.Serialize(_hiddenModules.ToList());
+            File.WriteAllText(HiddenModulesFilePath, json);
+        }
+        catch
+        {
+        }
+    }
+
+    private static void ConfigureModuleButton(Button? button, bool isVisible)
+    {
+        if (button != null)
+        {
+            button.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
@@ -247,9 +326,6 @@ public partial class MainWindow : Window
             button.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
         }
     }
-
-    private bool HasModuleAccess(AppModule module) =>
-        PermissionService.Instance.IsSuperAdmin || ApiService.Instance.ActiveModules.HasFlag(module);
 
     private bool HasFeatureAccess(PlanFeatures feature) =>
         PermissionService.Instance.IsSuperAdmin || ApiService.Instance.ActiveFeatures.HasFlag(feature);
@@ -344,25 +420,10 @@ public partial class MainWindow : Window
     private void NavWarehouseAndSuppliers_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new WarehouseAndSuppliersPage());
     private void NavMrp_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new MrpPage());
 
-    private void NavCheeseMaking_Click(object sender, RoutedEventArgs e) =>
-        MainFrame.Navigate(HasModuleAccess(AppModule.CHEESE_MAKING)
-            ? new CheeseMakingPage()
-            : new ModulePreviewPage(AppModule.CHEESE_MAKING));
-
-    private void NavBrewery_Click(object sender, RoutedEventArgs e) =>
-        MainFrame.Navigate(HasModuleAccess(AppModule.BREWERY)
-            ? new CheeseMakingPage()
-            : new ModulePreviewPage(AppModule.BREWERY));
-
-    private void NavMeatProcessing_Click(object sender, RoutedEventArgs e) =>
-        MainFrame.Navigate(HasModuleAccess(AppModule.MEAT_PROCESSING)
-            ? new CheeseMakingPage()
-            : new ModulePreviewPage(AppModule.MEAT_PROCESSING));
-
-    private void NavFermentation_Click(object sender, RoutedEventArgs e) =>
-        MainFrame.Navigate(HasModuleAccess(AppModule.FERMENTATION)
-            ? new FermentationPage()
-            : new ModulePreviewPage(AppModule.FERMENTATION));
+    private void NavCheeseMaking_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new CheeseMakingPage());
+    private void NavBrewery_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new CheeseMakingPage());
+    private void NavMeatProcessing_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new CheeseMakingPage());
+    private void NavFermentation_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new FermentationPage());
 
     private void NavSales_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new SalesPage());
     private void NavTraceability_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new TraceabilityPage());

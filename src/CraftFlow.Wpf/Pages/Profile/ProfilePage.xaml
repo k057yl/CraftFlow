@@ -71,23 +71,26 @@
                                 </Border>
                             </Grid>
 
-                            <Grid Margin="{StaticResource FieldRowMargin}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="150"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc Key=PROFILE_SUB_ACTIVE_PLAN}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                <TextBlock Grid.Column="1" x:Name="CurrentPlanTitleText" Text="{loc:Loc Key=PROFILE_SUB_LOADING}" FontWeight="Bold" TextWrapping="Wrap"/>
-                            </Grid>
+                            <TextBlock x:Name="SubscriptionLoadErrorText"
+                                       Text="{loc:Loc Key=PROFILE_SUB_LOAD_FAILED}"
+                                       Visibility="Collapsed"
+                                       Foreground="#DC2626"
+                                       FontSize="12"/>
 
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="150"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc Key=PROFILE_SUB_EXPIRES_AT}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                <TextBlock Grid.Column="1" x:Name="SubscriptionExpiresText" Text="-" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
-                            </Grid>
+                            <ItemsControl x:Name="ActiveModulesOverviewControl">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding ModuleTitle}" Style="{StaticResource FieldLabelTextStyle}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
 
@@ -176,10 +179,7 @@
                                                 Padding="12,6"
                                                 Margin="0,0,8,6"
                                                 Cursor="Hand">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="7" Height="7" Fill="{Binding StatusDotBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="{Binding ShortTitle}" FontSize="12" FontWeight="SemiBold"/>
-                                            </StackPanel>
+                                            <TextBlock Text="{Binding ShortTitle}" FontSize="12" FontWeight="SemiBold"/>
                                         </Button>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

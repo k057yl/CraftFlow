@@ -96,16 +96,19 @@ public class GetMySubscriptionOverviewHandler : IRequestHandler<GetMySubscriptio
             ))
             .ToListAsync(cancellationToken);
 
-        string badge = activeSubs.Any(s => s.ExpiresAtUtc.HasValue)
+        var paidSubs = activeSubs
+            .Where(s => s.ExpiresAtUtc.HasValue)
+            .ToList();
+
+        string badge = paidSubs.Count > 0
             ? DomainConstants.Billing.BADGE_ACTIVE_CODE
             : DomainConstants.Billing.BADGE_FREE_CODE;
 
-        string plansSummary = activeSubs.Count > 0
-            ? string.Join(", ", activeSubs.Select(s => s.Plan.Name))
+        string plansSummary = paidSubs.Count > 0
+            ? string.Join(", ", paidSubs.Select(s => s.Plan.Name))
             : DomainConstants.Billing.PLANS_NONE_CODE;
 
-        DateTime? maxExpiration = activeSubs
-            .Where(s => s.ExpiresAtUtc.HasValue)
+        DateTime? maxExpiration = paidSubs
             .Select(s => s.ExpiresAtUtc)
             .OrderByDescending(d => d)
             .FirstOrDefault();

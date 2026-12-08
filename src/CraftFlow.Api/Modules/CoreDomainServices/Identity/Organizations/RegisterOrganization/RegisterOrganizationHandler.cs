@@ -26,11 +26,6 @@ public class RegisterOrganizationHandler : IRequestHandler<RegisterOrganizationC
 
     public async Task<Result<Guid>> Handle(RegisterOrganizationCommand request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.PlanCode))
-        {
-            return Result.Failure<Guid>(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
-        }
-
         var normalizedEmail = request.OwnerEmail.Trim().ToLowerInvariant();
 
         var existingUser = await _dbContext.Users
@@ -42,10 +37,11 @@ public class RegisterOrganizationHandler : IRequestHandler<RegisterOrganizationC
             return Result.Failure<Guid>(Error.Validation(ErrorCodes.Auth.USER_ALREADY_EXISTS));
         }
 
-        var selectedPlan = await _dbContext.SubscriptionPlans
-            .FirstOrDefaultAsync(p => p.Code == request.PlanCode, cancellationToken);
+        var freePlans = await _dbContext.SubscriptionPlans
+            .Where(p => p.Code.EndsWith(DomainConstants.Billing.FREE_PLAN_SUFFIX))
+            .ToListAsync(cancellationToken);
 
-        if (selectedPlan == null)
+        if (freePlans.Count == 0)
         {
             return Result.Failure<Guid>(Error.NotFound(ErrorCodes.Saas.PLAN_NOT_FOUND));
         }
@@ -69,8 +65,10 @@ public class RegisterOrganizationHandler : IRequestHandler<RegisterOrganizationC
 
         organization.AddMember(ownerUser.Id, TenantRole.OWNER);
 
-        var initialSubscription = TenantSubscription.CreateFree(organization.Id, selectedPlan.Id);
-        _dbContext.TenantSubscriptions.Add(initialSubscription);
+        foreach (var freePlan in freePlans)
+        {
+            _dbContext.TenantSubscriptions.Add(TenantSubscription.CreateFree(organization.Id, freePlan.Id));
+        }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 

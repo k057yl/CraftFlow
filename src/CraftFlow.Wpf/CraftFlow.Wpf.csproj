@@ -165,7 +165,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Pages\Fermentation\" />
     <Folder Include="Pages\Windows\" />
   </ItemGroup>
 

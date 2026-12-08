@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=SETTINGS_STORAGE_HEADER_CHAMBERS}"
-        Width="400"
+        Width="440"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -31,6 +31,57 @@
                     <TextBox x:Name="ChamberHumidityTextBox" Text="85.0"/>
                 </StackPanel>
             </Grid>
+
+            <!-- Деликатный блок про регламент санобработки -->
+            <Border Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_CREATE_HINT}"
+                               FontSize="11"
+                               Foreground="{DynamicResource AppForegroundBrush}"
+                               Opacity="0.75"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,8"/>
+
+                    <CheckBox x:Name="ConfigureSanitationCheckBox"
+                              Content="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_CONFIGURE_NOW}"
+                              FontWeight="SemiBold"
+                              Checked="ConfigureSanitation_Changed"
+                              Unchecked="ConfigureSanitation_Changed"/>
+
+                    <StackPanel x:Name="SanitationConfigPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="DaysIntervalTextBox" Text="14"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_CHEMICALS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="ChemicalsTextBox" Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_DEFAULT_CHEMICAL}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_ZONES}" Style="{StaticResource InputCaptionTextStyle}" Margin="0,0,0,4"/>
+                        <UniformGrid Columns="2">
+                            <CheckBox x:Name="ZoneFloorCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_FLOOR}" IsChecked="True" Margin="0,0,0,4"/>
+                            <CheckBox x:Name="ZoneWallsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_WALLS}" IsChecked="True" Margin="0,0,0,4"/>
+                            <CheckBox x:Name="ZoneDrainsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_DRAINS}" IsChecked="True"/>
+                            <CheckBox x:Name="ZoneRacksCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_RACKS}" IsChecked="True"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
 
             <TextBlock x:Name="ErrorTextBlock" Foreground="Red" FontSize="11" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,10"/>
 

@@ -42,42 +42,48 @@
 
                             <Separator Margin="0,6"/>
 
+                            <!-- Заголовок секции цехов + настройка видимости -->
+                            <Grid x:Name="ModulesHeaderGrid" Margin="6,2,2,4">
+                                <TextBlock Text="ЦЕХА"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AppForegroundBrush}"
+                                           Opacity="0.55"
+                                           VerticalAlignment="Center"/>
+                                <Button x:Name="ToggleModulesConfigButton"
+                                        Content="👁"
+                                        Click="ToggleModulesConfig_Click"
+                                        HorizontalAlignment="Right"
+                                        Padding="4,1"
+                                        FontSize="11"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="{DynamicResource AppForegroundBrush}"
+                                        Opacity="0.7"
+                                        Cursor="Hand"/>
+                            </Grid>
+
+                            <Border x:Name="ModulesConfigPanel"
+                                    Visibility="Collapsed"
+                                    Background="{DynamicResource AppBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,6"
+                                    Margin="0,0,0,6">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkModuleCheese" Content="{loc:Loc Key=NAV_CHEESE_MAKING}" IsChecked="True" Checked="ModuleVisibilityCheckBox_Changed" Unchecked="ModuleVisibilityCheckBox_Changed" Margin="0,2"/>
+                                    <CheckBox x:Name="ChkModuleBrewery" Content="{loc:Loc Key=NAV_BREWERY}" IsChecked="True" Checked="ModuleVisibilityCheckBox_Changed" Unchecked="ModuleVisibilityCheckBox_Changed" Margin="0,2"/>
+                                    <CheckBox x:Name="ChkModuleMeat" Content="{loc:Loc Key=NAV_MEAT_PROCESSING}" IsChecked="True" Checked="ModuleVisibilityCheckBox_Changed" Unchecked="ModuleVisibilityCheckBox_Changed" Margin="0,2"/>
+                                    <CheckBox x:Name="ChkModuleFermentation" Content="{loc:Loc Key=NAV_FERMENTATION}" IsChecked="True" Checked="ModuleVisibilityCheckBox_Changed" Unchecked="ModuleVisibilityCheckBox_Changed" Margin="0,2"/>
+                                </StackPanel>
+                            </Border>
+
                             <!-- Цеха -->
-                            <Button x:Name="NavCheeseMakingButton" Click="NavCheeseMaking_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
-                                <Grid>
-                                    <TextBlock Text="{loc:Loc Key=NAV_CHEESE_MAKING}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeCheese" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
-                                    </Border>
-                                </Grid>
-                            </Button>
-
-                            <Button x:Name="NavBreweryButton" Click="NavBrewery_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
-                                <Grid>
-                                    <TextBlock Text="{loc:Loc Key=NAV_BREWERY}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeBrewery" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
-                                    </Border>
-                                </Grid>
-                            </Button>
-
-                            <Button x:Name="NavMeatProcessingButton" Click="NavMeatProcessing_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
-                                <Grid>
-                                    <TextBlock Text="{loc:Loc Key=NAV_MEAT_PROCESSING}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeMeat" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
-                                    </Border>
-                                </Grid>
-                            </Button>
-
-                            <Button x:Name="NavFermentationButton" Click="NavFermentation_Click" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch">
-                                <Grid>
-                                    <TextBlock Text="{loc:Loc Key=NAV_FERMENTATION}" VerticalAlignment="Center"/>
-                                    <Border x:Name="BadgeFermentation" Visibility="Collapsed" Style="{StaticResource SidebarModuleBadgeStyle}">
-                                        <TextBlock Text="{loc:Loc Key=UI_SUB_BADGE_MODULE}" FontSize="9" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.7" FontWeight="SemiBold"/>
-                                    </Border>
-                                </Grid>
-                            </Button>
+                            <Button x:Name="NavCheeseMakingButton" Content="{loc:Loc Key=NAV_CHEESE_MAKING}" Click="NavCheeseMaking_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavBreweryButton" Content="{loc:Loc Key=NAV_BREWERY}" Click="NavBrewery_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavMeatProcessingButton" Content="{loc:Loc Key=NAV_MEAT_PROCESSING}" Click="NavMeatProcessing_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavFermentationButton" Content="{loc:Loc Key=NAV_FERMENTATION}" Click="NavFermentation_Click" Style="{StaticResource NavButtonStyle}"/>
 
                             <Separator Margin="0,6"/>
 

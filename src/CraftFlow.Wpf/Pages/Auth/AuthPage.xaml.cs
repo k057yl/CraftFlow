@@ -80,15 +80,6 @@ public partial class AuthPage : Page
     {
         await ExecuteWithLockAsync(async () =>
         {
-            var selectedItem = DirectionComboBox.SelectedItem as ComboBoxItem;
-            string? selectedPlanCode = selectedItem?.Tag?.ToString();
-
-            if (string.IsNullOrWhiteSpace(selectedPlanCode))
-            {
-                SetStatusKey("AUTH_SELECT_DIRECTION_ERROR", Brushes.Red);
-                return;
-            }
-
             var email = RegisterEmailTextBox.Text.Trim();
 
             var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(IdentityConstants.REGISTER, new
@@ -96,8 +87,7 @@ public partial class AuthPage : Page
                 CompanyName = RegisterCompanyNameTextBox.Text.Trim(),
                 OwnerEmail = email,
                 OwnerPassword = RegisterPasswordBox.Password,
-                OwnerFullName = RegisterNameTextBox.Text.Trim(),
-                PlanCode = selectedPlanCode
+                OwnerFullName = RegisterNameTextBox.Text.Trim()
             });
 
             if (isSuccess)

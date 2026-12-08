@@ -1,5 +1,6 @@
 ﻿using CraftFlow.Api.Core.Extensions;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.CreateSanitationRule;
+using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.GetFacilitiesSanitationStatus;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.PerformAdHocSanitation;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Tasks.CancelSanitationTask;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Tasks.CompleteSanitationTask;
@@ -26,6 +27,9 @@ public static class SanitationEndpoints
 
         group.MapGet(SanitationConstants.WAREHOUSE_DETAILS, async (SanitationTargetType targetType, Guid targetId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetSanitationDetailsQuery(targetType, targetId), ct)).ToHttpResult());
+
+        group.MapGet("api/sanitation/facilities-status", async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetFacilitiesSanitationStatusQuery(), ct)).ToHttpResult());
 
         group.MapPost($"{SanitationConstants.TASKS}/start", async (StartSanitationTaskCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());

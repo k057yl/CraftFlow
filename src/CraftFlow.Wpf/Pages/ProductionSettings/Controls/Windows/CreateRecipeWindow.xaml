@@ -43,12 +43,13 @@
                 <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
                         <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_RECIPE_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <TextBox x:Name="ProductNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
+                        <TextBox x:Name="ProductNameTextBox" Height="{StaticResource ControlHeight}" Margin="{StaticResource FieldRowMargin}"/>
 
                         <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_MODULE}" Style="{StaticResource InputCaptionTextStyle}"/>
                         <ComboBox x:Name="RecipeModuleComboBox"
                                   DisplayMemberPath="Name"
                                   SelectedValuePath="Code"
+                                  Height="{StaticResource ControlHeight}"
                                   Margin="{StaticResource FieldRowMargin}"
                                   SelectionChanged="RecipeModuleComboBox_SelectionChanged"/>
 
@@ -61,12 +62,12 @@
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_TARGET_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="RecipeOutputQuantityTextBox" Text="1"/>
+                                <TextBox x:Name="RecipeOutputQuantityTextBox" Text="1" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_SELECT_UOM}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <ComboBox x:Name="ProductUomComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                                <ComboBox x:Name="ProductUomComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
                         </Grid>
 
@@ -82,17 +83,17 @@
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_PROCESS_DURATION}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="DurationValueTextBox" Text="180"/>
+                                <TextBox x:Name="DurationValueTextBox" Text="180" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_DURATION_UNIT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <ComboBox x:Name="DurationUnitComboBox" DisplayMemberPath="Name" SelectedValuePath="Code"/>
+                                <ComboBox x:Name="DurationUnitComboBox" DisplayMemberPath="Name" SelectedValuePath="Code" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="4">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_REMINDER_MINUTES}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="ReminderMinutesTextBox" Text="15"/>
+                                <TextBox x:Name="ReminderMinutesTextBox" Text="15" Height="{StaticResource ControlHeight}"/>
                             </StackPanel>
                         </Grid>
 
@@ -106,12 +107,12 @@
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_SHELF_LIFE_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="DefaultShelfLifeDaysTextBox" ToolTip="{loc:Loc Key=SETTINGS_RECIPES_TOOLTIP_OPTIONAL}"/>
+                                <TextBox x:Name="DefaultShelfLifeDaysTextBox" Height="{StaticResource ControlHeight}" ToolTip="{loc:Loc Key=SETTINGS_RECIPES_TOOLTIP_OPTIONAL}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_OVERHEAD_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="DefaultOverheadPctTextBox" ToolTip="{loc:Loc Key=SETTINGS_RECIPES_TOOLTIP_OPTIONAL}"/>
+                                <TextBox x:Name="DefaultOverheadPctTextBox" Height="{StaticResource ControlHeight}" ToolTip="{loc:Loc Key=SETTINGS_RECIPES_TOOLTIP_OPTIONAL}"/>
                             </StackPanel>
                         </Grid>
 
@@ -121,7 +122,7 @@
                                   Margin="0,4,0,6"
                                   Checked="IsAgingRequired_Changed"
                                   Unchecked="IsAgingRequired_Changed"/>
-                        <TextBox x:Name="DefaultMinAgingDaysTextBox" Text="30" IsEnabled="False"/>
+                        <TextBox x:Name="DefaultMinAgingDaysTextBox" Text="30" Height="{StaticResource ControlHeight}" IsEnabled="False"/>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -152,17 +153,20 @@
                                   x:Name="RecipeRawMaterialComboBox"
                                   DisplayMemberPath="Name"
                                   SelectedValuePath="Id"
+                                  Height="{StaticResource ControlHeight}"
                                   Margin="0,0,6,0"/>
                         <TextBox Grid.Column="1"
                                  x:Name="RecipeIngredientQuantityTextBox"
                                  Text="1"
+                                 Height="{StaticResource ControlHeight}"
                                  Margin="0,0,6,0"/>
                         <Button Grid.Column="2"
                                 Content="+"
                                 Click="AddIngredient_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Width="32"
-                                Height="{StaticResource ControlHeight}"/>
+                                Height="{StaticResource ControlHeight}"
+                                Padding="0"/>
                     </Grid>
 
                     <ListBox Grid.Row="2"
@@ -195,8 +199,9 @@
                                             Click="RemoveIngredient_Click"
                                             Tag="{Binding}"
                                             Style="{StaticResource DangerButtonStyle}"
-                                            Width="20"
-                                            Height="20"
+                                            Width="22"
+                                            Height="22"
+                                            Padding="0"
                                             Margin="6,0,0,0"/>
                                 </Grid>
                             </DataTemplate>
@@ -210,11 +215,14 @@
 
                     <TextBox Grid.Row="4"
                              x:Name="TechnologyNotesTextBox"
+                             Height="Auto"
+                             MinHeight="80"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              VerticalScrollBarVisibility="Auto"
+                             VerticalAlignment="Stretch"
                              VerticalContentAlignment="Top"
-                             Padding="6"/>
+                             Padding="8"/>
                 </Grid>
             </Grid>
 

@@ -2,6 +2,7 @@
 using CraftFlow.SharedKernel.Dtos.Aging;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Enums.Inventory;
+using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Globalization;
@@ -19,6 +20,10 @@ public partial class CreateStorageLocationWindow : Window
     {
         InitializeComponent();
         _defaultWarehouseId = defaultWarehouseId;
+
+        if (ScheduledDatePicker != null)
+            ScheduledDatePicker.SelectedDate = DateTime.Today.AddDays(7);
+
         Loaded += async (s, e) => await LoadDataAsync();
     }
 
@@ -59,6 +64,28 @@ public partial class CreateStorageLocationWindow : Window
         }
     }
 
+    private void ConfigureSanitation_Changed(object sender, RoutedEventArgs e)
+    {
+        if (SanitationConfigPanel != null)
+        {
+            SanitationConfigPanel.Visibility = ConfigureSanitationCheckBox.IsChecked == true
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+    }
+
+    private void TriggerType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (BatchPanel == null || DaysPanel == null || DatePanel == null)
+            return;
+
+        int selectedIndex = TriggerTypeComboBox.SelectedIndex;
+
+        BatchPanel.Visibility = (selectedIndex == 0 || selectedIndex == 3) ? Visibility.Visible : Visibility.Collapsed;
+        DaysPanel.Visibility = (selectedIndex == 1 || selectedIndex == 3) ? Visibility.Visible : Visibility.Collapsed;
+        DatePanel.Visibility = (selectedIndex == 2) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;
@@ -83,6 +110,33 @@ public partial class CreateStorageLocationWindow : Window
             return;
         }
 
+        bool configureRule = ConfigureSanitationCheckBox.IsChecked == true;
+        var triggerType = TriggerTypeComboBox.SelectedIndex switch
+        {
+            1 => SanitationTriggerType.INTERVAL_DAYS,
+            2 => SanitationTriggerType.SCHEDULED_DATE,
+            3 => SanitationTriggerType.BOTH,
+            4 => SanitationTriggerType.UPON_EMPTY,
+            _ => SanitationTriggerType.BATCH_COUNT
+        };
+
+        int.TryParse(BatchIntervalTextBox.Text.Trim(), out var batchInterval);
+        int.TryParse(DaysIntervalTextBox.Text.Trim(), out var daysInterval);
+        var chemicals = ChemicalsTextBox.Text?.Trim() ?? string.Empty;
+
+        if (configureRule)
+        {
+            bool invalidBatch = (triggerType is SanitationTriggerType.BATCH_COUNT or SanitationTriggerType.BOTH) && batchInterval <= 0;
+            bool invalidDays = (triggerType is SanitationTriggerType.INTERVAL_DAYS or SanitationTriggerType.BOTH) && daysInterval <= 0;
+            bool invalidDate = triggerType == SanitationTriggerType.SCHEDULED_DATE && !ScheduledDatePicker.SelectedDate.HasValue;
+
+            if (string.IsNullOrWhiteSpace(chemicals) || invalidBatch || invalidDays || invalidDate)
+            {
+                AlertWindow.ShowError(this, Get("SETTINGS_ERR_INVALID_INPUT_FIELDS"));
+                return;
+            }
+        }
+
         decimal? capacity = null;
         var rawCap = CapacityTextBox.Text.Replace(',', '.');
         if (decimal.TryParse(rawCap, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsedCap) && parsedCap > 0)
@@ -105,13 +159,34 @@ public partial class CreateStorageLocationWindow : Window
 
         var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"{InventoryConstants.WAREHOUSES}/locations", payload);
 
-        if (isSuccess)
-        {
-            DialogResult = true;
-        }
-        else
+        if (!isSuccess)
         {
             AlertWindow.ShowError(this, contentOrError);
+            return;
         }
+
+        if (configureRule && Guid.TryParse(contentOrError.Replace("\"", "").Trim(), out var locationId))
+        {
+            var rulePayload = new
+            {
+                TargetType = SanitationTargetType.STORAGE_LOCATION,
+                TargetId = locationId,
+                TriggerType = triggerType,
+                RequiredChemicals = chemicals,
+                IntervalDays = (triggerType is SanitationTriggerType.INTERVAL_DAYS or SanitationTriggerType.BOTH) && daysInterval > 0 ? daysInterval : (int?)null,
+                MaxBatchCount = (triggerType is SanitationTriggerType.BATCH_COUNT or SanitationTriggerType.BOTH) && batchInterval > 0 ? batchInterval : (int?)null,
+                NextScheduledAt = triggerType == SanitationTriggerType.SCHEDULED_DATE ? ScheduledDatePicker.SelectedDate : (DateTime?)null,
+                FacilityZones = FacilitySanitationZone.NONE
+            };
+
+            var ruleResult = await ApiService.Instance.PostAndReadAsync("api/sanitation/rules", rulePayload);
+            if (!ruleResult.IsSuccess)
+            {
+                AlertWindow.ShowError(this, $"{Get("SETTINGS_SANITATION_RULE_MSG_ERROR")}: {ruleResult.ContentOrError}");
+                return;
+            }
+        }
+
+        DialogResult = true;
     }
 }

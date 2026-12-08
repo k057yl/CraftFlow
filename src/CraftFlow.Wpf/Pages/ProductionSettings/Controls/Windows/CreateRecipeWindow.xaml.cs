@@ -6,6 +6,8 @@ using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using static CraftFlow.Wpf.Services.LocalizationService;
@@ -14,6 +16,11 @@ namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
 public partial class CreateRecipeWindow : Window
 {
+    private static readonly string HiddenModulesFilePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "CraftFlow",
+        "hidden_modules.json");
+
     private readonly ObservableCollection<IngredientItemDto> _selectedIngredients = [];
     private readonly RecipeDto? _templateRecipe;
     private bool _isInitializing = true;
@@ -22,7 +29,8 @@ public partial class CreateRecipeWindow : Window
         IEnumerable<LookupItem> unitsOfMeasure,
         IEnumerable<LookupItem> rawMaterials,
         IEnumerable<LookupItem> availableModules,
-        RecipeDto? templateRecipe = null)
+        RecipeDto? templateRecipe = null,
+        AppModule? defaultModule = null)
     {
         _templateRecipe = templateRecipe;
         InitializeComponent();
@@ -44,17 +52,58 @@ public partial class CreateRecipeWindow : Window
         };
         DurationUnitComboBox.SelectedValue = "MIN";
 
-        if (modulesList.Count > 0)
-        {
-            RecipeModuleComboBox.SelectedIndex = 0;
-        }
+        _isInitializing = false;
 
         if (_templateRecipe != null)
         {
             ApplyTemplate(_templateRecipe, rawList);
         }
+        else if (modulesList.Count > 0)
+        {
+            var initialItem = ResolveInitialModule(modulesList, defaultModule);
+            RecipeModuleComboBox.SelectedItem = initialItem;
+        }
+    }
 
-        _isInitializing = false;
+    private static LookupItem ResolveInitialModule(List<LookupItem> modulesList, AppModule? defaultModule)
+    {
+        if (defaultModule.HasValue && defaultModule.Value != AppModule.NONE)
+        {
+            var explicitMatch = modulesList.FirstOrDefault(m =>
+                string.Equals(m.Code, defaultModule.Value.ToString(), StringComparison.OrdinalIgnoreCase));
+            if (explicitMatch != null) return explicitMatch;
+        }
+
+        var hiddenModules = LoadHiddenModules();
+        if (hiddenModules.Count > 0)
+        {
+            var firstVisible = modulesList.FirstOrDefault(m =>
+                Enum.TryParse<AppModule>(m.Code, out var mod) && !hiddenModules.Contains(mod));
+            if (firstVisible != null) return firstVisible;
+        }
+
+        return modulesList[0];
+    }
+
+    private static HashSet<AppModule> LoadHiddenModules()
+    {
+        try
+        {
+            if (File.Exists(HiddenModulesFilePath))
+            {
+                var json = File.ReadAllText(HiddenModulesFilePath);
+                var list = JsonSerializer.Deserialize<List<AppModule>>(json);
+                if (list != null)
+                {
+                    return new HashSet<AppModule>(list);
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return [];
     }
 
     private void ApplyTemplate(RecipeDto template, List<LookupItem> rawList)

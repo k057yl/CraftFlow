@@ -3,19 +3,30 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=SETTINGS_STORAGE_CREATE_LOCATION_TITLE}" 
-        Height="380" Width="420" 
+        Width="450"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner" 
         ResizeMode="NoResize"
-        Background="{DynamicResource CardBackgroundBrush}">
-    <Border Padding="20">
+        Background="{DynamicResource AppBackgroundBrush}">
+
+    <Border Padding="20"
+            Background="{DynamicResource CardBackgroundBrush}"
+            Margin="12"
+            CornerRadius="{StaticResource CardCornerRadius}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1">
         <StackPanel>
-            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_CREATE_LOCATION_HEADER}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,15"/>
+            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_CREATE_LOCATION_HEADER}"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AppForegroundBrush}"
+                       Margin="0,0,0,15"/>
 
-            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_LOCATION_NAME}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-            <TextBox x:Name="NameTextBox" Height="28" Margin="0,0,0,10"/>
+            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_LOCATION_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+            <TextBox x:Name="NameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_LOCATION_TYPE}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-            <ComboBox x:Name="LocationTypeComboBox" Height="28" SelectedIndex="0" Margin="0,0,0,10">
+            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_LOCATION_TYPE}" Style="{StaticResource InputCaptionTextStyle}"/>
+            <ComboBox x:Name="LocationTypeComboBox" SelectedIndex="0" Margin="{StaticResource FieldRowMargin}">
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_VAT_TANK}" Tag="VAT_TANK"/>
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_BREWING_VESSEL}" Tag="BREWING_VESSEL"/>
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_RACK_SHELF}" Tag="RACK_SHELF"/>
@@ -23,29 +34,30 @@
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER}" Tag="CONTAINER"/>
             </ComboBox>
 
-            <Grid Margin="0,0,0,10">
+            <Grid Margin="{StaticResource FieldRowMargin}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_BIND_WAREHOUSE}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-                    <ComboBox x:Name="WarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="28" SelectionChanged="Warehouse_SelectionChanged"/>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_BIND_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <ComboBox x:Name="WarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="Warehouse_SelectionChanged"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_BIND_CHAMBER}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-                    <ComboBox x:Name="ChamberComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="28" SelectionChanged="Chamber_SelectionChanged"/>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_BIND_CHAMBER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <ComboBox x:Name="ChamberComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="Chamber_SelectionChanged"/>
                 </StackPanel>
             </Grid>
 
-            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CAPACITY_AND_UOM}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-            <Grid Margin="0,0,0,20">
+            <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CAPACITY_AND_UOM}" Style="{StaticResource InputCaptionTextStyle}"/>
+            <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="90"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="CapacityTextBox" Height="28" Text="500"/>
-                <ComboBox x:Name="UnitOfMeasureComboBox" Grid.Column="1" Height="28" Margin="5,0,0,0" SelectedIndex="0">
+                <TextBox x:Name="CapacityTextBox" Text="500"/>
+                <ComboBox x:Name="UnitOfMeasureComboBox" Grid.Column="1" Margin="8,0,0,0" SelectedIndex="0">
                     <ComboBoxItem Content="{loc:Loc Key=UOM_L}" Tag="l"/>
                     <ComboBoxItem Content="{loc:Loc Key=UOM_ML}" Tag="ml"/>
                     <ComboBoxItem Content="{loc:Loc Key=UOM_KG}" Tag="kg"/>
@@ -54,13 +66,74 @@
                 </ComboBox>
             </Grid>
 
+            <!-- Деликатный блок про регламент санобработки -->
+            <Border Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LOCATION_CREATE_HINT}"
+                               FontSize="11"
+                               Foreground="{DynamicResource AppForegroundBrush}"
+                               Opacity="0.75"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,8"/>
+
+                    <CheckBox x:Name="ConfigureSanitationCheckBox"
+                              Content="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_CONFIGURE_NOW}"
+                              FontWeight="SemiBold"
+                              Checked="ConfigureSanitation_Changed"
+                              Unchecked="ConfigureSanitation_Changed"/>
+
+                    <StackPanel x:Name="SanitationConfigPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_RULE_LABEL_TRIGGER_TYPE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="TriggerTypeComboBox" SelectedIndex="3" Margin="0,0,0,8" SelectionChanged="TriggerType_SelectionChanged">
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_BATCHES}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_DAYS}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_DATE}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_BOTH}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_UPON_EMPTY}"/>
+                        </ComboBox>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel x:Name="BatchPanel" Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_RULE_LABEL_BATCH_INTERVAL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="BatchIntervalTextBox" Text="1"/>
+                            </StackPanel>
+
+                            <StackPanel x:Name="DaysPanel" Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_RULE_LABEL_DAYS_INTERVAL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="DaysIntervalTextBox" Text="7"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel x:Name="DatePanel" Margin="0,0,0,8" Visibility="Collapsed">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_RULE_LABEL_SCHEDULED_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <DatePicker x:Name="ScheduledDatePicker" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_RULE_LABEL_CHEMICALS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBox x:Name="ChemicalsTextBox" Text="{loc:Loc Key=SETTINGS_SANITATION_DEFAULT_CHEMICAL}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Button Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Height="32" Margin="0,0,5,0" Style="{StaticResource DangerButtonStyle}"/>
-                <Button Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_SAVE}" Click="Save_Click" Height="32" Margin="5,0,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                <Button Grid.Column="0" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Height="{StaticResource ControlHeight}"/>
+                <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_SAVE}" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}"/>
             </Grid>
         </StackPanel>
     </Border>

@@ -25,8 +25,8 @@ public partial class StorageControl : UserControl
 
     public bool IsGuideManuallyToggled { get; set; }
 
-    public ObservableCollection<LookupItem> Warehouses { get; } = [];
-    public ObservableCollection<LookupItem> Chambers { get; } = [];
+    public ObservableCollection<FacilityListItem> Warehouses { get; } = [];
+    public ObservableCollection<FacilityListItem> Chambers { get; } = [];
     public ObservableCollection<StorageLocationViewItem> StorageLocations { get; } = [];
 
     public StorageControl()
@@ -50,22 +50,114 @@ public partial class StorageControl : UserControl
         _ => type.ToString()
     };
 
+    private static FacilityListItem BuildFacilityItem(
+        Guid id,
+        string name,
+        FacilitySanitationStatusDto? status,
+        DateTime now)
+    {
+        if (status == null || !status.HasRule)
+        {
+            return new FacilityListItem
+            {
+                Id = id,
+                Name = name,
+                HasRule = false,
+                SanitationBadgeText = Get("SETTINGS_SANITATION_BADGE_NO_RULE"),
+                SanitationTooltip = Get("SETTINGS_SANITATION_TOOLTIP_NO_RULE"),
+                BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#757575")),
+                BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F5F5")),
+                BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E0E0E0")),
+                BadgeVisibility = Visibility.Visible
+            };
+        }
+
+        if (status.IsUnderSanitation)
+        {
+            return new FacilityListItem
+            {
+                Id = id,
+                Name = name,
+                HasRule = true,
+                SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_UNDER_SANITATION"),
+                SanitationTooltip = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE"),
+                BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1565C0")),
+                BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E3F2FD")),
+                BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#90CAF9")),
+                BadgeVisibility = Visibility.Visible
+            };
+        }
+
+        if (status.NextWashDueDate.HasValue)
+        {
+            if (status.NextWashDueDate.Value < now)
+            {
+                return new FacilityListItem
+                {
+                    Id = id,
+                    Name = name,
+                    HasRule = true,
+                    SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_OVERDUE"),
+                    SanitationTooltip = $"{Get("SETTINGS_STORAGE_COL_NEXT_WASH")}: {status.NextWashDueDate.Value:dd.MM.yyyy}",
+                    BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C62828")),
+                    BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFEBEE")),
+                    BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF9A9A")),
+                    BadgeVisibility = Visibility.Visible
+                };
+            }
+
+            if ((status.NextWashDueDate.Value - now).TotalDays <= 2)
+            {
+                return new FacilityListItem
+                {
+                    Id = id,
+                    Name = name,
+                    HasRule = true,
+                    SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_WARNING"),
+                    SanitationTooltip = $"{Get("SETTINGS_STORAGE_COL_NEXT_WASH")}: {status.NextWashDueDate.Value:dd.MM.yyyy}",
+                    BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF6C00")),
+                    BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF3E0")),
+                    BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFCC80")),
+                    BadgeVisibility = Visibility.Visible
+                };
+            }
+        }
+
+        return new FacilityListItem
+        {
+            Id = id,
+            Name = name,
+            HasRule = true,
+            BadgeVisibility = Visibility.Collapsed
+        };
+    }
+
     private async Task LoadDataAsync()
     {
         try
         {
+            var now = DateTime.UtcNow;
+
+            var facilityStatuses = await ApiService.Instance.GetAsync<List<FacilitySanitationStatusDto>>("api/sanitation/facilities-status") ?? [];
+
             var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES);
             Warehouses.Clear();
-            warehouses?.ForEach(w => Warehouses.Add(new LookupItem(w.Id, w.Name)));
+            warehouses?.ForEach(w =>
+            {
+                var st = facilityStatuses.FirstOrDefault(s => s.TargetType == SanitationTargetType.WAREHOUSE && s.TargetId == w.Id);
+                Warehouses.Add(BuildFacilityItem(w.Id, w.Name, st, now));
+            });
 
             var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(AgingConstants.AGING_CHAMBERS);
             Chambers.Clear();
-            chambers?.ForEach(c => Chambers.Add(new LookupItem(c.Id, c.Name)));
+            chambers?.ForEach(c =>
+            {
+                var st = facilityStatuses.FirstOrDefault(s => s.TargetType == SanitationTargetType.AGING_CHAMBER && s.TargetId == c.Id);
+                Chambers.Add(BuildFacilityItem(c.Id, c.Name, st, now));
+            });
 
             var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>($"{InventoryConstants.WAREHOUSES}/locations");
             _allStorageLocations.Clear();
-
-            var now = DateTime.UtcNow;
 
             locations?.ForEach(l =>
             {
@@ -203,11 +295,33 @@ public partial class StorageControl : UserControl
 
     #endregion
 
-    #region Выпадающие меню
+    #region Клики по пилюлям и меню
+
+    private void WarehouseBadge_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is FacilityListItem item)
+        {
+            if (item.HasRule)
+                OpenFacilitySanitationExecution(item, SanitationTargetType.WAREHOUSE);
+            else
+                OpenFacilitySanitationRule(item, SanitationTargetType.WAREHOUSE);
+        }
+    }
+
+    private void ChamberBadge_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is FacilityListItem item)
+        {
+            if (item.HasRule)
+                OpenFacilitySanitationExecution(item, SanitationTargetType.AGING_CHAMBER);
+            else
+                OpenFacilitySanitationRule(item, SanitationTargetType.AGING_CHAMBER);
+        }
+    }
 
     private void OpenWarehouseMenu_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is LookupItem item)
+        if (sender is Button btn && btn.Tag is FacilityListItem item)
         {
             var menu = new ContextMenu();
 
@@ -236,7 +350,7 @@ public partial class StorageControl : UserControl
 
     private void OpenChamberMenu_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is LookupItem item)
+        if (sender is Button btn && btn.Tag is FacilityListItem item)
         {
             var menu = new ContextMenu();
 
@@ -386,7 +500,7 @@ public partial class StorageControl : UserControl
 
     #region Логика диалогов
 
-    private async void OpenFacilitySanitationRule(LookupItem item, SanitationTargetType targetType)
+    private async void OpenFacilitySanitationRule(FacilityListItem item, SanitationTargetType targetType)
     {
         var dialog = new FacilitySanitationRuleWindow(item.Id, item.Name, targetType)
         {
@@ -395,7 +509,7 @@ public partial class StorageControl : UserControl
         if (dialog.ShowDialog() == true) await LoadDataAsync();
     }
 
-    private async void OpenFacilitySanitationExecution(LookupItem item, SanitationTargetType targetType)
+    private async void OpenFacilitySanitationExecution(FacilityListItem item, SanitationTargetType targetType)
     {
         var details = await ApiService.Instance.GetAsync<SanitationDetailsDto>($"api/sanitation/details/{targetType}/{item.Id}");
 
@@ -417,7 +531,7 @@ public partial class StorageControl : UserControl
         }
     }
 
-    private async void OpenWarehouseDetails(LookupItem item)
+    private async void OpenWarehouseDetails(FacilityListItem item)
     {
         var historyWindow = new SanitationHistoryWindow(item.Id, item.Name, SanitationTargetType.WAREHOUSE)
         {
@@ -427,7 +541,7 @@ public partial class StorageControl : UserControl
         await LoadDataAsync();
     }
 
-    private async void OpenChamberDetails(LookupItem item)
+    private async void OpenChamberDetails(FacilityListItem item)
     {
         var historyWindow = new SanitationHistoryWindow(item.Id, item.Name, SanitationTargetType.AGING_CHAMBER)
         {

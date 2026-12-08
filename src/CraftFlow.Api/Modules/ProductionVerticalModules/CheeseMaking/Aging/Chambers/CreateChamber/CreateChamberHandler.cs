@@ -4,6 +4,7 @@ using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.Extensions.Caching.Memory;
+using static CraftFlow.Api.Core.Constants.SecurityConstants;
 
 namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Chambers.CreateChamber;
 
@@ -35,8 +36,7 @@ public class CreateChamberHandler : IRequestHandler<CreateChamberCommand, Result
         _dbContext.AgingChambers.Add(chamber);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var cacheKey = $"quota:count:{nameof(AgingChamber)}:{_tenantContext.TenantId}";
-        _cache.Remove(cacheKey);
+        _cache.Remove(CacheKeys.QuotaCount<AgingChamber>(_tenantContext.TenantId));
 
         return Result.Success(chamber.Id);
     }
