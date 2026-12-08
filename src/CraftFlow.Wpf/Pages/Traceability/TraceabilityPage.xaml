@@ -22,57 +22,104 @@
                        Text="{loc:Loc Key=TRACE_TITLE}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
-            <!-- Панель управления трассировкой -->
-            <GroupBox Grid.Row="1"
-                      Header="{loc:Loc Key=TRACE_GROUP_CONTROLS}"
-                      Margin="0,0,0,16">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+            <!-- Два блока выбора: От сырья (прямая) и От продукции (обратная) -->
+            <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <ComboBox x:Name="StockLotsComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
-                    </StackPanel>
+                <!-- Левая карточка: От сырья -> куда ушло -->
+                <GroupBox Grid.Column="0" Header="{loc:Loc Key=TRACE_FORWARD}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="2"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Bottom"
-                                Height="{StaticResource ControlHeight}">
-                        <RadioButton x:Name="ForwardRadioButton"
-                                     Content="{loc:Loc Key=TRACE_FORWARD}"
-                                     IsChecked="True"
-                                     Margin="0,0,16,0"
-                                     VerticalAlignment="Center"
-                                     FontWeight="SemiBold"
-                                     Checked="RadioButton_Checked"/>
-                        <RadioButton x:Name="BackwardRadioButton"
-                                     Content="{loc:Loc Key=TRACE_BACKWARD}"
-                                     VerticalAlignment="Center"
-                                     FontWeight="SemiBold"
-                                     Checked="RadioButton_Checked"/>
-                    </StackPanel>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_RAW_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="RawLotsComboBox"
+                                      DisplayMemberPath="Name"
+                                      TextSearch.TextPath="Name"
+                                      SelectedValuePath="Id"
+                                      IsEditable="True"
+                                      IsTextSearchEnabled="False"
+                                      StaysOpenOnEdit="True"
+                                      KeyUp="RawLotsComboBox_KeyUp"/>
+                        </StackPanel>
 
-                    <Button Grid.Column="4"
-                            Content="{loc:Loc Key=TRACE_BTN_RUN}"
-                            Click="RunTraceability_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Height="{StaticResource ButtonHeight}"
-                            Padding="20,0"
-                            VerticalAlignment="Bottom"/>
-                </Grid>
-            </GroupBox>
+                        <Button Grid.Column="2"
+                                Content="{loc:Loc Key=TRACE_BTN_RUN_FORWARD}"
+                                Click="RunForward_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="{StaticResource ButtonHeight}"
+                                Padding="16,0"
+                                VerticalAlignment="Bottom"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Правая карточка: От продукции -> из чего сделано -->
+                <GroupBox Grid.Column="2" Header="{loc:Loc Key=TRACE_BACKWARD}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_PRODUCT_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="ProductLotsComboBox"
+                                      DisplayMemberPath="Name"
+                                      TextSearch.TextPath="Name"
+                                      SelectedValuePath="Id"
+                                      IsEditable="True"
+                                      IsTextSearchEnabled="False"
+                                      StaysOpenOnEdit="True"
+                                      KeyUp="ProductLotsComboBox_KeyUp"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="2"
+                                Content="{loc:Loc Key=TRACE_BTN_RUN_BACKWARD}"
+                                Click="RunBackward_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="{StaticResource ButtonHeight}"
+                                Padding="16,0"
+                                VerticalAlignment="Bottom"/>
+                    </Grid>
+                </GroupBox>
+            </Grid>
 
             <!-- Дерево результатов -->
-            <GroupBox Grid.Row="2" Header="{loc:Loc Key=TRACE_GROUP_RESULTS}">
+            <GroupBox Grid.Row="2">
+                <GroupBox.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{loc:Loc Key=TRACE_GROUP_RESULTS}"
+                                   VerticalAlignment="Center"/>
+
+                        <Button x:Name="PrintPassportButton"
+                                Grid.Column="1"
+                                Content="{loc:Loc Key=TRACE_BTN_PRINT_PASSPORT}"
+                                Click="PrintPassport_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                FontSize="11"
+                                Padding="12,4"
+                                IsEnabled="False"/>
+                    </Grid>
+                </GroupBox.Header>
+
                 <Grid>
                     <TreeView x:Name="TraceTreeView"
-                              FontSize="14"
+                              FontSize="13.5"
                               BorderThickness="0"
                               Background="Transparent">
                         <TreeView.ItemContainerStyle>
@@ -85,22 +132,18 @@
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                                 <StackPanel Orientation="Horizontal" Margin="2,4">
-                                    <!-- Иконка и Заголовок узла -->
-                                    <TextBlock Text="{Binding Icon}" Margin="0,0,8,0" FontSize="16" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Icon}" Margin="0,0,8,0" FontSize="15" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding Title}" FontWeight="Bold" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
 
-                                    <!-- Текст до ссылки (Префикс) -->
-                                    <TextBlock Text="{Binding PrefixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.8" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding PrefixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center"/>
 
-                                    <!-- Кликабельная ссылка (если есть HasLink) -->
                                     <TextBlock Visibility="{Binding HasLink, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,4,0" VerticalAlignment="Center">
                                         <Hyperlink Click="EntityLink_Click" Foreground="{DynamicResource AccentBrush}">
                                             <Run Text="{Binding LinkText}" FontWeight="SemiBold"/>
                                         </Hyperlink>
                                     </TextBlock>
 
-                                    <!-- Обычный текст, если ссылки нет -->
-                                    <TextBlock Text="{Binding LinkText}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.8" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding LinkText}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -113,8 +156,7 @@
                                         </TextBlock.Style>
                                     </TextBlock>
 
-                                    <!-- Текст после ссылки (Суффикс) -->
-                                    <TextBlock Text="{Binding SuffixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.8" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding SuffixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </HierarchicalDataTemplate>
                         </TreeView.ItemTemplate>

@@ -70,19 +70,60 @@ public sealed class TraceabilityReadService
                 i.SupplierName ?? string.Empty
             )).ToList() ?? [];
 
+            var outputLotsRows = (await _dbConnection.QueryAsync<BatchOutputLotRow>(
+                TraceabilityConstants.SQL_GET_BATCH_OUTPUT_LOTS,
+                new { BatchId = row.ProductionBatchId, TenantId = tenantId }))?.ToList() ?? [];
+
+            var outputLots = new List<TraceabilityProductLotDto>();
+
+            foreach (var lot in outputLotsRows)
+            {
+                var customers = (await _dbConnection.QueryAsync<TraceabilityCustomerDto>(
+                    TraceabilityConstants.SQL_GET_LOT_CUSTOMERS,
+                    new { ProductStockLotId = lot.ProductStockLotId, TenantId = tenantId }))?.ToList() ?? [];
+
+                decimal agingLoss = 0m;
+                if (lot.AgingDays > 0 && row.ActualQuantity > 0 && lot.InitialReceivedWeight > 0 && lot.InitialReceivedWeight < row.ActualQuantity)
+                {
+                    agingLoss = Math.Round(((row.ActualQuantity - lot.InitialReceivedWeight) / row.ActualQuantity) * 100m, 2);
+                }
+
+                string displayLocation = FormatChamberLocation(lot.ChamberName, lot.LocationName, lot.AgingDays);
+
+                outputLots.Add(new TraceabilityProductLotDto(
+                    lot.ProductStockLotId,
+                    lot.ProductName,
+                    lot.ProductBatchNumber,
+                    lot.CurrentStockQuantity,
+                    lot.UnitOfMeasure,
+                    lot.AgingDays,
+                    agingLoss,
+                    displayLocation,
+                    customers
+                ));
+            }
+
             decimal plannedQty = row.PlannedQuantity;
             decimal actualQty = row.ActualQuantity;
             decimal yield = plannedQty > 0 ? Math.Round((actualQty / plannedQty) * 100m, 2) : 0m;
+            bool hasSanitationWarning = !string.IsNullOrWhiteSpace(row.EquipmentName) && !row.LastSanitationAt.HasValue;
 
             batches.Add(new TraceabilityProductionBatchDto(
                 row.ProductionBatchId,
+                row.BatchName,
                 row.BatchStatusInt,
                 row.StartedAt ?? DateTime.MinValue,
                 row.CompletedAt,
                 plannedQty,
                 actualQty,
                 yield,
-                ingredients
+                row.EquipmentName,
+                row.ResponsibleUserEmail,
+                row.LastSanitationAt,
+                hasSanitationWarning,
+                row.DiscardReason,
+                ingredients,
+                outputLots
             ));
         }
 
@@ -101,6 +142,10 @@ public sealed class TraceabilityReadService
             new { ProductStockLotId = productStockLotId, TenantId = tenantId });
 
         if (header is null) return null;
+
+        var customers = (await _dbConnection.QueryAsync<TraceabilityCustomerDto>(
+            TraceabilityConstants.SQL_GET_LOT_CUSTOMERS,
+            new { ProductStockLotId = productStockLotId, TenantId = tenantId }))?.ToList() ?? [];
 
         TraceabilityProductionBatchDto? originBatch = null;
 
@@ -123,20 +168,28 @@ public sealed class TraceabilityReadService
 
             decimal plannedQty = header.PlannedQuantity;
             decimal brewOutputQty = header.BrewOutputQuantity;
-
             decimal yieldPercentage = plannedQty > 0
                 ? Math.Round((brewOutputQty / plannedQty) * 100m, 2)
                 : 0m;
 
+            bool hasSanitationWarning = !string.IsNullOrWhiteSpace(header.EquipmentName) && !header.BatchLastSanitationAt.HasValue;
+
             originBatch = new TraceabilityProductionBatchDto(
                 header.ProductionBatchId.Value,
+                header.BatchName ?? string.Empty,
                 header.BatchStatusInt,
                 header.StartedAt ?? DateTime.MinValue,
                 header.CompletedAt,
                 plannedQty,
                 brewOutputQty,
                 yieldPercentage,
-                ingredients
+                header.EquipmentName,
+                header.ResponsibleUserEmail,
+                header.BatchLastSanitationAt,
+                hasSanitationWarning,
+                header.DiscardReason,
+                ingredients,
+                []
             );
         }
 
@@ -151,31 +204,39 @@ public sealed class TraceabilityReadService
             agingLossPercentage = Math.Round(((brewOutput - receivedQty) / brewOutput) * 100m, 2);
         }
 
-        string chamberName = header.ChamberName ?? string.Empty;
-        string locationName = header.LocationName ?? string.Empty;
-
-        string displayLocation = !string.IsNullOrWhiteSpace(locationName)
-            ? (!string.IsNullOrWhiteSpace(chamberName) ? $"{chamberName} ({locationName})" : locationName)
-            : chamberName;
-
-        if (agingDays == 0 && string.IsNullOrEmpty(displayLocation))
-        {
-            displayLocation = DomainConstants.Defaults.DEFAULT_CHAMBER_NAME;
-        }
+        string displayLocation = FormatChamberLocation(header.ChamberName, header.LocationName, agingDays);
 
         return new BackwardTraceabilityDto(
             header.SalesOrderId,
             header.CustomerId,
             header.CustomerName ?? DomainConstants.Defaults.DEFAULT_CUSTOMER_NAME,
+            customers,
             header.ProductStockLotId,
             header.ProductBatchNumber ?? string.Empty,
             header.ProductName ?? string.Empty,
             currentStockQty,
+            header.UnitOfMeasure ?? string.Empty,
             agingDays,
             agingLossPercentage,
             displayLocation,
+            header.ChamberLastSanitationAt,
             originBatch
         );
+    }
+
+    private static string FormatChamberLocation(string? chamberName, string? locationName, int agingDays)
+    {
+        string chamber = chamberName ?? string.Empty;
+        string location = locationName ?? string.Empty;
+
+        string result = !string.IsNullOrWhiteSpace(location)
+            ? (!string.IsNullOrWhiteSpace(chamber) ? $"{chamber} ({location})" : location)
+            : chamber;
+
+        if (agingDays == 0 && string.IsNullOrEmpty(result))
+            return DomainConstants.Defaults.DEFAULT_CHAMBER_NAME;
+
+        return result;
     }
 
     private sealed class LotLookupRow
@@ -194,11 +255,29 @@ public sealed class TraceabilityReadService
     private sealed class ForwardBatchRow
     {
         public Guid ProductionBatchId { get; set; }
+        public string BatchName { get; set; } = string.Empty;
         public int BatchStatusInt { get; set; }
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public decimal PlannedQuantity { get; set; }
         public decimal ActualQuantity { get; set; }
+        public string? EquipmentName { get; set; }
+        public string? ResponsibleUserEmail { get; set; }
+        public string? DiscardReason { get; set; }
+        public DateTime? LastSanitationAt { get; set; }
+    }
+
+    private sealed class BatchOutputLotRow
+    {
+        public Guid ProductStockLotId { get; set; }
+        public string ProductBatchNumber { get; set; } = string.Empty;
+        public string ProductName { get; set; } = string.Empty;
+        public decimal CurrentStockQuantity { get; set; }
+        public string UnitOfMeasure { get; set; } = string.Empty;
+        public decimal InitialReceivedWeight { get; set; }
+        public int AgingDays { get; set; }
+        public string? ChamberName { get; set; }
+        public string? LocationName { get; set; }
     }
 
     private sealed class BackwardHeaderRow
@@ -207,16 +286,23 @@ public sealed class TraceabilityReadService
         public string? ProductBatchNumber { get; set; }
         public string? ProductName { get; set; }
         public decimal CurrentStockQuantity { get; set; }
+        public string? UnitOfMeasure { get; set; }
         public decimal ReceivedQuantity { get; set; }
         public Guid? ProductionBatchId { get; set; }
+        public string? BatchName { get; set; }
         public int BatchStatusInt { get; set; }
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public decimal PlannedQuantity { get; set; }
         public decimal BrewOutputQuantity { get; set; }
+        public string? EquipmentName { get; set; }
+        public string? ResponsibleUserEmail { get; set; }
+        public string? DiscardReason { get; set; }
+        public DateTime? BatchLastSanitationAt { get; set; }
         public int AgingDays { get; set; }
         public string? ChamberName { get; set; }
         public string? LocationName { get; set; }
+        public DateTime? ChamberLastSanitationAt { get; set; }
         public Guid? SalesOrderId { get; set; }
         public Guid? CustomerId { get; set; }
         public string? CustomerName { get; set; }

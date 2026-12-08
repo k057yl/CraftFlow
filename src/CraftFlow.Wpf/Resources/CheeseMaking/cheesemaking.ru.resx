@@ -170,4 +170,8 @@
 	<data name="CHEESE_WEIGH_WIN_BTN_CONFIRM" xml:space="preserve"><value>✔ Оприходовать на склад</value></data>
 	<data name="CHEESE_WEIGH_WIN_ERR_TITLE" xml:space="preserve"><value>Ошибка валидации</value></data>
 	<data name="CHEESE_WEIGH_WIN_ERR_NO_VALID_HEADS" xml:space="preserve"><value>Нет ни одной годной головы с весом больше нуля.</value></data>
+
+	<data name="CHEESE_TRANSFER_WIN_TITLE" xml:space="preserve"><value>Закладка партии на созревание</value></data>
+	<data name="CHEESE_TRANSFER_WIN_BADGE" xml:space="preserve"><value>АФФИНАЖ</value></data>
+	<data name="CHEESE_TRANSFER_WIN_FOOTER_NOTE" xml:space="preserve"><value>Партия будет переведена в выбранную камеру созревания</value></data>
 </root>

@@ -4,12 +4,15 @@ public sealed record BackwardTraceabilityDto(
     Guid? SalesOrderId,
     Guid? CustomerId,
     string CustomerName,
+    List<TraceabilityCustomerDto> Customers,
     Guid ProductStockLotId,
     string ProductBatchNumber,
     string ProductName,
     decimal CurrentStockQuantity,
+    string UnitOfMeasure,
     int AgingDaysTotal,
     decimal AgingLossPercentage,
     string StorageChamberName,
-    TraceabilityProductionBatchDto OriginBatch
+    DateTime? ChamberLastSanitationAt,
+    TraceabilityProductionBatchDto? OriginBatch
 );

@@ -1,6 +1,9 @@
-﻿using CraftFlow.SharedKernel.Dtos.Aging;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.Aging;
+using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
@@ -11,7 +14,10 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class LotReleaseWeighingWindow : Window
 {
+    private const int MaxBatchNameLength = 85;
+
     public ObservableCollection<CheeseHeadItemModel> CheeseHeads { get; } = [];
+    public ObservableCollection<StorageLocationDto> TargetStorageLocations { get; } = [];
 
     public decimal TotalWeight => CheeseHeads.Where(h => !h.IsDiscarded && h.Weight > 0).Sum(h => h.Weight);
     public int ValidUnitsCount => CheeseHeads.Count(h => !h.IsDiscarded && h.Weight > 0);
@@ -19,6 +25,12 @@ public partial class LotReleaseWeighingWindow : Window
     public List<Guid> DiscardedItemIds => CheeseHeads.Where(h => h.IsDiscarded && h.ItemId != Guid.Empty).Select(h => h.ItemId).ToList();
     public decimal UnitPrice { get; private set; }
     public DateTime? ExpirationDate => ExpirationDatePicker.SelectedDate;
+    public Guid TargetWarehouseId => TargetWarehousesComboBox.SelectedValue is Guid id ? id : Guid.Empty;
+    public string? CustomBatchNumber => string.IsNullOrWhiteSpace(ReleaseLotNameTextBox.Text) ? null : ReleaseLotNameTextBox.Text.Trim();
+    public List<Guid> SelectedStorageLocationIds => TargetStorageLocationsListBox.SelectedItems
+        .OfType<StorageLocationDto>()
+        .Select(l => l.Id)
+        .ToList();
 
     private readonly decimal _totalBatchCost;
 
@@ -27,6 +39,7 @@ public partial class LotReleaseWeighingWindow : Window
         string chamberName,
         decimal totalBatchCost,
         int initialUnitsCount,
+        IEnumerable<LookupItem> warehouses,
         IReadOnlyList<GetAgingLotItemDto>? items = null)
     {
         InitializeComponent();
@@ -35,8 +48,15 @@ public partial class LotReleaseWeighingWindow : Window
 
         LotNameTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_LOT_FMT"), lotName);
         ChamberInfoTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_CHAMBER_FMT"), chamberName);
+        ReleaseLotNameTextBox.Text = lotName;
 
+        var warehousesList = warehouses.ToList();
+        TargetWarehousesComboBox.ItemsSource = warehousesList;
+        TargetStorageLocationsListBox.ItemsSource = TargetStorageLocations;
         ItemsDataGrid.ItemsSource = CheeseHeads;
+
+        if (warehousesList.Count > 0)
+            TargetWarehousesComboBox.SelectedIndex = 0;
 
         var activeItems = items?.Where(i => i.State == (int)AgingItemState.IN_CHAMBER).ToList();
 
@@ -67,6 +87,21 @@ public partial class LotReleaseWeighingWindow : Window
         }
 
         RecalculateSummary();
+    }
+
+    private async void TargetWarehousesComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        TargetStorageLocations.Clear();
+        if (TargetWarehousesComboBox.SelectedValue is Guid warehouseId && warehouseId != Guid.Empty)
+        {
+            try
+            {
+                var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(
+                    $"{InventoryConstants.WAREHOUSES}/locations?warehouseId={warehouseId}");
+                locations?.ForEach(TargetStorageLocations.Add);
+            }
+            catch { }
+        }
     }
 
     private void ItemsDataGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
@@ -134,6 +169,26 @@ public partial class LotReleaseWeighingWindow : Window
 
     private void Confirm_Click(object sender, RoutedEventArgs e)
     {
+        if (TargetWarehouseId == Guid.Empty)
+        {
+            MessageBox.Show(
+                Get("CHEESE_AGING_ERR_SELECT_WAREHOUSE"),
+                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(CustomBatchNumber) && CustomBatchNumber.Length > MaxBatchNameLength)
+        {
+            MessageBox.Show(
+                string.Format(Get("CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT"), MaxBatchNameLength),
+                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         if (ValidUnitsCount == 0 || TotalWeight <= 0)
         {
             MessageBox.Show(

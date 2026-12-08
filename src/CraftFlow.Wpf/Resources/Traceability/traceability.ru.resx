@@ -14,7 +14,7 @@
 	</resheader>
 
 	<!-- Заголовки и элементы управления -->
-	<data name="TRACE_TITLE" xml:space="preserve"><value>Прослеживаемость партий</value></data>
+	<data name="TRACE_TITLE" xml:space="preserve"><value>История партий</value></data>
 	<data name="TRACE_GROUP_CONTROLS" xml:space="preserve"><value>Параметры трассировки</value></data>
 	<data name="TRACE_LABEL_SELECT_LOT" xml:space="preserve"><value>Выберите партию:</value></data>
 	<data name="TRACE_FORWARD" xml:space="preserve"><value>Вперёд (от сырья к продукции)</value></data>
@@ -44,4 +44,11 @@
 	<data name="TRACE_DEFAULT_CHAMBER_PLACEHOLDER" xml:space="preserve"><value>Камера</value></data>
 	<data name="TRACE_MSG_NOT_FOUND" xml:space="preserve"><value>Данные трассировки по выбранной партии не найдены.</value></data>
 	<data name="TRACE_MSG_CARD_IN_DEVELOPMENT_FMT" xml:space="preserve"><value>Карточка сущности «{0}: {1}» (ID: {2}) находится в разработке.</value></data>
+
+	<data name="TRACE_LABEL_SELECT_RAW_LOT" xml:space="preserve"><value>Партия сырья (поиск по названию или номеру):</value></data>
+	<data name="TRACE_LABEL_SELECT_PRODUCT_LOT" xml:space="preserve"><value>Партия готовой продукции (поиск по названию или номеру):</value></data>
+	<data name="TRACE_BTN_RUN_FORWARD" xml:space="preserve"><value>Куда ушло →</value></data>
+	<data name="TRACE_BTN_RUN_BACKWARD" xml:space="preserve"><value>← Из чего сделано</value></data>
+	<data name="TRACE_BTN_PRINT_PASSPORT" xml:space="preserve"><value>🖨 Паспорт партии</value></data>
+	<data name="UI_UNIT_KG" xml:space="preserve"><value>кг</value></data>
 </root>

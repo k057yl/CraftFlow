@@ -25,7 +25,7 @@
 	<data name="NAV_MEAT_PROCESSING" xml:space="preserve"><value>Мясной цех</value></data>
 	<data name="NAV_FERMENTATION" xml:space="preserve"><value>Ферментация</value></data>
 	<data name="NAV_SALES" xml:space="preserve"><value>Продажи и клиенты</value></data>
-	<data name="NAV_TRACEABILITY" xml:space="preserve"><value>Прослеживаемость</value></data>
+	<data name="NAV_TRACEABILITY" xml:space="preserve"><value>История партий</value></data>
 	<data name="NAV_AUDIT" xml:space="preserve"><value>Журнал аудита</value></data>
 	<data name="NAV_TENANT_KEYS" xml:space="preserve"><value>Мои API Ключи</value></data>
 	<data name="NAV_ADMIN_KEYS" xml:space="preserve"><value>Управление Ключами (Admin)</value></data>

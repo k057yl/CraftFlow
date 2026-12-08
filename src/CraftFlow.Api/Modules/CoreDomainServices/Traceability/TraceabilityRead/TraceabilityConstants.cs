@@ -48,13 +48,27 @@ public static class TraceabilityConstants
     public const string SQL_GET_FORWARD_BATCHES = $"""
         SELECT DISTINCT
             pb."Id" AS ProductionBatchId,
+            COALESCE(pb."Name", UPPER(LEFT(pb."Id"::text, 8))) AS BatchName,
             pb."State" AS BatchStatusInt,
             pb."StartedAt" AS StartedAt,
             pb."CompletedAt" AS CompletedAt,
             COALESCE(pb."PlannedOutputQuantity", 0) AS PlannedQuantity,
-            COALESCE(pb."ActualOutputQuantity", 0) AS ActualQuantity
+            COALESCE(pb."ActualOutputQuantity", 0) AS ActualQuantity,
+            sloc."Name" AS EquipmentName,
+            u."Email" AS ResponsibleUserEmail,
+            pb."DiscardReason" AS DiscardReason,
+            (
+                SELECT MAX(slog."CompletedAt")
+                FROM {DbSchemas.SANITATION}.{DbTables.SANITATION_LOGS} slog
+                WHERE slog."TenantId" = @TenantId
+                  AND slog."TargetId" = pb."EquipmentLocationId"
+                  AND slog."IsPassed" = TRUE
+                  AND slog."CompletedAt" <= pb."StartedAt"
+            ) AS LastSanitationAt
         FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_CONSUMED_INGREDIENTS} ci
         JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_BATCHES} pb ON pb."Id" = ci."CheeseBatchId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = pb."EquipmentLocationId"
+        LEFT JOIN {DbSchemas.IDENTITY}.{DbTables.USERS} u ON u."Id" = pb."ResponsibleUserId"
         WHERE (ci."StockLotId" = @StockLotId OR ci."RawMaterialId" = @StockLotId) 
           AND pb."TenantId" = @TenantId
 
@@ -62,6 +76,7 @@ public static class TraceabilityConstants
 
         SELECT DISTINCT
             fb."Id" AS ProductionBatchId,
+            COALESCE(fb."BatchNumber", UPPER(LEFT(fb."Id"::text, 8))) AS BatchName,
             CASE fb."Stage"
                 WHEN 'COMPLETED' THEN 2
                 WHEN 'DISCARDED' THEN 5
@@ -70,16 +85,65 @@ public static class TraceabilityConstants
             fb."StartedAt" AS StartedAt,
             fb."CompletedAt" AS CompletedAt,
             COALESCE(fb."SubstrateWeightKg", 0) AS PlannedQuantity,
-            COALESCE(fb."ActualOutputQuantity", 0) AS ActualQuantity
+            COALESCE(fb."ActualOutputQuantity", 0) AS ActualQuantity,
+            sloc."Name" AS EquipmentName,
+            NULL::text AS ResponsibleUserEmail,
+            fb."DiscardReason" AS DiscardReason,
+            (
+                SELECT MAX(slog."CompletedAt")
+                FROM {DbSchemas.SANITATION}.{DbTables.SANITATION_LOGS} slog
+                WHERE slog."TenantId" = @TenantId
+                  AND slog."TargetId" = fb."EquipmentLocationId"
+                  AND slog."IsPassed" = TRUE
+                  AND slog."CompletedAt" <= fb."StartedAt"
+            ) AS LastSanitationAt
         FROM {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_CONSUMED_INGREDIENTS} fci
         JOIN {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_BATCHES} fb ON fb."Id" = fci."FermentationBatchId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = fb."EquipmentLocationId"
         WHERE (fci."StockLotId" = @StockLotId OR fci."RawMaterialId" = @StockLotId)
           AND fb."TenantId" = @TenantId;
         """;
 
+    public const string SQL_GET_BATCH_OUTPUT_LOTS = $"""
+        SELECT 
+            tl."Id" AS ProductStockLotId,
+            COALESCE(tl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS ProductBatchNumber,
+            COALESCE(p."Name", '{DEFAULT_MATERIAL_NAME}') AS ProductName,
+            tl."Quantity" AS CurrentStockQuantity,
+            COALESCE(uom."Code", '') AS UnitOfMeasure,
+            COALESCE((
+                SELECT SUM(sli."CurrentWeight")
+                FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOT_ITEMS} sli
+                WHERE sli."StockLotId" = tl."Id"
+            ), 0) AS InitialReceivedWeight,
+            COALESCE(EXTRACT(DAY FROM (COALESCE(al."ActualReleaseDate", NOW()) - al."PlacedAt"))::integer, 0) AS AgingDays,
+            ach."Name" AS ChamberName,
+            sloc."Name" AS LocationName
+        FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} tl
+        JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = tl."ItemId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = tl."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_LOTS} al ON al."ProductionBatchId" = tl."ProductionBatchId"
+        LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_CHAMBERS} ach ON ach."Id" = al."AgingChamberId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = al."StorageLocationId"
+        WHERE tl."ProductionBatchId" = @BatchId AND tl."TenantId" = @TenantId;
+        """;
+
+    public const string SQL_GET_LOT_CUSTOMERS = $"""
+        SELECT 
+            c."Id" AS CustomerId,
+            c."Name" AS CustomerName,
+            so."Id" AS SalesOrderId,
+            COALESCE(SUM(soi."Quantity"), 0) AS QuantityShipped
+        FROM {DbSchemas.SALES}.{DbTables.SALES_ORDER_ITEMS} soi
+        JOIN {DbSchemas.SALES}.{DbTables.SALES_ORDERS} so ON so."Id" = soi."SalesOrderId"
+        JOIN {DbSchemas.SALES}.{DbTables.CUSTOMERS} c ON c."Id" = so."CustomerId"
+        WHERE soi."StockLotId" = @ProductStockLotId AND so."TenantId" = @TenantId
+        GROUP BY c."Id", c."Name", so."Id";
+        """;
+
     public const string SQL_GET_BACKWARD_HEADER = $"""
         WITH target_lot AS (
-            SELECT "Id", "TenantId", "ItemId", "ProductionBatchId", "BatchNumber", "Quantity"
+            SELECT "Id", "TenantId", "ItemId", "UnitOfMeasureId", "ProductionBatchId", "BatchNumber", "Quantity"
             FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS}
             WHERE "Id" = @ProductStockLotId AND "TenantId" = @TenantId
         ),
@@ -106,12 +170,14 @@ public static class TraceabilityConstants
             COALESCE(tl."BatchNumber", pb."Name", fb."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS ProductBatchNumber,
             COALESCE(p."Name", '{DEFAULT_MATERIAL_NAME}') AS ProductName,
             tl."Quantity" AS CurrentStockQuantity,
+            COALESCE(uom."Code", '') AS UnitOfMeasure,
             CASE 
                 WHEN COALESCE(lit.InitialReceivedWeight, 0) > 0 THEN lit.InitialReceivedWeight
                 WHEN tl."Quantity" > 0 THEN tl."Quantity"
                 ELSE COALESCE(pb."ActualOutputQuantity", fb."ActualOutputQuantity", 0)
             END AS ReceivedQuantity,
             COALESCE(pb."Id", fb."Id") AS ProductionBatchId,
+            COALESCE(pb."Name", fb."BatchNumber", UPPER(LEFT(COALESCE(pb."Id", fb."Id")::text, 8))) AS BatchName,
             COALESCE(
                 pb."State",
                 CASE fb."Stage"
@@ -125,22 +191,41 @@ public static class TraceabilityConstants
             COALESCE(pb."CompletedAt", fb."CompletedAt") AS CompletedAt,
             COALESCE(pb."PlannedOutputQuantity", fb."SubstrateWeightKg", 0) AS PlannedQuantity,
             COALESCE(pb."ActualOutputQuantity", fb."ActualOutputQuantity", 0) AS BrewOutputQuantity,
+            COALESCE(pb_loc."Name", fb_loc."Name") AS EquipmentName,
+            u."Email" AS ResponsibleUserEmail,
+            COALESCE(pb."DiscardReason", fb."DiscardReason") AS DiscardReason,
+            (
+                SELECT MAX(slog."CompletedAt")
+                FROM {DbSchemas.SANITATION}.{DbTables.SANITATION_LOGS} slog
+                WHERE slog."TenantId" = @TenantId
+                  AND slog."TargetId" = COALESCE(pb."EquipmentLocationId", fb."EquipmentLocationId")
+                  AND slog."IsPassed" = TRUE
+                  AND slog."CompletedAt" <= COALESCE(pb."StartedAt", fb."StartedAt")
+            ) AS BatchLastSanitationAt,
             COALESCE(EXTRACT(DAY FROM (COALESCE(al."ActualReleaseDate", NOW()) - al."PlacedAt"))::integer, 0) AS AgingDays,
             ach."Name" AS ChamberName,
             sloc."Name" AS LocationName,
+            (
+                SELECT MAX(slog."CompletedAt")
+                FROM {DbSchemas.SANITATION}.{DbTables.SANITATION_LOGS} slog
+                WHERE slog."TenantId" = @TenantId
+                  AND slog."TargetId" = al."AgingChamberId"
+                  AND slog."IsPassed" = TRUE
+            ) AS ChamberLastSanitationAt,
             ls.FirstSalesOrderId AS SalesOrderId,
             ls.FirstCustomerId AS CustomerId,
             ls.AllCustomerNames AS CustomerName
         FROM target_lot tl
         LEFT JOIN lot_items_total lit ON lit."StockLotId" = tl."Id"
         LEFT JOIN lot_sales ls ON ls."StockLotId" = tl."Id"
-        LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_BATCHES} pb 
-            ON pb."Id" = tl."ProductionBatchId"
-        LEFT JOIN {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_BATCHES} fb
-            ON fb."Id" = tl."ProductionBatchId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = tl."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_BATCHES} pb ON pb."Id" = tl."ProductionBatchId"
+        LEFT JOIN {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_BATCHES} fb ON fb."Id" = tl."ProductionBatchId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} pb_loc ON pb_loc."Id" = pb."EquipmentLocationId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} fb_loc ON fb_loc."Id" = fb."EquipmentLocationId"
+        LEFT JOIN {DbSchemas.IDENTITY}.{DbTables.USERS} u ON u."Id" = pb."ResponsibleUserId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = tl."ItemId"
-        LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_LOTS} al 
-            ON al."ProductionBatchId" = pb."Id"
+        LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_LOTS} al ON al."ProductionBatchId" = pb."Id"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_CHAMBERS} ach ON ach."Id" = al."AgingChamberId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = al."StorageLocationId"
         ORDER BY al."PlacedAt" DESC NULLS LAST

@@ -203,7 +203,7 @@ public partial class BrewhouseControl : UserControl
                 if (isReadyForAging)
                 {
                     ParentPage.CheeseMakingTabControl.SelectedIndex = 1;
-                    ParentPage.AgingView.CompletedBatchesComboBox.SelectedValue = batchId;
+                    await ParentPage.AgingView.OpenTransferWindowAsync(batchId);
                 }
             }
         }
