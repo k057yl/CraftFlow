@@ -7,6 +7,7 @@ using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using static CraftFlow.Api.Core.Constants.SecurityConstants;
 
 namespace CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.CreateFermentationBatch;
 
@@ -83,7 +84,7 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
             batchNumber: batchNumber,
             recipeName: recipe.Name,
             substrateWeightKg: request.SubstrateWeightKg,
-            saltPercentage: request.SaltPercentage,
+            saltPercentage: 0m,
             targetTemperature: request.TargetTemperature,
             vesselInfo: equipmentLocation.Name,
             initialPh: request.InitialPh
@@ -136,7 +137,7 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
         await _dbContext.FermentationBatches.AddAsync(batch, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        _cache.Remove($"quota:batches:{_tenantContext.TenantId}:{DateTime.UtcNow:yyyyMM}");
+        _cache.Remove(CacheKeys.QuotaBatches(_tenantContext.TenantId, DateTime.UtcNow));
 
         return Result.Success(batch.Id);
     }

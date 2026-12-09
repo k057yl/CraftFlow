@@ -95,6 +95,15 @@
                                 <DataTemplate>
                                     <TextBlock VerticalAlignment="Center" Margin="5,0">
                                         <Hyperlink Click="OpenRecipeDetails_Click">
+                                            <Hyperlink.Style>
+                                                <Style TargetType="Hyperlink" BasedOn="{StaticResource {x:Type Hyperlink}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Hyperlink.Style>
                                             <Run Text="{Binding Name, Mode=OneWay}"/>
                                         </Hyperlink>
                                     </TextBlock>
@@ -102,7 +111,7 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_RECIPES_COL_MODULE}" Binding="{Binding TargetModule}" Width="160"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_RECIPES_COL_MODULE}" Binding="{Binding TargetModuleDisplay}" Width="180"/>
 
                         <DataGridTemplateColumn x:Name="RecipeDeleteColumn" Width="50">
                             <DataGridTemplateColumn.CellTemplate>

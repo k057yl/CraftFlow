@@ -11,7 +11,6 @@ public record CreateFermentationBatchCommand(
     Guid DestinationWarehouseId,
     Guid EquipmentLocationId,
     decimal SubstrateWeightKg,
-    decimal SaltPercentage,
     decimal TargetTemperature,
     decimal? InitialPh = null,
     string? BatchName = null

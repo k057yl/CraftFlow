@@ -1,6 +1,8 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.Fermentations;
@@ -18,6 +20,7 @@ namespace CraftFlow.Wpf.Pages.Fermentation.Windows;
 public partial class StartFermentationWindow : Window
 {
     public ObservableCollection<LookupItem> EquipmentLocations { get; } = [];
+    public ObservableCollection<LookupItem> Recipes { get; } = [];
     private readonly ObservableCollection<RequirementItemUiModel> _uiRequirements = [];
     private bool _isInitializing = true;
 
@@ -29,12 +32,14 @@ public partial class StartFermentationWindow : Window
     {
         InitializeComponent();
 
-        var recipesList = recipes.ToList();
+        foreach (var r in recipes)
+            Recipes.Add(r);
+
         var rawList = rawWarehouses.ToList();
         var workshopList = workshopWarehouses.ToList();
         var destList = destinationWarehouses.ToList();
 
-        RecipeComboBox.ItemsSource = recipesList;
+        RecipeComboBox.ItemsSource = Recipes;
         RawWarehouseComboBox.ItemsSource = rawList;
         WorkshopWarehouseComboBox.ItemsSource = workshopList;
         DestinationWarehouseComboBox.ItemsSource = destList;
@@ -42,21 +47,44 @@ public partial class StartFermentationWindow : Window
         RequirementsListBox.ItemsSource = _uiRequirements;
 
         GenerateDefaultBatchName();
-        UpdateSaltCalculator();
 
-        if (recipesList.Count > 0) RecipeComboBox.SelectedIndex = 0;
+        if (Recipes.Count > 0) RecipeComboBox.SelectedIndex = 0;
         if (rawList.Count > 0) RawWarehouseComboBox.SelectedIndex = 0;
         if (workshopList.Count > 0) WorkshopWarehouseComboBox.SelectedIndex = 0;
         if (destList.Count > 0) DestinationWarehouseComboBox.SelectedIndex = destList.Count > 1 ? 1 : 0;
 
         Loaded += async (_, _) =>
         {
+            await LoadFermentationRecipesAsync();
+
             if (WorkshopWarehouseComboBox.SelectedValue is Guid workshopId && workshopId != Guid.Empty)
                 await LoadEquipmentLocationsAsync(workshopId);
 
             _isInitializing = false;
             await RecalculateRequirementsAsync();
         };
+    }
+
+    private async Task LoadFermentationRecipesAsync()
+    {
+        try
+        {
+            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
+                $"{CatalogConstants.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
+
+            if (recipes != null)
+            {
+                Recipes.Clear();
+                recipes.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
+
+                if (Recipes.Count > 0)
+                    RecipeComboBox.SelectedIndex = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus(string.Format(Get("UI_ERR_DATA_LOAD_FMT"), ex.Message), Brushes.Red);
+        }
     }
 
     private void GenerateDefaultBatchName()
@@ -144,29 +172,7 @@ public partial class StartFermentationWindow : Window
 
     private async void LaydownInputs_Changed(object sender, RoutedEventArgs e)
     {
-        UpdateSaltCalculator();
         await RecalculateRequirementsAsync();
-    }
-
-    private void SaltInputs_Changed(object sender, TextChangedEventArgs e)
-    {
-        UpdateSaltCalculator();
-    }
-
-    private void UpdateSaltCalculator()
-    {
-        if (CalculatedSaltTextBlock == null || SubstrateWeightTextBox == null || SaltPercentageTextBox == null) return;
-
-        if (TryParseDecimal(SubstrateWeightTextBox.Text, out var weightKg) && weightKg > 0 &&
-            TryParseDecimal(SaltPercentageTextBox.Text, out var saltPct) && saltPct >= 0)
-        {
-            var grams = Math.Round(weightKg * 1000m * (saltPct / 100m), 1);
-            CalculatedSaltTextBlock.Text = string.Format(Get("FERM_LABEL_SALT_GRAMS_FMT"), grams);
-        }
-        else
-        {
-            CalculatedSaltTextBlock.Text = string.Format(Get("FERM_LABEL_SALT_GRAMS_FMT"), 0m);
-        }
     }
 
     private async Task RecalculateRequirementsAsync()
@@ -250,7 +256,6 @@ public partial class StartFermentationWindow : Window
             DestinationWarehouseComboBox.SelectedValue is not Guid destWarehouseId || destWarehouseId == Guid.Empty ||
             EquipmentLocationComboBox.SelectedValue is not Guid equipmentLocationId || equipmentLocationId == Guid.Empty ||
             !TryParseDecimal(SubstrateWeightTextBox.Text, out var substrateKg) || substrateKg <= 0 ||
-            !TryParseDecimal(SaltPercentageTextBox.Text, out var saltPct) || saltPct < 0 ||
             !TryParseDecimal(TargetTempTextBox.Text, out var targetTemp))
         {
             SetStatus(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
@@ -283,7 +288,6 @@ public partial class StartFermentationWindow : Window
                 DestinationWarehouseId = destWarehouseId,
                 EquipmentLocationId = equipmentLocationId,
                 SubstrateWeightKg = substrateKg,
-                SaltPercentage = saltPct,
                 TargetTemperature = targetTemp,
                 InitialPh = initialPh,
                 BatchName = string.IsNullOrWhiteSpace(customName) ? null : customName

@@ -109,7 +109,6 @@
                                             <DataGridTextColumn Header="{loc:Loc Key=FERM_COL_PRODUCT}" Binding="{Binding RecipeName}" Width="1.3*"/>
                                             <DataGridTextColumn Header="{loc:Loc Key=FERM_COL_STAGE}" Binding="{Binding StageDisplay}" Width="1.1*"/>
                                             <DataGridTextColumn Header="{loc:Loc Key=FERM_COL_DAYS}" Binding="{Binding DaysElapsed}" Width="0.55*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=FERM_COL_SALT}" Binding="{Binding SaltDisplay}" Width="0.95*"/>
                                             <DataGridTemplateColumn Header="{loc:Loc Key=FERM_COL_PH}" Width="0.8*">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>

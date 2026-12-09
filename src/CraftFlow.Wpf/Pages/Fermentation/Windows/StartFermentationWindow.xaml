@@ -148,26 +148,16 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_SALT_PERCENT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="SaltPercentageTextBox"
-                                             Text="2.0"
-                                             Height="{StaticResource ControlHeight}"
-                                             TextChanged="SaltInputs_Changed"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2">
                                     <TextBlock Text="{loc:Loc Key=FERM_LABEL_TARGET_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="TargetTempTextBox"
                                              Text="20"
                                              Height="{StaticResource ControlHeight}"/>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="4">
+                                <StackPanel Grid.Column="2">
                                     <TextBlock Text="{loc:Loc Key=FERM_LABEL_INITIAL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="InitialPhTextBox"
                                              Height="{StaticResource ControlHeight}"/>
@@ -177,7 +167,7 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- Правая карточка: Расчёт соли, себестоимости и сырья -->
+                <!-- Правая карточка: Себестоимость и потребность в сырье -->
                 <Border Grid.Column="2" Style="{StaticResource CardBorderLastStyle}" Padding="16">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -187,17 +177,10 @@
                         </Grid.RowDefinitions>
 
                         <Border Grid.Row="0" Style="{StaticResource SubCardBorderStyle}" Margin="{StaticResource FieldRowMargin}">
-                            <StackPanel>
-                                <TextBlock x:Name="CalculatedSaltTextBlock"
-                                           FontWeight="Bold"
-                                           FontSize="13"
-                                           Foreground="{DynamicResource AccentBrush}"/>
-                                <TextBlock x:Name="EstimatedCostTextBlock"
-                                           FontWeight="SemiBold"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource AppForegroundBrush}"
-                                           Margin="0,4,0,0"/>
-                            </StackPanel>
+                            <TextBlock x:Name="EstimatedCostTextBlock"
+                                       FontWeight="SemiBold"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AppForegroundBrush}"/>
                         </Border>
 
                         <TextBlock Grid.Row="1"

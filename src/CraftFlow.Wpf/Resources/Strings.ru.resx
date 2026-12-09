@@ -87,6 +87,7 @@
 
 	<data name="UI_BTN_CONFIRM" xml:space="preserve"><value>Подтвердить</value></data>
 	<data name="UI_BTN_CANCEL" xml:space="preserve"><value>Отмена</value></data>
+	<data name="UI_BTN_CLOSE" xml:space="preserve"><value>Закрыть</value></data>
 
 	<!-- ========================================== -->
 	<!-- Единицы измерения                          -->

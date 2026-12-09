@@ -153,6 +153,7 @@
 	<data name="PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS" xml:space="preserve"><value>Ингредиенты</value></data>
 	<data name="PROD_SET_RECIPE_DETAILS_COL_MATERIAL" xml:space="preserve"><value>Сырьё</value></data>
 	<data name="PROD_SET_RECIPE_DETAILS_COL_QTY" xml:space="preserve"><value>Количество</value></data>
+	<data name="PROD_SET_RECIPE_DETAILS_LABEL_AGING" xml:space="preserve"><value>Выдержка / созревание</value></data>
 
 	<!-- Санитария и мойки (Окна регламентов, выполнения, деталей и истории) -->
 	<data name="SETTINGS_SANITATION_TARGET_LOCATION" xml:space="preserve"><value>Ёмкость / Оборудование</value></data>

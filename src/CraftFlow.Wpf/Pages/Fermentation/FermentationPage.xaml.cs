@@ -115,8 +115,6 @@ public partial class FermentationPage : Page
                         BatchNumber = b.BatchNumber,
                         RecipeName = b.RecipeName,
                         SubstrateWeightKg = b.SubstrateWeightKg,
-                        SaltPercentage = b.SaltPercentage,
-                        CalculatedSaltGrams = b.CalculatedSaltGrams,
                         CurrentPh = b.CurrentPh,
                         VesselInfo = b.VesselInfo,
                         Stage = b.Stage,
