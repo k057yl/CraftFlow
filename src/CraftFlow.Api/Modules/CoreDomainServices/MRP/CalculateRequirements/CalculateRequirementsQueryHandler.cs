@@ -1,9 +1,9 @@
-﻿using CraftFlow.Api.Core.Behaviors;
-using CraftFlow.Api.Core.MultiTenancy;
+﻿using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Services;
 using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.MRP;
 using CraftFlow.SharedKernel.Enums;
+using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Enums.Subscription;
 using CraftFlow.SharedKernel.Result;
 using Dapper;
@@ -23,10 +23,15 @@ public sealed class FlatMrpRequirementRow
     public string RawMaterialName { get; set; } = string.Empty;
     public decimal RequiredQuantity { get; set; }
     public decimal CurrentStockQuantity { get; set; }
+    public decimal OnOrderQuantity { get; set; }
 }
 
 public sealed class CalculateRequirementsQueryHandler : IRequestHandler<CalculateRequirementsQuery, Result<MrpReportDto>>
 {
+    private const int DRAFT_STATE = (int)BatchState.DRAFT;
+    private const int PO_STATUS_DRAFT = 1;
+    private const int PO_STATUS_SUBMITTED = 2;
+
     private static readonly AppModule[] AllModules =
     [
         AppModule.CHEESE_MAKING,
@@ -51,21 +56,22 @@ public sealed class CalculateRequirementsQueryHandler : IRequestHandler<Calculat
 
     public async Task<Result<MrpReportDto>> Handle(CalculateRequirementsQuery request, CancellationToken cancellationToken)
     {
-        if (request.BatchIds != null && request.BatchIds.Count == 0)
+        if (request.BatchIds == null || request.BatchIds.Count == 0)
         {
             return Result.Success(new MrpReportDto(DateTime.UtcNow, [], []));
         }
 
-        var allowedModules = new List<int>();
+        var hasMrpAccess = false;
         foreach (var module in AllModules)
         {
             if (await _entitlementService.HasModuleFeatureAsync(module, PlanFeatures.MRP_PLANNING, cancellationToken))
             {
-                allowedModules.Add((int)module);
+                hasMrpAccess = true;
+                break;
             }
         }
 
-        if (allowedModules.Count == 0)
+        if (!hasMrpAccess)
         {
             return Result.Failure<MrpReportDto>(Error.Forbidden(ErrorCodes.Saas.FEATURE_NOT_AVAILABLE));
         }
@@ -73,38 +79,57 @@ public sealed class CalculateRequirementsQueryHandler : IRequestHandler<Calculat
         const string sql = """
             WITH batch_needs AS (
                 SELECT 
-                    pb."Id" AS BatchId,
-                    pb."Name" AS BatchName,
+                    cb."Id" AS BatchId,
+                    cb."Name" AS BatchName,
                     r."Name" AS RecipeName,
-                    pb."PlannedOutputQuantity" AS PlannedOutputQuantity,
-                    pb."StartedAt" AS ScheduledAt,
+                    cb."PlannedOutputQuantity" AS PlannedOutputQuantity,
+                    cb."StartedAt" AS ScheduledAt,
                     ri."RawMaterialId" AS RawMaterialId,
                     COALESCE(rm."Name", @UnknownMaterialName) AS RawMaterialName,
                     SUM(
                         ri."Quantity" * (
                             CASE 
-                                WHEN r."TargetOutputQuantity" > 0 THEN pb."PlannedOutputQuantity" / r."TargetOutputQuantity"
+                                WHEN r."TargetOutputQuantity" > 0 THEN cb."PlannedOutputQuantity" / r."TargetOutputQuantity"
                                 ELSE 1.0
                             END
                         )
                     ) AS RequiredQuantity
-                FROM production.production_batches pb
-                JOIN catalog.recipes r ON r."Id" = pb."RecipeId"
+                FROM cheese_making.cheese_batches cb
+                JOIN catalog.recipes r ON r."Id" = cb."RecipeId"
                 JOIN catalog.recipe_ingredients ri ON ri."RecipeId" = r."Id"
                 LEFT JOIN catalog.raw_materials rm ON rm."Id" = ri."RawMaterialId"
-                WHERE pb."TenantId" = @TenantId
-                  AND pb."State" IN (0, 1) -- БЕРЕМ И 0 (Draft), И 1 (Planned)
-                  AND (@FilterByBatches = FALSE OR pb."Id" = ANY(@BatchIds))
-                GROUP BY pb."Id", pb."Name", r."Name", pb."PlannedOutputQuantity", pb."StartedAt", ri."RawMaterialId", rm."Name"
+                WHERE cb."TenantId" = @TenantId
+                  AND cb."State" = @DraftState
+                  AND cb."Id" = ANY(@BatchIds)
+                GROUP BY cb."Id", cb."Name", r."Name", cb."PlannedOutputQuantity", cb."StartedAt", ri."RawMaterialId", rm."Name"
+            ),
+            material_horizon AS (
+                SELECT 
+                    RawMaterialId,
+                    MIN(ScheduledAt) AS EarliestScheduledAt
+                FROM batch_needs
+                GROUP BY RawMaterialId
             ),
             stock_summary AS (
                 SELECT 
                     sl."ItemId" AS RawMaterialId,
                     SUM(sl."Quantity") AS CurrentStockQuantity
                 FROM inventory.stock_lots sl
+                JOIN material_horizon mh ON mh.RawMaterialId = sl."ItemId"
                 WHERE sl."Quantity" > 0 
                   AND sl."TenantId" = @TenantId
+                  AND (sl."ExpirationDate" IS NULL OR sl."ExpirationDate" >= GREATEST(mh.EarliestScheduledAt, NOW()))
                 GROUP BY sl."ItemId"
+            ),
+            on_order_summary AS (
+                SELECT 
+                    poi."RawMaterialId" AS RawMaterialId,
+                    SUM(poi."Quantity") AS OnOrderQuantity
+                FROM procurement.purchase_orders po
+                JOIN procurement.purchase_order_items poi ON poi."PurchaseOrderId" = po."Id"
+                WHERE po."TenantId" = @TenantId
+                  AND po."Status" IN (@PoDraftStatus, @PoSubmittedStatus)
+                GROUP BY poi."RawMaterialId"
             )
             SELECT 
                 bn.BatchId AS BatchId,
@@ -115,9 +140,11 @@ public sealed class CalculateRequirementsQueryHandler : IRequestHandler<Calculat
                 bn.RawMaterialId AS RawMaterialId,
                 bn.RawMaterialName AS RawMaterialName,
                 bn.RequiredQuantity AS RequiredQuantity,
-                COALESCE(ss.CurrentStockQuantity, 0.0) AS CurrentStockQuantity
+                COALESCE(ss.CurrentStockQuantity, 0.0) AS CurrentStockQuantity,
+                COALESCE(oos.OnOrderQuantity, 0.0) AS OnOrderQuantity
             FROM batch_needs bn
-            LEFT JOIN stock_summary ss ON ss.RawMaterialId = bn.RawMaterialId;
+            LEFT JOIN stock_summary ss ON ss.RawMaterialId = bn.RawMaterialId
+            LEFT JOIN on_order_summary oos ON oos.RawMaterialId = bn.RawMaterialId;
             """;
 
         var command = new CommandDefinition(
@@ -126,9 +153,10 @@ public sealed class CalculateRequirementsQueryHandler : IRequestHandler<Calculat
             {
                 TenantId = _tenantContext.TenantId,
                 UnknownMaterialName = DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME,
-                FilterByBatches = request.BatchIds != null && request.BatchIds.Count > 0,
-                BatchIds = request.BatchIds?.ToArray() ?? Array.Empty<Guid>(),
-                AllowedModules = allowedModules.ToArray()
+                DraftState = DRAFT_STATE,
+                PoDraftStatus = PO_STATUS_DRAFT,
+                PoSubmittedStatus = PO_STATUS_SUBMITTED,
+                BatchIds = request.BatchIds.ToArray()
             },
             cancellationToken: cancellationToken
         );
@@ -142,33 +170,46 @@ public sealed class CalculateRequirementsQueryHandler : IRequestHandler<Calculat
 
         var batchGroups = rows
             .GroupBy(r => r.BatchId)
-            .Select(g => new BatchMrpGroupDto(
-                BatchId: g.Key,
-                BatchName: g.First().BatchName,
-                RecipeName: g.First().RecipeName,
-                PlannedOutputQuantity: g.First().PlannedOutputQuantity,
-                ScheduledAt: g.First().ScheduledAt,
-                Ingredients: g.Select(i => new BatchMaterialRequirementDto(
-                    RawMaterialId: i.RawMaterialId,
-                    RawMaterialName: i.RawMaterialName,
-                    TotalRequiredQuantity: i.RequiredQuantity,
-                    CurrentStockQuantity: i.CurrentStockQuantity,
-                    ShortageQuantity: Math.Max(0m, i.RequiredQuantity - i.CurrentStockQuantity)
-                )).ToList()
-            )).ToList();
+            .Select(g =>
+            {
+                var first = g.First();
+                return new BatchMrpGroupDto(
+                    BatchId: g.Key,
+                    BatchName: first.BatchName,
+                    RecipeName: first.RecipeName,
+                    PlannedOutputQuantity: first.PlannedOutputQuantity,
+                    ScheduledAt: first.ScheduledAt,
+                    Ingredients: g.Select(i =>
+                    {
+                        var availableTotal = i.CurrentStockQuantity + i.OnOrderQuantity;
+                        return new BatchMaterialRequirementDto(
+                            RawMaterialId: i.RawMaterialId,
+                            RawMaterialName: i.RawMaterialName,
+                            TotalRequiredQuantity: i.RequiredQuantity,
+                            CurrentStockQuantity: i.CurrentStockQuantity,
+                            ShortageQuantity: Math.Max(0m, i.RequiredQuantity - availableTotal)
+                        );
+                    }).ToList()
+                );
+            }).ToList();
 
         var summary = rows
             .GroupBy(r => r.RawMaterialId)
             .Select(g =>
             {
+                var first = g.First();
                 var totalReq = g.Sum(x => x.RequiredQuantity);
-                var stock = g.First().CurrentStockQuantity;
+                var stock = first.CurrentStockQuantity;
+                var onOrder = first.OnOrderQuantity;
+                var availableTotal = stock + onOrder;
+
                 return new SummaryRequirementDto(
                     RawMaterialId: g.Key,
-                    RawMaterialName: g.First().RawMaterialName,
+                    RawMaterialName: first.RawMaterialName,
                     TotalRequiredQuantity: totalReq,
                     CurrentStockQuantity: stock,
-                    ShortageQuantity: Math.Max(0m, totalReq - stock)
+                    ShortageQuantity: Math.Max(0m, totalReq - availableTotal),
+                    OnOrderQuantity: onOrder
                 );
             }).ToList();
 

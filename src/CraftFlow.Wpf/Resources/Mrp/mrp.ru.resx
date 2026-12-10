@@ -35,6 +35,8 @@
 	<data name="MRP_COL_RECIPE" xml:space="preserve"><value>Рецепт</value></data>
 	<data name="MRP_COL_VOLUME" xml:space="preserve"><value>Объём</value></data>
 	<data name="MRP_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+	<data name="MRP_COL_ON_ORDER" xml:space="preserve"><value>В пути (заказано)</value></data>
+	<data name="MRP_MSG_NO_SHORTAGE" xml:space="preserve"><value>Дефицита нет — всё сырьё в наличии или уже заказано.</value></data>
 	<data name="MRP_TOOLTIP_START" xml:space="preserve"><value>Запустить партию</value></data>
 	<data name="MRP_TOOLTIP_DELETE" xml:space="preserve"><value>Удалить черновик</value></data>
 

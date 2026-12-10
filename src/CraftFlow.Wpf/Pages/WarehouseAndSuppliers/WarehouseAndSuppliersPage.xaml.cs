@@ -1,6 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
+using CraftFlow.SharedKernel.Dtos.Procurement;
 using CraftFlow.SharedKernel.Dtos.Supplier;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Models;
@@ -25,6 +26,7 @@ public partial class WarehouseAndSuppliersPage : Page
     public ObservableCollection<LookupItem> RawMaterials { get; } = [];
     public ObservableCollection<StockLotGridDto> StockLots { get; } = [];
     public ObservableCollection<SupplierGridDto> SuppliersList { get; } = [];
+    public ObservableCollection<PurchaseOrderDto> PurchaseOrdersList { get; } = [];
 
     private bool _isDataLoaded = false;
 
@@ -35,13 +37,17 @@ public partial class WarehouseAndSuppliersPage : Page
         InitializeComponent();
 
         ReceiptControl.BindSources(FormSuppliers, FilterSuppliers, FormWarehouses, FilterWarehouses, RawMaterials, StockLots);
+        PurchaseOrdersViewControl.BindSources(FormSuppliers, FormWarehouses, PurchaseOrdersList);
         SuppliersViewControl.BindSources(SuppliersList);
 
         ReceiptControl.StatusUpdated += SetStatusRaw;
+        PurchaseOrdersViewControl.StatusUpdated += SetStatusRaw;
         SuppliersViewControl.StatusUpdated += SetStatusRaw;
 
         ReceiptControl.FilterChangedRequested += LoadStockLotsAsync;
         ReceiptControl.StockChanged += RefreshCurrentStockAsync;
+        PurchaseOrdersViewControl.OrdersChanged += LoadPurchaseOrdersAsync;
+        PurchaseOrdersViewControl.StockReceived += RefreshCurrentStockAsync;
         SuppliersViewControl.SuppliersChanged += LoadDataAsync;
 
         Loaded += async (s, e) => await LoadDataAsync();
@@ -106,6 +112,7 @@ public partial class WarehouseAndSuppliersPage : Page
 
             _isDataLoaded = true;
             await RefreshCurrentStockAsync();
+            await LoadPurchaseOrdersAsync();
 
             SetStatusRaw(LocalizationService.Get("UI_MSG_DATA_LOADED_SUCCESS"), Brushes.Green);
         }
@@ -143,6 +150,38 @@ public partial class WarehouseAndSuppliersPage : Page
                 foreach (var lot in lots.Where(l => l.Quantity > 0m))
                 {
                     StockLots.Add(lot);
+                }
+            }
+        }
+        catch { }
+    }
+
+    private async Task LoadPurchaseOrdersAsync()
+    {
+        if (!PermissionService.Instance.HasPermission(AppPermission.PROCUREMENT_VIEW)) return;
+
+        try
+        {
+            var orders = await ApiService.Instance.GetAsync<List<PurchaseOrderDto>>(ProcurementConstants.PURCHASE_ORDERS);
+            var selectedId = (PurchaseOrdersViewControl.PurchaseOrdersDataGrid.SelectedItem as PurchaseOrderDto)?.Id;
+
+            PurchaseOrdersList.Clear();
+            if (orders != null)
+            {
+                foreach (var order in orders)
+                {
+                    PurchaseOrdersList.Add(order);
+                }
+            }
+
+            PurchaseOrdersViewControl.RefreshView();
+
+            if (selectedId.HasValue)
+            {
+                var restored = PurchaseOrdersList.FirstOrDefault(o => o.Id == selectedId.Value);
+                if (restored != null)
+                {
+                    PurchaseOrdersViewControl.PurchaseOrdersDataGrid.SelectedItem = restored;
                 }
             }
         }

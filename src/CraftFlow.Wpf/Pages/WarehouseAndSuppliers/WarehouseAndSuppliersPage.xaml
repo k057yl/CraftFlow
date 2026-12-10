@@ -23,6 +23,12 @@
                     <controls:StockReceiptControl x:Name="ReceiptControl"/>
                 </TabItem>
 
+                <TabItem x:Name="PurchaseOrdersTabItem"
+                         Header="{loc:Loc Key=WH_TAB_PURCHASE_ORDERS}"
+                         Visibility="{auth:HasPermission Permission=PROCUREMENT_VIEW}">
+                    <controls:PurchaseOrdersControl x:Name="PurchaseOrdersViewControl"/>
+                </TabItem>
+
                 <TabItem x:Name="SuppliersTabItem"
                          Header="{loc:Loc Key=WH_TAB_SUPPLIERS}"
                          Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">

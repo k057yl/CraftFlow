@@ -2,8 +2,8 @@
 
 public enum PurchaseOrderStatus
 {
-    Draft = 1,
-    Submitted = 2,
-    Received = 3,
-    Cancelled = 4
+    DRAFT = 1,
+    SUBMITTED = 2,
+    RECEIVED = 3,
+    CANCELLED = 4
 }

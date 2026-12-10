@@ -1,0 +1,127 @@
+﻿<UserControl x:Class="CraftFlow.Wpf.Pages.WarehouseAndSuppliers.Controls.PurchaseOrdersControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
+             xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions">
+
+    <Grid Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ ПАНЕЛЬ: СПИСОК ЗАКАЗОВ -->
+        <GroupBox Grid.Column="0" Header="{loc:Loc Key=WH_GROUP_PURCHASE_ORDERS}" Padding="{StaticResource CardPadding}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right"
+                            Content="{loc:Loc Key=WH_BTN_REFRESH}"
+                            Click="RefreshOrders_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+
+                    <CheckBox x:Name="OnlyActiveCheckBox"
+                              Content="{loc:Loc Key=WH_CHECK_ONLY_ACTIVE_PO}"
+                              IsChecked="True"
+                              VerticalAlignment="Center"
+                              Click="FilterOrders_Changed"/>
+                </DockPanel>
+
+                <DataGrid Grid.Row="1"
+                          x:Name="PurchaseOrdersDataGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single"
+                          SelectionChanged="PurchaseOrdersDataGrid_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_PO_DATE}" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="125"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_SUPPLIER_FILTER}" Binding="{Binding SupplierName}" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_WAREHOUSE_NAME}" Binding="{Binding WarehouseName}" Width="120"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_PO_STATUS}" Binding="{Binding Status}" Width="105" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_PO_TOTAL}" Binding="{Binding TotalAmount, StringFormat={}{0:N2}}" Width="95"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </GroupBox>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ: ПОЗИЦИИ И ДЕЙСТВИЯ ПО ВЫБРАННОМУ ЗАКАЗУ -->
+        <GroupBox Grid.Column="2" Header="{loc:Loc Key=WH_GROUP_PO_DETAILS}" Padding="{StaticResource CardPadding}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Шапка выбранного заказа -->
+                <Grid Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{loc:Loc Key=WH_LABEL_SUPPLIER_FILTER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="OrderSupplierComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{loc:Loc Key=WH_COL_WAREHOUSE_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="OrderWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Таблица позиций (редактируется в статусе DRAFT) -->
+                <DataGrid Grid.Row="1"
+                          x:Name="OrderItemsDataGrid"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CellEditEnding="OrderItemsDataGrid_CellEditEnding">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_LABEL_RAW_MATERIAL}" Binding="{Binding RawMaterialName}" IsReadOnly="True" Width="*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_PO_UOM}" Binding="{Binding UnitOfMeasure}" IsReadOnly="True" Width="65"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_PO_QTY}" Binding="{Binding Quantity, StringFormat={}{0:0.####}, UpdateSourceTrigger=PropertyChanged}" Width="85"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_UNIT_PRICE}" Binding="{Binding UnitPrice, StringFormat={}{0:0.##}, UpdateSourceTrigger=PropertyChanged}" Width="85"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=WH_COL_PO_LINE_TOTAL}" Binding="{Binding LineTotal, StringFormat={}{0:N2}}" IsReadOnly="True" Width="95"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Кнопки жизненного цикла заказа -->
+                <WrapPanel Grid.Row="2"
+                           Margin="0,14,0,0"
+                           HorizontalAlignment="Right"
+                           Visibility="{auth:HasPermission Permission=PROCUREMENT_RECEIVE}">
+                    <Button x:Name="SaveDraftButton"
+                            Content="{loc:Loc Key=WH_BTN_PO_SAVE_DRAFT}"
+                            Click="SaveDraft_Click"
+                            Margin="0,0,8,0"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+
+                    <Button x:Name="SubmitOrderButton"
+                            Content="{loc:Loc Key=WH_BTN_PO_SUBMIT}"
+                            Click="SubmitOrder_Click"
+                            Margin="0,0,8,0"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+
+                    <Button x:Name="ReceiveOrderButton"
+                            Content="{loc:Loc Key=WH_BTN_PO_RECEIVE}"
+                            Click="ReceiveOrder_Click"
+                            Margin="0,0,8,0"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+
+                    <Button x:Name="CancelOrderButton"
+                            Content="{loc:Loc Key=WH_BTN_PO_CANCEL}"
+                            Click="CancelOrder_Click"
+                            Style="{StaticResource DangerButtonStyle}"/>
+                </WrapPanel>
+            </Grid>
+        </GroupBox>
+    </Grid>
+</UserControl>

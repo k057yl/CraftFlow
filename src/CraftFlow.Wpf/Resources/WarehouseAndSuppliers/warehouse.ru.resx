@@ -93,4 +93,23 @@
 	<data name="WH_DRAFT_SUMMARY_FMT" xml:space="preserve"><value>Позиций в накладной: {0} | Итого: ${1:F2}</value></data>
 	<data name="WH_BTN_CLEAR_DRAFT_LIST" xml:space="preserve"><value>Очистить список</value></data>
 	<data name="WH_BTN_SUBMIT_RECEIPT" xml:space="preserve"><value>✔ Оприходовать накладную</value></data>
+
+	<data name="WH_TAB_PURCHASE_ORDERS" xml:space="preserve"><value>Заказы поставщикам</value></data>
+	<data name="WH_GROUP_PURCHASE_ORDERS" xml:space="preserve"><value>Список заказов поставщикам</value></data>
+	<data name="WH_GROUP_PO_DETAILS" xml:space="preserve"><value>Детали и позиции заказа</value></data>
+	<data name="WH_CHECK_ONLY_ACTIVE_PO" xml:space="preserve"><value>Только активные (черновики и в пути)</value></data>
+	<data name="WH_COL_PO_DATE" xml:space="preserve"><value>Дата создания</value></data>
+	<data name="WH_COL_PO_STATUS" xml:space="preserve"><value>Статус</value></data>
+	<data name="WH_COL_PO_TOTAL" xml:space="preserve"><value>Сумма</value></data>
+	<data name="WH_COL_PO_QTY" xml:space="preserve"><value>Кол-во</value></data>
+	<data name="WH_COL_PO_UOM" xml:space="preserve"><value>Ед. изм.</value></data>
+	<data name="WH_COL_PO_LINE_TOTAL" xml:space="preserve"><value>Итого</value></data>
+	<data name="WH_BTN_PO_SAVE_DRAFT" xml:space="preserve"><value>Сохранить черновик</value></data>
+	<data name="WH_BTN_PO_SUBMIT" xml:space="preserve"><value>Отправить поставщику</value></data>
+	<data name="WH_BTN_PO_RECEIVE" xml:space="preserve"><value>Принять на склад</value></data>
+	<data name="WH_BTN_PO_CANCEL" xml:space="preserve"><value>Отменить заказ</value></data>
+	<data name="WH_MSG_PO_SAVED" xml:space="preserve"><value>Черновик заказа сохранён.</value></data>
+	<data name="WH_MSG_PO_SUBMITTED" xml:space="preserve"><value>Заказ переведён в статус «Отправлен поставщику».</value></data>
+	<data name="WH_MSG_PO_RECEIVED" xml:space="preserve"><value>Товар принят и оприходован на склад.</value></data>
+	<data name="WH_MSG_PO_CANCELLED" xml:space="preserve"><value>Заказ отменён.</value></data>
 </root>

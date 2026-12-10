@@ -295,7 +295,13 @@
                             <DataGridTemplateColumn Header="{loc:Loc Key=SETTINGS_STORAGE_COL_WASH_STATUS}" Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Background="{Binding StatusBackground}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Border Background="{Binding StatusBackground}"
+                                                BorderBrush="{Binding StatusBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="6,2"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center">
                                             <TextBlock Text="{Binding SanitationStatusText}" Foreground="{Binding StatusForeground}" FontWeight="Bold" FontSize="11"/>
                                         </Border>
                                     </DataTemplate>

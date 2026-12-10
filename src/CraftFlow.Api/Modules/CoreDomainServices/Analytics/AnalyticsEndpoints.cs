@@ -14,10 +14,17 @@ public static class AnalyticsEndpoints
             .WithTags("Analytics")
             .RequireAuthorization();
 
-        group.MapGet(AnalyticConstants.DASHBOARD, async (ISender sender, CancellationToken ct) =>
-            (await sender.Send(new GetDashboardSummaryQuery(), ct)).ToHttpResult());
+        group.MapGet(AnalyticConstants.DASHBOARD, async (
+            DateTime? fromDate,
+            DateTime? toDate,
+            ISender sender,
+            CancellationToken ct) =>
+            (await sender.Send(new GetDashboardSummaryQuery(fromDate, toDate), ct)).ToHttpResult());
 
-        group.MapGet(AnalyticConstants.AUDIT_LOGS, async ([AsParameters] GetAuditLogsQuery query, ISender sender, CancellationToken ct) =>
+        group.MapGet(AnalyticConstants.AUDIT_LOGS, async (
+            [AsParameters] GetAuditLogsQuery query,
+            ISender sender,
+            CancellationToken ct) =>
             (await sender.Send(query, ct)).ToHttpResult());
     }
 }

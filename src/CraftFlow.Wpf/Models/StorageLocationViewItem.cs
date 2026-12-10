@@ -20,4 +20,5 @@ public class StorageLocationViewItem
     public string SanitationStatusText { get; set; } = "ОК";
     public Brush StatusForeground { get; set; } = Brushes.Green;
     public Brush StatusBackground { get; set; } = Brushes.LightGreen;
+    public Brush StatusBorderBrush { get; set; } = Brushes.Transparent;
 }

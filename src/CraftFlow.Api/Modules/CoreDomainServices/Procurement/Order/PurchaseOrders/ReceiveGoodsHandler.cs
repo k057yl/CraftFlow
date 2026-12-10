@@ -6,7 +6,7 @@ using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace CraftFlow.Api.Modules.CoreDomainServices.Procurement.PurchaseOrders;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Procurement.Order.PurchaseOrders;
 
 public sealed class ReceiveGoodsHandler : IRequestHandler<ReceiveGoodsCommand, Result>
 {
@@ -57,6 +57,7 @@ public sealed class ReceiveGoodsHandler : IRequestHandler<ReceiveGoodsCommand, R
                 unitsCount: 1,
                 unitPrice: item.UnitPrice,
                 batchNumber: batchNumber,
+                supplierId: order.SupplierId,
                 tenantId: order.TenantId
             );
 

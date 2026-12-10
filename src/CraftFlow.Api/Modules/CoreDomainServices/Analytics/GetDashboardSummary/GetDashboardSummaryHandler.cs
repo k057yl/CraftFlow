@@ -1,5 +1,8 @@
 ﻿using CraftFlow.Api.Core.Persistence;
-using CraftFlow.SharedKernel.Dtos.Analytics;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
+using CraftFlow.SharedKernel.Constants;
+using CraftFlow.SharedKernel.Dtos.Dashboard;
+using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -7,8 +10,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Analytics.GetDashboardSummary;
 
-public class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSummaryQuery, Result<DashboardSummaryDto>>
+public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSummaryQuery, Result<DashboardSummaryDto>>
 {
+    private const int DEFAULT_PERIOD_DAYS = 30;
+    private const int EXPIRATION_WARNING_DAYS = 7;
+    private const int SANITATION_WARNING_DAYS = 2;
+    private const int TOP_PRODUCTS_LIMIT = 5;
+    private const int ATTENTION_ITEMS_LIMIT = 12;
+
+    private const int PURCHASE_STATUS_RECEIVED = 3;
+    private const int PURCHASE_STATUS_CANCELLED = 4;
+
+    private const string ATT_CATEGORY_EXPIRING = "DASH_ATT_EXPIRING";
+    private const string ATT_CATEGORY_SANITATION = "DASH_ATT_SANITATION";
+    private const string ATT_CATEGORY_AGING_READY = "DASH_ATT_AGING_READY";
+
     private readonly AppDbContext _dbContext;
 
     public GetDashboardSummaryHandler(AppDbContext dbContext)
@@ -18,59 +34,217 @@ public class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSummaryQue
 
     public async Task<Result<DashboardSummaryDto>> Handle(GetDashboardSummaryQuery request, CancellationToken cancellationToken)
     {
-        var fromDate = request.FromDate ?? DateTime.UtcNow.AddDays(-30);
-        var toDate = request.ToDate ?? DateTime.UtcNow;
+        var nowUtc = DateTime.UtcNow;
+
+        var fromUtc = request.FromDate.HasValue
+            ? DateTime.SpecifyKind(request.FromDate.Value.Date, DateTimeKind.Utc)
+            : nowUtc.AddDays(-DEFAULT_PERIOD_DAYS);
+
+        var toUtc = request.ToDate.HasValue
+            ? DateTime.SpecifyKind(request.ToDate.Value.Date.AddDays(1).AddTicks(-1), DateTimeKind.Utc)
+            : nowUtc;
 
         var totalProducts = await _dbContext.Products.AsNoTracking().CountAsync(cancellationToken);
         var totalRecipes = await _dbContext.Recipes.AsNoTracking().CountAsync(cancellationToken);
-
-        var activeBatches = await _dbContext.CheeseBatches
-            .AsNoTracking()
-            .CountAsync(b => b.State == BatchState.IN_PROGRESS, cancellationToken);
-
         var totalCustomers = await _dbContext.Customers.AsNoTracking().CountAsync(cancellationToken);
 
-        var rawStock = await _dbContext.StockLots
+        var activeCheeseBatches = await _dbContext.CheeseBatches
             .AsNoTracking()
-            .Where(s => s.ProductionBatchId == null)
-            .SumAsync(s => (decimal?)s.Quantity, cancellationToken) ?? 0m;
+            .CountAsync(b => b.State == BatchState.DRAFT
+                          || b.State == BatchState.IN_PROGRESS
+                          || b.State == BatchState.READY_FOR_AGING, cancellationToken);
 
-        var finishedStock = await _dbContext.StockLots
+        var activeFermentationBatches = await _dbContext.FermentationBatches
             .AsNoTracking()
-            .Where(s => s.ProductionBatchId != null)
-            .SumAsync(s => (decimal?)s.Quantity, cancellationToken) ?? 0m;
+            .CountAsync(b => b.Stage == FermentationStage.ACTIVE_WARM
+                          || b.Stage == FermentationStage.COLD_RETARDATION, cancellationToken);
 
-        var totalRevenue = await _dbContext.SalesOrders
+        var activeAgingLots = await _dbContext.AgingLots
             .AsNoTracking()
-            .Where(o => o.CreatedAt >= fromDate && o.CreatedAt <= toDate)
-            .SumAsync(o => (decimal?)o.TotalAmount, cancellationToken) ?? 0m;
+            .CountAsync(l => l.State == AgingState.IN_CHAMBER
+                          || l.State == AgingState.READY_FOR_RELEASE, cancellationToken);
 
-        var expirationThreshold = DateTime.UtcNow.AddDays(7);
-        var expiringLotsCount = await _dbContext.StockLots
+        var completedCheeseInPeriod = await _dbContext.CheeseBatches
             .AsNoTracking()
-            .CountAsync(s => s.ExpirationDate.HasValue
-                          && s.ExpirationDate.Value <= expirationThreshold
-                          && s.Quantity > 0, cancellationToken);
+            .CountAsync(b => b.State == BatchState.COMPLETED
+                          && b.CompletedAt.HasValue
+                          && b.CompletedAt.Value >= fromUtc
+                          && b.CompletedAt.Value <= toUtc, cancellationToken);
+
+        var completedFermInPeriod = await _dbContext.FermentationBatches
+            .AsNoTracking()
+            .CountAsync(b => b.Stage == FermentationStage.COMPLETED
+                          && b.CompletedAt.HasValue
+                          && b.CompletedAt.Value >= fromUtc
+                          && b.CompletedAt.Value <= toUtc, cancellationToken);
+
+        var discardedCheeseInPeriod = await _dbContext.CheeseBatches
+            .AsNoTracking()
+            .CountAsync(b => b.State == BatchState.DISCARDED
+                          && b.CompletedAt.HasValue
+                          && b.CompletedAt.Value >= fromUtc
+                          && b.CompletedAt.Value <= toUtc, cancellationToken);
+
+        var discardedFermInPeriod = await _dbContext.FermentationBatches
+            .AsNoTracking()
+            .CountAsync(b => b.Stage == FermentationStage.DISCARDED
+                          && b.DiscardedAt.HasValue
+                          && b.DiscardedAt.Value >= fromUtc
+                          && b.DiscardedAt.Value <= toUtc, cancellationToken);
+
+        var rawLotsCount = await _dbContext.StockLots
+            .AsNoTracking()
+            .CountAsync(s => s.ProductionBatchId == null && s.Quantity > 0, cancellationToken);
+
+        var finishedLotsCount = await _dbContext.StockLots
+            .AsNoTracking()
+            .CountAsync(s => s.ProductionBatchId != null && s.Quantity > 0, cancellationToken);
+
+        var periodOrders = await _dbContext.SalesOrders
+            .AsNoTracking()
+            .Where(o => o.CreatedAt >= fromUtc
+                     && o.CreatedAt <= toUtc
+                     && o.Status != OrderState.Cancelled)
+            .Select(o => new { o.TotalAmount, o.DiscountAmount })
+            .ToListAsync(cancellationToken);
+
+        var salesOrdersCount = periodOrders.Count;
+        var totalRevenue = periodOrders.Sum(o => o.TotalAmount);
+        var totalDiscounts = periodOrders.Sum(o => o.DiscountAmount);
+        var avgOrderValue = salesOrdersCount > 0 ? Math.Round(totalRevenue / salesOrdersCount, 2) : 0m;
+
+        var expirationThreshold = nowUtc.AddDays(EXPIRATION_WARNING_DAYS);
+        var expiringLots = await _dbContext.StockLots
+            .AsNoTracking()
+            .Where(s => s.ExpirationDate.HasValue
+                     && s.ExpirationDate.Value <= expirationThreshold
+                     && s.Quantity > 0)
+            .Select(s => new { s.ItemId, ExpirationDate = s.ExpirationDate!.Value })
+            .ToListAsync(cancellationToken);
 
         var overdueSanitationCount = await _dbContext.StorageLocations
             .AsNoTracking()
-            .CountAsync(l => l.NextWashDueDate.HasValue && l.NextWashDueDate.Value < DateTime.UtcNow, cancellationToken);
+            .CountAsync(l => l.NextWashDueDate.HasValue && l.NextWashDueDate.Value < nowUtc, cancellationToken);
+
+        var readyForReleaseLots = await _dbContext.AgingLots
+            .AsNoTracking()
+            .Where(l => (l.State == AgingState.IN_CHAMBER || l.State == AgingState.READY_FOR_RELEASE)
+                     && l.TargetReleaseDate <= nowUtc)
+            .Select(l => new { l.BatchNumber, l.ProductId, l.TargetReleaseDate })
+            .ToListAsync(cancellationToken);
 
         var pendingProcurementsCount = await _dbContext.PurchaseOrders
             .AsNoTracking()
-            .CountAsync(p => (int)p.Status != 3 && (int)p.Status != 4, cancellationToken);
+            .CountAsync(p => (int)p.Status != PURCHASE_STATUS_RECEIVED
+                          && (int)p.Status != PURCHASE_STATUS_CANCELLED, cancellationToken);
+
+        var productNames = await _dbContext.Products
+            .AsNoTracking()
+            .ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken);
+
+        var rawMaterialNames = await _dbContext.RawMaterials
+            .AsNoTracking()
+            .ToDictionaryAsync(rm => rm.Id, rm => rm.Name, cancellationToken);
+
+        var topSalesRaw = await _dbContext.SalesOrders
+            .AsNoTracking()
+            .Where(o => o.CreatedAt >= fromUtc
+                     && o.CreatedAt <= toUtc
+                     && o.Status != OrderState.Cancelled)
+            .SelectMany(o => o.Items)
+            .Join(_dbContext.StockLots.AsNoTracking(),
+                item => item.StockLotId,
+                lot => lot.Id,
+                (item, lot) => new { lot.ItemId, item.Quantity, item.LineTotalAmount })
+            .GroupBy(x => x.ItemId)
+            .Select(g => new
+            {
+                ProductId = g.Key,
+                TotalQty = g.Sum(x => x.Quantity),
+                TotalRev = g.Sum(x => x.LineTotalAmount)
+            })
+            .OrderByDescending(x => x.TotalRev)
+            .Take(TOP_PRODUCTS_LIMIT)
+            .ToListAsync(cancellationToken);
+
+        var topSellingProducts = topSalesRaw
+            .Select(x => new TopProductSalesDto(
+                ProductName: productNames.GetValueOrDefault(x.ProductId, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME),
+                TotalQuantitySold: x.TotalQty,
+                TotalRevenue: x.TotalRev))
+            .ToList();
+
+        var attentionItems = new List<DashboardAttentionItemDto>();
+
+        foreach (var lot in expiringLots)
+        {
+            var title = productNames.TryGetValue(lot.ItemId, out var pName)
+                ? pName
+                : rawMaterialNames.GetValueOrDefault(lot.ItemId, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME);
+
+            attentionItems.Add(new DashboardAttentionItemDto(
+                CategoryKey: ATT_CATEGORY_EXPIRING,
+                Title: title,
+                DueDate: lot.ExpirationDate,
+                IsOverdue: lot.ExpirationDate < nowUtc));
+        }
+
+        var sanitationThreshold = nowUtc.AddDays(SANITATION_WARNING_DAYS);
+        var dueLocations = await _dbContext.StorageLocations
+            .AsNoTracking()
+            .Where(l => l.NextWashDueDate.HasValue && l.NextWashDueDate.Value <= sanitationThreshold)
+            .Select(l => new { l.Name, DueDate = l.NextWashDueDate!.Value })
+            .ToListAsync(cancellationToken);
+
+        foreach (var loc in dueLocations)
+        {
+            attentionItems.Add(new DashboardAttentionItemDto(
+                CategoryKey: ATT_CATEGORY_SANITATION,
+                Title: loc.Name,
+                DueDate: loc.DueDate,
+                IsOverdue: loc.DueDate < nowUtc));
+        }
+
+        foreach (var agingLot in readyForReleaseLots)
+        {
+            var prodName = productNames.GetValueOrDefault(agingLot.ProductId, string.Empty);
+            var title = string.IsNullOrWhiteSpace(prodName)
+                ? agingLot.BatchNumber
+                : $"{agingLot.BatchNumber} — {prodName}";
+
+            attentionItems.Add(new DashboardAttentionItemDto(
+                CategoryKey: ATT_CATEGORY_AGING_READY,
+                Title: title,
+                DueDate: agingLot.TargetReleaseDate,
+                IsOverdue: true));
+        }
+
+        var sortedAttention = attentionItems
+            .OrderBy(i => i.DueDate)
+            .Take(ATTENTION_ITEMS_LIMIT)
+            .ToList();
 
         var summary = new DashboardSummaryDto(
-            totalProducts,
-            totalRecipes,
-            activeBatches,
-            totalCustomers,
-            rawStock,
-            finishedStock,
-            totalRevenue,
-            expiringLotsCount,
-            overdueSanitationCount,
-            pendingProcurementsCount
+            TotalProducts: totalProducts,
+            TotalRecipes: totalRecipes,
+            TotalCustomers: totalCustomers,
+            ActiveCheeseBatchesCount: activeCheeseBatches,
+            ActiveFermentationBatchesCount: activeFermentationBatches,
+            ActiveAgingLotsCount: activeAgingLots,
+            CompletedBatchesInPeriodCount: completedCheeseInPeriod + completedFermInPeriod,
+            DiscardedBatchesInPeriodCount: discardedCheeseInPeriod + discardedFermInPeriod,
+            RawMaterialLotsCount: rawLotsCount,
+            FinishedProductLotsCount: finishedLotsCount,
+            TotalSalesRevenue: totalRevenue,
+            SalesOrdersCount: salesOrdersCount,
+            AverageOrderValue: avgOrderValue,
+            TotalDiscountsGiven: totalDiscounts,
+            ExpiringStockLotsCount: expiringLots.Count,
+            OverdueSanitationTasksCount: overdueSanitationCount,
+            ReadyForReleaseAgingLotsCount: readyForReleaseLots.Count,
+            PendingProcurementsCount: pendingProcurementsCount,
+            TopSellingProducts: topSellingProducts,
+            AttentionItems: sortedAttention
         );
 
         return Result.Success(summary);

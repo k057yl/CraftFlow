@@ -108,6 +108,11 @@
 	<data name="SETTINGS_STORAGE_MENU_WRITE_OFF" xml:space="preserve"><value>Списать остаток</value></data>
 	<data name="SETTINGS_STORAGE_MENU_DELETE" xml:space="preserve"><value>Удалить</value></data>
 	<data name="SETTINGS_STORAGE_CONFIRM_DELETE_LOCATION" xml:space="preserve"><value>Удалить выбранную единицу оборудования?</value></data>
+	
+	<data name="SETTINGS_STORAGE_VOLUME_OCCUPIED_CAP_FMT" xml:space="preserve"><value>🔒 Занята партией (Ёмкость: {0:N0} {1})</value></data>
+	<data name="SETTINGS_STORAGE_VOLUME_OCCUPIED" xml:space="preserve"><value>🔒 Занята партией</value></data>
+	<data name="SETTINGS_STORAGE_VOLUME_WITH_CAP_FMT" xml:space="preserve"><value>{0:N0} / {1:N0} {2} (Свободно: {3:N0} {2})</value></data>
+	<data name="SETTINGS_STORAGE_VOLUME_UNLIMITED_FMT" xml:space="preserve"><value>{0:N0} {1} (Без лимита)</value></data>
 
 	<data name="SETTINGS_STORAGE_EMPTY_TITLE" xml:space="preserve"><value>Оборудование и места хранения ещё не добавлены</value></data>
 	<data name="SETTINGS_STORAGE_EMPTY_DESCRIPTION" xml:space="preserve"><value>Создайте склад или камеру выдержки слева, затем добавьте ванны, стеллажи, ёмкости или ЦКТ для учёта партий и контроля санитарии.</value></data>

@@ -5,5 +5,6 @@ public sealed record SummaryRequirementDto(
     string RawMaterialName,
     decimal TotalRequiredQuantity,
     decimal CurrentStockQuantity,
-    decimal ShortageQuantity
+    decimal ShortageQuantity,
+    decimal OnOrderQuantity = 0m
 );

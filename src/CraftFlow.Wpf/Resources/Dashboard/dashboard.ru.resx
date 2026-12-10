@@ -19,17 +19,48 @@
 	<data name="DASH_DATE_FROM" xml:space="preserve"><value>С:</value></data>
 	<data name="DASH_DATE_TO" xml:space="preserve"><value>По:</value></data>
 	<data name="DASH_BTN_REFRESH" xml:space="preserve"><value>Обновить</value></data>
+	<data name="DASH_SUBTITLE_PERIOD" xml:space="preserve"><value>Продажи, выпуск и брак рассчитываются за выбранный период</value></data>
 
 	<!-- Алармы -->
-	<data name="DASH_EXPIRING_LOTS" xml:space="preserve"><value>Истекает срок годности</value></data>
-	<data name="DASH_OVERDUE_SANITATION" xml:space="preserve"><value>Просроченная санитария</value></data>
-	<data name="DASH_PENDING_PROCUREMENTS" xml:space="preserve"><value>Ожидаемые поставки</value></data>
+	<data name="DASH_ALARM_EXPIRING_LOTS" xml:space="preserve"><value>Истекает срок годности (&lt; 7 дн.)</value></data>
+	<data name="DASH_ALARM_OVERDUE_SANITATION" xml:space="preserve"><value>Просроченная мойка</value></data>
+	<data name="DASH_ALARM_AGING_READY_LOTS" xml:space="preserve"><value>Готово к выпуску из камеры</value></data>
+	<data name="DASH_ALARM_PENDING_PROCUREMENTS" xml:space="preserve"><value>Ожидаемые поставки</value></data>
 
-	<!-- Обзор -->
-	<data name="DASH_SECTION_OVERVIEW" xml:space="preserve"><value>Обзор показателей</value></data>
+	<!-- Карточка продаж -->
+	<data name="DASH_CARD_SALES" xml:space="preserve"><value>Продажи за период</value></data>
+	<data name="DASH_SALES_PERIOD_REVENUE" xml:space="preserve"><value>Выручка</value></data>
+	<data name="DASH_ORDERS_COUNT" xml:space="preserve"><value>Заказов</value></data>
+	<data name="DASH_AVG_CHECK" xml:space="preserve"><value>Средний чек</value></data>
+	<data name="DASH_DISCOUNTS_SUM" xml:space="preserve"><value>Скидки</value></data>
+
+	<!-- Карточка производства -->
+	<data name="DASH_CARD_PRODUCTION" xml:space="preserve"><value>Производство</value></data>
+	<data name="DASH_PROD_CHEESE_ACTIVE" xml:space="preserve"><value>Варки (акт.)</value></data>
+	<data name="DASH_PROD_FERM_ACTIVE" xml:space="preserve"><value>Брожение (акт.)</value></data>
+	<data name="DASH_PROD_AGING_ACTIVE" xml:space="preserve"><value>В камерах</value></data>
+	<data name="DASH_PROD_COMPLETED_PERIOD" xml:space="preserve"><value>Завершено за период</value></data>
+	<data name="DASH_PROD_DISCARDED_PERIOD" xml:space="preserve"><value>Списано в брак</value></data>
+
+	<!-- Карточка склада -->
+	<data name="DASH_CARD_INVENTORY" xml:space="preserve"><value>Склад и каталог</value></data>
+	<data name="DASH_RAW_LOTS" xml:space="preserve"><value>Партий сырья</value></data>
+	<data name="DASH_FINISHED_LOTS" xml:space="preserve"><value>Партий продукции</value></data>
 	<data name="DASH_PRODUCTS_RECIPES" xml:space="preserve"><value>Продукты / Рецепты</value></data>
-	<data name="DASH_ACTIVE_BATCHES" xml:space="preserve"><value>Активные партии</value></data>
-	<data name="DASH_RAW_STOCK" xml:space="preserve"><value>Остатки сырья</value></data>
-	<data name="DASH_FINISHED_STOCK" xml:space="preserve"><value>Готовая продукция</value></data>
-	<data name="DASH_PERIOD_REVENUE" xml:space="preserve"><value>Выручка за период</value></data>
+	<data name="DASH_CUSTOMERS_COUNT" xml:space="preserve"><value>Клиенты</value></data>
+
+	<!-- Таблицы -->
+	<data name="DASH_GROUP_TOP_SALES" xml:space="preserve"><value>Топ продаж за период</value></data>
+	<data name="DASH_COL_PRODUCT" xml:space="preserve"><value>Продукт</value></data>
+	<data name="DASH_COL_SOLD_QTY" xml:space="preserve"><value>Продано</value></data>
+	<data name="DASH_COL_REVENUE" xml:space="preserve"><value>Выручка</value></data>
+
+	<data name="DASH_GROUP_ATTENTION" xml:space="preserve"><value>Требует внимания</value></data>
+	<data name="DASH_COL_ATT_TYPE" xml:space="preserve"><value>Событие</value></data>
+	<data name="DASH_COL_ATT_OBJECT" xml:space="preserve"><value>Объект / Партия</value></data>
+	<data name="DASH_COL_ATT_DATE" xml:space="preserve"><value>Срок</value></data>
+
+	<data name="DASH_ATT_EXPIRING" xml:space="preserve"><value>Срок годности</value></data>
+	<data name="DASH_ATT_SANITATION" xml:space="preserve"><value>Мойка оборудования</value></data>
+	<data name="DASH_ATT_AGING_READY" xml:space="preserve"><value>Выпуск из камеры</value></data>
 </root>

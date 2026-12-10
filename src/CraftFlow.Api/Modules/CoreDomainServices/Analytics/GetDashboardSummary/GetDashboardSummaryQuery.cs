@@ -1,6 +1,6 @@
 ﻿using CraftFlow.Api.Core.Authorization;
 using CraftFlow.Api.Core.Behaviors;
-using CraftFlow.SharedKernel.Dtos.Analytics;
+using CraftFlow.SharedKernel.Dtos.Dashboard;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Subscription;
 using CraftFlow.SharedKernel.Result;

@@ -8,6 +8,9 @@
     <Thickness x:Key="CardMarginBottom">0,0,0,20</Thickness>
     <Thickness x:Key="SectionTitleMargin">0,0,0,14</Thickness>
     <Thickness x:Key="FieldRowMargin">0,0,0,10</Thickness>
+    <Thickness x:Key="SectionDividerPadding">0,10,0,0</Thickness>
+    <Thickness x:Key="SectionDividerBorderThickness">0,1,0,0</Thickness>
+    <Thickness x:Key="AlarmCardBorderThickness">4,1,1,1</Thickness>
 
     <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
@@ -19,5 +22,12 @@
     <GridLength x:Key="ColumnGap">20</GridLength>
     <GridLength x:Key="HalfColumnGap">10</GridLength>
     <GridLength x:Key="SidePanelWidth">380</GridLength>
+
+    <Style x:Key="AlarmCardBorderStyle" TargetType="Border">
+        <Setter Property="BorderThickness" Value="{StaticResource AlarmCardBorderThickness}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+        <Setter Property="Padding" Value="{StaticResource CompactCardPadding}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
 
 </ResourceDictionary>

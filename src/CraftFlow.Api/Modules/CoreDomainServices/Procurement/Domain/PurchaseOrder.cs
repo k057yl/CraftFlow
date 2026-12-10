@@ -29,7 +29,7 @@ public sealed class PurchaseOrder : AggregateRoot, ITenantEntity
             TenantId = tenantId,
             SupplierId = supplierId,
             WarehouseId = warehouseId,
-            Status = PurchaseOrderStatus.Draft,
+            Status = PurchaseOrderStatus.DRAFT,
             TotalAmount = 0,
             CreatedAt = DateTime.UtcNow
         };
@@ -37,7 +37,7 @@ public sealed class PurchaseOrder : AggregateRoot, ITenantEntity
 
     public void AddItem(Guid rawMaterialId, decimal quantity, decimal unitPrice)
     {
-        if (Status != PurchaseOrderStatus.Draft)
+        if (Status != PurchaseOrderStatus.DRAFT)
             throw new InvalidOperationException(ErrorCodes.Procurement.PURCHASE_ORDER_INVALID_STATUS);
 
         var item = PurchaseOrderItem.Create(rawMaterialId, quantity, unitPrice);
@@ -47,17 +47,47 @@ public sealed class PurchaseOrder : AggregateRoot, ITenantEntity
 
     public void Submit()
     {
-        if (Status != PurchaseOrderStatus.Draft)
+        if (Status != PurchaseOrderStatus.DRAFT)
             throw new InvalidOperationException(ErrorCodes.Procurement.PURCHASE_ORDER_INVALID_STATUS);
 
-        Status = PurchaseOrderStatus.Submitted;
+        Status = PurchaseOrderStatus.SUBMITTED;
     }
 
     public void MarkAsReceived()
     {
-        if (Status != PurchaseOrderStatus.Submitted)
+        if (Status != PurchaseOrderStatus.SUBMITTED)
             throw new InvalidOperationException(ErrorCodes.Procurement.PURCHASE_ORDER_INVALID_STATUS);
 
-        Status = PurchaseOrderStatus.Received;
+        Status = PurchaseOrderStatus.RECEIVED;
+    }
+
+    public void UpdateDraft(Guid supplierId, Guid warehouseId, IEnumerable<(Guid RawMaterialId, decimal Quantity, decimal UnitPrice)> items)
+    {
+        if (Status != PurchaseOrderStatus.DRAFT)
+            throw new InvalidOperationException(ErrorCodes.Procurement.PURCHASE_ORDER_INVALID_STATUS);
+
+        if (supplierId == Guid.Empty || warehouseId == Guid.Empty)
+            throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
+
+        SupplierId = supplierId;
+        WarehouseId = warehouseId;
+
+        _items.Clear();
+        TotalAmount = 0m;
+
+        foreach (var (rawMaterialId, quantity, unitPrice) in items.Where(x => x.Quantity > 0))
+        {
+            var item = PurchaseOrderItem.Create(rawMaterialId, quantity, unitPrice);
+            _items.Add(item);
+            TotalAmount += quantity * unitPrice;
+        }
+    }
+
+    public void Cancel()
+    {
+        if (Status == PurchaseOrderStatus.RECEIVED)
+            throw new InvalidOperationException(ErrorCodes.Procurement.PURCHASE_ORDER_INVALID_STATUS);
+
+        Status = PurchaseOrderStatus.CANCELLED;
     }
 }

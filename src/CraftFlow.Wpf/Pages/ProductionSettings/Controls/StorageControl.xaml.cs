@@ -18,6 +18,44 @@ namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls;
 
 public partial class StorageControl : UserControl
 {
+    private const string RES_SUCCESS_BRUSH = "SuccessBrush";
+    private const string RES_DANGER_BRUSH = "DangerBrush";
+
+    private const string RES_BADGE_SUCCESS_FG = "BadgeSuccessForegroundBrush";
+    private const string RES_BADGE_SUCCESS_BG = "BadgeSuccessBackgroundBrush";
+    private const string RES_BADGE_SUCCESS_BORDER = "BadgeSuccessBorderBrush";
+
+    private const string RES_BADGE_INFO_FG = "BadgeInfoForegroundBrush";
+    private const string RES_BADGE_INFO_BG = "BadgeInfoBackgroundBrush";
+    private const string RES_BADGE_INFO_BORDER = "BadgeInfoBorderBrush";
+
+    private const string RES_BADGE_WARNING_FG = "BadgeWarningForegroundBrush";
+    private const string RES_BADGE_WARNING_BG = "BadgeWarningBackgroundBrush";
+    private const string RES_BADGE_WARNING_BORDER = "BadgeWarningBorderBrush";
+
+    private const string RES_BADGE_DANGER_FG = "BadgeDangerForegroundBrush";
+    private const string RES_BADGE_DANGER_BG = "BadgeDangerBackgroundBrush";
+    private const string RES_BADGE_DANGER_BORDER = "BadgeDangerBorderBrush";
+
+    private const string RES_BADGE_OCCUPIED_FG = "BadgeOccupiedForegroundBrush";
+    private const string RES_BADGE_OCCUPIED_BG = "BadgeOccupiedBackgroundBrush";
+    private const string RES_BADGE_OCCUPIED_BORDER = "BadgeOccupiedBorderBrush";
+
+    private const string RES_BADGE_NEUTRAL_FG = "BadgeNeutralForegroundBrush";
+    private const string RES_BADGE_NEUTRAL_BG = "BadgeNeutralBackgroundBrush";
+    private const string RES_BADGE_NEUTRAL_BORDER = "BadgeNeutralBorderBrush";
+
+    private const string STATUS_CODE_OK = "OK";
+    private const string STATUS_CODE_IN_PROGRESS = "IN_PROGRESS";
+    private const string STATUS_CODE_WARNING = "WARNING";
+    private const string STATUS_CODE_OCCUPIED = "OCCUPIED";
+    private const string STATUS_CODE_OVERDUE = "OVERDUE";
+
+    private const string DATE_FORMAT = "dd.MM.yyyy";
+    private const string DATETIME_FORMAT = "dd.MM.yyyy HH:mm";
+    private const string EMPTY_PLACEHOLDER = "—";
+    private const int WASH_WARNING_DAYS = 2;
+
     public event Action<string, Brush>? StatusUpdated;
     public event Action<bool>? GuideBannerVisibilityChanged;
 
@@ -40,6 +78,41 @@ public partial class StorageControl : UserControl
         Loaded += async (s, e) => await LoadDataAsync();
     }
 
+    private static Brush GetThemeBrush(string key, Brush fallback)
+    {
+        return Application.Current.TryFindResource(key) as Brush ?? fallback;
+    }
+
+    private static (Brush Foreground, Brush Background, Brush Border) GetBadgePalette(
+        string fgKey,
+        string bgKey,
+        string borderKey)
+    {
+        return (
+            GetThemeBrush(fgKey, Brushes.Gray),
+            GetThemeBrush(bgKey, Brushes.Transparent),
+            GetThemeBrush(borderKey, Brushes.Gray)
+        );
+    }
+
+    private static string FormatVolumeInfo(StorageLocationDto l)
+    {
+        var uom = !string.IsNullOrWhiteSpace(l.UnitOfMeasure)
+            ? l.UnitOfMeasure
+            : Get("UOM_L");
+
+        if (l.IsOccupied && l.CurrentVolume <= 0)
+        {
+            return l.Capacity.HasValue && l.Capacity.Value > 0
+                ? string.Format(Get("SETTINGS_STORAGE_VOLUME_OCCUPIED_CAP_FMT"), l.Capacity.Value, uom)
+                : Get("SETTINGS_STORAGE_VOLUME_OCCUPIED");
+        }
+
+        return l.Capacity.HasValue && l.Capacity.Value > 0
+            ? string.Format(Get("SETTINGS_STORAGE_VOLUME_WITH_CAP_FMT"), l.CurrentVolume, l.Capacity.Value, uom, l.FreeCapacity)
+            : string.Format(Get("SETTINGS_STORAGE_VOLUME_UNLIMITED_FMT"), l.CurrentVolume, uom);
+    }
+
     private static string GetLocationTypeDisplay(StorageLocationType type) => type switch
     {
         StorageLocationType.VAT_TANK => Get("SETTINGS_STORAGE_LOCATION_TYPE_VAT_TANK"),
@@ -58,6 +131,7 @@ public partial class StorageControl : UserControl
     {
         if (status == null || !status.HasRule)
         {
+            var palette = GetBadgePalette(RES_BADGE_NEUTRAL_FG, RES_BADGE_NEUTRAL_BG, RES_BADGE_NEUTRAL_BORDER);
             return new FacilityListItem
             {
                 Id = id,
@@ -65,15 +139,16 @@ public partial class StorageControl : UserControl
                 HasRule = false,
                 SanitationBadgeText = Get("SETTINGS_SANITATION_BADGE_NO_RULE"),
                 SanitationTooltip = Get("SETTINGS_SANITATION_TOOLTIP_NO_RULE"),
-                BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#757575")),
-                BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F5F5")),
-                BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E0E0E0")),
+                BadgeForeground = palette.Foreground,
+                BadgeBackground = palette.Background,
+                BadgeBorderBrush = palette.Border,
                 BadgeVisibility = Visibility.Visible
             };
         }
 
         if (status.IsUnderSanitation)
         {
+            var palette = GetBadgePalette(RES_BADGE_INFO_FG, RES_BADGE_INFO_BG, RES_BADGE_INFO_BORDER);
             return new FacilityListItem
             {
                 Id = id,
@@ -81,9 +156,9 @@ public partial class StorageControl : UserControl
                 HasRule = true,
                 SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_UNDER_SANITATION"),
                 SanitationTooltip = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE"),
-                BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1565C0")),
-                BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E3F2FD")),
-                BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#90CAF9")),
+                BadgeForeground = palette.Foreground,
+                BadgeBackground = palette.Background,
+                BadgeBorderBrush = palette.Border,
                 BadgeVisibility = Visibility.Visible
             };
         }
@@ -92,32 +167,34 @@ public partial class StorageControl : UserControl
         {
             if (status.NextWashDueDate.Value < now)
             {
+                var palette = GetBadgePalette(RES_BADGE_DANGER_FG, RES_BADGE_DANGER_BG, RES_BADGE_DANGER_BORDER);
                 return new FacilityListItem
                 {
                     Id = id,
                     Name = name,
                     HasRule = true,
                     SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_OVERDUE"),
-                    SanitationTooltip = $"{Get("SETTINGS_STORAGE_COL_NEXT_WASH")}: {status.NextWashDueDate.Value:dd.MM.yyyy}",
-                    BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C62828")),
-                    BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFEBEE")),
-                    BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF9A9A")),
+                    SanitationTooltip = $"{Get("SETTINGS_STORAGE_COL_NEXT_WASH")}: {status.NextWashDueDate.Value.ToString(DATE_FORMAT)}",
+                    BadgeForeground = palette.Foreground,
+                    BadgeBackground = palette.Background,
+                    BadgeBorderBrush = palette.Border,
                     BadgeVisibility = Visibility.Visible
                 };
             }
 
-            if ((status.NextWashDueDate.Value - now).TotalDays <= 2)
+            if ((status.NextWashDueDate.Value - now).TotalDays <= WASH_WARNING_DAYS)
             {
+                var palette = GetBadgePalette(RES_BADGE_WARNING_FG, RES_BADGE_WARNING_BG, RES_BADGE_WARNING_BORDER);
                 return new FacilityListItem
                 {
                     Id = id,
                     Name = name,
                     HasRule = true,
                     SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_WARNING"),
-                    SanitationTooltip = $"{Get("SETTINGS_STORAGE_COL_NEXT_WASH")}: {status.NextWashDueDate.Value:dd.MM.yyyy}",
-                    BadgeForeground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF6C00")),
-                    BadgeBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF3E0")),
-                    BadgeBorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFCC80")),
+                    SanitationTooltip = $"{Get("SETTINGS_STORAGE_COL_NEXT_WASH")}: {status.NextWashDueDate.Value.ToString(DATE_FORMAT)}",
+                    BadgeForeground = palette.Foreground,
+                    BadgeBackground = palette.Background,
+                    BadgeBorderBrush = palette.Border,
                     BadgeVisibility = Visibility.Visible
                 };
             }
@@ -163,49 +240,43 @@ public partial class StorageControl : UserControl
             {
                 string parentName = !string.IsNullOrWhiteSpace(l.WarehouseName)
                     ? $"🏠 {l.WarehouseName}"
-                    : (!string.IsNullOrWhiteSpace(l.ChamberName) ? $"❄ {l.ChamberName}" : "—");
+                    : (!string.IsNullOrWhiteSpace(l.ChamberName) ? $"❄ {l.ChamberName}" : EMPTY_PLACEHOLDER);
 
                 string statusText = Get("SETTINGS_STORAGE_STATUS_OK");
-                Brush statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2E7D32"));
-                Brush backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E8F5E9"));
-                string code = "OK";
+                var palette = GetBadgePalette(RES_BADGE_SUCCESS_FG, RES_BADGE_SUCCESS_BG, RES_BADGE_SUCCESS_BORDER);
+                string code = STATUS_CODE_OK;
 
                 if (l.Status == StorageLocationStatus.UNDER_SANITATION)
                 {
                     statusText = Get("SETTINGS_STORAGE_STATUS_UNDER_SANITATION");
-                    statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1565C0"));
-                    backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E3F2FD"));
-                    code = "IN_PROGRESS";
+                    palette = GetBadgePalette(RES_BADGE_INFO_FG, RES_BADGE_INFO_BG, RES_BADGE_INFO_BORDER);
+                    code = STATUS_CODE_IN_PROGRESS;
                 }
                 else if (l.Status == StorageLocationStatus.SANITATION_REQUIRED)
                 {
                     statusText = Get("SETTINGS_STORAGE_STATUS_SANITATION_REQUIRED");
-                    statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF6C00"));
-                    backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF3E0"));
-                    code = "WARNING";
+                    palette = GetBadgePalette(RES_BADGE_WARNING_FG, RES_BADGE_WARNING_BG, RES_BADGE_WARNING_BORDER);
+                    code = STATUS_CODE_WARNING;
                 }
                 else if (l.IsOccupied)
                 {
                     statusText = Get("SETTINGS_STORAGE_STATUS_OCCUPIED");
-                    statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6A1B9A"));
-                    backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F3E5F5"));
-                    code = "OCCUPIED";
+                    palette = GetBadgePalette(RES_BADGE_OCCUPIED_FG, RES_BADGE_OCCUPIED_BG, RES_BADGE_OCCUPIED_BORDER);
+                    code = STATUS_CODE_OCCUPIED;
                 }
                 else if (l.NextWashDueDate.HasValue)
                 {
                     if (l.NextWashDueDate.Value < now)
                     {
                         statusText = Get("SETTINGS_STORAGE_STATUS_OVERDUE");
-                        statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C62828"));
-                        backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFEBEE"));
-                        code = "OVERDUE";
+                        palette = GetBadgePalette(RES_BADGE_DANGER_FG, RES_BADGE_DANGER_BG, RES_BADGE_DANGER_BORDER);
+                        code = STATUS_CODE_OVERDUE;
                     }
-                    else if ((l.NextWashDueDate.Value - now).TotalDays <= 2)
+                    else if ((l.NextWashDueDate.Value - now).TotalDays <= WASH_WARNING_DAYS)
                     {
                         statusText = Get("SETTINGS_STORAGE_STATUS_WARNING");
-                        statusBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF6C00"));
-                        backgroundBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF3E0"));
-                        code = "WARNING";
+                        palette = GetBadgePalette(RES_BADGE_WARNING_FG, RES_BADGE_WARNING_BG, RES_BADGE_WARNING_BORDER);
+                        code = STATUS_CODE_WARNING;
                     }
                 }
 
@@ -218,14 +289,15 @@ public partial class StorageControl : UserControl
                     IsOccupied = l.IsOccupied,
                     LocationTypeDisplay = GetLocationTypeDisplay(l.LocationType),
                     CurrentVolume = l.CurrentVolume,
-                    VolumeInfo = l.VolumeInfo,
+                    VolumeInfo = FormatVolumeInfo(l),
                     ParentName = parentName,
-                    LastWashedText = l.LastWashedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—",
-                    NextWashText = l.NextWashDueDate?.ToString("dd.MM.yyyy") ?? "—",
+                    LastWashedText = l.LastWashedAt?.ToString(DATETIME_FORMAT) ?? EMPTY_PLACEHOLDER,
+                    NextWashText = l.NextWashDueDate?.ToString(DATE_FORMAT) ?? EMPTY_PLACEHOLDER,
                     SanitationStatusCode = code,
                     SanitationStatusText = statusText,
-                    StatusForeground = statusBrush,
-                    StatusBackground = backgroundBrush
+                    StatusForeground = palette.Foreground,
+                    StatusBackground = palette.Background,
+                    StatusBorderBrush = palette.Border
                 });
             });
 
@@ -241,11 +313,11 @@ public partial class StorageControl : UserControl
             ApplyFilters();
             UpdateSanitationCounters();
 
-            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("SETTINGS_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted("SETTINGS_ERR_DATA_LOAD_FMT", GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red), ex.Message);
         }
     }
 
@@ -260,7 +332,7 @@ public partial class StorageControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            SetStatus("SETTINGS_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_STORAGE_MSG_WAREHOUSE_CREATED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
             await LoadDataAsync();
         }
     }
@@ -274,7 +346,7 @@ public partial class StorageControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            SetStatus("SETTINGS_STORAGE_MSG_CHAMBER_CREATED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_STORAGE_MSG_CHAMBER_CREATED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
             await LoadDataAsync();
         }
     }
@@ -289,7 +361,7 @@ public partial class StorageControl : UserControl
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
         }
     }
 
@@ -572,7 +644,7 @@ public partial class StorageControl : UserControl
         var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{InventoryConstants.WAREHOUSES}/{id}");
         if (isSuccess)
         {
-            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
             await LoadDataAsync();
         }
         else
@@ -589,7 +661,7 @@ public partial class StorageControl : UserControl
         var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{AgingConstants.AGING_CHAMBERS}/{id}");
         if (isSuccess)
         {
-            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
             await LoadDataAsync();
         }
         else
@@ -606,7 +678,7 @@ public partial class StorageControl : UserControl
         var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{InventoryConstants.WAREHOUSES}/locations/{id}");
         if (isSuccess)
         {
-            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
             await LoadDataAsync();
         }
         else
@@ -631,9 +703,9 @@ public partial class StorageControl : UserControl
 
             var matchesStatus = selectedStatusIndex switch
             {
-                1 => item.SanitationStatusCode == "OK",
-                2 => item.SanitationStatusCode == "WARNING",
-                3 => item.SanitationStatusCode == "OVERDUE",
+                1 => item.SanitationStatusCode == STATUS_CODE_OK,
+                2 => item.SanitationStatusCode == STATUS_CODE_WARNING,
+                3 => item.SanitationStatusCode == STATUS_CODE_OVERDUE,
                 _ => true
             };
 
@@ -647,8 +719,8 @@ public partial class StorageControl : UserControl
     private void UpdateSanitationCounters()
     {
         TotalEquipmentCountTextBlock.Text = _allStorageLocations.Count.ToString();
-        WarningCountTextBlock.Text = _allStorageLocations.Count(x => x.SanitationStatusCode == "WARNING").ToString();
-        OverdueCountTextBlock.Text = _allStorageLocations.Count(x => x.SanitationStatusCode == "OVERDUE").ToString();
+        WarningCountTextBlock.Text = _allStorageLocations.Count(x => x.SanitationStatusCode == STATUS_CODE_WARNING).ToString();
+        OverdueCountTextBlock.Text = _allStorageLocations.Count(x => x.SanitationStatusCode == STATUS_CODE_OVERDUE).ToString();
     }
 
     private void FilterChanged(object sender, RoutedEventArgs e)

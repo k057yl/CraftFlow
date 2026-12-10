@@ -3,7 +3,7 @@ using CraftFlow.SharedKernel.Constants;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
-namespace CraftFlow.Api.Modules.CoreDomainServices.Procurement.PurchaseOrders;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Procurement.Order.PurchaseOrders;
 
 public sealed class ReceiveGoodsValidator : AbstractValidator<ReceiveGoodsCommand>
 {
