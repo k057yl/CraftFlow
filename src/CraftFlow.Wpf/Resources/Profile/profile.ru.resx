@@ -87,6 +87,9 @@
 	<data name="PROFILE_SUB_PAYMENTS_COL_PLAN" xml:space="preserve"><value>Тариф</value></data>
 	<data name="PROFILE_SUB_PAYMENTS_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
 	<data name="PROFILE_SUB_PAYMENTS_COL_DESC" xml:space="preserve"><value>Описание</value></data>
+	<data name="PROFILE_SUB_PAY_EXTENDED_FMT" xml:space="preserve"><value>Продление подписки ({0})</value></data>
+	<data name="PROFILE_SUB_PAY_INVOICE_APPROVED_FMT" xml:space="preserve"><value>Оплата по счёту #{0} ({1})</value></data>
+	<data name="PROFILE_SUB_PAY_ACTIVATED_FMT" xml:space="preserve"><value>Активация тарифа ({0})</value></data>
 
 	<!-- Telegram интеграция -->
 	<data name="PROFILE_TG_CARD_TITLE" xml:space="preserve"><value>Telegram-уведомления</value></data>
@@ -116,6 +119,10 @@
 	<data name="PROFILE_TEAM_COL_ROLE" xml:space="preserve"><value>Роль</value></data>
 	<data name="PROFILE_TEAM_COL_STATUS" xml:space="preserve"><value>Статус</value></data>
 	<data name="PROFILE_TEAM_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+	<data name="PROFILE_TEAM_STATUS_ACTIVE" xml:space="preserve"><value>Активен</value></data>
+	<data name="PROFILE_TEAM_STATUS_BLOCKED" xml:space="preserve"><value>Отключён</value></data>
+	<data name="PROFILE_TEAM_BTN_DEACTIVATE" xml:space="preserve"><value>Отключить</value></data>
+	<data name="PROFILE_TEAM_BTN_ACTIVATE" xml:space="preserve"><value>Включить</value></data>
 	<data name="PROFILE_TEAM_ERR_STATUS_CHANGE" xml:space="preserve"><value>Ошибка изменения статуса сотрудника</value></data>
 	<data name="PROFILE_TEAM_ERR_FILL_ALL_FIELDS" xml:space="preserve"><value>Заполните ФИО, email и пароль нового сотрудника.</value></data>
 	<data name="PROFILE_TEAM_MSG_EMPLOYEE_CREATED_FMT" xml:space="preserve"><value>Сотрудник «{0}» успешно добавлен.</value></data>

@@ -19,7 +19,7 @@ public class ModuleOverviewRowVm
 {
     public string ModuleTitle { get; init; } = string.Empty;
     public string StatusText { get; init; } = string.Empty;
-    public Brush StatusBrush { get; init; } = Brushes.Gray;
+    public bool IsPaid { get; init; }
 }
 
 public class ModuleTabVm
@@ -31,18 +31,6 @@ public class ModuleTabVm
     public string CurrentTier { get; init; } = "FREE";
     public DateTime? ExpiresAtUtc { get; init; }
     public bool IsSelected { get; set; }
-
-    public Brush TabBackground => IsSelected
-        ? new SolidColorBrush(Color.FromArgb(25, 37, 99, 235))
-        : Brushes.Transparent;
-
-    public Brush TabBorder => IsSelected
-        ? new SolidColorBrush(Color.FromRgb(37, 99, 235))
-        : (Application.Current.TryFindResource("BorderBrush") as Brush ?? Brushes.Gray);
-
-    public Brush TabForeground => IsSelected
-        ? new SolidColorBrush(Color.FromRgb(37, 99, 235))
-        : (Application.Current.TryFindResource("AppForegroundBrush") as Brush ?? Brushes.Black);
 }
 
 public class TierCardVm
@@ -66,34 +54,12 @@ public class TierCardVm
     public bool IsCurrent { get; init; }
     public bool IsFreeTier { get; init; }
 
-    private static Brush ActiveFeatureBrush =>
-        Application.Current.TryFindResource("AppForegroundBrush") as Brush ?? Brushes.Black;
-
-    private static Brush InactiveFeatureBrush =>
-        new SolidColorBrush(Color.FromRgb(148, 163, 184));
-
     public string PdfExportText => HasPdfExport ? Get("PROFILE_SUB_FEAT_PDF_YES") : Get("PROFILE_SUB_FEAT_PDF_NO");
-    public Brush PdfExportBrush => HasPdfExport ? ActiveFeatureBrush : InactiveFeatureBrush;
-
     public string ExcelExportText => HasExcelExport ? Get("PROFILE_SUB_FEAT_EXCEL_YES") : Get("PROFILE_SUB_FEAT_EXCEL_NO");
-    public Brush ExcelExportBrush => HasExcelExport ? ActiveFeatureBrush : InactiveFeatureBrush;
-
     public string AnalyticsText => HasAnalytics ? Get("PROFILE_SUB_FEAT_ANALYTICS_YES") : Get("PROFILE_SUB_FEAT_ANALYTICS_NO");
-    public Brush AnalyticsBrush => HasAnalytics ? ActiveFeatureBrush : InactiveFeatureBrush;
-
     public string MrpText => HasMrp ? Get("PROFILE_SUB_FEAT_MRP_YES") : Get("PROFILE_SUB_FEAT_MRP_NO");
-    public Brush MrpBrush => HasMrp ? ActiveFeatureBrush : InactiveFeatureBrush;
 
     public Visibility CurrentBadgeVisibility => IsCurrent ? Visibility.Visible : Visibility.Collapsed;
-
-    public Brush CardBackground => IsCurrent
-        ? new SolidColorBrush(Color.FromArgb(18, 22, 163, 74))
-        : (Application.Current.TryFindResource("AppBackgroundBrush") as Brush ?? Brushes.White);
-
-    public Brush CardBorder => IsCurrent
-        ? new SolidColorBrush(Color.FromRgb(22, 163, 74))
-        : (Application.Current.TryFindResource("BorderBrush") as Brush ?? Brushes.LightGray);
-
     public bool IsActionEnabled => !IsFreeTier;
 
     public string ActionButtonText
@@ -113,6 +79,32 @@ public class TierCardVm
 
 public partial class ProfilePage : Page
 {
+    private const string ENDPOINT_USER_PROFILE = "api/identity/profile";
+    private const string SEGMENT_DEACTIVATE = "deactivate";
+    private const string SEGMENT_CONFIRM = "confirm";
+
+    private const string TIER_FREE = "FREE";
+    private const string TIER_STARTER = "STARTER";
+    private const string TIER_STANDARD = "STANDARD";
+    private const string TIER_PRO = "PRO";
+
+    private const string PREFIX_CHEESE = "CHEESE";
+    private const string PREFIX_BEER = "BEER";
+    private const string PREFIX_MEAT = "MEAT";
+    private const string PREFIX_FERMENTATION = "FERMENTATION";
+
+    private const string PAY_EVENT_EXTENDED = "SUB_PAY_EXTENDED";
+    private const string PAY_EVENT_INVOICE_APPROVED = "SUB_PAY_INVOICE_APPROVED";
+    private const string PAY_EVENT_ACTIVATED = "SUB_PAY_ACTIVATED";
+
+    private const string DATE_FORMAT_SHORT = "dd.MM.yyyy";
+    private const string DATE_FORMAT_FULL = "dd.MM.yyyy HH:mm";
+    private const string EMPTY_VALUE_PLACEHOLDER = "-";
+    private const int DEFAULT_SUBSCRIPTION_DAYS = 30;
+
+    private const string RES_SUCCESS_BRUSH = "SuccessBrush";
+    private const string RES_SECONDARY_FOREGROUND_BRUSH = "SecondaryForegroundBrush";
+
     private List<ModuleTabVm> _moduleTabs = [];
     private AppModule _selectedModule = AppModule.NONE;
 
@@ -132,6 +124,9 @@ public partial class ProfilePage : Page
         InitRoleComboBox();
         _ = LoadUserDataAsync();
     }
+
+    private static Brush GetThemeBrush(string key, Brush fallback) =>
+        Application.Current.TryFindResource(key) as Brush ?? fallback;
 
     private void InitRoleComboBox()
     {
@@ -160,7 +155,7 @@ public partial class ProfilePage : Page
 
         if (string.IsNullOrWhiteSpace(user.Email))
         {
-            var profile = await ApiService.Instance.GetAsync<UserProfileDto>("api/identity/profile");
+            var profile = await ApiService.Instance.GetAsync<UserProfileDto>(ENDPOINT_USER_PROFILE);
             if (profile != null && !string.IsNullOrWhiteSpace(profile.Email))
             {
                 user.Email = profile.Email;
@@ -202,7 +197,7 @@ public partial class ProfilePage : Page
 
         if (status.IsLinked)
         {
-            TelegramStatusBadge.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+            TelegramStatusBadge.Background = GetThemeBrush(RES_SUCCESS_BRUSH, new SolidColorBrush(Color.FromRgb(22, 163, 74)));
             TelegramStatusBadgeText.Text = Get("PROFILE_TG_STATUS_LINKED");
 
             TelegramNotLinkedPanel.Visibility = Visibility.Collapsed;
@@ -213,14 +208,14 @@ public partial class ProfilePage : Page
                 : Get("PROFILE_TG_USERNAME_HIDDEN");
 
             TelegramLinkedAtText.Text = status.LinkedAtUtc.HasValue
-                ? status.LinkedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-                : "-";
+                ? status.LinkedAtUtc.Value.ToLocalTime().ToString(DATE_FORMAT_FULL)
+                : EMPTY_VALUE_PLACEHOLDER;
 
             TelegramNotificationsCheckBox.IsChecked = status.IsNotificationsEnabled;
         }
         else
         {
-            TelegramStatusBadge.Background = new SolidColorBrush(Color.FromRgb(148, 163, 184));
+            TelegramStatusBadge.Background = GetThemeBrush(RES_SECONDARY_FOREGROUND_BRUSH, new SolidColorBrush(Color.FromRgb(148, 163, 184)));
             TelegramStatusBadgeText.Text = Get("PROFILE_TG_STATUS_NOT_LINKED");
 
             TelegramNotLinkedPanel.Visibility = Visibility.Visible;
@@ -336,9 +331,9 @@ public partial class ProfilePage : Page
             .Select(p => new
             {
                 p.CreatedAtUtc,
-                p.PlanCode,
+                PlanDisplay = FormatPlanCodeDisplay(p.PlanCode),
                 p.DaysAdded,
-                Description = Get(p.Description)
+                Description = FormatPaymentDescription(p.Description)
             })
             .ToList();
 
@@ -353,14 +348,14 @@ public partial class ProfilePage : Page
         {
             var (prefix, shortTitle, fullTitle) = mod.Module switch
             {
-                AppModule.CHEESE_MAKING => ("CHEESE", Get("PROFILE_SUB_TAB_CHEESE_SHORT"), Get("PROFILE_SUB_TAB_CHEESE_FULL")),
-                AppModule.BREWERY => ("BEER", Get("PROFILE_SUB_TAB_BREWERY_SHORT"), Get("PROFILE_SUB_TAB_BREWERY_FULL")),
-                AppModule.MEAT_PROCESSING => ("MEAT", Get("PROFILE_SUB_TAB_MEAT_SHORT"), Get("PROFILE_SUB_TAB_MEAT_FULL")),
-                AppModule.FERMENTATION => ("FERMENTATION", Get("PROFILE_SUB_TAB_FERM_SHORT"), Get("PROFILE_SUB_TAB_FERM_FULL")),
-                _ => ("", mod.Module.ToString(), mod.Module.ToString())
+                AppModule.CHEESE_MAKING => (PREFIX_CHEESE, Get("PROFILE_SUB_TAB_CHEESE_SHORT"), Get("PROFILE_SUB_TAB_CHEESE_FULL")),
+                AppModule.BREWERY => (PREFIX_BEER, Get("PROFILE_SUB_TAB_BREWERY_SHORT"), Get("PROFILE_SUB_TAB_BREWERY_FULL")),
+                AppModule.MEAT_PROCESSING => (PREFIX_MEAT, Get("PROFILE_SUB_TAB_MEAT_SHORT"), Get("PROFILE_SUB_TAB_MEAT_FULL")),
+                AppModule.FERMENTATION => (PREFIX_FERMENTATION, Get("PROFILE_SUB_TAB_FERM_SHORT"), Get("PROFILE_SUB_TAB_FERM_FULL")),
+                _ => (string.Empty, mod.Module.ToString(), mod.Module.ToString())
             };
 
-            var tier = string.IsNullOrWhiteSpace(mod.TierSuffix) ? "FREE" : mod.TierSuffix;
+            var tier = string.IsNullOrWhiteSpace(mod.TierSuffix) ? TIER_FREE : mod.TierSuffix;
 
             return new ModuleTabVm
             {
@@ -373,33 +368,71 @@ public partial class ProfilePage : Page
             };
         }).ToList();
 
-        // Сводка по каждому цеху отдельно с его собственной датой
-        var paidBrush = new SolidColorBrush(Color.FromRgb(22, 163, 74));
-        var freeBrush = new SolidColorBrush(Color.FromRgb(100, 116, 139));
-
         ActiveModulesOverviewControl.ItemsSource = _moduleTabs.Select(tab =>
         {
             var tierLabel = GetTierDisplayName(tab.CurrentTier);
-            var isPaid = tab.ExpiresAtUtc.HasValue && tab.CurrentTier != "FREE";
+            var isPaid = tab.ExpiresAtUtc.HasValue && tab.CurrentTier != TIER_FREE;
             var expiry = isPaid
-                ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), tab.ExpiresAtUtc!.Value.ToLocalTime().ToString("dd.MM.yyyy"))
+                ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), tab.ExpiresAtUtc!.Value.ToLocalTime().ToString(DATE_FORMAT_SHORT))
                 : Get("PROFILE_SUB_STATUS_PERPETUAL_LOWER");
 
             return new ModuleOverviewRowVm
             {
                 ModuleTitle = tab.ShortTitle,
                 StatusText = $"{tierLabel} ({expiry})",
-                StatusBrush = isPaid ? paidBrush : freeBrush
+                IsPaid = isPaid
             };
         }).ToList();
 
         if (_selectedModule == AppModule.NONE)
         {
-            var firstPaid = _moduleTabs.FirstOrDefault(m => m.CurrentTier != "FREE");
+            var firstPaid = _moduleTabs.FirstOrDefault(m => m.CurrentTier != TIER_FREE);
             _selectedModule = firstPaid?.Module ?? _moduleTabs.FirstOrDefault()?.Module ?? AppModule.CHEESE_MAKING;
         }
 
         RenderModuleShowcase();
+    }
+
+    private static string FormatPlanCodeDisplay(string? planCode)
+    {
+        if (string.IsNullOrWhiteSpace(planCode)) return EMPTY_VALUE_PLACEHOLDER;
+
+        var parts = planCode.Split('_', 2, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2) return planCode;
+
+        var moduleName = parts[0].ToUpperInvariant() switch
+        {
+            PREFIX_CHEESE => Get("PROFILE_SUB_TAB_CHEESE_SHORT"),
+            PREFIX_BEER => Get("PROFILE_SUB_TAB_BREWERY_SHORT"),
+            PREFIX_MEAT => Get("PROFILE_SUB_TAB_MEAT_SHORT"),
+            PREFIX_FERMENTATION => Get("PROFILE_SUB_TAB_FERM_SHORT"),
+            _ => parts[0]
+        };
+
+        var tierName = GetTierDisplayName(parts[1].ToUpperInvariant());
+        return $"{moduleName} — {tierName}";
+    }
+
+    private static string FormatPaymentDescription(string? rawDescription)
+    {
+        if (string.IsNullOrWhiteSpace(rawDescription)) return EMPTY_VALUE_PLACEHOLDER;
+
+        var parts = rawDescription.Split(':', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return rawDescription;
+
+        return parts[0] switch
+        {
+            PAY_EVENT_EXTENDED when parts.Length >= 2 =>
+                string.Format(Get("PROFILE_SUB_PAY_EXTENDED_FMT"), FormatPlanCodeDisplay(parts[1])),
+
+            PAY_EVENT_INVOICE_APPROVED when parts.Length >= 3 =>
+                string.Format(Get("PROFILE_SUB_PAY_INVOICE_APPROVED_FMT"), parts[1].ToUpperInvariant(), FormatPlanCodeDisplay(parts[2])),
+
+            PAY_EVENT_ACTIVATED when parts.Length >= 2 =>
+                string.Format(Get("PROFILE_SUB_PAY_ACTIVATED_FMT"), FormatPlanCodeDisplay(parts[1])),
+
+            _ => Get(rawDescription)
+        };
     }
 
     private void SelectModuleTab_Click(object sender, RoutedEventArgs e)
@@ -428,18 +461,17 @@ public partial class ProfilePage : Page
 
         var tierLabel = GetTierDisplayName(activeTab.CurrentTier);
         var expiry = activeTab.ExpiresAtUtc.HasValue
-            ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), activeTab.ExpiresAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
+            ? string.Format(Get("PROFILE_SUB_STATUS_UNTIL_FMT"), activeTab.ExpiresAtUtc.Value.ToLocalTime().ToString(DATE_FORMAT_SHORT))
             : Get("PROFILE_SUB_STATUS_PERPETUAL_LOWER");
 
         SelectedModuleStatusText.Text = $"{tierLabel} ({expiry})";
-        SelectedModuleStatusText.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
 
         var cards = new ObservableCollection<TierCardVm>
         {
             new()
             {
-                TierCode = "FREE",
-                PlanCode = $"{activeTab.Prefix}_FREE",
+                TierCode = TIER_FREE,
+                PlanCode = $"{activeTab.Prefix}_{TIER_FREE}",
                 TierTitle = Get("PROFILE_SUB_TIER_FREE_NAME"),
                 Subtitle = Get("PROFILE_SUB_TIER_FREE_SUB"),
                 BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 8),
@@ -452,12 +484,12 @@ public partial class ProfilePage : Page
                 HasAnalytics = false,
                 HasMrp = false,
                 IsFreeTier = true,
-                IsCurrent = activeTab.CurrentTier == "FREE"
+                IsCurrent = activeTab.CurrentTier == TIER_FREE
             },
             new()
             {
-                TierCode = "STARTER",
-                PlanCode = $"{activeTab.Prefix}_STARTER",
+                TierCode = TIER_STARTER,
+                PlanCode = $"{activeTab.Prefix}_{TIER_STARTER}",
                 TierTitle = Get("PROFILE_SUB_TIER_STARTER_NAME"),
                 Subtitle = Get("PROFILE_SUB_TIER_STARTER_SUB"),
                 BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 20),
@@ -470,12 +502,12 @@ public partial class ProfilePage : Page
                 HasAnalytics = false,
                 HasMrp = false,
                 IsFreeTier = false,
-                IsCurrent = activeTab.CurrentTier == "STARTER"
+                IsCurrent = activeTab.CurrentTier == TIER_STARTER
             },
             new()
             {
-                TierCode = "STANDARD",
-                PlanCode = $"{activeTab.Prefix}_STANDARD",
+                TierCode = TIER_STANDARD,
+                PlanCode = $"{activeTab.Prefix}_{TIER_STANDARD}",
                 TierTitle = Get("PROFILE_SUB_TIER_STANDARD_NAME"),
                 Subtitle = Get("PROFILE_SUB_TIER_STANDARD_SUB"),
                 BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 60),
@@ -488,12 +520,12 @@ public partial class ProfilePage : Page
                 HasAnalytics = true,
                 HasMrp = true,
                 IsFreeTier = false,
-                IsCurrent = activeTab.CurrentTier == "STANDARD"
+                IsCurrent = activeTab.CurrentTier == TIER_STANDARD
             },
             new()
             {
-                TierCode = "PRO",
-                PlanCode = $"{activeTab.Prefix}_PRO",
+                TierCode = TIER_PRO,
+                PlanCode = $"{activeTab.Prefix}_{TIER_PRO}",
                 TierTitle = Get("PROFILE_SUB_TIER_PRO_NAME"),
                 Subtitle = Get("PROFILE_SUB_TIER_PRO_SUB"),
                 BatchesText = string.Format(Get("PROFILE_SUB_LIMIT_BATCHES_FMT"), 200),
@@ -506,7 +538,7 @@ public partial class ProfilePage : Page
                 HasAnalytics = true,
                 HasMrp = true,
                 IsFreeTier = false,
-                IsCurrent = activeTab.CurrentTier == "PRO"
+                IsCurrent = activeTab.CurrentTier == TIER_PRO
             }
         };
 
@@ -515,10 +547,10 @@ public partial class ProfilePage : Page
 
     private static string GetTierDisplayName(string tierCode) => tierCode switch
     {
-        "FREE" => Get("PROFILE_SUB_TIER_FREE_NAME"),
-        "STARTER" => Get("PROFILE_SUB_TIER_STARTER_NAME"),
-        "STANDARD" => Get("PROFILE_SUB_TIER_STANDARD_NAME"),
-        "PRO" => Get("PROFILE_SUB_TIER_PRO_NAME"),
+        TIER_FREE => Get("PROFILE_SUB_TIER_FREE_NAME"),
+        TIER_STARTER => Get("PROFILE_SUB_TIER_STARTER_NAME"),
+        TIER_STANDARD => Get("PROFILE_SUB_TIER_STANDARD_NAME"),
+        TIER_PRO => Get("PROFILE_SUB_TIER_PRO_NAME"),
         _ => Get("PROFILE_SUB_TIER_ACTIVE_DEFAULT")
     };
 
@@ -530,7 +562,7 @@ public partial class ProfilePage : Page
 
             try
             {
-                var payload = new { PlanCode = planCode, Days = 30 };
+                var payload = new { PlanCode = planCode, Days = DEFAULT_SUBSCRIPTION_DAYS };
                 var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(SubscriptionsConstants.REQUEST_INVOICE, payload);
 
                 if (isSuccess)
@@ -557,7 +589,7 @@ public partial class ProfilePage : Page
     private async Task LoadTeamUsersAsync()
     {
         var users = await ApiService.Instance.GetTenantUsersAsync();
-        var currentUserId = ApiService.Instance.CurrentUser?.Email;
+        var currentUserEmail = ApiService.Instance.CurrentUser?.Email;
 
         var viewModels = users
             .Where(u => u.Role != TenantRole.SUPER_ADMIN)
@@ -567,9 +599,9 @@ public partial class ProfilePage : Page
                 u.FullName,
                 u.Email,
                 RoleDisplay = GetRoleDisplayName(u.Role),
-                StatusDisplay = u.IsActive ? Get("UI_STATUS_ACTIVE") : Get("UI_STATUS_BLOCKED"),
-                ActionButtonText = u.IsActive ? Get("UI_BTN_DEACTIVATE") : Get("UI_BTN_ACTIVATE"),
-                CanToggle = u.Role != TenantRole.OWNER && u.Email != currentUserId
+                StatusDisplay = u.IsActive ? Get("PROFILE_TEAM_STATUS_ACTIVE") : Get("PROFILE_TEAM_STATUS_BLOCKED"),
+                ActionButtonText = u.IsActive ? Get("PROFILE_TEAM_BTN_DEACTIVATE") : Get("PROFILE_TEAM_BTN_ACTIVATE"),
+                CanToggle = u.Role != TenantRole.OWNER && u.Email != currentUserEmail
             }).ToList();
 
         TeamUsersDataGrid.ItemsSource = viewModels;
@@ -635,9 +667,11 @@ public partial class ProfilePage : Page
 
         if (dialog.ShowDialog() != true) return;
 
-        string targetEndpoint = dialog.ActionType == AccountDeleteAction.Deactivate
-            ? $"{IdentityConstants.DELETE_ACCOUNT}/deactivate"
-            : $"{IdentityConstants.DELETE_ACCOUNT}/confirm";
+        var actionSegment = dialog.ActionType == AccountDeleteAction.Deactivate
+            ? SEGMENT_DEACTIVATE
+            : SEGMENT_CONFIRM;
+
+        var targetEndpoint = $"{IdentityConstants.DELETE_ACCOUNT}/{actionSegment}";
 
         var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(targetEndpoint, new
         {

@@ -14,6 +14,9 @@ public enum AccountDeleteAction
 
 public partial class ConfirmDeleteAccountWindow : Window
 {
+    private const string KEY_ERR_EMAIL_MISMATCH = "PROFILE_DEL_WIN_ERR_EMAIL_MISMATCH";
+    private const string KEY_CAPTION_ERROR = "UI_CAPTION_ERROR";
+
     private readonly string _expectedEmail;
     public string EnteredEmail { get; private set; } = string.Empty;
     public AccountDeleteAction ActionType { get; private set; } = AccountDeleteAction.None;
@@ -56,8 +59,8 @@ public partial class ConfirmDeleteAccountWindow : Window
         if (!string.Equals(EnteredEmail, _expectedEmail, StringComparison.OrdinalIgnoreCase))
         {
             MessageBox.Show(
-                Get("PROFILE_DEL_WIN_ERR_EMAIL_MISMATCH"),
-                Get("TITLE_ERROR"),
+                Get(KEY_ERR_EMAIL_MISMATCH),
+                Get(KEY_CAPTION_ERROR),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             return false;

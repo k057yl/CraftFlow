@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
+      Foreground="{DynamicResource AppForegroundBrush}"
       Title="{loc:Loc Key=PROFILE_TITLE}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Border Style="{StaticResource PageRootBorderStyle}">
@@ -17,7 +18,7 @@
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*"/>
-                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
                         <ColumnDefinition Width="1.45*"/>
                     </Grid.ColumnDefinitions>
 
@@ -39,7 +40,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{loc:Loc Key=PROFILE_LABEL_NAME}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                <TextBlock Grid.Column="1" x:Name="NameTextBlock" Text="-"/>
+                                <TextBlock Grid.Column="1" x:Name="NameTextBlock" Text="-" Foreground="{DynamicResource AppForegroundBrush}"/>
                             </Grid>
 
                             <Grid Margin="{StaticResource FieldRowMargin}">
@@ -48,7 +49,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{loc:Loc Key=PROFILE_LABEL_EMAIL}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                <TextBlock Grid.Column="1" x:Name="EmailTextBlock" Text="-"/>
+                                <TextBlock Grid.Column="1" x:Name="EmailTextBlock" Text="-" Foreground="{DynamicResource AppForegroundBrush}"/>
                             </Grid>
 
                             <Grid>
@@ -74,7 +75,7 @@
                             <TextBlock x:Name="SubscriptionLoadErrorText"
                                        Text="{loc:Loc Key=PROFILE_SUB_LOAD_FAILED}"
                                        Visibility="Collapsed"
-                                       Foreground="#DC2626"
+                                       Foreground="{DynamicResource DangerBrush}"
                                        FontSize="12"/>
 
                             <ItemsControl x:Name="ActiveModulesOverviewControl">
@@ -86,7 +87,18 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{Binding ModuleTitle}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPaid}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -99,13 +111,13 @@
                         <StackPanel>
                             <Grid Margin="{StaticResource SectionTitleMargin}">
                                 <TextBlock Text="{loc:Loc Key=PROFILE_TG_CARD_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0"/>
-                                <Border x:Name="TelegramStatusBadge" HorizontalAlignment="Right" Background="#94A3B8" CornerRadius="4" Padding="7,2">
+                                <Border x:Name="TelegramStatusBadge" HorizontalAlignment="Right" Background="{DynamicResource SecondaryForegroundBrush}" CornerRadius="4" Padding="7,2">
                                     <TextBlock x:Name="TelegramStatusBadgeText" Text="{loc:Loc Key=PROFILE_TG_STATUS_NOT_LINKED}" Foreground="White" FontSize="10" FontWeight="Bold"/>
                                 </Border>
                             </Grid>
 
                             <StackPanel x:Name="TelegramNotLinkedPanel">
-                                <TextBlock Text="{loc:Loc Key=PROFILE_TG_NOT_LINKED_DESC}" TextWrapping="Wrap" FontSize="12" Foreground="#64748B" Margin="0,0,0,12"/>
+                                <TextBlock Text="{loc:Loc Key=PROFILE_TG_NOT_LINKED_DESC}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,12"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="ConnectTelegramBtn"
                                             Content="{loc:Loc Key=PROFILE_TG_BTN_CONNECT}"
@@ -116,6 +128,7 @@
                                     <Button x:Name="RefreshTelegramStatusBtn"
                                             Content="{loc:Loc Key=PROFILE_TG_BTN_REFRESH}"
                                             Click="RefreshTelegramStatus_Click"
+                                            Style="{StaticResource SecondaryButtonStyle}"
                                             Height="{StaticResource ControlHeight}"
                                             Padding="12,0"
                                             Margin="8,0,0,0"/>
@@ -129,7 +142,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{loc:Loc Key=PROFILE_TG_LABEL_ACCOUNT}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                    <TextBlock Grid.Column="1" x:Name="TelegramUsernameText" Text="-" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="1" x:Name="TelegramUsernameText" Text="-" Foreground="{DynamicResource AppForegroundBrush}" FontWeight="SemiBold"/>
                                 </Grid>
 
                                 <Grid Margin="{StaticResource FieldRowMargin}">
@@ -138,18 +151,20 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{loc:Loc Key=PROFILE_TG_LABEL_LINKED_AT}" Style="{StaticResource FieldLabelTextStyle}"/>
-                                    <TextBlock Grid.Column="1" x:Name="TelegramLinkedAtText" Text="-"/>
+                                    <TextBlock Grid.Column="1" x:Name="TelegramLinkedAtText" Text="-" Foreground="{DynamicResource AppForegroundBrush}"/>
                                 </Grid>
 
                                 <CheckBox x:Name="TelegramNotificationsCheckBox"
                                           Content="{loc:Loc Key=PROFILE_TG_CHK_NOTIFICATIONS}"
                                           Click="TelegramNotificationsCheckBox_Click"
+                                          Foreground="{DynamicResource AppForegroundBrush}"
                                           Margin="0,4,0,12"
                                           FontSize="12"/>
 
                                 <Button x:Name="UnlinkTelegramBtn"
                                         Content="{loc:Loc Key=PROFILE_TG_BTN_UNLINK}"
                                         Click="UnlinkTelegram_Click"
+                                        Style="{StaticResource DangerButtonStyle}"
                                         Height="{StaticResource ControlHeight}"
                                         HorizontalAlignment="Left"
                                         Padding="12,0"/>
@@ -172,13 +187,24 @@
                                     <DataTemplate>
                                         <Button Click="SelectModuleTab_Click"
                                                 Tag="{Binding Module}"
-                                                Background="{Binding TabBackground}"
-                                                BorderBrush="{Binding TabBorder}"
-                                                Foreground="{Binding TabForeground}"
                                                 BorderThickness="1.5"
                                                 Padding="12,6"
                                                 Margin="0,0,8,6"
                                                 Cursor="Hand">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="#192563EB"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
                                             <TextBlock Text="{Binding ShortTitle}" FontSize="12" FontWeight="SemiBold"/>
                                         </Button>
                                     </DataTemplate>
@@ -187,8 +213,8 @@
 
                             <Border Style="{StaticResource SubCardBorderStyle}" Padding="12,8" Margin="0,0,0,14">
                                 <Grid>
-                                    <TextBlock x:Name="SelectedModuleTitleText" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="SelectedModuleStatusText" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="SelectedModuleTitleText" Foreground="{DynamicResource AppForegroundBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="SelectedModuleStatusText" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
 
@@ -200,12 +226,23 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{Binding CardBackground}"
-                                                BorderBrush="{Binding CardBorder}"
-                                                BorderThickness="1.5"
+                                        <Border BorderThickness="1.5"
                                                 CornerRadius="{StaticResource CardCornerRadius}"
                                                 Padding="{StaticResource CompactCardPadding}"
                                                 Margin="3,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                            <Setter Property="Background" Value="#1216A34A"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/>
@@ -215,27 +252,74 @@
 
                                                 <StackPanel Grid.Row="0" Margin="0,0,0,10">
                                                     <Grid>
-                                                        <TextBlock Text="{Binding TierTitle}" FontSize="14" FontWeight="Bold"/>
-                                                        <Border Visibility="{Binding CurrentBadgeVisibility}" HorizontalAlignment="Right" Background="#16A34A" CornerRadius="4" Padding="5,1">
+                                                        <TextBlock Text="{Binding TierTitle}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="14" FontWeight="Bold"/>
+                                                        <Border Visibility="{Binding CurrentBadgeVisibility}" HorizontalAlignment="Right" Background="{DynamicResource SuccessBrush}" CornerRadius="4" Padding="5,1">
                                                             <TextBlock Text="{loc:Loc Key=PROFILE_SUB_BADGE_CURRENT}" FontSize="9" FontWeight="Bold" Foreground="White"/>
                                                         </Border>
                                                     </Grid>
-                                                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="#64748B" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0"/>
                                                 </StackPanel>
 
                                                 <StackPanel Grid.Row="1" Margin="0,0,0,12">
-                                                    <TextBlock Text="{Binding BatchesText}" FontSize="11" Margin="0,0,0,4"/>
-                                                    <TextBlock Text="{Binding WarehousesText}" FontSize="11" Margin="0,0,0,4"/>
-                                                    <TextBlock Text="{Binding ChambersText}" FontSize="11" Margin="0,0,0,4"/>
-                                                    <TextBlock Text="{Binding UsersText}" FontSize="11" Margin="0,0,0,4"/>
-                                                    <TextBlock Text="{Binding AuditText}" FontSize="11" Margin="0,0,0,8"/>
+                                                    <TextBlock Text="{Binding BatchesText}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="11" Margin="0,0,0,4"/>
+                                                    <TextBlock Text="{Binding WarehousesText}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="11" Margin="0,0,0,4"/>
+                                                    <TextBlock Text="{Binding ChambersText}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="11" Margin="0,0,0,4"/>
+                                                    <TextBlock Text="{Binding UsersText}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="11" Margin="0,0,0,4"/>
+                                                    <TextBlock Text="{Binding AuditText}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="11" Margin="0,0,0,8"/>
 
                                                     <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" Opacity="0.6"/>
 
-                                                    <TextBlock Text="{Binding PdfExportText}" FontSize="11" Foreground="{Binding PdfExportBrush}" Margin="0,0,0,3"/>
-                                                    <TextBlock Text="{Binding ExcelExportText}" FontSize="11" Foreground="{Binding ExcelExportBrush}" Margin="0,0,0,3"/>
-                                                    <TextBlock Text="{Binding AnalyticsText}" FontSize="11" Foreground="{Binding AnalyticsBrush}" Margin="0,0,0,3"/>
-                                                    <TextBlock Text="{Binding MrpText}" FontSize="11" Foreground="{Binding MrpBrush}"/>
+                                                    <TextBlock Text="{Binding PdfExportText}" FontSize="11" Margin="0,0,0,3">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasPdfExport}" Value="False">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+
+                                                    <TextBlock Text="{Binding ExcelExportText}" FontSize="11" Margin="0,0,0,3">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasExcelExport}" Value="False">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+
+                                                    <TextBlock Text="{Binding AnalyticsText}" FontSize="11" Margin="0,0,0,3">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasAnalytics}" Value="False">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+
+                                                    <TextBlock Text="{Binding MrpText}" FontSize="11">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasMrp}" Value="False">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
                                                 </StackPanel>
 
                                                 <Button Grid.Row="2"
@@ -291,26 +375,34 @@
                                     <ComboBox x:Name="NewUserRoleComboBox" Width="120"/>
                                 </StackPanel>
 
-                                <Button Content="{loc:Loc Key=PROFILE_TEAM_BTN_ADD_EMPLOYEE}" Click="CreateTeamUser_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
+                                <Button Content="{loc:Loc Key=PROFILE_TEAM_BTN_ADD_EMPLOYEE}"
+                                        Click="CreateTeamUser_Click"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Height="{StaticResource ControlHeight}"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,5"/>
                             </WrapPanel>
 
                             <TextBlock Grid.Row="2" Text="{loc:Loc Key=PROFILE_TEAM_EMPLOYEES_LIST_HEADER}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,2,0,8"/>
 
                             <DataGrid Grid.Row="3" x:Name="TeamUsersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="180">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_FULL_NAME}" Binding="{Binding FullName}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_EMAIL}" Binding="{Binding Email}" Width="135"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_ROLE}" Binding="{Binding RoleDisplay}" Width="105"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_STATUS}" Binding="{Binding StatusDisplay}" Width="75"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_FULL_NAME}" Binding="{Binding FullName}" Width="110"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_EMAIL}" Binding="{Binding Email}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_ROLE}" Binding="{Binding RoleDisplay}" Width="95"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_STATUS}" Binding="{Binding StatusDisplay}" Width="80"/>
 
-                                    <DataGridTemplateColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_ACTIONS}" Width="*">
+                                    <DataGridTemplateColumn Header="{loc:Loc Key=PROFILE_TEAM_COL_ACTIONS}" Width="92">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Button Content="{Binding ActionButtonText}" 
-                                                        Click="ToggleUserStatus_Click" 
+                                                <Button Content="{Binding ActionButtonText}"
+                                                        Click="ToggleUserStatus_Click"
                                                         Tag="{Binding Id}"
                                                         IsEnabled="{Binding CanToggle}"
-                                                        Height="22" Padding="6,0" FontSize="10" VerticalAlignment="Center"/>
+                                                        Style="{StaticResource TableCellButtonStyle}"
+                                                        Padding="8,2"
+                                                        FontSize="11"
+                                                        VerticalAlignment="Center"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -332,20 +424,20 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Text="{loc:Loc Key=PROFILE_DANGER_HEADER}" Style="{StaticResource CardTitleTextStyle}" Foreground="#DC2626" Margin="0,0,0,10"/>
+                            <TextBlock Grid.Row="0" Text="{loc:Loc Key=PROFILE_DANGER_HEADER}" Style="{StaticResource CardTitleTextStyle}" Foreground="{DynamicResource DangerBrush}" Margin="0,0,0,10"/>
                             <TextBlock Grid.Row="1" Text="{loc:Loc Key=PROFILE_DANGER_EXIT_OPTIONS_INFO}" Style="{StaticResource FieldLabelTextStyle}" Margin="0,0,0,6"/>
 
                             <StackPanel Grid.Row="2" Margin="5,0,0,12">
-                                <TextBlock Text="{loc:Loc Key=PROFILE_DANGER_DEACTIVATION_OPTION}" TextWrapping="Wrap" Margin="0,0,0,4" FontSize="11"/>
-                                <TextBlock Text="{loc:Loc Key=PROFILE_DANGER_DELETE_OPTION}" Foreground="#DC2626" TextWrapping="Wrap" FontSize="11"/>
+                                <TextBlock Text="{loc:Loc Key=PROFILE_DANGER_DEACTIVATION_OPTION}" Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,4" FontSize="11"/>
+                                <TextBlock Text="{loc:Loc Key=PROFILE_DANGER_DELETE_OPTION}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" FontSize="11"/>
                             </StackPanel>
 
                             <Button Grid.Row="3"
-                                    Content="{loc:Loc Key=PROFILE_DANGER_BTN_MANAGE_EXIT}" 
-                                    Click="DeleteAccount_Click" 
+                                    Content="{loc:Loc Key=PROFILE_DANGER_BTN_MANAGE_EXIT}"
+                                    Click="DeleteAccount_Click"
                                     Style="{StaticResource SolidDangerButtonStyle}"
-                                    Height="{StaticResource ButtonHeight}" 
-                                    HorizontalAlignment="Left" 
+                                    Height="{StaticResource ButtonHeight}"
+                                    HorizontalAlignment="Left"
                                     Padding="16,0"/>
                         </Grid>
                     </Border>
@@ -362,8 +454,8 @@
                             <DataGrid Grid.Row="1" x:Name="PaymentsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="140">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{loc:Loc Key=PROFILE_SUB_PAYMENTS_COL_DATE}" Binding="{Binding CreatedAtUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_SUB_PAYMENTS_COL_PLAN}" Binding="{Binding PlanCode}" Width="130"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_SUB_PAYMENTS_COL_DAYS}" Binding="{Binding DaysAdded}" Width="60"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_SUB_PAYMENTS_COL_PLAN}" Binding="{Binding PlanDisplay}" Width="165"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=PROFILE_SUB_PAYMENTS_COL_DAYS}" Binding="{Binding DaysAdded}" Width="55"/>
                                     <DataGridTextColumn Header="{loc:Loc Key=PROFILE_SUB_PAYMENTS_COL_DESC}" Binding="{Binding Description}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
