@@ -11,6 +11,7 @@
     <Thickness x:Key="SectionDividerPadding">0,10,0,0</Thickness>
     <Thickness x:Key="SectionDividerBorderThickness">0,1,0,0</Thickness>
     <Thickness x:Key="AlarmCardBorderThickness">4,1,1,1</Thickness>
+    <Thickness x:Key="TabContentPadding">0,8,0,0</Thickness>
 
     <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>

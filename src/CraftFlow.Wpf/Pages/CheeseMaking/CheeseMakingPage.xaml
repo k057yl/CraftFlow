@@ -3,48 +3,41 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.CheeseMaking.Controls"
+      Foreground="{DynamicResource AppForegroundBrush}"
       Title="{loc:Loc Key=CHEESE_TITLE_PRODUCTION}">
 
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <!-- Заголовок страницы -->
-        <TextBlock Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}" 
-                   FontSize="22" 
-                   FontWeight="Bold" 
-                   Foreground="{DynamicResource AppForegroundBrush}" 
-                   Margin="0,0,0,16"/>
+            <TextBlock Grid.Row="0"
+                       Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}"
+                       Style="{StaticResource PageTitleTextStyle}"/>
 
-        <!-- Вкладки подмодулей -->
-        <TabControl Grid.Row="1" x:Name="CheeseMakingTabControl">
+            <TabControl Grid.Row="1" x:Name="CheeseMakingTabControl">
+                <TabItem Header="{loc:Loc Key=CHEESE_TAB_BREWHOUSE}">
+                    <controls:BrewhouseControl x:Name="BrewhouseView"/>
+                </TabItem>
 
-            <!-- Вкладка 1: Варочный цех -->
-            <TabItem Header="{loc:Loc Key=CHEESE_TAB_BREWHOUSE}">
-                <controls:BrewhouseControl x:Name="BrewhouseView"/>
-            </TabItem>
+                <TabItem Header="{loc:Loc Key=CHEESE_TAB_AGING}">
+                    <controls:AgingControl x:Name="AgingView"/>
+                </TabItem>
 
-            <!-- Вкладка 2: Созревание и Аффинаж -->
-            <TabItem Header="{loc:Loc Key=CHEESE_TAB_AGING}">
-                <controls:AgingControl x:Name="AgingView"/>
-            </TabItem>
+                <TabItem Header="{loc:Loc Key=CHEESE_TAB_DISCARD_ACTS}">
+                    <controls:DiscardActsControl x:Name="DiscardView"/>
+                </TabItem>
+            </TabControl>
 
-            <!-- Вкладка 3: Брак и Акт списания -->
-            <TabItem Header="{loc:Loc Key=CHEESE_TAB_DISCARD_ACTS}">
-                <controls:DiscardActsControl x:Name="DiscardView"/>
-            </TabItem>
-
-        </TabControl>
-
-        <!-- Строка статуса -->
-        <TextBlock x:Name="StatusTextBlock" 
-                   Grid.Row="2" 
-                   Text="{loc:Loc Key=UI_STATUS_READY}" 
-                   Foreground="{DynamicResource AccentBrush}" 
-                   FontWeight="SemiBold" 
-                   Margin="0,12,0,0"/>
-    </Grid>
+            <TextBlock x:Name="StatusTextBlock"
+                       Grid.Row="2"
+                       Text="{loc:Loc Key=UI_MSG_STATUS_READY}"
+                       Foreground="{DynamicResource AccentBrush}"
+                       FontWeight="SemiBold"
+                       Margin="0,14,0,0"/>
+        </Grid>
+    </Border>
 </Page>

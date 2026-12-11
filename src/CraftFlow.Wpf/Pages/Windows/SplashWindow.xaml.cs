@@ -11,11 +11,20 @@ public partial class SplashWindow : Window
 {
     private const string ERR_LOAD_FAILED = "ERR_LOAD_FAILED";
     private const string ERR_UNEXPECTED = "ERR_UNEXPECTED";
+    private const string PERCENT_SUFFIX = "%";
+    private const string STATUS_SEPARATOR = ": ";
+
     private const int DELAY_ON_ERROR_MS = 2500;
     private const int DELAY_ON_COMPLETE_MS = 600;
     private const int ANIMATION_DURATION_MS = 400;
+    private const int FADE_OUT_DURATION_MS = 250;
+    private const int PROGRESS_ANIMATION_STEPS = 15;
+    private const double MAX_PERCENT = 100.0;
+    private const double PERCENT_EPSILON = 0.5;
 
     private readonly AppStartupService _startupService = new();
+    private CancellationTokenSource? _progressCts;
+    private double _currentPercent;
 
     public SplashWindow()
     {
@@ -37,7 +46,7 @@ public partial class SplashWindow : Window
 
             if (result.ResultType == StartupResultType.CriticalError)
             {
-                StatusTextBlock.Text = $"{LocalizationService.Get(ERR_LOAD_FAILED)}: {result.ErrorMessage}";
+                StatusTextBlock.Text = $"{LocalizationService.Get(ERR_LOAD_FAILED)}{STATUS_SEPARATOR}{result.ErrorMessage}";
                 StatusTextBlock.Foreground = Brushes.Red;
                 await Task.Delay(DELAY_ON_ERROR_MS);
 
@@ -45,14 +54,14 @@ public partial class SplashWindow : Window
                 return;
             }
 
-            AnimateProgress(100);
+            AnimateProgress((int)MAX_PERCENT);
             await Task.Delay(DELAY_ON_COMPLETE_MS);
 
             OpenMainApp(result);
         }
         catch (Exception ex)
         {
-            StatusTextBlock.Text = $"{LocalizationService.Get(ERR_UNEXPECTED)}: {ex.Message}";
+            StatusTextBlock.Text = $"{LocalizationService.Get(ERR_UNEXPECTED)}{STATUS_SEPARATOR}{ex.Message}";
             StatusTextBlock.Foreground = Brushes.Red;
             await Task.Delay(DELAY_ON_ERROR_MS);
 
@@ -60,41 +69,44 @@ public partial class SplashWindow : Window
         }
     }
 
-    private CancellationTokenSource? _progressCts;
-
     private async void AnimateProgress(int targetPercent)
     {
         _progressCts?.Cancel();
         _progressCts = new CancellationTokenSource();
         var token = _progressCts.Token;
 
-        double startPercent = LoadingProgressBar.Value;
-        if (Math.Abs(startPercent - targetPercent) < 0.5) return;
+        double startPercent = _currentPercent;
+        if (Math.Abs(startPercent - targetPercent) < PERCENT_EPSILON) return;
 
-        var animation = new DoubleAnimation
+        double trackWidth = ProgressTrackBorder.ActualWidth;
+        double targetWidth = trackWidth > 0
+            ? trackWidth * (targetPercent / MAX_PERCENT)
+            : 0;
+
+        var widthAnimation = new DoubleAnimation
         {
-            From = startPercent,
-            To = targetPercent,
+            From = ProgressFillBorder.ActualWidth,
+            To = targetWidth,
             Duration = TimeSpan.FromMilliseconds(ANIMATION_DURATION_MS),
             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
         };
 
-        LoadingProgressBar.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, animation);
+        ProgressFillBorder.BeginAnimation(WidthProperty, widthAnimation);
 
         try
         {
-            int steps = 15;
-            int stepDelay = ANIMATION_DURATION_MS / steps;
+            int stepDelay = ANIMATION_DURATION_MS / PROGRESS_ANIMATION_STEPS;
 
-            for (int i = 1; i <= steps; i++)
+            for (int i = 1; i <= PROGRESS_ANIMATION_STEPS; i++)
             {
                 await Task.Delay(stepDelay, token);
 
-                double current = startPercent + (targetPercent - startPercent) * (i / (double)steps);
-                PercentTextBlock.Text = $"{Math.Round(current)}%";
+                _currentPercent = startPercent + (targetPercent - startPercent) * (i / (double)PROGRESS_ANIMATION_STEPS);
+                PercentTextBlock.Text = $"{Math.Round(_currentPercent)}{PERCENT_SUFFIX}";
             }
 
-            PercentTextBlock.Text = $"{targetPercent}%";
+            _currentPercent = targetPercent;
+            PercentTextBlock.Text = $"{targetPercent}{PERCENT_SUFFIX}";
         }
         catch (TaskCanceledException)
         {
@@ -112,10 +124,22 @@ public partial class SplashWindow : Window
             mainWindow.NavigateToAuth();
         }
 
-        mainWindow.Loaded += (s, e) =>
+        mainWindow.Loaded += async (s, e) =>
         {
             Application.Current.MainWindow = mainWindow;
             Application.Current.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            var fadeOut = new DoubleAnimation
+            {
+                From = 1.0,
+                To = 0.0,
+                Duration = TimeSpan.FromMilliseconds(FADE_OUT_DURATION_MS),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
+            };
+
+            RootCard.BeginAnimation(OpacityProperty, fadeOut);
+            await Task.Delay(FADE_OUT_DURATION_MS);
+
             Close();
         };
 

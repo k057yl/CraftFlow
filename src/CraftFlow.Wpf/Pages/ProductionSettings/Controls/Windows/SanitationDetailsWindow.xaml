@@ -2,86 +2,104 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-        Title="{loc:Loc Key=SETTINGS_SANITATION_DETAILS_TITLE}" 
-        Height="540" Width="600" 
-        WindowStartupLocation="CenterOwner" 
-        ResizeMode="NoResize"
-        Background="{DynamicResource CardBackgroundBrush}">
+        Title="{loc:Loc Key=SETTINGS_SANITATION_DETAILS_TITLE}"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource StandardModalWindowStyle}">
 
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <!-- Шапка -->
-        <Grid Grid.Row="0" Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <!-- Шапка -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0">
-                <TextBlock x:Name="TargetTitleTextBlock" Text="—" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                <TextBlock x:Name="StatusTextBlock" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="#2E7D32" Margin="0,4,0,0"/>
+                <StackPanel Grid.Column="0">
+                    <TextBlock x:Name="TargetTitleTextBlock" Text="—" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock x:Name="StatusTextBlock" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- КНОПКА 1: Запуск мойки -->
+                <Button x:Name="StartSanitationButton"
+                        Grid.Column="1"
+                        Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_START_WASH}"
+                        Click="PerformSanitation_Click"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Padding="12,0"
+                        Margin="0,0,8,0"/>
+
+                <!-- КНОПКА 2: Переход к текущей мойке -->
+                <Button x:Name="CurrentSanitationButton"
+                        Grid.Column="1"
+                        Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_CURRENT_WASH}"
+                        Click="PerformSanitation_Click"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Background="{DynamicResource WarningBrush}"
+                        Padding="12,0"
+                        Margin="0,0,8,0"
+                        Visibility="Collapsed"/>
+
+                <!-- КНОПКА 3: Настройки -->
+                <Button Grid.Column="2"
+                        Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_EDIT_RULES}"
+                        Click="EditRules_Click"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Padding="12,0"/>
+            </Grid>
+
+            <!-- Основной контент -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource SubCardBorderStyle}" Padding="14" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_LAST_SERVICE}" Style="{StaticResource MutedCaptionTextStyle}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="LastWashDateTextBlock" Text="—" FontWeight="Bold" FontSize="13"/>
+                                <TextBlock x:Name="LastWashedByTextBlock" Text="—" FontSize="12" Opacity="0.75" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <Rectangle Grid.Column="1" Fill="{DynamicResource BorderBrush}" VerticalAlignment="Stretch"/>
+
+                            <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_NEXT_SERVICE}" Style="{StaticResource MutedCaptionTextStyle}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="NextWashDateTextBlock" Text="—" FontWeight="Bold" FontSize="13"/>
+                                <TextBlock x:Name="ChemicalsTextBlock" Text="—" FontSize="12" Opacity="0.75" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <GroupBox Header="{loc:Loc Key=SETTINGS_SANITATION_HISTORY_GROUP_HEADER}" Padding="8">
+                        <DataGrid x:Name="LogsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="220">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_COMPLETED_AT}" Binding="{Binding CompletedAt, StringFormat=\{0:dd.MM.yyyy HH:mm\}}" Width="130"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_PERFORMER}" Binding="{Binding PerformedByUserName}" Width="120"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_VERIFIER}" Binding="{Binding VerifiedByUserName}" Width="120"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_CHEMICALS}" Binding="{Binding ChemicalsUsed}" Width="130"/>
+                                <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_NOTES}" Binding="{Binding Notes}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Подвал -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_CLOSE}" Click="Close_Click" Width="100" Style="{StaticResource PrimaryButtonStyle}"/>
             </StackPanel>
-
-            <!-- КНОПКА 1: Запуск мойки -->
-            <Button x:Name="StartSanitationButton" Grid.Column="1" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_START_WASH}" Click="PerformSanitation_Click" Style="{StaticResource PrimaryButtonStyle}" Background="#2E7D32" Height="32" Padding="12,0" Margin="0,0,8,0"/>
-
-            <!-- КНОПКА 2: Переход к текущей мойке -->
-            <Button x:Name="CurrentSanitationButton" Grid.Column="1" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_CURRENT_WASH}" Click="PerformSanitation_Click" Style="{StaticResource PrimaryButtonStyle}" Background="#E65100" Height="32" Padding="12,0" Margin="0,0,8,0" Visibility="Collapsed"/>
-
-            <!-- КНОПКА 3: Настройки -->
-            <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_EDIT_RULES}" Click="EditRules_Click" Height="32" Padding="12,0"/>
         </Grid>
-
-        <!-- Основной контент -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-                <Border Background="#F9F9F9" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,16">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="1"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_LAST_SERVICE}" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
-                            <TextBlock x:Name="LastWashDateTextBlock" Text="—" FontWeight="Bold" FontSize="13" Foreground="#333"/>
-                            <TextBlock x:Name="LastWashedByTextBlock" Text="—" FontSize="12" Foreground="#555" Margin="0,2,0,0"/>
-                        </StackPanel>
-
-                        <Rectangle Grid.Column="1" Fill="#E0E0E0" VerticalAlignment="Stretch"/>
-
-                        <StackPanel Grid.Column="2" Margin="10,0,0,0">
-                            <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_NEXT_SERVICE}" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
-                            <TextBlock x:Name="NextWashDateTextBlock" Text="—" FontWeight="Bold" FontSize="13" Foreground="#333"/>
-                            <TextBlock x:Name="ChemicalsTextBlock" Text="—" FontSize="12" Foreground="#555" Margin="0,2,0,0"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <GroupBox Header="{loc:Loc Key=SETTINGS_SANITATION_HISTORY_GROUP_HEADER}" Padding="8">
-                    <DataGrid x:Name="LogsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="220">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_COMPLETED_AT}" Binding="{Binding CompletedAt, StringFormat=\{0:dd.MM.yyyy HH:mm\}}" Width="130"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_PERFORMER}" Binding="{Binding PerformedByUserName}" Width="120"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_VERIFIER}" Binding="{Binding VerifiedByUserName}" Width="120"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_CHEMICALS}" Binding="{Binding ChemicalsUsed}" Width="130"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SETTINGS_SANITATION_COL_NOTES}" Binding="{Binding Notes}" Width="*"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </GroupBox>
-            </StackPanel>
-        </ScrollViewer>
-
-        <!-- Подвал -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_CLOSE}" Click="Close_Click" Width="100" Height="32" Style="{StaticResource PrimaryButtonStyle}"/>
-        </StackPanel>
-    </Grid>
+    </Border>
 </Window>

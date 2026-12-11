@@ -2,54 +2,74 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-        Title="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_EXEC_TITLE}" 
-        Height="470" Width="480" 
-        WindowStartupLocation="CenterOwner" 
-        ResizeMode="NoResize"
-        Background="{DynamicResource CardBackgroundBrush}">
-    <Border Padding="20">
+        Title="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_EXEC_TITLE}"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource CompactModalWindowStyle}">
+
+    <Border Style="{StaticResource PageRootBorderStyle}">
         <StackPanel>
-            <TextBlock x:Name="TargetTitleTextBlock" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,15"/>
+            <TextBlock x:Name="TargetTitleTextBlock"
+                       Style="{StaticResource CardTitleTextStyle}"
+                       FontSize="18"/>
 
             <!-- ФАЗА 1: СТАРТ УБОРКИ -->
             <StackPanel x:Name="StartPanel" Visibility="Visible">
-                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_NO_BLOCK_HINT}" FontSize="11" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_NO_BLOCK_HINT}"
+                           Style="{StaticResource MutedCaptionTextStyle}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,12"/>
 
-                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_PERFORMER}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-                <ComboBox x:Name="PerformerComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Height="30" Margin="0,0,0,12"/>
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_PERFORMER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                <ComboBox x:Name="PerformerComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,12"/>
 
-                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_START_NOTES}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-                <TextBox x:Name="StartNotesTextBox" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,20"/>
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_START_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                <TextBox x:Name="StartNotesTextBox"
+                         Height="60"
+                         Padding="8,6"
+                         VerticalContentAlignment="Top"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         Margin="0,0,0,20"/>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="StartButton" Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_BTN_START}" Click="Start_Click" Height="34" Margin="0,0,8,0" Style="{StaticResource PrimaryButtonStyle}"/>
-                    <Button Grid.Column="1" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Height="34" Width="90"/>
+                    <Button x:Name="StartButton" Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_BTN_START}" Click="Start_Click" Margin="0,0,8,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                    <Button Grid.Column="1" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="90" Style="{StaticResource SecondaryButtonStyle}"/>
                 </Grid>
             </StackPanel>
 
             <!-- ФАЗА 2: ЗАВЕРШЕНИЕ И ПРИЁМКА УБОРКИ -->
             <StackPanel x:Name="CompletePanel" Visibility="Collapsed">
-                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_LABEL_ZONES_DONE}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,4"/>
-                <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_LABEL_ZONES_DONE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                <Border Style="{StaticResource SubCardBorderStyle}" Margin="{StaticResource FieldRowMargin}">
                     <UniformGrid Columns="2">
-                        <CheckBox x:Name="ZoneFloorCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_FLOOR}" Margin="0,0,0,6" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        <CheckBox x:Name="ZoneWallsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_WALLS}" Margin="0,0,0,6" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        <CheckBox x:Name="ZoneDrainsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_DRAINS}" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        <CheckBox x:Name="ZoneRacksCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_RACKS}" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <CheckBox x:Name="ZoneFloorCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_FLOOR}" Margin="0,0,0,6"/>
+                        <CheckBox x:Name="ZoneWallsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_WALLS}" Margin="0,0,0,6"/>
+                        <CheckBox x:Name="ZoneDrainsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_DRAINS}"/>
+                        <CheckBox x:Name="ZoneRacksCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_RACKS}"/>
                     </UniformGrid>
                 </Border>
 
-                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_LABEL_CHEMICALS_USED}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-                <TextBox x:Name="ChemicalsTextBox" Height="28" Margin="0,0,0,10"/>
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_LABEL_CHEMICALS_USED}" Style="{StaticResource InputCaptionTextStyle}"/>
+                <TextBox x:Name="ChemicalsTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_VERIFY_NOTES}" FontSize="11" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,3"/>
-                <TextBox x:Name="VerificationNotesTextBox" Height="50" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,10"/>
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_LABEL_VERIFY_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                <TextBox x:Name="VerificationNotesTextBox"
+                         Height="50"
+                         Padding="8,6"
+                         VerticalContentAlignment="Top"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         Margin="{StaticResource FieldRowMargin}"/>
 
-                <CheckBox x:Name="PassedCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_CHECKBOX_PASSED}" IsChecked="True" FontWeight="SemiBold" Foreground="{DynamicResource AppForegroundBrush}" Margin="0,0,0,15"/>
+                <CheckBox x:Name="PassedCheckBox"
+                          Content="{loc:Loc Key=SETTINGS_SANITATION_CHECKBOX_PASSED}"
+                          IsChecked="True"
+                          FontWeight="SemiBold"
+                          Margin="0,0,0,15"/>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -57,9 +77,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_ACCEPT}" Click="CompleteAndVerify_Click" Height="34" Margin="0,0,4,0" Style="{StaticResource PrimaryButtonStyle}"/>
-                    <Button Grid.Column="1" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_REWASH}" Click="ReWash_Click" Height="34" Margin="4,0,4,0"/>
-                    <Button Grid.Column="2" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Height="34" Width="80" Margin="4,0,0,0"/>
+                    <Button Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_ACCEPT}" Click="CompleteAndVerify_Click" Margin="0,0,4,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                    <Button Grid.Column="1" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_REWASH}" Click="ReWash_Click" Margin="4,0,4,0" Style="{StaticResource SecondaryButtonStyle}"/>
+                    <Button Grid.Column="2" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="80" Margin="4,0,0,0" Style="{StaticResource SecondaryButtonStyle}"/>
                 </Grid>
             </StackPanel>
         </StackPanel>

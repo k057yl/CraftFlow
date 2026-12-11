@@ -118,6 +118,14 @@
         </Setter>
     </Style>
 
+    <Style x:Key="TabContentBorderStyle" TargetType="Border">
+        <Setter Property="Padding" Value="{StaticResource TabContentPadding}"/>
+    </Style>
+
+    <Style x:Key="MutedCaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource InputCaptionTextStyle}">
+        <Setter Property="Opacity" Value="0.75"/>
+    </Style>
+
     <Style x:Key="SuccessButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
         <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
     </Style>
@@ -272,6 +280,69 @@
         <Setter Property="Height" Value="24"/>
         <Setter Property="Padding" Value="8,0"/>
         <Setter Property="FontSize" Value="11"/>
+    </Style>
+
+    <!-- Модальные окна (4 базовых типоразмера) -->
+    <Style x:Key="ModalWindowStyle" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+    </Style>
+
+    <!-- 1. Системные безрамочные попапы (Alert / Confirm) -->
+    <Style x:Key="FramelessDialogWindowStyle" TargetType="Window">
+        <Setter Property="ResizeMode" Value="NoResize"/>
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="AllowsTransparency" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Width" Value="420"/>
+        <Setter Property="Height" Value="210"/>
+    </Style>
+
+    <!-- 2. Компактные одноколоночные диалоги с автовысотой -->
+    <Style x:Key="CompactModalWindowStyle" TargetType="Window" BasedOn="{StaticResource ModalWindowStyle}">
+        <Setter Property="ResizeMode" Value="NoResize"/>
+        <Setter Property="Width" Value="480"/>
+        <Setter Property="SizeToContent" Value="Height"/>
+        <Setter Property="MaxHeight" Value="680"/>
+    </Style>
+
+    <!-- 3. Средние окна с таблицами / историей / регламентами -->
+    <Style x:Key="StandardModalWindowStyle" TargetType="Window" BasedOn="{StaticResource ModalWindowStyle}">
+        <Setter Property="ResizeMode" Value="CanResize"/>
+        <Setter Property="Width" Value="640"/>
+        <Setter Property="Height" Value="540"/>
+        <Setter Property="MinWidth" Value="540"/>
+        <Setter Property="MinHeight" Value="460"/>
+    </Style>
+
+    <!-- 4. Широкие двухколоночные рабочие окна -->
+    <Style x:Key="WideModalWindowStyle" TargetType="Window" BasedOn="{StaticResource ModalWindowStyle}">
+        <Setter Property="ResizeMode" Value="CanResize"/>
+        <Setter Property="Width" Value="1040"/>
+        <Setter Property="Height" Value="760"/>
+        <Setter Property="MinWidth" Value="920"/>
+        <Setter Property="MinHeight" Value="680"/>
+    </Style>
+
+    <Style x:Key="FramelessDialogBorderStyle" TargetType="Border" BasedOn="{StaticResource CardBorderLastStyle}">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="20"/>
+    </Style>
+
+    <Style x:Key="ModalHeaderCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
+        <Setter Property="Margin" Value="0,0,0,14"/>
+        <Setter Property="Padding" Value="14"/>
+    </Style>
+
+    <Style x:Key="ModalFooterCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderLastStyle}">
+        <Setter Property="Margin" Value="0,14,0,0"/>
+        <Setter Property="Padding" Value="12"/>
+    </Style>
+
+    <Style x:Key="PillBadgeTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}"/>
     </Style>
 
 </ResourceDictionary>

@@ -16,6 +16,16 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls;
 
 public partial class BrewhouseControl : UserControl
 {
+    private const string STATE_DRAFT_STR = "Draft";
+    private const string STATE_DRAFT_NUM = "1";
+    private const int TIMER_INTERVAL_SECONDS = 1;
+
+    private const string KEY_DATA_LOADED_SUCCESS = "UI_MSG_DATA_LOADED_SUCCESS";
+    private const string KEY_ERR_INVALID_INPUT = "UI_MSG_INVALID_INPUT_FIELDS";
+    private const string KEY_ERR_ACTIVE_BATCHES_FMT = "CHEESE_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT";
+    private const string KEY_MSG_BATCH_STARTED = "CHEESE_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS";
+    private const string KEY_MSG_BATCH_COMPLETED = "CHEESE_BREWHOUSE_MSG_BATCH_COMPLETED_SUCCESS";
+
     public ObservableCollection<LookupItem> ActiveBatches { get; } = [];
     public ObservableCollection<ActiveBatchWpfModel> ActiveBatchesSummary { get; } = [];
 
@@ -32,7 +42,7 @@ public partial class BrewhouseControl : UserControl
         ActiveBatchComboBox.ItemsSource = ActiveBatches;
         ActiveBatchesDataGrid.ItemsSource = ActiveBatchesSummary;
 
-        _uiTimer.Interval = TimeSpan.FromSeconds(1);
+        _uiTimer.Interval = TimeSpan.FromSeconds(TIMER_INTERVAL_SECONDS);
         _uiTimer.Tick += UiTimer_Tick;
 
         Loaded += BrewhouseControl_Loaded;
@@ -53,7 +63,7 @@ public partial class BrewhouseControl : UserControl
     {
         foreach (var batch in ActiveBatchesSummary)
         {
-            batch.CurrentElapsed = batch.CurrentElapsed.Add(TimeSpan.FromSeconds(1));
+            batch.CurrentElapsed = batch.CurrentElapsed.Add(TimeSpan.FromSeconds(TIMER_INTERVAL_SECONDS));
         }
     }
 
@@ -73,8 +83,8 @@ public partial class BrewhouseControl : UserControl
                 foreach (var b in summaryList)
                 {
                     var isDraft = string.Equals(b.State, BatchState.DRAFT.ToString(), StringComparison.OrdinalIgnoreCase)
-                               || string.Equals(b.State, "Draft", StringComparison.OrdinalIgnoreCase)
-                               || string.Equals(b.State, "1", StringComparison.OrdinalIgnoreCase);
+                               || string.Equals(b.State, STATE_DRAFT_STR, StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(b.State, STATE_DRAFT_NUM, StringComparison.OrdinalIgnoreCase);
 
                     if (!isDraft)
                     {
@@ -105,11 +115,11 @@ public partial class BrewhouseControl : UserControl
                 ActiveBatchComboBox.SelectedIndex = 0;
             }
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_DATA_LOADED_SUCCESS, Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("CHEESE_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_ERR_ACTIVE_BATCHES_FMT, Brushes.Red, ex.Message);
         }
     }
 
@@ -122,7 +132,7 @@ public partial class BrewhouseControl : UserControl
 
         if (dialog.ShowDialog() == true)
         {
-            SetStatus("CHEESE_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_MSG_BATCH_STARTED, Brushes.Green);
             await LoadDataAsync();
             if (ParentPage != null) await ParentPage.LoadDataExternalAsync();
         }
@@ -140,7 +150,7 @@ public partial class BrewhouseControl : UserControl
     {
         if (ActiveBatchComboBox.SelectedValue is not Guid batchId || batchId == Guid.Empty)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
         }
 
@@ -191,7 +201,7 @@ public partial class BrewhouseControl : UserControl
 
         if (isSuccess)
         {
-            SetStatus("CHEESE_BREWHOUSE_MSG_BATCH_COMPLETED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_MSG_BATCH_COMPLETED, Brushes.Green);
 
             await LoadDataAsync();
 

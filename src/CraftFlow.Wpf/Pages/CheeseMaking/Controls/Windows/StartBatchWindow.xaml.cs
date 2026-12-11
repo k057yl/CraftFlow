@@ -19,6 +19,28 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class StartBatchWindow : Window
 {
+    private const string BATCH_NAME_PREFIX = "BATCH-";
+    private const string STATUS_AVAILABLE = "AVAILABLE";
+    private const string ZERO_COST_DISPLAY = " 0.00";
+    private const string SEGMENT_LOOKUP = "lookup";
+    private const string DATE_FORMAT_FULL = "dd.MM.yyyy HH:mm";
+
+    private const string KEY_ERR_DATA_LOAD_FMT = "UI_ERR_DATA_LOAD_FMT";
+    private const string KEY_ERR_INVALID_INPUT = "UI_MSG_INVALID_INPUT_FIELDS";
+    private const string KEY_ERR_EQUIPMENT_LOAD_FMT = "CHEESE_BREWHOUSE_ERR_EQUIPMENT_LOAD_FMT";
+    private const string KEY_MSG_MAX_CALC_FMT = "CHEESE_BREWHOUSE_MSG_MAX_CALCULATED_FMT";
+    private const string KEY_ERR_INSUFFICIENT_RAW = "CHEESE_BREWHOUSE_ERR_INSUFFICIENT_RAW_MATERIAL";
+    private const string KEY_ERR_CALC_FMT = "CHEESE_BREWHOUSE_ERR_CALC_FMT";
+    private const string KEY_ERR_CARD_EMPTY = "CHEESE_BREWHOUSE_ERR_RECIPE_CARD_EMPTY";
+    private const string KEY_CURRENT_USER = "CHEESE_BREWHOUSE_RESPONSIBLE_CURRENT_USER";
+    private const string KEY_UNIT_LITERS = "UOM_L";
+    private const string KEY_RECIPE_DEFAULT = "CHEESE_BREWHOUSE_LABEL_RECIPE_DEFAULT";
+    private const string KEY_TITLE_RECIPE_CARD = "CHEESE_BREWHOUSE_TITLE_RECIPE_CARD";
+    private const string KEY_PRINT_DATE = "CHEESE_BREWHOUSE_LABEL_PRINT_DATE";
+    private const string KEY_COL_BATCH_NAME = "CHEESE_BREWHOUSE_COL_BATCH_NAME";
+    private const string KEY_LABEL_VOLUME = "CHEESE_BREWHOUSE_LABEL_VOLUME";
+    private const string KEY_REQ_AVAIL = "CHEESE_BREWHOUSE_LABEL_REQ_AVAIL";
+
     public ObservableCollection<LookupItem> RawMaterialWarehouses { get; } = [];
     public ObservableCollection<LookupItem> BreweryWarehouses { get; } = [];
     public ObservableCollection<LookupItem> DestinationWarehouses { get; } = [];
@@ -28,13 +50,16 @@ public partial class StartBatchWindow : Window
 
     public class RequirementItemUiModel
     {
+        private const string KEY_REQ_NEED = "CHEESE_BREWHOUSE_LABEL_REQ_NEED";
+        private const string KEY_REQ_AVAIL_INNER = "CHEESE_BREWHOUSE_LABEL_REQ_AVAIL";
+
         public string MaterialName { get; set; } = string.Empty;
         public decimal RequiredQty { get; set; }
         public decimal AvailableQty { get; set; }
         public bool IsSufficient { get; set; }
 
         public string FormattedInfo =>
-            $"{MaterialName}: {Get("CHEESE_BREWHOUSE_LABEL_REQ_NEED")} {RequiredQty:0.####} | {Get("CHEESE_BREWHOUSE_LABEL_REQ_AVAIL")} {AvailableQty:0.####} {(IsSufficient ? "✔" : "❌")}";
+            $"{MaterialName}: {Get(KEY_REQ_NEED)} {RequiredQty:0.####} | {Get(KEY_REQ_AVAIL_INNER)} {AvailableQty:0.####} {(IsSufficient ? "✔" : "❌")}";
     }
 
     private readonly ObservableCollection<RequirementItemUiModel> _uiRequirements = [];
@@ -94,9 +119,9 @@ public partial class StartBatchWindow : Window
             Recipes.Clear();
             recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
 
-            var usersLookup = await ApiService.Instance.GetAsync<List<LookupDto>>($"{IdentityConstants.USERS}/lookup");
+            var usersLookup = await ApiService.Instance.GetAsync<List<LookupDto>>($"{IdentityConstants.USERS}/{SEGMENT_LOOKUP}");
             ResponsibleUsers.Clear();
-            ResponsibleUsers.Add(new LookupItem(Guid.Empty, Get("CHEESE_BREWHOUSE_RESPONSIBLE_CURRENT_USER")));
+            ResponsibleUsers.Add(new LookupItem(Guid.Empty, Get(KEY_CURRENT_USER)));
             usersLookup?.ForEach(u => ResponsibleUsers.Add(new LookupItem(u.Id, u.Name)));
             ResponsibleUserComboBox.SelectedIndex = 0;
 
@@ -119,7 +144,7 @@ public partial class StartBatchWindow : Window
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_ERR_DATA_LOAD_FMT, Brushes.Red, ex.Message);
         }
         finally
         {
@@ -161,10 +186,10 @@ public partial class StartBatchWindow : Window
                     validLocations = locations;
 
                 var availableLocations = validLocations
-                    .Where(l => l.Status == StorageLocationStatus.AVAILABLE || string.Equals(l.Status.ToString(), "AVAILABLE", StringComparison.OrdinalIgnoreCase))
+                    .Where(l => l.Status == StorageLocationStatus.AVAILABLE || string.Equals(l.Status.ToString(), STATUS_AVAILABLE, StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
-                var defaultUnit = Get("UI_UNIT_LITERS");
+                var defaultUnit = Get(KEY_UNIT_LITERS);
                 foreach (var l in availableLocations)
                 {
                     var capacityText = l.Capacity.HasValue ? $" ({l.Capacity.Value:0.##} {l.UnitOfMeasure ?? defaultUnit})" : string.Empty;
@@ -177,7 +202,7 @@ public partial class StartBatchWindow : Window
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("CHEESE_BREWHOUSE_ERR_EQUIPMENT_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_ERR_EQUIPMENT_LOAD_FMT, Brushes.Red, ex.Message);
         }
     }
 
@@ -214,7 +239,7 @@ public partial class StartBatchWindow : Window
     private void GenerateDefaultBatchName()
     {
         var shortCode = Guid.NewGuid().ToString()[..8].ToUpperInvariant();
-        BatchNameTextBox.Text = string.Concat("BATCH-", shortCode);
+        BatchNameTextBox.Text = string.Concat(BATCH_NAME_PREFIX, shortCode);
     }
 
     private async void BatchInputs_Changed(object sender, RoutedEventArgs e)
@@ -226,7 +251,7 @@ public partial class StartBatchWindow : Window
             !TryParseDecimal(BatchQuantityTextBox?.Text ?? string.Empty, out var plannedQty) || plannedQty <= 0)
         {
             _uiRequirements.Clear();
-            EstimatedCostTextBlock.Text = "$ 0.00";
+            EstimatedCostTextBlock.Text = ZERO_COST_DISPLAY;
             return;
         }
 
@@ -266,7 +291,7 @@ public partial class StartBatchWindow : Window
         if (BatchRecipeComboBox.SelectedValue is not Guid recipeId ||
             RawWarehouseComboBox.SelectedValue is not Guid warehouseId)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
         }
 
@@ -280,16 +305,16 @@ public partial class StartBatchWindow : Window
                 var roundedQty = Math.Round(maxQty, 2);
                 BatchQuantityTextBox.Text = roundedQty.ToString("0.##", CultureInfo.InvariantCulture);
                 BatchInputs_Changed(this, null!);
-                SetStatusFormatted("CHEESE_BREWHOUSE_MSG_MAX_CALCULATED_FMT", Brushes.Green, roundedQty);
+                SetStatusFormatted(KEY_MSG_MAX_CALC_FMT, Brushes.Green, roundedQty);
             }
             else
             {
-                SetStatus("CHEESE_BREWHOUSE_ERR_INSUFFICIENT_RAW_MATERIAL", Brushes.OrangeRed);
+                SetStatus(KEY_ERR_INSUFFICIENT_RAW, Brushes.OrangeRed);
             }
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("CHEESE_BREWHOUSE_ERR_CALC_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_ERR_CALC_FMT, Brushes.Red, ex.Message);
         }
     }
 
@@ -297,11 +322,11 @@ public partial class StartBatchWindow : Window
     {
         if (_uiRequirements.Count == 0)
         {
-            SetStatus("CHEESE_BREWHOUSE_ERR_RECIPE_CARD_EMPTY", Brushes.Red);
+            SetStatus(KEY_ERR_CARD_EMPTY, Brushes.Red);
             return;
         }
 
-        var recipeName = (BatchRecipeComboBox.SelectedItem as LookupItem)?.Name ?? Get("CHEESE_BREWHOUSE_LABEL_RECIPE_DEFAULT");
+        var recipeName = (BatchRecipeComboBox.SelectedItem as LookupItem)?.Name ?? Get(KEY_RECIPE_DEFAULT);
         var printDialog = new PrintDialog();
 
         if (printDialog.ShowDialog() == true)
@@ -313,7 +338,7 @@ public partial class StartBatchWindow : Window
             };
 
             flowDocument.Blocks.Add(new Paragraph(
-                new Run($"{Get("CHEESE_BREWHOUSE_TITLE_RECIPE_CARD")}: {recipeName.ToUpper()}"))
+                new Run($"{Get(KEY_TITLE_RECIPE_CARD)}: {recipeName.ToUpper()}"))
             {
                 FontSize = 18,
                 FontWeight = FontWeights.Bold,
@@ -321,7 +346,7 @@ public partial class StartBatchWindow : Window
             });
 
             flowDocument.Blocks.Add(new Paragraph(
-                new Run($"{Get("CHEESE_BREWHOUSE_LABEL_PRINT_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm} | {Get("CHEESE_BREWHOUSE_COL_BATCH_NAME")}: {BatchNameTextBox.Text} | {Get("CHEESE_BREWHOUSE_LABEL_VOLUME")}: {BatchQuantityTextBox.Text}"))
+                new Run($"{Get(KEY_PRINT_DATE)}: {DateTime.Now.ToString(DATE_FORMAT_FULL)} | {Get(KEY_COL_BATCH_NAME)}: {BatchNameTextBox.Text} | {Get(KEY_LABEL_VOLUME)}: {BatchQuantityTextBox.Text}"))
             {
                 FontSize = 12,
                 FontStyle = FontStyles.Italic,
@@ -333,7 +358,7 @@ public partial class StartBatchWindow : Window
             {
                 list.ListItems.Add(new ListItem(
                     new Paragraph(
-                        new Run($"{req.MaterialName}: {req.RequiredQty:0.####} ({Get("CHEESE_BREWHOUSE_LABEL_REQ_AVAIL")} {req.AvailableQty:0.####})"))
+                        new Run($"{req.MaterialName}: {req.RequiredQty:0.####} ({Get(KEY_REQ_AVAIL)} {req.AvailableQty:0.####})"))
                     { FontSize = 14 }));
             }
 
@@ -352,7 +377,7 @@ public partial class StartBatchWindow : Window
             EquipmentLocationComboBox.SelectedValue is not Guid equipmentLocationId ||
             !TryParseDecimal(BatchQuantityTextBox.Text, out var plannedQuantity) || plannedQuantity <= 0)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
         }
 

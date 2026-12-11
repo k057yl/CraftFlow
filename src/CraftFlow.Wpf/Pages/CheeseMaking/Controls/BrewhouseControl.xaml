@@ -2,14 +2,13 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization">
-    <Border Padding="0,8,0,0">
+    <Border Style="{StaticResource TabContentBorderStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 1. Верхняя панель управления (50/50) -->
             <Grid Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -20,11 +19,9 @@
                 <GroupBox Grid.Column="0" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_START_BATCH}">
                     <StackPanel VerticalAlignment="Bottom">
                         <TextBlock Text="{loc:Loc Key=CHEESE_START_WIN_HEADER_TITLE}"
-                                   Style="{StaticResource InputCaptionTextStyle}"
-                                   Opacity="0.75"/>
+                                   Style="{StaticResource MutedCaptionTextStyle}"/>
                         <Button Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
                                 Click="OpenStartBatchWindow_Click"
-                                Height="{StaticResource ButtonHeight}"
                                 HorizontalAlignment="Left"
                                 Style="{StaticResource PrimaryButtonStyle}"/>
                     </StackPanel>
@@ -43,28 +40,24 @@
                                        Style="{StaticResource InputCaptionTextStyle}"/>
                             <ComboBox x:Name="ActiveBatchComboBox"
                                       DisplayMemberPath="Name"
-                                      SelectedValuePath="Id"
-                                      Height="{StaticResource ControlHeight}"/>
+                                      SelectedValuePath="Id"/>
                         </StackPanel>
 
                         <Button Grid.Column="2"
                                 x:Name="CompleteBatchButton"
                                 Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
                                 Click="CompleteBatch_Click"
-                                Height="{StaticResource ButtonHeight}"
                                 VerticalAlignment="Bottom"
                                 Style="{StaticResource PrimaryButtonStyle}"/>
                     </Grid>
                 </GroupBox>
             </Grid>
 
-            <!-- 2. Варки в процессе -->
             <GroupBox Grid.Row="1" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES}">
-                <DataGrid x:Name="ActiveBatchesDataGrid" 
+                <DataGrid x:Name="ActiveBatchesDataGrid"
                           ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                          AutoGenerateColumns="False" 
-                          IsReadOnly="True" 
-                          GridLinesVisibility="Horizontal"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
                           Background="Transparent"
                           SelectionMode="Single"
                           SelectionChanged="ActiveBatchesDataGrid_SelectionChanged">
@@ -79,10 +72,10 @@
                                     <TextBlock Text="{Binding FormattedElapsed}" FontWeight="Bold" HorizontalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="#0369A1"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsOverdueStatus}" Value="True">
-                                                        <Setter Property="Foreground" Value="#DC2626"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>

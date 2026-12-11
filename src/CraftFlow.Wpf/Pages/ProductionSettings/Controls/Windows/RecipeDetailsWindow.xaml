@@ -4,141 +4,134 @@
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         xmlns:conv="clr-namespace:CraftFlow.Wpf.Services.Converters"
         Title="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_TITLE}"
-        Height="560"
-        Width="540"
-        MinHeight="460"
-        MinWidth="460"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize"
-        Background="{DynamicResource CardBackgroundBrush}">
+        Style="{StaticResource StandardModalWindowStyle}">
 
     <Window.Resources>
         <conv:UnitValueConverter x:Key="UnitValueConverter"/>
     </Window.Resources>
 
-    <Border Padding="{StaticResource CardPadding}">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Border Style="{StaticResource CardBorderLastStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-            <!-- Шапка: Название + бейдж цеха/модуля -->
-            <Grid Grid.Row="0" Margin="0,0,0,12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                <!-- Шапка: Название + бейдж цеха/модуля -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0"
-                           x:Name="RecipeNameTextBlock"
-                           Style="{StaticResource CardTitleTextStyle}"
-                           Margin="0"
-                           TextWrapping="Wrap"
-                           VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="0"
+                               x:Name="RecipeNameTextBlock"
+                               Style="{StaticResource CardTitleTextStyle}"
+                               Margin="0"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
 
-                <Border Grid.Column="1"
-                        Style="{StaticResource PillBadgeBorderStyle}"
-                        Margin="10,0,0,0">
-                    <TextBlock x:Name="ModuleBadgeTextBlock"
-                               Foreground="{DynamicResource AccentForegroundBrush}"
-                               FontSize="11"
-                               FontWeight="SemiBold"/>
+                    <Border Grid.Column="1"
+                            Style="{StaticResource PillBadgeBorderStyle}"
+                            Margin="10,0,0,0">
+                        <TextBlock x:Name="ModuleBadgeTextBlock"
+                                   Style="{StaticResource PillBadgeTextStyle}"
+                                   FontSize="11"/>
+                    </Border>
+                </Grid>
+
+                <!-- Карточка технологических параметров -->
+                <Border Grid.Row="1"
+                        Style="{StaticResource SubCardBorderStyle}"
+                        Margin="0,0,0,12">
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_TARGET_OUTPUT}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="OutputValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_PROCESS_DURATION}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="DurationValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_LABEL_AGING}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="AgingValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_REMINDER_MINUTES}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="ReminderValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_SHELF_LIFE_DAYS}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="ShelfLifeValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_OVERHEAD_PCT}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="OverheadValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
+                        </StackPanel>
+                    </UniformGrid>
                 </Border>
+
+                <!-- Состав рецепта -->
+                <GroupBox Grid.Row="2" Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS}">
+                    <DataGrid x:Name="IngredientsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
+                            <DataGridTemplateColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_QTY}" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock VerticalAlignment="Center">
+                                            <TextBlock.Text>
+                                                <MultiBinding Converter="{StaticResource UnitValueConverter}">
+                                                    <Binding Path="Quantity"/>
+                                                    <Binding Path="UnitOfMeasureCode"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <!-- Технологическая карта / примечания (показывается, если заполнена) -->
+                <Border Grid.Row="3"
+                        x:Name="TechNotesBorder"
+                        Style="{StaticResource SubCardBorderStyle}"
+                        Margin="0,12,0,0"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_TECH_NOTES}"
+                                   Style="{StaticResource MutedCaptionTextStyle}"
+                                   Margin="0,0,0,4"/>
+                        <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="TechNotesTextBlock"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- Кнопка закрытия -->
+                <Button Grid.Row="4"
+                        Content="{loc:Loc Key=UI_BTN_CLOSE}"
+                        Click="Close_Click"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Padding="20,0"
+                        Margin="0,14,0,0"
+                        HorizontalAlignment="Right"/>
             </Grid>
-
-            <!-- Карточка технологических параметров -->
-            <Border Grid.Row="1"
-                    Style="{StaticResource SubCardBorderStyle}"
-                    Margin="0,0,0,12">
-                <UniformGrid Columns="2">
-                    <StackPanel Margin="0,0,8,8">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_TARGET_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}" Opacity="0.7"/>
-                        <TextBlock x:Name="OutputValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
-                    </StackPanel>
-
-                    <StackPanel Margin="0,0,0,8">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_PROCESS_DURATION}" Style="{StaticResource InputCaptionTextStyle}" Opacity="0.7"/>
-                        <TextBlock x:Name="DurationValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
-                    </StackPanel>
-
-                    <StackPanel Margin="0,0,8,8">
-                        <TextBlock Text="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_LABEL_AGING}" Style="{StaticResource InputCaptionTextStyle}" Opacity="0.7"/>
-                        <TextBlock x:Name="AgingValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
-                    </StackPanel>
-
-                    <StackPanel Margin="0,0,0,8">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_REMINDER_MINUTES}" Style="{StaticResource InputCaptionTextStyle}" Opacity="0.7"/>
-                        <TextBlock x:Name="ReminderValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
-                    </StackPanel>
-
-                    <StackPanel Margin="0,0,8,0">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_SHELF_LIFE_DAYS}" Style="{StaticResource InputCaptionTextStyle}" Opacity="0.7"/>
-                        <TextBlock x:Name="ShelfLifeValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
-                    </StackPanel>
-
-                    <StackPanel Margin="0">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_OVERHEAD_PCT}" Style="{StaticResource InputCaptionTextStyle}" Opacity="0.7"/>
-                        <TextBlock x:Name="OverheadValueTextBlock" Style="{StaticResource FieldLabelTextStyle}"/>
-                    </StackPanel>
-                </UniformGrid>
-            </Border>
-
-            <!-- Состав рецепта -->
-            <GroupBox Grid.Row="2" Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS}">
-                <DataGrid x:Name="IngredientsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
-                        <DataGridTemplateColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_QTY}" Width="140">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock VerticalAlignment="Center">
-                                        <TextBlock.Text>
-                                            <MultiBinding Converter="{StaticResource UnitValueConverter}">
-                                                <Binding Path="Quantity"/>
-                                                <Binding Path="UnitOfMeasureCode"/>
-                                            </MultiBinding>
-                                        </TextBlock.Text>
-                                    </TextBlock>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </GroupBox>
-
-            <!-- Технологическая карта / примечания (показывается, если заполнена) -->
-            <Border Grid.Row="3"
-                    x:Name="TechNotesBorder"
-                    Style="{StaticResource SubCardBorderStyle}"
-                    Margin="0,12,0,0"
-                    Visibility="Collapsed">
-                <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=SETTINGS_RECIPES_LABEL_TECH_NOTES}"
-                               Style="{StaticResource InputCaptionTextStyle}"
-                               Opacity="0.7"
-                               Margin="0,0,0,4"/>
-                    <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto">
-                        <TextBlock x:Name="TechNotesTextBlock"
-                                   Foreground="{DynamicResource AppForegroundBrush}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"/>
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
-
-            <!-- Кнопка закрытия -->
-            <Button Grid.Row="4"
-                    Content="{loc:Loc Key=UI_BTN_CLOSE}"
-                    Click="Close_Click"
-                    Style="{StaticResource PrimaryButtonStyle}"
-                    Height="{StaticResource ButtonHeight}"
-                    Padding="20,0"
-                    Margin="0,14,0,0"
-                    HorizontalAlignment="Right"/>
-        </Grid>
+        </Border>
     </Border>
 </Window>

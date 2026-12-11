@@ -3,12 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=CHEESE_WEIGH_WIN_TITLE}"
-        Height="720" Width="1100"
-        MinHeight="640" MinWidth="960"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize"
-        Background="{DynamicResource AppBackgroundBrush}"
-        Foreground="{DynamicResource AppForegroundBrush}">
+        Style="{StaticResource WideModalWindowStyle}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -19,7 +15,7 @@
             </Grid.RowDefinitions>
 
             <!-- 1. ШАПКА -->
-            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14" Padding="14">
+            <Border Grid.Row="0" Style="{StaticResource ModalHeaderCardStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -28,11 +24,9 @@
 
                     <StackPanel Grid.Column="0">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <Border Style="{StaticResource PillBadgeBorderStyle}" Background="#16A34A" Margin="0,0,8,0">
+                            <Border Style="{StaticResource PillBadgeBorderStyle}" Margin="0,0,8,0">
                                 <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_BADGE}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="White"/>
+                                           Style="{StaticResource PillBadgeTextStyle}"/>
                             </Border>
                             <Border Style="{StaticResource SubCardBorderStyle}" Padding="8,2">
                                 <TextBlock x:Name="ChamberInfoTextBlock"
@@ -62,7 +56,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2.2*"/>
                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Левая карточка: Таблица поштучного взвешивания -->
@@ -89,7 +83,6 @@
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
                                   CanUserDeleteRows="False"
-                                  HeadersVisibility="Column"
                                   RowHeight="34"
                                   CellEditEnding="ItemsDataGrid_CellEditEnding">
 
@@ -97,7 +90,7 @@
                                 <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsDiscarded}" Value="True">
-                                            <Setter Property="Background" Value="#25DC2626"/>
+                                            <Setter Property="Background" Value="{DynamicResource DangerBackgroundBrush}"/>
                                             <Setter Property="Opacity" Value="0.65"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -138,7 +131,7 @@
                                             <Setter Property="HorizontalAlignment" Value="Right"/>
                                             <Setter Property="FontWeight" Value="Bold"/>
                                             <Setter Property="FontSize" Value="13"/>
-                                            <Setter Property="Foreground" Value="#16A34A"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                     <DataGridTextColumn.EditingElementStyle>
@@ -158,7 +151,7 @@
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
                                             <Setter Property="FontWeight" Value="SemiBold"/>
-                                            <Setter Property="Foreground" Value="#D97706"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
@@ -187,11 +180,11 @@
                             <StackPanel>
                                 <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_SUMMARY_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0,0,0,8"/>
 
-                                <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="#16A34A" Margin="0,0,0,8" Padding="8">
+                                <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,8" Padding="8">
                                     <StackPanel>
                                         <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_LABEL_VALID_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                        <TextBlock x:Name="TotalWeightTextBlock" Text="0.000" FontSize="20" FontWeight="Bold" Foreground="#16A34A" Margin="0,2,0,2"/>
-                                        <TextBlock x:Name="TotalShrinkageTextBlock" FontSize="11" FontWeight="SemiBold" Foreground="#D97706"/>
+                                        <TextBlock x:Name="TotalWeightTextBlock" Text="0.000" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,2"/>
+                                        <TextBlock x:Name="TotalShrinkageTextBlock" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
                                     </StackPanel>
                                 </Border>
 
@@ -205,7 +198,7 @@
                                     <TextBlock x:Name="InitialTotalWeightTextBlock" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                 </Grid>
 
-                                <Separator Background="{DynamicResource BorderBrush}" Margin="0,4,0,6"/>
+                                <Separator Margin="0,4,0,6"/>
 
                                 <Grid>
                                     <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_LABEL_UNIT_COST}" FontSize="12" Opacity="0.75" VerticalAlignment="Center"/>
@@ -221,13 +214,11 @@
                                 <ComboBox x:Name="TargetWarehousesComboBox"
                                           DisplayMemberPath="Name"
                                           SelectedValuePath="Id"
-                                          Height="{StaticResource ControlHeight}"
                                           Margin="0,0,0,8"
                                           SelectionChanged="TargetWarehousesComboBox_SelectionChanged"/>
 
                                 <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_RELEASE_LOT_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <TextBox x:Name="ReleaseLotNameTextBox"
-                                         Height="{StaticResource ControlHeight}"
                                          FontWeight="SemiBold"
                                          Margin="0,0,0,8"/>
 
@@ -235,16 +226,14 @@
                                 <ListBox x:Name="TargetStorageLocationsListBox"
                                          Height="68"
                                          Background="Transparent"
-                                         BorderBrush="{DynamicResource BorderBrush}"
-                                         BorderThickness="1"
                                          SelectionMode="Multiple">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" Margin="2">
                                                 <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="0,0,8,0"/>
-                                                <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_FREE_CAPACITY_PREFIX}" Foreground="{DynamicResource AppForegroundBrush}"/>
-                                                <TextBlock Text="{Binding FreeCapacityDisplay}" Foreground="#16A34A" FontWeight="Bold"/>
-                                                <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_FREE_CAPACITY_SUFFIX}" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                                <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_FREE_CAPACITY_PREFIX}"/>
+                                                <TextBlock Text="{Binding FreeCapacityDisplay}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/>
+                                                <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_FREE_CAPACITY_SUFFIX}"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -261,12 +250,12 @@
                                 <TextBox x:Name="UnitPriceTextBox" FontWeight="SemiBold" Margin="0,0,0,8"/>
 
                                 <TextBlock Text="{loc:Loc Key=UI_COMMON_LABEL_EXPIRATION_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <DatePicker x:Name="ExpirationDatePicker" Height="{StaticResource ControlHeight}" Margin="0,0,0,8"/>
+                                <DatePicker x:Name="ExpirationDatePicker" Margin="0,0,0,8"/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_14_DAYS}" Click="AddDays_Click" Tag="14" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" Margin="0,0,4,0" FontSize="11"/>
-                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_30_DAYS}" Click="AddDays_Click" Tag="30" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" Margin="0,0,4,0" FontSize="11"/>
-                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_90_DAYS}" Click="AddDays_Click" Tag="90" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" Margin="0,0,4,0" FontSize="11"/>
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_14_DAYS}" Click="AddDays_Click" Tag="14" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_30_DAYS}" Click="AddDays_Click" Tag="30" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_90_DAYS}" Click="AddDays_Click" Tag="90" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
                                     <Button Content="{loc:Loc Key=UI_COMMON_BTN_CLEAR}" Click="ClearDate_Click" Style="{StaticResource DangerButtonStyle}" Padding="6,2" FontSize="11"/>
                                 </StackPanel>
 
@@ -281,7 +270,7 @@
             </Grid>
 
             <!-- 3. ПОДВАЛ -->
-            <Border Grid.Row="2" Style="{StaticResource CardBorderLastStyle}" Margin="0,14,0,0" Padding="12">
+            <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
                 <DockPanel>
                     <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_FOOTER_NOTE}"
                                FontSize="12"
@@ -293,14 +282,12 @@
                                 Click="Cancel_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="110"
-                                Height="{StaticResource ButtonHeight}"
                                 Margin="0,0,10,0"/>
 
                         <Button Content="{loc:Loc Key=CHEESE_WEIGH_WIN_BTN_CONFIRM}"
                                 Click="Confirm_Click"
-                                Style="{StaticResource SuccessButtonStyle}"
-                                Width="220"
-                                Height="{StaticResource ButtonHeight}"/>
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Width="220"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

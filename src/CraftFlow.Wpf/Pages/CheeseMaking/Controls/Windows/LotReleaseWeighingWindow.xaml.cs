@@ -14,7 +14,20 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class LotReleaseWeighingWindow : Window
 {
-    private const int MaxBatchNameLength = 85;
+    private const int MAX_BATCH_NAME_LENGTH = 85;
+    private const string ZERO_COST_DISPLAY = " 0.00";
+    private const string SEGMENT_LOCATIONS = "locations";
+
+    private const string KEY_LOT_FMT = "CHEESE_WEIGH_WIN_LOT_FMT";
+    private const string KEY_CHAMBER_FMT = "CHEESE_WEIGH_WIN_CHAMBER_FMT";
+    private const string KEY_UNIT_KG = "UI_UNIT_KG";
+    private const string KEY_UNIT_PCS = "UI_UNIT_PCS";
+    private const string KEY_SHRINKAGE_FMT = "CHEESE_WEIGH_WIN_SHRINKAGE_FMT";
+    private const string KEY_SHRINKAGE_EMPTY = "CHEESE_WEIGH_WIN_SHRINKAGE_EMPTY";
+    private const string KEY_ERR_SELECT_WAREHOUSE = "CHEESE_AGING_ERR_SELECT_WAREHOUSE";
+    private const string KEY_ERR_MAX_NAME_FMT = "CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT";
+    private const string KEY_ERR_NO_VALID_HEADS = "CHEESE_WEIGH_WIN_ERR_NO_VALID_HEADS";
+    private const string KEY_ERR_TITLE = "CHEESE_WEIGH_WIN_ERR_TITLE";
 
     public ObservableCollection<CheeseHeadItemModel> CheeseHeads { get; } = [];
     public ObservableCollection<StorageLocationDto> TargetStorageLocations { get; } = [];
@@ -46,8 +59,8 @@ public partial class LotReleaseWeighingWindow : Window
 
         _totalBatchCost = totalBatchCost;
 
-        LotNameTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_LOT_FMT"), lotName);
-        ChamberInfoTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_CHAMBER_FMT"), chamberName);
+        LotNameTextBlock.Text = string.Format(Get(KEY_LOT_FMT), lotName);
+        ChamberInfoTextBlock.Text = string.Format(Get(KEY_CHAMBER_FMT), chamberName);
         ReleaseLotNameTextBox.Text = lotName;
 
         var warehousesList = warehouses.ToList();
@@ -97,7 +110,7 @@ public partial class LotReleaseWeighingWindow : Window
             try
             {
                 var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(
-                    $"{InventoryConstants.WAREHOUSES}/locations?warehouseId={warehouseId}");
+                    $"{InventoryConstants.WAREHOUSES}/{SEGMENT_LOCATIONS}?warehouseId={warehouseId}");
                 locations?.ForEach(TargetStorageLocations.Add);
             }
             catch { }
@@ -120,8 +133,8 @@ public partial class LotReleaseWeighingWindow : Window
         var totalWeight = validHeads.Sum(h => h.Weight);
         var initialWeight = validHeads.Sum(h => h.InitialWeight);
         var validCount = validHeads.Count;
-        var kgUnit = Get("UI_UNIT_KG");
-        var pcsUnit = Get("UI_UNIT_PCS");
+        var kgUnit = Get(KEY_UNIT_KG);
+        var pcsUnit = Get(KEY_UNIT_PCS);
 
         TotalUnitsTextBlock.Text = $"{validCount} {pcsUnit}";
         InitialTotalWeightTextBlock.Text = $"{initialWeight:N3} {kgUnit}";
@@ -131,11 +144,11 @@ public partial class LotReleaseWeighingWindow : Window
         {
             var shrinkagePct = ((initialWeight - totalWeight) / initialWeight) * 100m;
             var lossKg = Math.Max(0, initialWeight - totalWeight);
-            TotalShrinkageTextBlock.Text = string.Format(Get("CHEESE_WEIGH_WIN_SHRINKAGE_FMT"), shrinkagePct, lossKg, kgUnit);
+            TotalShrinkageTextBlock.Text = string.Format(Get(KEY_SHRINKAGE_FMT), shrinkagePct, lossKg, kgUnit);
         }
         else
         {
-            TotalShrinkageTextBlock.Text = Get("CHEESE_WEIGH_WIN_SHRINKAGE_EMPTY");
+            TotalShrinkageTextBlock.Text = Get(KEY_SHRINKAGE_EMPTY);
         }
 
         if (totalWeight > 0)
@@ -150,7 +163,7 @@ public partial class LotReleaseWeighingWindow : Window
         }
         else
         {
-            CalculatedCostTextBlock.Text = "$ 0.00";
+            CalculatedCostTextBlock.Text = ZERO_COST_DISPLAY;
         }
     }
 
@@ -172,18 +185,18 @@ public partial class LotReleaseWeighingWindow : Window
         if (TargetWarehouseId == Guid.Empty)
         {
             MessageBox.Show(
-                Get("CHEESE_AGING_ERR_SELECT_WAREHOUSE"),
-                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                Get(KEY_ERR_SELECT_WAREHOUSE),
+                Get(KEY_ERR_TITLE),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
         }
 
-        if (!string.IsNullOrEmpty(CustomBatchNumber) && CustomBatchNumber.Length > MaxBatchNameLength)
+        if (!string.IsNullOrEmpty(CustomBatchNumber) && CustomBatchNumber.Length > MAX_BATCH_NAME_LENGTH)
         {
             MessageBox.Show(
-                string.Format(Get("CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT"), MaxBatchNameLength),
-                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                string.Format(Get(KEY_ERR_MAX_NAME_FMT), MAX_BATCH_NAME_LENGTH),
+                Get(KEY_ERR_TITLE),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -192,8 +205,8 @@ public partial class LotReleaseWeighingWindow : Window
         if (ValidUnitsCount == 0 || TotalWeight <= 0)
         {
             MessageBox.Show(
-                Get("CHEESE_WEIGH_WIN_ERR_NO_VALID_HEADS"),
-                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                Get(KEY_ERR_NO_VALID_HEADS),
+                Get(KEY_ERR_TITLE),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;

@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Assets\LogoKaraFlow.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="System.Net.Http.Json" Version="10.0.11" />
   </ItemGroup>
 
@@ -166,6 +170,10 @@
 
   <ItemGroup>
     <Folder Include="Pages\Windows\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\LogoKaraFlow.png" />
   </ItemGroup>
 
 </Project>

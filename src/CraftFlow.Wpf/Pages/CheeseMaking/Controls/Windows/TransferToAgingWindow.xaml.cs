@@ -11,7 +11,9 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class TransferToAgingWindow : Window
 {
-    private const int MaxBatchNameLength = 85;
+    private const int MAX_BATCH_NAME_LENGTH = 85;
+    private const string KEY_ERR_INVALID_INPUT = "UI_MSG_INVALID_INPUT_FIELDS";
+    private const string KEY_ERR_MAX_NAME_FMT = "CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT";
 
     public TransferToAgingWindow(
         IEnumerable<BatchReadyForAgingDto> completedBatches,
@@ -56,14 +58,14 @@ public partial class TransferToAgingWindow : Window
             !int.TryParse(MinAgingDaysTextBox.Text.Trim(), out var minDays) ||
             minDays < 0)
         {
-            SetStatus(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+            SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
             return;
         }
 
         var customLotName = AgingLotNameTextBox.Text?.Trim();
-        if (!string.IsNullOrEmpty(customLotName) && customLotName.Length > MaxBatchNameLength)
+        if (!string.IsNullOrEmpty(customLotName) && customLotName.Length > MAX_BATCH_NAME_LENGTH)
         {
-            SetStatus(string.Format(Get("CHEESE_AGING_ERR_MAX_NAME_LENGTH_FMT"), MaxBatchNameLength), Brushes.Red);
+            SetStatus(string.Format(Get(KEY_ERR_MAX_NAME_FMT), MAX_BATCH_NAME_LENGTH), Brushes.Red);
             return;
         }
 

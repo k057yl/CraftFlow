@@ -9,6 +9,17 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 
 public partial class CompleteBatchWindow : Window
 {
+    private const string DEFAULT_HEAD_PREFIX = "HEAD";
+    private const int MAX_HEADS_COUNT = 200;
+
+    private const string KEY_UNIT_KG = "UI_UNIT_KG";
+    private const string KEY_RECIPE_FMT = "CHEESE_COMPLETE_WIN_RECIPE_FMT";
+    private const string KEY_PLANNED_FMT = "CHEESE_COMPLETE_WIN_PLANNED_FMT";
+    private const string KEY_ERR_INVALID_WEIGHT = "CHEESE_COMPLETE_WIN_ERR_INVALID_TOTAL_WEIGHT";
+    private const string KEY_ERR_NO_WEIGHT = "CHEESE_COMPLETE_WIN_ERR_NO_WEIGHT";
+    private const string KEY_ERR_INVALID_OVERHEAD = "CHEESE_COMPLETE_WIN_ERR_INVALID_OVERHEAD";
+    private const string KEY_ERR_TITLE = "CHEESE_WEIGH_WIN_ERR_TITLE";
+
     public ObservableCollection<CheeseHeadItemModel> CheeseHeads { get; } = [];
 
     public string CustomBatchNumber => BatchNumberTextBox.Text.Trim();
@@ -33,9 +44,9 @@ public partial class CompleteBatchWindow : Window
 
         _rawMaterialCost = rawMaterialCost;
 
-        var kgUnit = Get("UI_UNIT_KG");
-        RecipeTitleTextBlock.Text = string.Format(Get("CHEESE_COMPLETE_WIN_RECIPE_FMT"), recipeName);
-        PlannedInfoTextBlock.Text = string.Format(Get("CHEESE_COMPLETE_WIN_PLANNED_FMT"), plannedOutput, kgUnit);
+        var kgUnit = Get(KEY_UNIT_KG);
+        RecipeTitleTextBlock.Text = string.Format(Get(KEY_RECIPE_FMT), recipeName);
+        PlannedInfoTextBlock.Text = string.Format(Get(KEY_PLANNED_FMT), plannedOutput, kgUnit);
         BatchNumberTextBox.Text = batchName;
 
         if (existingOverheadPercentage.HasValue)
@@ -85,7 +96,7 @@ public partial class CompleteBatchWindow : Window
 
             decimal avg = Math.Round(totalWeight / count, 3);
             decimal distributed = 0m;
-            var prefix = string.IsNullOrWhiteSpace(BatchNumberTextBox.Text) ? "HEAD" : BatchNumberTextBox.Text.Trim();
+            var prefix = string.IsNullOrWhiteSpace(BatchNumberTextBox.Text) ? DEFAULT_HEAD_PREFIX : BatchNumberTextBox.Text.Trim();
 
             for (int i = 1; i <= count; i++)
             {
@@ -113,7 +124,7 @@ public partial class CompleteBatchWindow : Window
     {
         if (_isRebuilding || UnitsCountTextBox == null) return;
 
-        if (int.TryParse(UnitsCountTextBox.Text.Trim(), out int count) && count > 0 && count <= 200)
+        if (int.TryParse(UnitsCountTextBox.Text.Trim(), out int count) && count > 0 && count <= MAX_HEADS_COUNT)
         {
             TryParseDecimal(TotalWeightInputTextBox?.Text ?? string.Empty, out decimal totalWeight);
             if (totalWeight <= 0) totalWeight = TotalWeight;
@@ -128,8 +139,8 @@ public partial class CompleteBatchWindow : Window
         if (!TryParseDecimal(TotalWeightInputTextBox.Text, out decimal totalWeight) || totalWeight <= 0)
         {
             MessageBox.Show(
-                Get("CHEESE_COMPLETE_WIN_ERR_INVALID_TOTAL_WEIGHT"),
-                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                Get(KEY_ERR_INVALID_WEIGHT),
+                Get(KEY_ERR_TITLE),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -158,7 +169,7 @@ public partial class CompleteBatchWindow : Window
     {
         if (TotalWeightTextBlock == null || RawCostTextBlock == null || UnitCostTextBlock == null) return;
 
-        var kgUnit = Get("UI_UNIT_KG");
+        var kgUnit = Get(KEY_UNIT_KG);
         decimal totalWeight = TotalWeight;
         TotalWeightTextBlock.Text = $"{totalWeight:N3} {kgUnit}";
 
@@ -196,8 +207,8 @@ public partial class CompleteBatchWindow : Window
         if (UnitsCount == 0 || TotalWeight <= 0)
         {
             MessageBox.Show(
-                Get("CHEESE_COMPLETE_WIN_ERR_NO_WEIGHT"),
-                Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                Get(KEY_ERR_NO_WEIGHT),
+                Get(KEY_ERR_TITLE),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -212,8 +223,8 @@ public partial class CompleteBatchWindow : Window
             else
             {
                 MessageBox.Show(
-                    Get("CHEESE_COMPLETE_WIN_ERR_INVALID_OVERHEAD"),
-                    Get("CHEESE_WEIGH_WIN_ERR_TITLE"),
+                    Get(KEY_ERR_INVALID_OVERHEAD),
+                    Get(KEY_ERR_TITLE),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;

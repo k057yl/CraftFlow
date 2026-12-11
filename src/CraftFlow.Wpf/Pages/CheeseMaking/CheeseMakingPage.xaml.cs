@@ -16,6 +16,10 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking;
 
 public partial class CheeseMakingPage : Page
 {
+    private const string KEY_DATA_LOADED_SUCCESS = "UI_MSG_DATA_LOADED_SUCCESS";
+    private const string KEY_ERR_DATA_LOAD_FMT = "UI_ERR_DATA_LOAD_FMT";
+    private const int TIMER_INTERVAL_SECONDS = 1;
+
     public ObservableCollection<LookupItem> DestinationWarehouses { get; } = [];
     public ObservableCollection<LookupItem> ActiveBatches => BrewhouseView.ActiveBatches;
     public ObservableCollection<ActiveBatchWpfModel> ActiveBatchesSummary => BrewhouseView.ActiveBatchesSummary;
@@ -52,18 +56,29 @@ public partial class CheeseMakingPage : Page
         DiscardView.ActiveBatches = ActiveBatches;
         DiscardView.AgingLotsSummary = AgingLotsSummary;
 
-        _uiTimer.Interval = TimeSpan.FromSeconds(1);
+        _uiTimer.Interval = TimeSpan.FromSeconds(TIMER_INTERVAL_SECONDS);
         _uiTimer.Tick += UiTimer_Tick;
-        _uiTimer.Start();
 
-        Loaded += async (s, e) => await LoadDataAsync();
+        Loaded += CheeseMakingPage_Loaded;
+        Unloaded += CheeseMakingPage_Unloaded;
+    }
+
+    private async void CheeseMakingPage_Loaded(object sender, System.Windows.RoutedEventArgs e)
+    {
+        _uiTimer.Start();
+        await LoadDataAsync();
+    }
+
+    private void CheeseMakingPage_Unloaded(object sender, System.Windows.RoutedEventArgs e)
+    {
+        _uiTimer.Stop();
     }
 
     private void UiTimer_Tick(object? sender, EventArgs e)
     {
         foreach (var batch in ActiveBatchesSummary)
         {
-            batch.CurrentElapsed = batch.CurrentElapsed.Add(TimeSpan.FromSeconds(1));
+            batch.CurrentElapsed = batch.CurrentElapsed.Add(TimeSpan.FromSeconds(TIMER_INTERVAL_SECONDS));
         }
     }
 
@@ -114,11 +129,11 @@ public partial class CheeseMakingPage : Page
             }
             catch { }
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_DATA_LOADED_SUCCESS, Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_ERR_DATA_LOAD_FMT, Brushes.Red, ex.Message);
         }
     }
 

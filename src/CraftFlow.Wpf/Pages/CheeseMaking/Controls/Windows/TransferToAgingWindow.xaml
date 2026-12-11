@@ -3,12 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=CHEESE_TRANSFER_WIN_TITLE}"
-        Height="470" Width="620"
-        MinHeight="430" MinWidth="540"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize"
-        Background="{DynamicResource AppBackgroundBrush}"
-        Foreground="{DynamicResource AppForegroundBrush}">
+        Style="{StaticResource StandardModalWindowStyle}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -19,21 +15,18 @@
             </Grid.RowDefinitions>
 
             <!-- 1. ШАПКА -->
-            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14" Padding="14">
+            <Border Grid.Row="0" Style="{StaticResource ModalHeaderCardStyle}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <Border Style="{StaticResource PillBadgeBorderStyle}" Background="#16A34A" Margin="0,0,8,0">
+                        <Border Style="{StaticResource PillBadgeBorderStyle}" Margin="0,0,8,0">
                             <TextBlock Text="{loc:Loc Key=CHEESE_TRANSFER_WIN_BADGE}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="White"/>
+                                       Style="{StaticResource PillBadgeTextStyle}"/>
                         </Border>
                     </StackPanel>
 
                     <TextBlock Text="{loc:Loc Key=CHEESE_AGING_GROUP_TRANSFER}"
                                FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForegroundBrush}"/>
+                               FontWeight="Bold"/>
                 </StackPanel>
             </Border>
 
@@ -45,7 +38,6 @@
                         <ComboBox x:Name="CompletedBatchesComboBox"
                                   DisplayMemberPath="Name"
                                   SelectedValuePath="Id"
-                                  Height="{StaticResource ControlHeight}"
                                   Margin="0,0,0,12"
                                   SelectionChanged="CompletedBatchesComboBox_SelectionChanged"/>
 
@@ -53,7 +45,6 @@
                         <ComboBox x:Name="AgingChambersComboBox"
                                   DisplayMemberPath="Name"
                                   SelectedValuePath="Id"
-                                  Height="{StaticResource ControlHeight}"
                                   Margin="0,0,0,12"/>
 
                         <Grid>
@@ -65,17 +56,12 @@
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_LOT_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="AgingLotNameTextBox"
-                                         Height="{StaticResource ControlHeight}"
-                                         FontWeight="SemiBold"/>
+                                <TextBox x:Name="AgingLotNameTextBox" FontWeight="SemiBold"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_MIN_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="MinAgingDaysTextBox"
-                                         Text="30"
-                                         Height="{StaticResource ControlHeight}"
-                                         FontWeight="SemiBold"/>
+                                <TextBox x:Name="MinAgingDaysTextBox" Text="30" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -83,7 +69,7 @@
             </Border>
 
             <!-- 3. ПОДВАЛ -->
-            <Border Grid.Row="2" Style="{StaticResource CardBorderLastStyle}" Margin="0,14,0,0" Padding="12">
+            <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
                 <DockPanel>
                     <TextBlock x:Name="StatusTextBlock"
                                Text="{loc:Loc Key=CHEESE_TRANSFER_WIN_FOOTER_NOTE}"
@@ -98,15 +84,13 @@
                                 Click="Cancel_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="110"
-                                Height="{StaticResource ButtonHeight}"
                                 Margin="0,0,10,0"/>
 
                         <Button x:Name="TransferButton"
                                 Content="{loc:Loc Key=CHEESE_AGING_BTN_TRANSFER}"
                                 Click="Transfer_Click"
-                                Style="{StaticResource SuccessButtonStyle}"
-                                Width="190"
-                                Height="{StaticResource ButtonHeight}"/>
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Width="190"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

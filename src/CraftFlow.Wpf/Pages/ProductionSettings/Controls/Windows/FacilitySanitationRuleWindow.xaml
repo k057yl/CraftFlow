@@ -2,64 +2,69 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-        Title="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_TITLE}" 
-        Height="520" Width="520"
-        MinHeight="460" MinWidth="460"
-        WindowStartupLocation="CenterOwner" 
-        ResizeMode="CanResizeWithGrip"
-        Background="{DynamicResource CardBackgroundBrush}">
+        Title="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_TITLE}"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource StandardModalWindowStyle}">
 
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock x:Name="FacilityTitleTextBlock" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-            <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_SUBTITLE}" FontSize="12" Foreground="#888" Margin="0,2,0,0"/>
-        </StackPanel>
+            <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                <TextBlock x:Name="FacilityTitleTextBlock" FontSize="18" FontWeight="Bold"/>
+                <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_SUBTITLE}"
+                           Style="{StaticResource CardSubtitleTextStyle}"
+                           Margin="0,2,0,0"/>
+            </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <GroupBox Header="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_GROUP_HEADER}" Padding="14">
-                <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_TRIGGER}" FontSize="11" Foreground="#666" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="TriggerTypeComboBox" Height="30" Margin="0,0,0,14" SelectionChanged="TriggerType_SelectionChanged">
-                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_DAYS}"/>
-                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_DATE}"/>
-                    </ComboBox>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <GroupBox Header="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_GROUP_HEADER}" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_TRIGGER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="TriggerTypeComboBox" Margin="0,0,0,14" SelectionChanged="TriggerType_SelectionChanged">
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_DAYS}"/>
+                            <ComboBoxItem Content="{loc:Loc Key=SETTINGS_SANITATION_TRIGGER_DATE}"/>
+                        </ComboBox>
 
-                    <StackPanel x:Name="DaysPanel" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_DAYS}" FontSize="11" Foreground="#666" Margin="0,0,0,4"/>
-                        <TextBox x:Name="DaysIntervalTextBox" Text="7" Height="28"/>
+                        <StackPanel x:Name="DaysPanel" Margin="0,0,0,12">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBox x:Name="DaysIntervalTextBox" Text="7"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="DatePanel" Margin="0,0,0,12" Visibility="Collapsed">
+                            <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <DatePicker x:Name="ScheduledDatePicker" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_ZONES}" Style="{StaticResource InputCaptionTextStyle}" Margin="0,0,0,6"/>
+                        <Border Style="{StaticResource SubCardBorderStyle}" Margin="0,0,0,14">
+                            <UniformGrid Columns="2">
+                                <CheckBox x:Name="ZoneFloorCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_FLOOR}" IsChecked="True" Margin="0,0,0,6"/>
+                                <CheckBox x:Name="ZoneWallsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_WALLS}" IsChecked="True" Margin="0,0,0,6"/>
+                                <CheckBox x:Name="ZoneDrainsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_DRAINS}" IsChecked="True"/>
+                                <CheckBox x:Name="ZoneRacksCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_RACKS}" IsChecked="True"/>
+                            </UniformGrid>
+                        </Border>
+
+                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_CHEMICALS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBox x:Name="ChemicalsTextBox" Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_DEFAULT_CHEMICAL}" Margin="0,0,0,16"/>
+
+                        <Button Content="{loc:Loc Key=SETTINGS_SANITATION_RULE_BTN_SAVE}"
+                                Click="SaveRule_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                HorizontalAlignment="Right"
+                                Padding="16,0"/>
                     </StackPanel>
+                </GroupBox>
+            </ScrollViewer>
 
-                    <StackPanel x:Name="DatePanel" Margin="0,0,0,12" Visibility="Collapsed">
-                        <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_DATE}" FontSize="11" Foreground="#666" Margin="0,0,0,4"/>
-                        <DatePicker x:Name="ScheduledDatePicker" Height="28" HorizontalAlignment="Stretch"/>
-                    </StackPanel>
-
-                    <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_ZONES}" FontSize="11" Foreground="#666" Margin="0,0,0,6"/>
-                    <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
-                        <UniformGrid Columns="2">
-                            <CheckBox x:Name="ZoneFloorCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_FLOOR}" IsChecked="True" Margin="0,0,0,6" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <CheckBox x:Name="ZoneWallsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_WALLS}" IsChecked="True" Margin="0,0,0,6" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <CheckBox x:Name="ZoneDrainsCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_DRAINS}" IsChecked="True" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <CheckBox x:Name="ZoneRacksCheckBox" Content="{loc:Loc Key=SETTINGS_SANITATION_ZONE_RACKS}" IsChecked="True" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        </UniformGrid>
-                    </Border>
-
-                    <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_RULE_LABEL_CHEMICALS}" FontSize="11" Foreground="#666" Margin="0,0,0,4"/>
-                    <TextBox x:Name="ChemicalsTextBox" Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_DEFAULT_CHEMICAL}" Height="28" Margin="0,0,0,16"/>
-
-                    <Button Content="{loc:Loc Key=SETTINGS_SANITATION_RULE_BTN_SAVE}" Click="SaveRule_Click" Style="{StaticResource PrimaryButtonStyle}" Height="32" HorizontalAlignment="Right" Padding="16,0"/>
-                </StackPanel>
-            </GroupBox>
-        </ScrollViewer>
-
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="100" Height="32"/>
-        </StackPanel>
-    </Grid>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="100" Style="{StaticResource SecondaryButtonStyle}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
 </Window>

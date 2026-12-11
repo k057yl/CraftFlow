@@ -14,6 +14,12 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls;
 
 public partial class AgingControl : UserControl
 {
+    private const string SEGMENT_ITEMS = "items";
+    private const string KEY_MSG_TRANSFER_SUCCESS = "CHEESE_AGING_MSG_TRANSFER_SUCCESS";
+    private const string KEY_ERR_SELECT_LOT = "CHEESE_AGING_ERR_SELECT_LOT";
+    private const string KEY_MSG_RELEASE_SUCCESS = "CHEESE_AGING_MSG_RELEASE_SUCCESS";
+    private const string KEY_ERR_DATA_LOAD_FMT = "UI_ERR_DATA_LOAD_FMT";
+
     public ObservableCollection<LookupItem> Warehouses { get; set; } = [];
     public ObservableCollection<BatchReadyForAgingDto> CompletedBatches { get; set; } = [];
     public ObservableCollection<LookupItem> AgingChambers { get; set; } = [];
@@ -57,7 +63,7 @@ public partial class AgingControl : UserControl
 
         if (window.ShowDialog() == true)
         {
-            SetStatus("CHEESE_AGING_MSG_TRANSFER_SUCCESS", Brushes.Green);
+            SetStatus(KEY_MSG_TRANSFER_SUCCESS, Brushes.Green);
 
             if (ParentPage != null)
             {
@@ -78,14 +84,14 @@ public partial class AgingControl : UserControl
     {
         if (ActiveAgingLotsComboBox.SelectedValue is not Guid lotId)
         {
-            SetStatus("CHEESE_AGING_ERR_SELECT_LOT", Brushes.Red);
+            SetStatus(KEY_ERR_SELECT_LOT, Brushes.Red);
             return;
         }
 
         var details = await ApiService.Instance.GetAsync<GetAgingLotDetailsDto>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}");
         if (details == null) return;
 
-        var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}/items");
+        var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
 
         var selectedLotName = (ActiveAgingLotsComboBox.SelectedItem as LookupItem)?.Name ?? string.Empty;
         var selectedChamberName = AgingLotsSummary.FirstOrDefault(l => l.LotId == lotId)?.ChamberName ?? string.Empty;
@@ -120,7 +126,7 @@ public partial class AgingControl : UserControl
 
             if (response.IsSuccess)
             {
-                SetStatus("CHEESE_AGING_MSG_RELEASE_SUCCESS", Brushes.Green);
+                SetStatus(KEY_MSG_RELEASE_SUCCESS, Brushes.Green);
 
                 if (ParentPage != null)
                 {
@@ -129,7 +135,7 @@ public partial class AgingControl : UserControl
             }
             else
             {
-                SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, response.ContentOrError);
+                SetStatusFormatted(KEY_ERR_DATA_LOAD_FMT, Brushes.Red, response.ContentOrError);
             }
         }
     }

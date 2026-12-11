@@ -12,6 +12,14 @@ namespace CraftFlow.Wpf.Pages.CheeseMaking.Controls;
 
 public partial class DiscardActsControl : UserControl
 {
+    private const string SEGMENT_ITEMS = "items";
+    private const string SEGMENT_DISCARD = "discard";
+
+    private const string KEY_ERR_INVALID_INPUT = "UI_MSG_INVALID_INPUT_FIELDS";
+    private const string KEY_MSG_BATCH_DISCARDED = "CHEESE_DISCARD_MSG_BATCH_SUCCESS";
+    private const string KEY_MSG_LOT_DISCARDED = "CHEESE_DISCARD_MSG_LOT_SUCCESS";
+    private const string KEY_ERR_DATA_LOAD_FMT = "UI_ERR_DATA_LOAD_FMT";
+
     private ObservableCollection<LookupItem> _activeBatches = [];
     public ObservableCollection<LookupItem> ActiveBatches
     {
@@ -51,7 +59,7 @@ public partial class DiscardActsControl : UserControl
         if (DiscardBatchComboBox.SelectedValue is not Guid batchId ||
             string.IsNullOrWhiteSpace(DiscardReasonTextBox.Text))
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
         }
 
@@ -63,7 +71,7 @@ public partial class DiscardActsControl : UserControl
 
         if (isSuccess)
         {
-            SetStatus("CHEESE_DISCARD_MSG_BATCH_SUCCESS", Brushes.OrangeRed);
+            SetStatus(KEY_MSG_BATCH_DISCARDED, Brushes.OrangeRed);
 
             DiscardBatchComboBox.SelectedValue = null;
             DiscardReasonTextBox.Clear();
@@ -92,7 +100,7 @@ public partial class DiscardActsControl : UserControl
 
             try
             {
-                var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}/items");
+                var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
                 var dialog = new WriteOffDialog(lot.BatchNumber, lot.ChamberName, lot.InitialQuantity, items)
                 {
                     Owner = Window.GetWindow(this)
@@ -116,7 +124,7 @@ public partial class DiscardActsControl : UserControl
                     }
                     else
                     {
-                        var res = await ApiService.Instance.PostAndReadAsync($"{AgingConstants.AGING_LOTS_ACTIVE}/discard", new
+                        var res = await ApiService.Instance.PostAndReadAsync($"{AgingConstants.AGING_LOTS_ACTIVE}/{SEGMENT_DISCARD}", new
                         {
                             AgingLotId = lotId,
                             Quantity = dialog.QuantityToWriteOff,
@@ -129,7 +137,7 @@ public partial class DiscardActsControl : UserControl
 
                     if (isSuccess)
                     {
-                        SetStatus("CHEESE_DISCARD_MSG_LOT_SUCCESS", Brushes.OrangeRed);
+                        SetStatus(KEY_MSG_LOT_DISCARDED, Brushes.OrangeRed);
 
                         if (ParentPage != null)
                         {
@@ -148,7 +156,7 @@ public partial class DiscardActsControl : UserControl
             }
             catch (Exception ex)
             {
-                SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+                SetStatusFormatted(KEY_ERR_DATA_LOAD_FMT, Brushes.Red, ex.Message);
             }
         }
     }

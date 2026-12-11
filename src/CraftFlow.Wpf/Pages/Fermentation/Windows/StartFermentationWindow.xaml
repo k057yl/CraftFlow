@@ -3,12 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=FERM_START_WIN_TITLE}"
-        Height="640" Width="760"
-        MinHeight="580" MinWidth="680"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize"
-        Background="{DynamicResource AppBackgroundBrush}"
-        Foreground="{DynamicResource AppForegroundBrush}">
+        Style="{StaticResource WideModalWindowStyle}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -19,21 +15,18 @@
             </Grid.RowDefinitions>
 
             <!-- 1. ШАПКА -->
-            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="14">
+            <Border Grid.Row="0" Style="{StaticResource ModalHeaderCardStyle}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                         <Border Style="{StaticResource PillBadgeBorderStyle}">
                             <TextBlock Text="{loc:Loc Key=FERM_START_WIN_BADGE}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentForegroundBrush}"/>
+                                       Style="{StaticResource PillBadgeTextStyle}"/>
                         </Border>
                     </StackPanel>
 
                     <TextBlock Text="{loc:Loc Key=FERM_GROUP_NEW_PASSPORT}"
                                FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AppForegroundBrush}"/>
+                               FontWeight="Bold"/>
                 </StackPanel>
             </Border>
 
@@ -51,7 +44,6 @@
                         <StackPanel>
                             <TextBlock Text="{loc:Loc Key=FERM_LABEL_BATCH_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <TextBox x:Name="BatchNameTextBox"
-                                     Height="{StaticResource ControlHeight}"
                                      FontWeight="SemiBold"
                                      Margin="{StaticResource FieldRowMargin}"/>
 
@@ -59,7 +51,6 @@
                             <ComboBox x:Name="RecipeComboBox"
                                       DisplayMemberPath="Name"
                                       SelectedValuePath="Id"
-                                      Height="{StaticResource ControlHeight}"
                                       Margin="{StaticResource FieldRowMargin}"
                                       SelectionChanged="LaydownInputs_Changed"/>
 
@@ -67,7 +58,6 @@
                             <ComboBox x:Name="RawWarehouseComboBox"
                                       DisplayMemberPath="Name"
                                       SelectedValuePath="Id"
-                                      Height="{StaticResource ControlHeight}"
                                       Margin="{StaticResource FieldRowMargin}"
                                       SelectionChanged="LaydownInputs_Changed"/>
 
@@ -83,7 +73,6 @@
                                     <ComboBox x:Name="WorkshopWarehouseComboBox"
                                               DisplayMemberPath="Name"
                                               SelectedValuePath="Id"
-                                              Height="{StaticResource ControlHeight}"
                                               SelectionChanged="WorkshopWarehouseComboBox_SelectionChanged"/>
                                 </StackPanel>
 
@@ -91,8 +80,7 @@
                                     <TextBlock Text="{loc:Loc Key=FERM_LABEL_DEST_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <ComboBox x:Name="DestinationWarehouseComboBox"
                                               DisplayMemberPath="Name"
-                                              SelectedValuePath="Id"
-                                              Height="{StaticResource ControlHeight}"/>
+                                              SelectedValuePath="Id"/>
                                 </StackPanel>
                             </Grid>
 
@@ -101,20 +89,20 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <ComboBox Grid.Column="0"
                                           x:Name="EquipmentLocationComboBox"
                                           DisplayMemberPath="Name"
-                                          SelectedValuePath="Id"
-                                          Height="{StaticResource ControlHeight}"/>
+                                          SelectedValuePath="Id"/>
                                 <Button Grid.Column="2"
                                         Content="+"
                                         Click="QuickCreateEquipment_Click"
+                                        Width="{StaticResource ControlHeight}"
                                         MinHeight="{StaticResource ControlHeight}"
                                         Height="{StaticResource ControlHeight}"
                                         Padding="0"
-                                        FontSize="15"
+                                        FontSize="16"
                                         FontWeight="Bold"
                                         Style="{StaticResource PrimaryButtonStyle}"/>
                             </Grid>
@@ -130,7 +118,6 @@
                                     <TextBlock Text="{loc:Loc Key=FERM_LABEL_SUBSTRATE_KG}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="SubstrateWeightTextBox"
                                              Text="10"
-                                             Height="{StaticResource ControlHeight}"
                                              TextChanged="LaydownInputs_Changed"/>
                                 </StackPanel>
 
@@ -152,15 +139,12 @@
 
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="{loc:Loc Key=FERM_LABEL_TARGET_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="TargetTempTextBox"
-                                             Text="20"
-                                             Height="{StaticResource ControlHeight}"/>
+                                    <TextBox x:Name="TargetTempTextBox" Text="20"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="{loc:Loc Key=FERM_LABEL_INITIAL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="InitialPhTextBox"
-                                             Height="{StaticResource ControlHeight}"/>
+                                    <TextBox x:Name="InitialPhTextBox"/>
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
@@ -179,8 +163,7 @@
                         <Border Grid.Row="0" Style="{StaticResource SubCardBorderStyle}" Margin="{StaticResource FieldRowMargin}">
                             <TextBlock x:Name="EstimatedCostTextBlock"
                                        FontWeight="SemiBold"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource AppForegroundBrush}"/>
+                                       FontSize="12"/>
                         </Border>
 
                         <TextBlock Grid.Row="1"
@@ -191,15 +174,13 @@
                                  x:Name="RequirementsListBox"
                                  DisplayMemberPath="FormattedInfo"
                                  FontSize="11"
-                                 Background="Transparent"
-                                 BorderThickness="1"
-                                 BorderBrush="{DynamicResource BorderBrush}"/>
+                                 Background="Transparent"/>
                     </Grid>
                 </Border>
             </Grid>
 
             <!-- 3. ПОДВАЛ -->
-            <Border Grid.Row="2" Style="{StaticResource CardBorderLastStyle}" Margin="0,14,0,0" Padding="12">
+            <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
                 <DockPanel>
                     <TextBlock x:Name="StatusTextBlock"
                                Text="{loc:Loc Key=FERM_START_WIN_FOOTER_NOTE}"
@@ -214,14 +195,12 @@
                                 Click="Cancel_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="110"
-                                Height="{StaticResource ButtonHeight}"
                                 Margin="0,0,10,0"/>
 
                         <Button x:Name="CreateButton"
                                 Content="{loc:Loc Key=FERM_BTN_CREATE_BATCH}"
                                 Click="CreateFermentationBatch_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                Height="{StaticResource ButtonHeight}"/>
+                                Style="{StaticResource PrimaryButtonStyle}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

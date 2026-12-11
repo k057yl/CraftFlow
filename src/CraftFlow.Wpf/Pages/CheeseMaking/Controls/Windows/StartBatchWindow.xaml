@@ -3,12 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=CHEESE_START_WIN_TITLE}"
-        Height="640" Width="960"
-        MinHeight="560" MinWidth="860"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize"
-        Background="{DynamicResource AppBackgroundBrush}"
-        Foreground="{DynamicResource AppForegroundBrush}">
+        Style="{StaticResource WideModalWindowStyle}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -19,7 +15,7 @@
             </Grid.RowDefinitions>
 
             <!-- 1. ШАПКА -->
-            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14" Padding="14">
+            <Border Grid.Row="0" Style="{StaticResource ModalHeaderCardStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -30,16 +26,13 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                             <Border Style="{StaticResource PillBadgeBorderStyle}" Margin="0,0,8,0">
                                 <TextBlock Text="{loc:Loc Key=CHEESE_START_WIN_BADGE}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="White"/>
+                                           Style="{StaticResource PillBadgeTextStyle}"/>
                             </Border>
                         </StackPanel>
 
                         <TextBlock Text="{loc:Loc Key=CHEESE_START_WIN_HEADER_TITLE}"
                                    FontSize="16"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForegroundBrush}"/>
+                                   FontWeight="Bold"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -69,7 +62,6 @@
                             <ComboBox x:Name="BatchRecipeComboBox"
                                       DisplayMemberPath="Name"
                                       SelectedValuePath="Id"
-                                      Height="{StaticResource ControlHeight}"
                                       Margin="0,0,0,10"
                                       SelectionChanged="BatchInputs_Changed"/>
 
@@ -85,7 +77,6 @@
                                     <ComboBox x:Name="RawWarehouseComboBox"
                                               DisplayMemberPath="Name"
                                               SelectedValuePath="Id"
-                                              Height="{StaticResource ControlHeight}"
                                               SelectionChanged="BatchInputs_Changed"/>
                                 </StackPanel>
 
@@ -93,8 +84,7 @@
                                     <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_DEST_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <ComboBox x:Name="DestinationWarehouseComboBox"
                                               DisplayMemberPath="Name"
-                                              SelectedValuePath="Id"
-                                              Height="{StaticResource ControlHeight}"/>
+                                              SelectedValuePath="Id"/>
                                 </StackPanel>
                             </Grid>
 
@@ -110,7 +100,6 @@
                                     <ComboBox x:Name="BreweryWarehouseComboBox"
                                               DisplayMemberPath="Name"
                                               SelectedValuePath="Id"
-                                              Height="{StaticResource ControlHeight}"
                                               SelectionChanged="BreweryWarehouseComboBox_SelectionChanged"/>
                                 </StackPanel>
 
@@ -123,14 +112,17 @@
                                         </Grid.ColumnDefinitions>
                                         <ComboBox x:Name="EquipmentLocationComboBox"
                                                   DisplayMemberPath="Name"
-                                                  SelectedValuePath="Id"
-                                                  Height="{StaticResource ControlHeight}"/>
+                                                  SelectedValuePath="Id"/>
                                         <Button Grid.Column="1"
                                                 Content="+"
                                                 Click="QuickCreateEquipment_Click"
                                                 Style="{StaticResource PrimaryButtonStyle}"
                                                 Width="{StaticResource ControlHeight}"
+                                                MinHeight="{StaticResource ControlHeight}"
                                                 Height="{StaticResource ControlHeight}"
+                                                Padding="0"
+                                                FontSize="16"
+                                                FontWeight="Bold"
                                                 Margin="6,0,0,0"
                                                 ToolTip="{loc:Loc Key=CHEESE_BREWHOUSE_TOOLTIP_ADD_VESSEL}"/>
                                     </Grid>
@@ -154,13 +146,13 @@
                                         <TextBox x:Name="BatchQuantityTextBox"
                                                  Text="10"
                                                  FontWeight="SemiBold"
-                                                 Height="{StaticResource ControlHeight}"
                                                  TextChanged="BatchInputs_Changed"/>
                                         <Button Grid.Column="1"
                                                 Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_CALC_MAX}"
                                                 Click="CalculateMaxQuantity_Click"
                                                 Margin="6,0,0,0"
                                                 Padding="10,0"
+                                                MinHeight="{StaticResource ControlHeight}"
                                                 Height="{StaticResource ControlHeight}"
                                                 Style="{StaticResource SecondaryButtonStyle}"/>
                                     </Grid>
@@ -170,8 +162,7 @@
                                     <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_RESPONSIBLE_USER}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <ComboBox x:Name="ResponsibleUserComboBox"
                                               DisplayMemberPath="Name"
-                                              SelectedValuePath="Id"
-                                              Height="{StaticResource ControlHeight}"/>
+                                              SelectedValuePath="Id"/>
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
@@ -195,8 +186,6 @@
                         <ListBox Grid.Row="1"
                                  x:Name="RequirementsListBox"
                                  DisplayMemberPath="FormattedInfo"
-                                 BorderThickness="1"
-                                 BorderBrush="{DynamicResource BorderBrush}"
                                  Background="Transparent"
                                  Margin="0,0,0,12"/>
 
@@ -218,7 +207,6 @@
 
                             <Button Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_PRINT_CARD}"
                                     Click="PrintRecipeCard_Click"
-                                    Height="{StaticResource ControlHeight}"
                                     HorizontalAlignment="Stretch"
                                     Style="{StaticResource SecondaryButtonStyle}"/>
                         </StackPanel>
@@ -227,7 +215,7 @@
             </Grid>
 
             <!-- 3. ПОДВАЛ -->
-            <Border Grid.Row="2" Style="{StaticResource CardBorderLastStyle}" Margin="0,14,0,0" Padding="12">
+            <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
                 <DockPanel>
                     <TextBlock x:Name="StatusTextBlock"
                                Text="{loc:Loc Key=CHEESE_START_WIN_FOOTER_NOTE}"
@@ -242,15 +230,13 @@
                                 Click="Cancel_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="110"
-                                Height="{StaticResource ButtonHeight}"
                                 Margin="0,0,10,0"/>
 
                         <Button x:Name="StartBatchButton"
                                 Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_START_BATCH}"
                                 Click="StartBatch_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
-                                Width="190"
-                                Height="{StaticResource ButtonHeight}"/>
+                                Width="190"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

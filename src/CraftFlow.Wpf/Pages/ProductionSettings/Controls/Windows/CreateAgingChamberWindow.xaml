@@ -3,13 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=SETTINGS_STORAGE_HEADER_CHAMBERS}"
-        Width="440"
-        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
-        Background="{DynamicResource AppBackgroundBrush}">
+        Style="{StaticResource CompactModalWindowStyle}">
 
-    <Border Padding="20" Background="{DynamicResource CardBackgroundBrush}" Margin="12" CornerRadius="{StaticResource CardCornerRadius}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+    <Border Style="{StaticResource CardBorderLastStyle}" Margin="12">
         <StackPanel>
             <TextBlock Text="{loc:Loc Key=SETTINGS_STORAGE_LABEL_CHAMBER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
             <TextBox x:Name="ChamberNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
@@ -17,7 +14,7 @@
             <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -33,17 +30,10 @@
             </Grid>
 
             <!-- Деликатный блок про регламент санобработки -->
-            <Border Background="{DynamicResource AppBackgroundBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="12"
-                    Margin="0,0,0,12">
+            <Border Style="{StaticResource SubCardBorderStyle}" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_CREATE_HINT}"
-                               FontSize="11"
-                               Foreground="{DynamicResource AppForegroundBrush}"
-                               Opacity="0.75"
+                               Style="{StaticResource MutedCaptionTextStyle}"
                                TextWrapping="Wrap"
                                Margin="0,0,0,8"/>
 
@@ -57,7 +47,7 @@
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="120"/>
-                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
@@ -83,17 +73,22 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock x:Name="ErrorTextBlock" Foreground="Red" FontSize="11" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,10"/>
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="{DynamicResource DangerBrush}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Visibility="Collapsed"
+                       Margin="0,0,0,10"/>
 
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Height="{StaticResource ControlHeight}"/>
-                <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_CREATE}" Click="CreateChamber_Click" Style="{StaticResource PrimaryButtonStyle}" Height="{StaticResource ControlHeight}"/>
+                <Button Grid.Column="0" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Style="{StaticResource SecondaryButtonStyle}"/>
+                <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_CREATE}" Click="CreateChamber_Click" Style="{StaticResource PrimaryButtonStyle}"/>
             </Grid>
         </StackPanel>
     </Border>

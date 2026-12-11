@@ -3,12 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=FERM_COMPLETE_WIN_TITLE}"
-        Height="620" Width="820"
-        MinHeight="540" MinWidth="720"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResize"
-        Background="{DynamicResource AppBackgroundBrush}"
-        Foreground="{DynamicResource AppForegroundBrush}">
+        Style="{StaticResource WideModalWindowStyle}">
 
     <Border Style="{StaticResource PageRootBorderStyle}">
         <Grid>
@@ -19,14 +15,12 @@
             </Grid.RowDefinitions>
 
             <!-- 1. ШАПКА -->
-            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="14">
+            <Border Grid.Row="0" Style="{StaticResource ModalHeaderCardStyle}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <Border Style="{StaticResource PillBadgeBorderStyle}" Background="#16A34A" Margin="0,0,8,0">
+                        <Border Style="{StaticResource PillBadgeBorderStyle}" Margin="0,0,8,0">
                             <TextBlock Text="{loc:Loc Key=FERM_COMPLETE_WIN_BADGE}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="White"/>
+                                       Style="{StaticResource PillBadgeTextStyle}"/>
                         </Border>
                         <Border Style="{StaticResource SubCardBorderStyle}" Padding="8,2">
                             <TextBlock x:Name="RecipeInfoTextBlock"
@@ -70,21 +64,19 @@
 
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{loc:Loc Key=FERM_LABEL_COMPLETE_BATCH_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="CompleteBatchNameTextBox" Height="{StaticResource ControlHeight}"/>
+                                <TextBox x:Name="CompleteBatchNameTextBox"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{loc:Loc Key=FERM_LABEL_UNITS_COUNT}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <TextBox x:Name="ActualUnitsCountTextBox"
                                          Text="1"
-                                         Height="{StaticResource ControlHeight}"
                                          TextChanged="UnitsCount_TextChanged"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="4">
                                 <TextBlock Text="{loc:Loc Key=FERM_LABEL_TOTAL_OUTPUT_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <TextBox x:Name="ActualOutputQuantityTextBox"
-                                         Height="{StaticResource ControlHeight}"
                                          FontWeight="Bold"
                                          TextChanged="TotalWeightManual_TextChanged"/>
                             </StackPanel>
@@ -124,7 +116,6 @@
                                                        VerticalAlignment="Center"/>
                                             <TextBox Grid.Column="1"
                                                      Text="{Binding WeightText, UpdateSourceTrigger=PropertyChanged}"
-                                                     Height="{StaticResource ControlHeight}"
                                                      TextChanged="UnitItemWeight_TextChanged"/>
                                             <TextBlock Grid.Column="2"
                                                        Text="{loc:Loc Key=UI_UNIT_KG}"
@@ -145,14 +136,14 @@
                     <StackPanel>
                         <TextBlock Text="{loc:Loc Key=FERM_COMPLETE_WIN_COST_TITLE}" Style="{StaticResource CardTitleTextStyle}"/>
 
-                        <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="#16A34A" Margin="{StaticResource FieldRowMargin}">
+                        <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="{DynamicResource AccentBrush}" Margin="{StaticResource FieldRowMargin}">
                             <StackPanel>
                                 <TextBlock Text="{loc:Loc Key=FERM_LABEL_COST_PREFIX}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <TextBlock x:Name="TotalBatchCostTextBlock"
                                            Text="$0.00"
                                            FontSize="22"
                                            FontWeight="Bold"
-                                           Foreground="#16A34A"/>
+                                           Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock x:Name="UnitCostTextBlock"
                                            Text="($0.00 / кг)"
                                            FontSize="12"
@@ -171,14 +162,13 @@
 
                         <TextBox x:Name="OverheadPercentageTextBox"
                                  Text="15"
-                                 Height="{StaticResource ControlHeight}"
                                  TextChanged="CostInputs_Changed"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
             <!-- 3. ПОДВАЛ -->
-            <Border Grid.Row="2" Style="{StaticResource CardBorderLastStyle}" Margin="0,14,0,0" Padding="12">
+            <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
                 <DockPanel>
                     <TextBlock x:Name="StatusTextBlock"
                                Text="{loc:Loc Key=FERM_COMPLETE_WIN_FOOTER_NOTE}"
@@ -193,14 +183,12 @@
                                 Click="Cancel_Click"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Width="110"
-                                Height="{StaticResource ButtonHeight}"
                                 Margin="0,0,10,0"/>
 
                         <Button x:Name="CompleteButton"
                                 Content="{loc:Loc Key=FERM_BTN_COMPLETE}"
                                 Click="CompleteFermentation_Click"
-                                Style="{StaticResource SuccessButtonStyle}"
-                                Height="{StaticResource ButtonHeight}"/>
+                                Style="{StaticResource PrimaryButtonStyle}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

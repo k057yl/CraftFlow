@@ -3,11 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="{loc:Loc Key=PROFILE_DEL_WIN_TITLE}"
-        Height="430" Width="480"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
-        Background="{DynamicResource AppBackgroundBrush}">
-    <Border Padding="{StaticResource PagePadding}">
+        Style="{StaticResource CompactModalWindowStyle}">
+
+    <Border Style="{StaticResource PageRootBorderStyle}">
         <StackPanel>
             <TextBlock Text="{loc:Loc Key=PROFILE_DEL_WIN_HEADER}"
                        Style="{StaticResource CardTitleTextStyle}"
@@ -26,12 +25,9 @@
                        Style="{StaticResource InputCaptionTextStyle}"/>
             <TextBlock x:Name="RequiredEmailTextBlock"
                        FontWeight="Bold"
-                       Foreground="{DynamicResource AppForegroundBrush}"
                        Margin="{StaticResource FieldRowMargin}"/>
 
             <TextBox x:Name="EmailInputTextBox"
-                     Height="{StaticResource ControlHeight}"
-                     VerticalContentAlignment="Center"
                      Margin="0,0,0,20"/>
 
             <Grid Margin="0,0,0,16">
@@ -44,20 +40,17 @@
                 <Button Grid.Column="0"
                         Content="{loc:Loc Key=PROFILE_DEL_WIN_BTN_DEACTIVATE}"
                         Click="Deactivate_Click"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Height="{StaticResource ButtonHeight}"/>
+                        Style="{StaticResource SecondaryButtonStyle}"/>
 
                 <Button Grid.Column="2"
                         Content="{loc:Loc Key=PROFILE_DEL_WIN_BTN_PURGE}"
                         Click="Purge_Click"
-                        Style="{StaticResource SolidDangerButtonStyle}"
-                        Height="{StaticResource ButtonHeight}"/>
+                        Style="{StaticResource SolidDangerButtonStyle}"/>
             </Grid>
 
             <Button Content="{loc:Loc Key=UI_BTN_CANCEL}"
                     Click="Cancel_Click"
                     Style="{StaticResource SecondaryButtonStyle}"
-                    Height="{StaticResource ControlHeight}"
                     MinWidth="100"
                     HorizontalAlignment="Right"/>
         </StackPanel>
