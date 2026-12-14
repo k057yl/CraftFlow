@@ -2,12 +2,25 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-        Title="CraftFlow Loading"
-        Height="380" Width="540"
+        Title="KaraCraftiya Loading"
+        Height="390" Width="540"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- Бесконечное вращение печати со слоганом и встречного точечного контура -->
+        <Storyboard x:Key="OrbitLoopStoryboard" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="StampOrbitRotate"
+                             Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:24"/>
+
+            <DoubleAnimation Storyboard.TargetName="InnerDotsRotate"
+                             Storyboard.TargetProperty="Angle"
+                             From="360" To="0" Duration="0:0:15"/>
+        </Storyboard>
+    </Window.Resources>
 
     <Window.Triggers>
         <EventTrigger RoutedEvent="Window.Loaded">
@@ -16,79 +29,44 @@
                     <!-- Плавное появление карточки -->
                     <DoubleAnimation Storyboard.TargetName="RootCard"
                                      Storyboard.TargetProperty="Opacity"
-                                     From="0" To="1" Duration="0:0:0.45">
+                                     From="0" To="1" Duration="0:0:0.4">
                         <DoubleAnimation.EasingFunction>
                             <CubicEase EasingMode="EaseOut"/>
                         </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
                     <DoubleAnimation Storyboard.TargetName="RootScale"
                                      Storyboard.TargetProperty="ScaleX"
-                                     From="0.94" To="1" Duration="0:0:0.45">
+                                     From="0.95" To="1" Duration="0:0:0.4">
                         <DoubleAnimation.EasingFunction>
                             <CubicEase EasingMode="EaseOut"/>
                         </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
                     <DoubleAnimation Storyboard.TargetName="RootScale"
                                      Storyboard.TargetProperty="ScaleY"
-                                     From="0.94" To="1" Duration="0:0:0.45">
+                                     From="0.95" To="1" Duration="0:0:0.4">
                         <DoubleAnimation.EasingFunction>
                             <CubicEase EasingMode="EaseOut"/>
                         </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
 
-                    <!-- Появление логотипа (каракатица + акация) -->
-                    <DoubleAnimation Storyboard.TargetName="LogoContainer"
+                    <!-- Проявление орбиты и логотипа -->
+                    <DoubleAnimation Storyboard.TargetName="OrbitContainer"
                                      Storyboard.TargetProperty="Opacity"
                                      From="0" To="1" BeginTime="0:0:0.1" Duration="0:0:0.5"/>
-                    <DoubleAnimation Storyboard.TargetName="LogoScale"
-                                     Storyboard.TargetProperty="ScaleX"
-                                     From="0.72" To="1" BeginTime="0:0:0.1" Duration="0:0:0.6">
-                        <DoubleAnimation.EasingFunction>
-                            <BackEase EasingMode="EaseOut" Amplitude="0.35"/>
-                        </DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="LogoScale"
-                                     Storyboard.TargetProperty="ScaleY"
-                                     From="0.72" To="1" BeginTime="0:0:0.1" Duration="0:0:0.6">
-                        <DoubleAnimation.EasingFunction>
-                            <BackEase EasingMode="EaseOut" Amplitude="0.35"/>
-                        </DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
 
-                    <!-- Лёгкое «парение» логотипа вверх-вниз -->
-                    <DoubleAnimation Storyboard.TargetName="LogoTranslate"
-                                     Storyboard.TargetProperty="Y"
-                                     From="-2" To="3" BeginTime="0:0:0.6" Duration="0:0:2.4"
-                                     AutoReverse="True"
-                                     RepeatBehavior="Forever">
-                        <DoubleAnimation.EasingFunction>
-                            <SineEase EasingMode="EaseInOut"/>
-                        </DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-
-                    <!-- Выезд названия -->
+                    <!-- Постепенное проявление названия KARACRAFTIYA от 0 до 100% за 2.5 секунды -->
                     <DoubleAnimation Storyboard.TargetName="TitleBlock"
                                      Storyboard.TargetProperty="Opacity"
-                                     From="0" To="1" BeginTime="0:0:0.22" Duration="0:0:0.45"/>
-                    <DoubleAnimation Storyboard.TargetName="TitleTranslate"
-                                     Storyboard.TargetProperty="Y"
-                                     From="10" To="0" BeginTime="0:0:0.22" Duration="0:0:0.45">
+                                     From="0" To="1" BeginTime="0:0:0.2" Duration="0:0:2.5">
                         <DoubleAnimation.EasingFunction>
-                            <CubicEase EasingMode="EaseOut"/>
+                            <SineEase EasingMode="EaseInOut"/>
                         </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
 
                     <!-- Появление подзаголовка -->
                     <DoubleAnimation Storyboard.TargetName="SubtitleBlock"
                                      Storyboard.TargetProperty="Opacity"
-                                     From="0" To="0.9" BeginTime="0:0:0.35" Duration="0:0:0.45"/>
-
-                    <!-- Мягкое дыхание фонового свечения -->
-                    <DoubleAnimation Storyboard.TargetName="AmbientGlow"
-                                     Storyboard.TargetProperty="Opacity"
-                                     From="0.08" To="0.16" Duration="0:0:2.5"
-                                     AutoReverse="True"
-                                     RepeatBehavior="Forever"/>
+                                     From="0" To="0.85" BeginTime="0:0:0.6" Duration="0:0:1.2"/>
                 </Storyboard>
             </BeginStoryboard>
         </EventTrigger>
@@ -101,7 +79,7 @@
             Opacity="0"
             RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform>
-            <ScaleTransform x:Name="RootScale" ScaleX="0.94" ScaleY="0.94"/>
+            <ScaleTransform x:Name="RootScale" ScaleX="0.95" ScaleY="0.95"/>
         </Border.RenderTransform>
         <Border.BorderBrush>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -122,13 +100,12 @@
         </Border.Effect>
 
         <Grid ClipToBounds="True">
-            <!-- Фоновое мягкое свечение без резких краёв -->
-            <Ellipse x:Name="AmbientGlow"
-                     Width="460" Height="320"
+            <!-- Фоновое мягкое свечение -->
+            <Ellipse Width="460" Height="320"
                      HorizontalAlignment="Center"
                      VerticalAlignment="Center"
                      Margin="0,-30,0,0"
-                     Opacity="0.12"
+                     Opacity="0.11"
                      IsHitTestVisible="False">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
@@ -144,38 +121,49 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Центральный блок логотипа -->
+                <!-- Центральный блок: круговая печать + встречные точки + логотип + название -->
                 <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Grid x:Name="LogoContainer"
-                          Margin="0,0,0,10"
-                          Opacity="0"
-                          RenderTransformOrigin="0.5,0.5">
-                        <Grid.RenderTransform>
-                            <TransformGroup>
-                                <ScaleTransform x:Name="LogoScale" ScaleX="0.72" ScaleY="0.72"/>
-                                <TranslateTransform x:Name="LogoTranslate" Y="0"/>
-                            </TransformGroup>
-                        </Grid.RenderTransform>
+                    <Grid x:Name="OrbitContainer" Width="138" Height="138" Margin="0,0,0,10" Opacity="0">
+                        <!-- Внешняя круговая печать заполняется из code-behind -->
+                        <Canvas x:Name="StampOrbitCanvas"
+                                Width="138"
+                                Height="138"
+                                Opacity="0.75"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Canvas.RenderTransform>
+                                <RotateTransform x:Name="StampOrbitRotate" Angle="0"/>
+                            </Canvas.RenderTransform>
+                        </Canvas>
 
-                        <Image Source="pack://application:,,,/Assets/LogoKaraFlow.png"
-                               Width="128"
-                               Height="120"
+                        <!-- Внутренний круг из мелких точек (вращение против часовой) -->
+                        <Ellipse Width="100" Height="100"
+                                 Stroke="#22D3EE"
+                                 StrokeThickness="2.2"
+                                 StrokeDashArray="0.15 3.85"
+                                 StrokeDashCap="Round"
+                                 Opacity="0.65"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="InnerDotsRotate" Angle="0"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <!-- Статичный логотип по центру -->
+                        <Image x:Name="LogoImage"
+                               Source="pack://application:,,,/Assets/LogoKaraFlow.png"
+                               Width="78"
+                               Height="74"
                                Stretch="Uniform"
-                               RenderOptions.BitmapScalingMode="HighQuality">
-                        </Image>
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Grid>
 
                     <TextBlock x:Name="TitleBlock"
-                               Text="CRAFTFLOW"
+                               Text="KARACRAFTIYA"
                                Foreground="White"
                                FontSize="24"
                                FontWeight="Bold"
                                HorizontalAlignment="Center"
-                               Opacity="0">
-                        <TextBlock.RenderTransform>
-                            <TranslateTransform x:Name="TitleTranslate" Y="10"/>
-                        </TextBlock.RenderTransform>
-                    </TextBlock>
+                               Opacity="0"/>
 
                     <TextBlock x:Name="SubtitleBlock"
                                Text="ENTERPRISE ERP SYSTEM"

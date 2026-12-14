@@ -1,65 +1,440 @@
-﻿<Page x:Class="CraftFlow.Wpf.Pages.Subscriptions.ModulePreviewPage"
+﻿<!-- TEST_LOGO_SHOWCASE: Временная страница для тестирования визуальных эффектов логотипа -->
+<Page x:Class="CraftFlow.Wpf.Pages.Subscriptions.ModulePreviewPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-      Title="{loc:Loc Key=UI_SUB_PREVIEW_PAGE_TITLE}">
+      Title="TEST: Витрина эффектов логотипа">
+
+    <Page.Triggers>
+        <EventTrigger RoutedEvent="Page.Loaded">
+            <BeginStoryboard>
+                <Storyboard RepeatBehavior="Forever">
+                    <!-- Блик для карточки №3 -->
+                    <DoubleAnimation Storyboard.TargetName="ShimmerStop1" Storyboard.TargetProperty="Offset" From="-0.4" To="1.2" Duration="0:0:2.6"/>
+                    <DoubleAnimation Storyboard.TargetName="ShimmerStop2" Storyboard.TargetProperty="Offset" From="-0.2" To="1.4" Duration="0:0:2.6"/>
+                    <DoubleAnimation Storyboard.TargetName="ShimmerStop3" Storyboard.TargetProperty="Offset" From="0.0" To="1.6" Duration="0:0:2.6"/>
+
+                    <!-- ========================================================= -->
+                    <!-- КАРТОЧКА №4: Гексагоны (50% -> 80% на углах -> стоп 100%) -->
+                    <!-- ========================================================= -->
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HexOuterRotate"
+                                                   Storyboard.TargetProperty="Angle"
+                                                   Duration="0:0:5.2">
+                        <LinearDoubleKeyFrame KeyTime="0:0:0.0" Value="0"/>
+                        <LinearDoubleKeyFrame KeyTime="0:0:3.2" Value="120"/>
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:5.2" Value="120"/>
+                    </DoubleAnimationUsingKeyFrames>
+
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HexInnerRotate"
+                                                   Storyboard.TargetProperty="Angle"
+                                                   Duration="0:0:5.2">
+                        <LinearDoubleKeyFrame KeyTime="0:0:0.0" Value="0"/>
+                        <LinearDoubleKeyFrame KeyTime="0:0:3.2" Value="-120"/>
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:5.2" Value="-120"/>
+                    </DoubleAnimationUsingKeyFrames>
+
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HexContainer"
+                                                   Storyboard.TargetProperty="Opacity"
+                                                   Duration="0:0:5.2">
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.0" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.8" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.2" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.6" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.0" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.4" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.8" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:3.2" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:3.55" Value="1.0"/>
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:5.2" Value="1.0"/>
+                    </DoubleAnimationUsingKeyFrames>
+
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HexTitleBlock"
+                                                   Storyboard.TargetProperty="Opacity"
+                                                   Duration="0:0:5.2">
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.0" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.8" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.2" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.6" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.0" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.4" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.8" Value="0.50"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:3.2" Value="0.80"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:3.55" Value="1.0"/>
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:5.2" Value="1.0"/>
+                    </DoubleAnimationUsingKeyFrames>
+
+                    <!-- ========================================================= -->
+                    <!-- КАРТОЧКА №5: Печать + встречные точки + 2 переворота      -->
+                    <!-- ========================================================= -->
+                    <!-- Внешняя печать по часовой -->
+                    <DoubleAnimation Storyboard.TargetName="StampOrbitRotate"
+                                     Storyboard.TargetProperty="Angle"
+                                     From="0" To="360" Duration="0:0:22"/>
+
+                    <!-- Внутренний круг из точек против часовой -->
+                    <DoubleAnimation Storyboard.TargetName="InnerDotsRotate"
+                                     Storyboard.TargetProperty="Angle"
+                                     From="360" To="0" Duration="0:0:14"/>
+
+                    <!-- Двойной переворот надписи CRAFTFLOW (2 полных оборота по вертикали) -->
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FlipTextScale"
+                                                   Storyboard.TargetProperty="ScaleY"
+                                                   Duration="0:0:4.4">
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:0.0" Value="1.0"/>
+                        <!-- 1-й переворот -->
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.35" Value="0.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.70" Value="-1.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.05" Value="0.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.40" Value="1.0"/>
+                        <!-- 2-й переворот -->
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.75" Value="0.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.10" Value="-1.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.45" Value="0.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.80" Value="1.0">
+                            <EasingDoubleKeyFrame.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </EasingDoubleKeyFrame.EasingFunction>
+                        </EasingDoubleKeyFrame>
+                        <!-- Пауза в нормальном положении -->
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:4.4" Value="1.0"/>
+                    </DoubleAnimationUsingKeyFrames>
+
+                    <!-- Неоновая линия-грань вспыхивает в моменты прохождения текста через 0 -->
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FlipAxisEdge"
+                                                   Storyboard.TargetProperty="Opacity"
+                                                   Duration="0:0:4.4">
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:0.0" Value="0.0"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.35" Value="0.95"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:0.70" Value="0.1"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.05" Value="0.95"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.40" Value="0.1"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:1.75" Value="0.95"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.10" Value="0.1"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.45" Value="0.95"/>
+                        <EasingDoubleKeyFrame KeyTime="0:0:2.80" Value="0.0"/>
+                        <DiscreteDoubleKeyFrame KeyTime="0:0:4.4" Value="0.0"/>
+                    </DoubleAnimationUsingKeyFrames>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Page.Triggers>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Border Padding="30">
-            <StackPanel MaxWidth="860" HorizontalAlignment="Left">
-                <Border Background="#EFF6FF" CornerRadius="6" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,10">
-                    <TextBlock Text="{loc:Loc Key=UI_SUB_PREVIEW_BADGE}" FontSize="11" FontWeight="Bold" Foreground="#1D4ED8"/>
-                </Border>
+        <StackPanel Margin="24">
+            <TextBlock Text="TEST: Отобранные стили логотипа и анимации"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AppForegroundBrush}"
+                       Margin="0,0,0,6"/>
+            <TextBlock Text="Варианты 1–3 (база), 4 (синхронный гексагон), 5 (печать KARACRAFTIYA + встречные точки + двойной переворот текста)."
+                       FontSize="13"
+                       Foreground="{DynamicResource AppForegroundBrush}"
+                       Opacity="0.7"
+                       Margin="0,0,0,20"/>
 
-                <TextBlock x:Name="ModuleTitleText"
-                           FontSize="26"
-                           FontWeight="Bold"
-                           Foreground="{DynamicResource AppForegroundBrush}"
-                           Margin="0,0,0,8"/>
+            <UniformGrid Columns="3">
 
-                <TextBlock x:Name="ModuleSubtitleText"
-                           FontSize="14"
-                           Foreground="{DynamicResource AppForegroundBrush}"
-                           Opacity="0.8"
-                           TextWrapping="Wrap"
-                           Margin="0,0,0,22"/>
-
-                <!-- Что входит в модуль -->
-                <Border Background="{DynamicResource CardBackgroundBrush}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="20"
-                        Margin="0,0,0,20">
-                    <StackPanel>
-                        <TextBlock Text="{loc:Loc Key=UI_SUB_PREVIEW_WHAT_AUTOMATES}"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource AppForegroundBrush}"
-                                   Margin="0,0,0,12"/>
-
-                        <ItemsControl x:Name="CapabilitiesList">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <TextBlock Text="✓" FontWeight="Bold" Foreground="#16A34A" Margin="0,0,10,0"/>
-                                        <TextBlock Text="{Binding}" FontSize="13" Foreground="{DynamicResource AppForegroundBrush}" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                <!-- 1. ЧИСТЫЙ КОНТУР -->
+                <Border Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="20" Margin="6">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="1. ЧИСТЫЙ КОНТУР" Foreground="#64748B" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                        <Image Source="pack://application:,,,/Assets/LogoKaraFlow.png"
+                               Width="120" Height="114" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,0,12"/>
+                        <TextBlock Text="CRAFTFLOW" Foreground="White" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Эталон без фильтров" Foreground="#94A3B8" FontSize="10.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Кнопка перехода в тарифы -->
-                <StackPanel Orientation="Horizontal">
-                    <Button Content="{loc:Loc Key=UI_SUB_PREVIEW_BTN_CONNECT}"
-                            Click="GoToPlans_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Height="38"
-                            Padding="20,0"
-                            FontSize="13"/>
-                </StackPanel>
-            </StackPanel>
-        </Border>
+                <!-- 2. ДЕЛИКАТНЫЙ НЕОН -->
+                <Border Background="#090E1A" BorderBrush="#164E63" BorderThickness="1" CornerRadius="12" Padding="20" Margin="6">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="2. ДЕЛИКАТНЫЙ НЕОН" Foreground="#22D3EE" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                        <Image Source="pack://application:,,,/Assets/LogoKaraFlow.png"
+                               Width="120" Height="114" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,0,12">
+                            <Image.Effect>
+                                <DropShadowEffect Color="#22D3EE" BlurRadius="6" ShadowDepth="0" Opacity="0.65"/>
+                            </Image.Effect>
+                        </Image>
+                        <TextBlock Text="CRAFTFLOW" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center">
+                            <TextBlock.Foreground>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#FFFFFF" Offset="0.2"/>
+                                    <GradientStop Color="#67E8F9" Offset="1"/>
+                                </LinearGradientBrush>
+                            </TextBlock.Foreground>
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="#22D3EE" BlurRadius="8" ShadowDepth="0" Opacity="0.5"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Text="Мягкий неон без мыла" Foreground="#94A3B8" FontSize="10.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. ЖИВОЙ СВЕТОВОЙ БЛИК -->
+                <Border Background="#0F172A" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="12" Padding="20" Margin="6">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="3. БЛИК ПО КОНТУРУ" Foreground="#22D3EE" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                        <Grid Width="120" Height="114" Margin="0,0,0,12">
+                            <Image Source="pack://application:,,,/Assets/LogoKaraFlow.png"
+                                   Width="120" Height="114" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Rectangle Width="120" Height="114" IsHitTestVisible="False">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop x:Name="ShimmerStop1" Color="Transparent" Offset="-0.4"/>
+                                        <GradientStop x:Name="ShimmerStop2" Color="#CCFFFFFF" Offset="-0.2"/>
+                                        <GradientStop x:Name="ShimmerStop3" Color="Transparent" Offset="0.0"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="pack://application:,,,/Assets/LogoKaraFlow.png" Stretch="Uniform"/>
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                        </Grid>
+                        <TextBlock Text="CRAFTFLOW" Foreground="#E0F2FE" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Перелив строго по альфа-маске" Foreground="#94A3B8" FontSize="10.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. ГЕКСАГОН (50% -> 80% ПРИ СХОЖДЕНИИ -> СТОП 100%) -->
+                <Border Background="#090E1A" BorderBrush="#164E63" BorderThickness="1" CornerRadius="12" Padding="20" Margin="6">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="4. ГЕКСАГОН (50% → 80% → 100%)" Foreground="#22D3EE" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <Grid Width="130" Height="130" Margin="0,0,0,8">
+                            <Grid x:Name="HexContainer" Opacity="0.80">
+                                <Polygon Points="65,4 118,34.5 118,95.5 65,126 12,95.5 12,34.5"
+                                         Stroke="#22D3EE"
+                                         StrokeThickness="1.3"
+                                         StrokeDashArray="16 8"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Polygon.RenderTransform>
+                                        <RotateTransform x:Name="HexOuterRotate" Angle="0"/>
+                                    </Polygon.RenderTransform>
+                                </Polygon>
+                                <Polygon Points="65,13 110,39 110,91 65,117 20,91 20,39"
+                                         Stroke="#38BDF8"
+                                         StrokeThickness="1.0"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Polygon.RenderTransform>
+                                        <RotateTransform x:Name="HexInnerRotate" Angle="0"/>
+                                    </Polygon.RenderTransform>
+                                </Polygon>
+                            </Grid>
+
+                            <Image Source="pack://application:,,,/Assets/LogoKaraFlow.png"
+                                   Width="82" Height="78" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
+                        <TextBlock x:Name="HexTitleBlock"
+                                   Text="CRAFTFLOW"
+                                   Foreground="White"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Opacity="0.80"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Вспышка на углах и стоп в конце" Foreground="#94A3B8" FontSize="10.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 5. ПЕЧАТЬ KARACRAFTIYA + ВСТРЕЧНЫЕ ТОЧКИ + 2 ПЕРЕВОРОТА ТЕКСТА -->
+                <Border Background="#090E1A" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="12" Padding="20" Margin="6">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="5. ПЕЧАТЬ + ТОЧКИ + 2 ПЕРЕВОРОТА" Foreground="#22D3EE" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+                        <Grid Width="134" Height="134" Margin="0,0,0,8">
+                            <!-- Внешняя круговая печать KARACRAFTIYA • (по часовой) -->
+                            <Canvas Width="134" Height="134" Opacity="0.72" RenderTransformOrigin="0.5,0.5">
+                                <Canvas.RenderTransform>
+                                    <RotateTransform x:Name="StampOrbitRotate" Angle="0"/>
+                                </Canvas.RenderTransform>
+
+                                <Canvas.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#38BDF8"/>
+                                        <Setter Property="FontSize" Value="7.5"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Width" Value="12"/>
+                                        <Setter Property="Height" Value="12"/>
+                                        <Setter Property="TextAlignment" Value="Center"/>
+                                        <Setter Property="Canvas.Left" Value="61"/>
+                                        <Setter Property="Canvas.Top" Value="4"/>
+                                        <Setter Property="RenderTransformOrigin" Value="0.5,5.25"/>
+                                    </Style>
+                                </Canvas.Resources>
+
+                                <!-- Первое слово KARACRAFTIYA • -->
+                                <TextBlock Text="K">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="0"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="12"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="R">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="24"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="36"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="C">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="48"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="R">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="60"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="72"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="F">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="84"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="T">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="96"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="I">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="108"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="Y">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="120"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="132"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="•" Foreground="#22D3EE">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="156"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+
+                                <!-- Второе слово KARACRAFTIYA • -->
+                                <TextBlock Text="K">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="180"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="192"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="R">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="204"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="216"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="C">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="228"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="R">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="240"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="252"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="F">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="264"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="T">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="276"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="I">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="288"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="Y">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="300"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="A">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="312"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                                <TextBlock Text="•" Foreground="#22D3EE">
+                                    <TextBlock.RenderTransform>
+                                        <RotateTransform Angle="336"/>
+                                    </TextBlock.RenderTransform></TextBlock>
+                            </Canvas>
+
+                            <!-- Внутренний круг из мелких точек (против часовой) -->
+                            <Ellipse Width="98" Height="98"
+                                     Stroke="#22D3EE"
+                                     StrokeThickness="2.2"
+                                     StrokeDashArray="0.15 3.85"
+                                     StrokeDashCap="Round"
+                                     Opacity="0.65"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform x:Name="InnerDotsRotate" Angle="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- Логотип по центру -->
+                            <Image Source="pack://application:,,,/Assets/LogoKaraFlow.png"
+                                   Width="76" Height="72" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
+
+                        <!-- Контейнер двойного переворота текста -->
+                        <Grid HorizontalAlignment="Center" Height="28">
+                            <TextBlock Text="CRAFTFLOW"
+                                       Foreground="White"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.RenderTransform>
+                                    <ScaleTransform x:Name="FlipTextScale" ScaleY="1.0"/>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+
+                            <!-- Осевая линия-грань при проходе через 0° -->
+                            <Border x:Name="FlipAxisEdge"
+                                    Width="124"
+                                    Height="2.5"
+                                    CornerRadius="1.2"
+                                    VerticalAlignment="Center"
+                                    Opacity="0"
+                                    IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                        <GradientStop Color="Transparent" Offset="0"/>
+                                        <GradientStop Color="#67E8F9" Offset="0.5"/>
+                                        <GradientStop Color="Transparent" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#22D3EE" BlurRadius="8" ShadowDepth="0" Opacity="0.9"/>
+                                </Border.Effect>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="Встречные кольца + 2 переворота" Foreground="#94A3B8" FontSize="10.5" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+            </UniformGrid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

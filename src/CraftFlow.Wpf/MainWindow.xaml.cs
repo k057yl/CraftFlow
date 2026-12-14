@@ -15,6 +15,7 @@ using CraftFlow.Wpf.Pages.Mrp;
 using CraftFlow.Wpf.Pages.ProductionSettings;
 using CraftFlow.Wpf.Pages.Profile;
 using CraftFlow.Wpf.Pages.Sales;
+using CraftFlow.Wpf.Pages.Subscriptions;
 using CraftFlow.Wpf.Pages.Traceability;
 using CraftFlow.Wpf.Pages.WarehouseAndSuppliers;
 using CraftFlow.Wpf.Services;
@@ -431,4 +432,6 @@ public partial class MainWindow : Window
     private void NavProfile_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new ProfilePage());
     private void NavAdmin_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new AdminPage());
     private void NavAuth_Click(object sender, RoutedEventArgs e) => NavigateToAuth();
+    // TODO: TEST_LOGO_SHOWCASE - удалить после проверки эффектов логотипа
+    private void NavLogoTest_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new ModulePreviewPage());
 }

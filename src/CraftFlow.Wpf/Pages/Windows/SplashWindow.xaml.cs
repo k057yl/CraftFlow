@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using CraftFlow.SharedKernel.Dtos.Dashboard;
@@ -9,10 +10,23 @@ namespace CraftFlow.Wpf.Pages;
 
 public partial class SplashWindow : Window
 {
+    private const string ORBIT_LOOP_STORYBOARD_KEY = "OrbitLoopStoryboard";
+    private const string ORBIT_SLOGAN_PATTERN = "SYSTEM OVER CHAOS • TRUST THE PROCESS • ";
+    private const string ORBIT_LETTER_COLOR_HEX = "#38BDF8";
+    private const string ORBIT_SEPARATOR_COLOR_HEX = "#22D3EE";
+    private const char ORBIT_SEPARATOR_CHAR = '•';
+
     private const string ERR_LOAD_FAILED = "ERR_LOAD_FAILED";
     private const string ERR_UNEXPECTED = "ERR_UNEXPECTED";
     private const string PERCENT_SUFFIX = "%";
     private const string STATUS_SEPARATOR = ": ";
+
+    private const double ORBIT_CANVAS_SIZE = 138.0;
+    private const double ORBIT_TEXT_RADIUS = 59.0;
+    private const double ORBIT_CHAR_BOX_SIZE = 12.0;
+    private const double ORBIT_CHAR_FONT_SIZE = 7.2;
+    private const double FULL_CIRCLE_DEGREES = 360.0;
+    private const double TOP_ANGLE_OFFSET_DEGREES = 90.0;
 
     private const int DELAY_ON_ERROR_MS = 2500;
     private const int DELAY_ON_COMPLETE_MS = 600;
@@ -24,16 +38,58 @@ public partial class SplashWindow : Window
 
     private readonly AppStartupService _startupService = new();
     private CancellationTokenSource? _progressCts;
+    private Storyboard? _orbitLoopStoryboard;
     private double _currentPercent;
 
     public SplashWindow()
     {
         InitializeComponent();
+        BuildOrbitSlogan();
         Loaded += OnSplashLoaded;
+    }
+
+    private void BuildOrbitSlogan()
+    {
+        double center = ORBIT_CANVAS_SIZE / 2.0;
+        double halfBox = ORBIT_CHAR_BOX_SIZE / 2.0;
+        double stepAngle = FULL_CIRCLE_DEGREES / ORBIT_SLOGAN_PATTERN.Length;
+
+        var letterBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_LETTER_COLOR_HEX));
+        var separatorBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_SEPARATOR_COLOR_HEX));
+
+        for (int i = 0; i < ORBIT_SLOGAN_PATTERN.Length; i++)
+        {
+            char ch = ORBIT_SLOGAN_PATTERN[i];
+            double angleDeg = i * stepAngle;
+            double angleRad = (angleDeg - TOP_ANGLE_OFFSET_DEGREES) * Math.PI / 180.0;
+
+            var charBlock = new TextBlock
+            {
+                Text = ch.ToString(),
+                FontSize = ORBIT_CHAR_FONT_SIZE,
+                FontWeight = FontWeights.Bold,
+                Foreground = ch == ORBIT_SEPARATOR_CHAR ? separatorBrush : letterBrush,
+                Width = ORBIT_CHAR_BOX_SIZE,
+                Height = ORBIT_CHAR_BOX_SIZE,
+                TextAlignment = TextAlignment.Center,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = new RotateTransform(angleDeg)
+            };
+
+            double x = center + ORBIT_TEXT_RADIUS * Math.Cos(angleRad) - halfBox;
+            double y = center + ORBIT_TEXT_RADIUS * Math.Sin(angleRad) - halfBox;
+
+            Canvas.SetLeft(charBlock, x);
+            Canvas.SetTop(charBlock, y);
+            StampOrbitCanvas.Children.Add(charBlock);
+        }
     }
 
     private async void OnSplashLoaded(object sender, RoutedEventArgs e)
     {
+        _orbitLoopStoryboard = TryFindResource(ORBIT_LOOP_STORYBOARD_KEY) as Storyboard;
+        _orbitLoopStoryboard?.Begin(this, true);
+
         try
         {
             var progress = new Progress<StartupProgress>(p =>
@@ -46,6 +102,7 @@ public partial class SplashWindow : Window
 
             if (result.ResultType == StartupResultType.CriticalError)
             {
+                _orbitLoopStoryboard?.Stop(this);
                 StatusTextBlock.Text = $"{LocalizationService.Get(ERR_LOAD_FAILED)}{STATUS_SEPARATOR}{result.ErrorMessage}";
                 StatusTextBlock.Foreground = Brushes.Red;
                 await Task.Delay(DELAY_ON_ERROR_MS);
@@ -61,6 +118,7 @@ public partial class SplashWindow : Window
         }
         catch (Exception ex)
         {
+            _orbitLoopStoryboard?.Stop(this);
             StatusTextBlock.Text = $"{LocalizationService.Get(ERR_UNEXPECTED)}{STATUS_SEPARATOR}{ex.Message}";
             StatusTextBlock.Foreground = Brushes.Red;
             await Task.Delay(DELAY_ON_ERROR_MS);
