@@ -11,7 +11,8 @@ public record CompleteFermentationBatchCommand(
     int UnitsCount,
     decimal? OverheadPercentage,
     string? BatchNumber,
-    List<decimal>? ItemWeights = null
+    List<decimal>? ItemWeights = null,
+    decimal? UnitPrice = null
 ) : IRequest<Result>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.PRODUCTION_EXECUTE;

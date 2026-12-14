@@ -1,20 +1,22 @@
 ﻿using System.ComponentModel;
 
 namespace CraftFlow.Wpf.Models.Sales;
+
 public sealed class SalesLotItemViewItem : INotifyPropertyChanged
 {
     public Guid Id { get; set; }
     public string ItemNumber { get; set; } = string.Empty;
     public decimal CurrentWeight { get; set; }
 
-    private bool _isSelected;
-    public bool IsSelected
+    private bool _isInInvoice;
+    public bool IsInInvoice
     {
-        get => _isSelected;
+        get => _isInInvoice;
         set
         {
-            _isSelected = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            if (_isInInvoice == value) return;
+            _isInInvoice = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsInInvoice)));
         }
     }
 

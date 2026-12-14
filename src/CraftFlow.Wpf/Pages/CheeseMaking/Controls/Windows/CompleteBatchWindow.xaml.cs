@@ -11,6 +11,9 @@ public partial class CompleteBatchWindow : Window
 {
     private const string DEFAULT_HEAD_PREFIX = "HEAD";
     private const int MAX_HEADS_COUNT = 200;
+    private const string PRICE_FORMAT = "F2";
+    private const string WEIGHT_FORMAT = "0.###";
+    private const string OVERHEAD_FORMAT = "0.##";
 
     private const string KEY_UNIT_KG = "UI_UNIT_KG";
     private const string KEY_RECIPE_FMT = "CHEESE_COMPLETE_WIN_RECIPE_FMT";
@@ -18,6 +21,7 @@ public partial class CompleteBatchWindow : Window
     private const string KEY_ERR_INVALID_WEIGHT = "CHEESE_COMPLETE_WIN_ERR_INVALID_TOTAL_WEIGHT";
     private const string KEY_ERR_NO_WEIGHT = "CHEESE_COMPLETE_WIN_ERR_NO_WEIGHT";
     private const string KEY_ERR_INVALID_OVERHEAD = "CHEESE_COMPLETE_WIN_ERR_INVALID_OVERHEAD";
+    private const string KEY_ERR_INVALID_PRICE = "UI_MSG_INVALID_INPUT_FIELDS";
     private const string KEY_ERR_TITLE = "CHEESE_WEIGH_WIN_ERR_TITLE";
 
     public ObservableCollection<CheeseHeadItemModel> CheeseHeads { get; } = [];
@@ -27,10 +31,13 @@ public partial class CompleteBatchWindow : Window
     public int UnitsCount => CheeseHeads.Count(h => h.Weight > 0);
     public List<decimal> HeadWeights => CheeseHeads.Where(h => h.Weight > 0).Select(h => h.Weight).ToList();
     public decimal? OverheadPercentage { get; private set; }
+    public decimal? UnitPrice { get; private set; }
     public DateTime? ExpirationDate => ExpirationDatePicker.SelectedDate;
 
     private readonly decimal _rawMaterialCost;
     private bool _isRebuilding;
+    private bool _isSyncingPrice;
+    private bool _isPriceManuallyEdited;
 
     public CompleteBatchWindow(
         string batchName,
@@ -52,7 +59,7 @@ public partial class CompleteBatchWindow : Window
         if (existingOverheadPercentage.HasValue)
         {
             UseOverheadCheckBox.IsChecked = true;
-            OverheadPercentageTextBox.Text = existingOverheadPercentage.Value.ToString("0.##", CultureInfo.InvariantCulture);
+            OverheadPercentageTextBox.Text = existingOverheadPercentage.Value.ToString(OVERHEAD_FORMAT, CultureInfo.InvariantCulture);
         }
 
         if (defaultShelfLifeDays is > 0)
@@ -63,7 +70,7 @@ public partial class CompleteBatchWindow : Window
         HeadsDataGrid.ItemsSource = CheeseHeads;
 
         TotalWeightInputTextBox.Text = plannedOutput > 0
-            ? plannedOutput.ToString("0.###", CultureInfo.InvariantCulture)
+            ? plannedOutput.ToString(WEIGHT_FORMAT, CultureInfo.InvariantCulture)
             : string.Empty;
 
         RebuildHeads(1, plannedOutput);
@@ -155,7 +162,7 @@ public partial class CompleteBatchWindow : Window
     {
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            TotalWeightInputTextBox.Text = TotalWeight.ToString("0.###", CultureInfo.InvariantCulture);
+            TotalWeightInputTextBox.Text = TotalWeight.ToString(WEIGHT_FORMAT, CultureInfo.InvariantCulture);
             RecalculateSummary();
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
@@ -163,6 +170,12 @@ public partial class CompleteBatchWindow : Window
     private void CostInputs_Changed(object sender, RoutedEventArgs e)
     {
         RecalculateSummary();
+    }
+
+    private void UnitPriceTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isSyncingPrice)
+            _isPriceManuallyEdited = true;
     }
 
     private void RecalculateSummary()
@@ -183,10 +196,17 @@ public partial class CompleteBatchWindow : Window
         decimal totalBatchCost = _rawMaterialCost + overheadAmount;
         decimal unitCost = totalWeight > 0 ? totalBatchCost / totalWeight : 0m;
 
-        RawCostTextBlock.Text = $"$ {_rawMaterialCost:F2}";
-        OverheadCostTextBlock.Text = $"+$ {overheadAmount:F2}";
-        TotalCostTextBlock.Text = $"$ {totalBatchCost:F2}";
-        UnitCostTextBlock.Text = $"$ {unitCost:F2}";
+        RawCostTextBlock.Text = $"$ {_rawMaterialCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
+        OverheadCostTextBlock.Text = $"+$ {overheadAmount.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
+        TotalCostTextBlock.Text = $"$ {totalBatchCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
+        UnitCostTextBlock.Text = $"$ {unitCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
+
+        if (UnitPriceTextBox != null && !_isPriceManuallyEdited)
+        {
+            _isSyncingPrice = true;
+            UnitPriceTextBox.Text = unitCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture);
+            _isSyncingPrice = false;
+        }
     }
 
     private void AddDays_Click(object sender, RoutedEventArgs e)
@@ -233,6 +253,27 @@ public partial class CompleteBatchWindow : Window
         else
         {
             OverheadPercentage = null;
+        }
+
+        if (UnitPriceTextBox != null && !string.IsNullOrWhiteSpace(UnitPriceTextBox.Text))
+        {
+            if (TryParseDecimal(UnitPriceTextBox.Text, out decimal parsedPrice) && parsedPrice > 0)
+            {
+                UnitPrice = parsedPrice;
+            }
+            else
+            {
+                MessageBox.Show(
+                    Get(KEY_ERR_INVALID_PRICE),
+                    Get(KEY_ERR_TITLE),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+        }
+        else
+        {
+            UnitPrice = null;
         }
 
         DialogResult = true;

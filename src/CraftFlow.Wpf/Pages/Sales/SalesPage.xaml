@@ -91,10 +91,10 @@
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" Width="*"/>
                                             <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PRODUCT_NAME}" Binding="{Binding ProductName}" Width="*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="75"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_AVAILABLE_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" Width="95"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_COST_PER_UNIT}" Binding="{Binding UnitPrice, StringFormat={}${0:F2}}" Width="80"/>
-                                            <DataGridTemplateColumn Width="44">
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_UNITS_COUNT}" Binding="{Binding RemainingUnitsCount}" Width="68"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_AVAILABLE_QTY}" Binding="{Binding RemainingQuantity, StringFormat={}{0:F2}}" Width="85"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_COST_PER_UNIT}" Binding="{Binding UnitPrice, StringFormat={}${0:F2}}" Width="75"/>
+                                            <DataGridTemplateColumn Width="40">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <Button Content="+"
@@ -113,44 +113,83 @@
 
                                         <DataGrid.RowDetailsTemplate>
                                             <DataTemplate>
-                                                <Border Margin="6">
+                                                <Border Margin="6" MaxHeight="220">
                                                     <Border.Style>
                                                         <Style TargetType="Border" BasedOn="{StaticResource SubCardBorderStyle}">
                                                             <Setter Property="Visibility" Value="Visible"/>
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Items.Count}" Value="0">
+                                                                <DataTrigger Binding="{Binding RemainingUnitsCount}" Value="0">
                                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
 
-                                                    <StackPanel>
-                                                        <TextBlock Text="{loc:Loc Key=SALES_LABEL_LOT_ITEMS_COMPOSITION}"
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="*"/>
+                                                        </Grid.RowDefinitions>
+
+                                                        <TextBlock Grid.Row="0"
+                                                                   Text="{loc:Loc Key=SALES_LABEL_LOT_ITEMS_COMPOSITION}"
                                                                    Style="{StaticResource FieldLabelTextStyle}"
                                                                    FontSize="11"
                                                                    Margin="0,0,0,6"/>
-                                                        <ItemsControl ItemsSource="{Binding Items}">
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate>
-                                                                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                                                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                                        <TextBlock Text="{Binding ItemNumber}" FontWeight="SemiBold" Width="170" VerticalAlignment="Center"/>
-                                                                        <TextBlock Text="{Binding CurrentWeight, StringFormat={}{0:F2}}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                                                    </StackPanel>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                        <Button Content="{loc:Loc Key=SALES_BTN_ADD_SELECTED_UNITS}"
-                                                                Click="AddSelectedUnitsToInvoice_Click"
-                                                                Tag="{Binding}"
-                                                                Style="{StaticResource PrimaryButtonStyle}"
-                                                                MinHeight="{StaticResource ControlHeight}"
-                                                                Height="{StaticResource ControlHeight}"
-                                                                HorizontalAlignment="Left"
-                                                                Margin="0,8,0,0"
-                                                                Padding="12,0"/>
-                                                    </StackPanel>
+
+                                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                                            <ItemsControl ItemsSource="{Binding Items}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid Margin="0,2,4,2">
+                                                                            <Grid.Style>
+                                                                                <Style TargetType="Grid">
+                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding IsInInvoice}" Value="True">
+                                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </Grid.Style>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="*"/>
+                                                                                <ColumnDefinition Width="70"/>
+                                                                                <ColumnDefinition Width="32"/>
+                                                                            </Grid.ColumnDefinitions>
+
+                                                                            <TextBlock Grid.Column="0"
+                                                                                       Text="{Binding ItemNumber}"
+                                                                                       FontWeight="SemiBold"
+                                                                                       TextTrimming="CharacterEllipsis"
+                                                                                       ToolTip="{Binding ItemNumber}"
+                                                                                       VerticalAlignment="Center"
+                                                                                       Margin="0,0,8,0"/>
+
+                                                                            <TextBlock Grid.Column="1"
+                                                                                       Text="{Binding CurrentWeight, StringFormat={}{0:F2}}"
+                                                                                       Foreground="{DynamicResource AccentBrush}"
+                                                                                       FontWeight="SemiBold"
+                                                                                       HorizontalAlignment="Right"
+                                                                                       VerticalAlignment="Center"
+                                                                                       Margin="0,0,8,0"/>
+
+                                                                            <Button Grid.Column="2"
+                                                                                    Content="+"
+                                                                                    ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_SINGLE_UNIT}"
+                                                                                    Click="AddSingleUnitToInvoice_Click"
+                                                                                    Tag="{Binding}"
+                                                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                                                    MinHeight="20"
+                                                                                    Height="20"
+                                                                                    Width="24"
+                                                                                    Padding="0"/>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </Grid>
                                                 </Border>
                                             </DataTemplate>
                                         </DataGrid.RowDetailsTemplate>
@@ -181,12 +220,26 @@
                                                   CanUserAddRows="False"
                                                   CanUserDeleteRows="True"
                                                   CellEditEnding="InvoiceItemsDataGrid_CellEditEnding">
+                                            <DataGrid.RowStyle>
+                                                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasManualOverride}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource WarningBackgroundBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsBelowCost}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource DangerBackgroundBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </DataGrid.RowStyle>
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_BATCH_NUMBER}" Binding="{Binding BatchNumber}" IsReadOnly="True" Width="*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SHIP_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" IsReadOnly="True" Width="95"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SELLING_PRICE}" Binding="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SUM}" Binding="{Binding TotalSum, StringFormat={}${0:F2}}" IsReadOnly="True" Width="95"/>
-                                                <DataGridTemplateColumn Width="42">
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SHIP_QTY}" Binding="{Binding Quantity, StringFormat={}{0:F2}}" IsReadOnly="True" Width="78"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_COST_PER_UNIT}" Binding="{Binding CostPrice, StringFormat={}${0:F2}}" IsReadOnly="True" Width="72"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SELLING_PRICE}" Binding="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged}" Width="82"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_LINE_DISCOUNT_PCT}" Binding="{Binding ManualDiscountPercentage, UpdateSourceTrigger=PropertyChanged}" Width="74"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SUM}" Binding="{Binding TotalSum, StringFormat={}${0:F2}}" IsReadOnly="True" Width="85"/>
+                                                <DataGridTemplateColumn Width="38">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
                                                             <Button Content="✕"
@@ -226,19 +279,33 @@
                                         </TextBlock>
                                     </Grid>
 
-                                    <!-- Итоговая сумма -->
+                                    <!-- Итоговая сумма и варнинги -->
                                     <Border Grid.Row="1" Style="{StaticResource SubCardBorderStyle}" Margin="0,12">
                                         <Grid>
-                                            <StackPanel VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                                                 <TextBlock Text="{loc:Loc Key=SALES_LABEL_TOTAL_ORDER_SUM}"
                                                            Style="{StaticResource FieldLabelTextStyle}"/>
                                                 <TextBlock x:Name="AppliedDiscountHintTextBlock"
                                                            FontSize="11"
                                                            Foreground="{DynamicResource AppForegroundBrush}"
-                                                           Opacity="0.7"
+                                                           Opacity="0.75"
+                                                           TextWrapping="Wrap"
                                                            Margin="0,2,0,0"/>
+                                                <TextBlock x:Name="InvoiceOverrideWarningTextBlock"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"
+                                                           Visibility="Collapsed"
+                                                           Margin="0,4,0,0"/>
                                             </StackPanel>
-                                            <TextBlock x:Name="TotalOrderSumTextBlock"
+
+                                            <TextBlock Grid.Column="1"
+                                                       x:Name="TotalOrderSumTextBlock"
                                                        Text="$0.00"
                                                        FontWeight="Bold"
                                                        FontSize="18"

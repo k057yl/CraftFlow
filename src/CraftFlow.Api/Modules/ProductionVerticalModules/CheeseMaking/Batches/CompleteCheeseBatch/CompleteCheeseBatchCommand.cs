@@ -16,7 +16,8 @@ public sealed record CompleteCheeseBatchCommand(
     int? MinAgingDays,
     Guid? StorageLocationId,
     List<decimal>? HeadWeights = null,
-    DateTime? ExpirationDate = null
+    DateTime? ExpirationDate = null,
+    decimal? UnitPrice = null
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.PRODUCTION_EXECUTE;

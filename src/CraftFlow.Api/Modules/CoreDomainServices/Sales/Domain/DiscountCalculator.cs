@@ -2,19 +2,35 @@
 
 public sealed record LineDiscountResult(
     decimal DiscountPercentage,
-    string Source
+    string Source,
+    bool IsManualOverride = false
 );
 
 public static class DiscountCalculator
 {
+    public const string SOURCE_NONE = "NONE";
+    public const string SOURCE_PROMO = "PROMO";
+    public const string SOURCE_COMBINED = "COMBINED";
+    public const string SOURCE_PRODUCT = "PRODUCT";
+    public const string SOURCE_PERSONAL = "PERSONAL";
+    public const string SOURCE_CUMULATIVE = "CUMULATIVE";
+    public const string SOURCE_MANUAL_OVERRIDE = "MANUAL_OVERRIDE";
+
     public static LineDiscountResult CalculateForLine(
         Customer customer,
         SalesDiscountPolicy policy,
         decimal productDiscountPercentage,
         IReadOnlyList<SalesPromo> activePromos,
         Guid productId,
-        decimal manualOrderDiscountPercentage = 0m)
+        decimal manualOrderDiscountPercentage = 0m,
+        decimal? manualLineDiscountPercentage = null)
     {
+        if (manualLineDiscountPercentage.HasValue && manualLineDiscountPercentage.Value > 0m)
+        {
+            var overrideDiscount = Math.Clamp(manualLineDiscountPercentage.Value, 0m, 100m);
+            return new LineDiscountResult(overrideDiscount, SOURCE_MANUAL_OVERRIDE, IsManualOverride: true);
+        }
+
         var personal = Math.Clamp(customer.PersonalDiscountPercentage, 0m, 100m);
         var productDiscount = Math.Clamp(productDiscountPercentage, 0m, 100m);
         var manual = Math.Clamp(manualOrderDiscountPercentage, 0m, 100m);
@@ -42,12 +58,12 @@ public static class DiscountCalculator
         {
             case DiscountStackingMode.PromoOverridesAll when effectivePromo > 0m:
                 rawResult = effectivePromo;
-                source = "PROMO";
+                source = SOURCE_PROMO;
                 break;
 
             case DiscountStackingMode.SumWithCap:
                 rawResult = personal + cumulative + productDiscount + effectivePromo;
-                source = rawResult > 0m ? "COMBINED" : "NONE";
+                source = rawResult > 0m ? SOURCE_COMBINED : SOURCE_NONE;
                 break;
 
             case DiscountStackingMode.MaxOnly:
@@ -56,11 +72,11 @@ public static class DiscountCalculator
                     Math.Max(personal, cumulative),
                     Math.Max(productDiscount, effectivePromo));
 
-                source = rawResult == 0m ? "NONE"
-                    : rawResult == effectivePromo ? "PROMO"
-                    : rawResult == productDiscount ? "PRODUCT"
-                    : rawResult == personal ? "PERSONAL"
-                    : "CUMULATIVE";
+                source = rawResult == 0m ? SOURCE_NONE
+                    : rawResult == effectivePromo ? SOURCE_PROMO
+                    : rawResult == productDiscount ? SOURCE_PRODUCT
+                    : rawResult == personal ? SOURCE_PERSONAL
+                    : SOURCE_CUMULATIVE;
                 break;
         }
 

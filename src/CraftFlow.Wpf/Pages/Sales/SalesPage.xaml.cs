@@ -26,6 +26,51 @@ public partial class SalesPage : Page
     public ObservableCollection<InvoiceItemRow> InvoiceItems { get; } = [];
 
     private const decimal DEFAULT_MARKUP_MULTIPLIER = 1.40m;
+    private const decimal FALLBACK_SELLING_PRICE = 450.00m;
+
+    private const string EMPTY_PLACEHOLDER = "—";
+    private const string DEFAULT_ZERO_TEXT = "0";
+    private const string DISCOUNT_NUMBER_FORMAT = "0.##";
+    private const string DECIMAL_NUMBER_FORMAT = "F2";
+    private const string DATETIME_FORMAT = "dd.MM.yyyy HH:mm";
+    private const string STOCK_LOT_DETAILS_ENDPOINT_FMT = "api/sales/stock-lots/{0}/details";
+
+    private const string RES_DANGER_BRUSH = "DangerBrush";
+    private const string RES_WARNING_BRUSH = "WarningBrush";
+
+    private const string KEY_DATA_LOADED_SUCCESS = "UI_MSG_DATA_LOADED_SUCCESS";
+    private const string KEY_DATA_LOAD_ERROR = "UI_MSG_DATA_LOAD_ERROR";
+    private const string KEY_INVALID_INPUT_FIELDS = "UI_MSG_INVALID_INPUT_FIELDS";
+    private const string KEY_SAVE_CHANGES = "UI_BTN_SAVE_CHANGES";
+
+    private const string KEY_UNIT_PCS = "SALES_UNIT_PCS";
+    private const string KEY_DISCOUNT_PREVIEW_FMT = "SALES_DISCOUNT_PREVIEW_FMT";
+    private const string KEY_WARN_BELOW_COST = "SALES_WARN_BELOW_COST";
+    private const string KEY_WARN_MANUAL_OVERRIDE = "SALES_WARN_MANUAL_OVERRIDE";
+
+    private const string KEY_ERR_PERMISSION_CUSTOMERS = "SALES_ERR_PERMISSION_CUSTOMERS_MANAGE_REQUIRED";
+    private const string KEY_MSG_CUSTOMER_UPDATED = "SALES_MSG_CUSTOMER_UPDATED_SUCCESS";
+    private const string KEY_MSG_CUSTOMER_CREATED = "SALES_MSG_CUSTOMER_CREATED_SUCCESS";
+    private const string KEY_HEADER_CUSTOMER_EDIT = "SALES_HEADER_CUSTOMER_EDIT";
+    private const string KEY_GROUP_REGISTER_CUSTOMER = "SALES_GROUP_REGISTER_CUSTOMER";
+    private const string KEY_BTN_CREATE_CUSTOMER = "SALES_BTN_CREATE_CUSTOMER";
+
+    private const string KEY_ERR_INVALID_SHIP_QTY_FMT = "SALES_ERR_INVALID_SHIP_QTY_FMT";
+    private const string KEY_MSG_ORDER_SHIPPED_FMT = "SALES_MSG_ORDER_SHIPPED_SUCCESS_FMT";
+
+    private const string KEY_SELECT_CUSTOMER = "SALES_LABEL_SELECT_CUSTOMER";
+    private const string KEY_DELIVERY_ADDRESS = "SALES_CUSTOMER_DELIVERY_ADDRESS";
+    private const string KEY_TOTAL_ORDER_SUM = "SALES_LABEL_TOTAL_ORDER_SUM";
+    private const string KEY_PRINT_DOC_TITLE = "SALES_PRINT_DOC_TITLE";
+    private const string KEY_PRINT_HEADER_FMT = "SALES_PRINT_HEADER_FMT";
+    private const string KEY_PRINT_DATE = "SALES_PRINT_DATE";
+    private const string KEY_PRINT_COL_PRODUCT = "SALES_PRINT_COL_PRODUCT";
+    private const string KEY_PRINT_COL_QTY = "SALES_PRINT_COL_QTY";
+    private const string KEY_PRINT_COL_PRICE = "SALES_PRINT_COL_PRICE";
+    private const string KEY_PRINT_COL_DISCOUNT = "SALES_PRINT_COL_DISCOUNT";
+    private const string KEY_COL_TOTAL_SUM = "SALES_COL_TOTAL_SUM";
+    private const string KEY_PRINT_OVERRIDE_NOTE_FMT = "SALES_PRINT_OVERRIDE_NOTE_FMT";
+
     private bool _isInitializing = true;
     private Guid? _editingCustomerId;
 
@@ -73,7 +118,7 @@ public partial class SalesPage : Page
 
             _isInitializing = false;
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_DATA_LOADED_SUCCESS, Brushes.Green);
 
             await RefreshWarehouseStockLotsAsync();
 
@@ -85,7 +130,7 @@ public partial class SalesPage : Page
         catch (Exception ex)
         {
             _isInitializing = false;
-            SetStatusRaw($"{Get("UI_MSG_DATA_LOAD_ERROR")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get(KEY_DATA_LOAD_ERROR)}: {ex.Message}", Brushes.Red);
         }
     }
 
@@ -127,7 +172,7 @@ public partial class SalesPage : Page
                     var viewItem = new SalesStockLotViewItem
                     {
                         Id = dto.Id,
-                        BatchNumber = dto.BatchNumber ?? "—",
+                        BatchNumber = dto.BatchNumber ?? EMPTY_PLACEHOLDER,
                         ProductName = dto.ItemName,
                         Quantity = dto.Quantity,
                         UnitPrice = dto.UnitPrice,
@@ -136,7 +181,7 @@ public partial class SalesPage : Page
 
                     try
                     {
-                        var details = await ApiService.Instance.GetAsync<StockLotDetailsDto>($"api/sales/stock-lots/{dto.Id}/details");
+                        var details = await ApiService.Instance.GetAsync<StockLotDetailsDto>(string.Format(STOCK_LOT_DETAILS_ENDPOINT_FMT, dto.Id));
                         if (details != null)
                         {
                             viewItem.UnitsCount = details.UnitsCount;
@@ -166,7 +211,7 @@ public partial class SalesPage : Page
         catch (Exception ex)
         {
             AvailableLots.Clear();
-            SetStatusRaw($"{Get("UI_MSG_DATA_LOAD_ERROR")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get(KEY_DATA_LOAD_ERROR)}: {ex.Message}", Brushes.Red);
         }
 
         RecalculateOrderTotals();
@@ -188,44 +233,49 @@ public partial class SalesPage : Page
     {
         if (lot.Items.Count > 0)
         {
-            var allIds = lot.Items.Select(i => i.Id).ToList();
-            decimal totalWeight = lot.Items.Sum(i => i.CurrentWeight);
-            AddLotToInvoice(lot, totalWeight, allIds.Count, allIds);
+            var remainingUnits = lot.Items.Where(i => !i.IsInInvoice).ToList();
+            if (remainingUnits.Count == 0)
+                return;
+
+            foreach (var unit in remainingUnits)
+                unit.IsInInvoice = true;
+
+            lot.NotifyRemainingChanged();
+
+            var allSelected = lot.Items.Where(i => i.IsInInvoice).ToList();
+            decimal totalWeight = allSelected.Sum(i => i.CurrentWeight);
+            var selectedIds = allSelected.Select(i => i.Id).ToList();
+
+            AddOrUpdateLotInInvoice(lot, totalWeight, selectedIds.Count, selectedIds);
         }
         else
         {
-            AddLotToInvoice(lot, lot.Quantity, lot.UnitsCount, []);
+            AddOrUpdateLotInInvoice(lot, lot.Quantity, lot.UnitsCount, []);
         }
     }
 
-    private void AddSelectedUnitsToInvoice_Click(object sender, RoutedEventArgs e)
+    private void AddSingleUnitToInvoice_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is SalesStockLotViewItem lot)
-        {
-            if (lot.Items.Count == 0)
-            {
-                AddFullLotToInvoice(lot);
-                return;
-            }
+        if (sender is not Button btn || btn.Tag is not SalesLotItemViewItem unit)
+            return;
 
-            var selectedUnits = lot.Items.Where(i => i.IsSelected).ToList();
+        var parentLot = AvailableLots.FirstOrDefault(l => l.Items.Contains(unit));
+        if (parentLot == null)
+            return;
 
-            if (selectedUnits.Count == 0)
-            {
-                SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
-                return;
-            }
+        unit.IsInInvoice = true;
+        parentLot.NotifyRemainingChanged();
 
-            decimal selectedWeight = selectedUnits.Sum(u => u.CurrentWeight);
-            var selectedIds = selectedUnits.Select(u => u.Id).ToList();
+        var selectedUnits = parentLot.Items.Where(i => i.IsInInvoice).ToList();
+        decimal selectedWeight = selectedUnits.Sum(u => u.CurrentWeight);
+        var selectedIds = selectedUnits.Select(u => u.Id).ToList();
 
-            AddLotToInvoice(lot, selectedWeight, selectedUnits.Count, selectedIds);
-        }
+        AddOrUpdateLotInInvoice(parentLot, selectedWeight, selectedUnits.Count, selectedIds);
     }
 
-    private void AddLotToInvoice(SalesStockLotViewItem lot, decimal weight, int unitsCount, List<Guid> selectedItemIds)
+    private void AddOrUpdateLotInInvoice(SalesStockLotViewItem lot, decimal weight, int unitsCount, List<Guid> selectedItemIds)
     {
-        string unitsSuffix = Get("SALES_UNIT_PCS");
+        string unitsSuffix = Get(KEY_UNIT_PCS);
         string displayUnits = unitsCount > 0 ? $" ({unitsCount} {unitsSuffix})" : string.Empty;
         string displayBatch = $"{lot.BatchNumber}{displayUnits}";
 
@@ -240,7 +290,7 @@ public partial class SalesPage : Page
             return;
         }
 
-        decimal basePrice = lot.UnitPrice > 0 ? lot.UnitPrice * DEFAULT_MARKUP_MULTIPLIER : 450.00m;
+        decimal basePrice = lot.UnitPrice > 0 ? lot.UnitPrice * DEFAULT_MARKUP_MULTIPLIER : FALLBACK_SELLING_PRICE;
 
         var row = new InvoiceItemRow
         {
@@ -248,6 +298,7 @@ public partial class SalesPage : Page
             BatchNumber = displayBatch,
             ProductName = string.IsNullOrWhiteSpace(lot.ProductName) ? lot.BatchNumber : lot.ProductName,
             AvailableQuantity = lot.Quantity,
+            CostPrice = lot.UnitPrice,
             Quantity = weight,
             SellingPrice = Math.Round(basePrice, 2),
             SelectedItemIds = selectedItemIds
@@ -260,13 +311,31 @@ public partial class SalesPage : Page
     private void RemoveInvoiceItem_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is InvoiceItemRow row)
+        {
+            RestoreLotUnits(row.StockLotId);
             InvoiceItems.Remove(row);
+        }
     }
 
     private void ClearInvoice_Click(object sender, RoutedEventArgs e)
     {
+        foreach (var row in InvoiceItems)
+            RestoreLotUnits(row.StockLotId);
+
         InvoiceItems.Clear();
-        ManualDiscountTextBox.Text = "0";
+        ManualDiscountTextBox.Text = DEFAULT_ZERO_TEXT;
+    }
+
+    private void RestoreLotUnits(Guid stockLotId)
+    {
+        var lot = AvailableLots.FirstOrDefault(l => l.Id == stockLotId);
+        if (lot == null || lot.Items.Count == 0)
+            return;
+
+        foreach (var item in lot.Items)
+            item.IsInInvoice = false;
+
+        lot.NotifyRemainingChanged();
     }
 
     private void InvoiceItemsDataGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
@@ -288,37 +357,84 @@ public partial class SalesPage : Page
         if (TotalOrderSumTextBlock == null)
             return;
 
-        decimal subtotal = InvoiceItems.Sum(i => i.TotalSum);
         decimal customerDiscount = (OrderCustomerComboBox?.SelectedItem as CustomerDto)?.PersonalDiscountPercentage ?? 0m;
-        decimal manualDiscount = GetManualDiscount();
-        decimal previewDiscount = Math.Max(customerDiscount, manualDiscount);
+        decimal orderManualDiscount = GetManualDiscount();
+        decimal standardOrderDiscount = Math.Max(customerDiscount, orderManualDiscount);
 
-        decimal finalSum = Math.Round(subtotal * (1m - previewDiscount / 100m), 2);
-        TotalOrderSumTextBlock.Text = $"${finalSum:F2}";
+        decimal finalSum = 0m;
+        bool hasAnyOverride = false;
+        bool hasAnyBelowCost = false;
+
+        foreach (var row in InvoiceItems)
+        {
+            decimal effectiveUnitPrice;
+            if (row.HasManualOverride)
+            {
+                hasAnyOverride = true;
+                finalSum += row.TotalSum;
+                effectiveUnitPrice = row.EffectiveUnitPrice;
+            }
+            else
+            {
+                decimal rowTotal = Math.Round(row.Quantity * row.SellingPrice * (1m - standardOrderDiscount / 100m), 2);
+                finalSum += rowTotal;
+                effectiveUnitPrice = Math.Round(row.SellingPrice * (1m - standardOrderDiscount / 100m), 2);
+            }
+
+            if (row.CostPrice > 0m && effectiveUnitPrice < row.CostPrice)
+            {
+                hasAnyBelowCost = true;
+            }
+        }
+
+        TotalOrderSumTextBlock.Text = $"${finalSum.ToString(DECIMAL_NUMBER_FORMAT, CultureInfo.InvariantCulture)}";
 
         if (AppliedDiscountHintTextBlock != null)
         {
-            AppliedDiscountHintTextBlock.Text = previewDiscount > 0m
-                ? string.Format(Get("SALES_DISCOUNT_PREVIEW_FMT"), previewDiscount)
+            AppliedDiscountHintTextBlock.Text = standardOrderDiscount > 0m
+                ? string.Format(Get(KEY_DISCOUNT_PREVIEW_FMT), standardOrderDiscount)
                 : string.Empty;
+        }
+
+        if (InvoiceOverrideWarningTextBlock != null)
+        {
+            if (hasAnyBelowCost)
+            {
+                InvoiceOverrideWarningTextBlock.Text = Get(KEY_WARN_BELOW_COST);
+                InvoiceOverrideWarningTextBlock.Foreground = GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red);
+                InvoiceOverrideWarningTextBlock.Visibility = Visibility.Visible;
+            }
+            else if (hasAnyOverride)
+            {
+                InvoiceOverrideWarningTextBlock.Text = Get(KEY_WARN_MANUAL_OVERRIDE);
+                InvoiceOverrideWarningTextBlock.Foreground = GetThemeBrush(RES_WARNING_BRUSH, Brushes.DarkOrange);
+                InvoiceOverrideWarningTextBlock.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                InvoiceOverrideWarningTextBlock.Visibility = Visibility.Collapsed;
+            }
         }
 
         if (ShipOrderButton != null)
             ShipOrderButton.IsEnabled = InvoiceItems.Count > 0;
     }
 
+    private static Brush GetThemeBrush(string key, Brush fallback) =>
+        Application.Current.TryFindResource(key) as Brush ?? fallback;
+
     private async void SaveCustomer_Click(object sender, RoutedEventArgs e)
     {
         if (!PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE))
         {
-            AlertWindow.ShowError(Window.GetWindow(this), Get("SALES_ERR_PERMISSION_CUSTOMERS_MANAGE_REQUIRED"));
+            AlertWindow.ShowError(Window.GetWindow(this), Get(KEY_ERR_PERMISSION_CUSTOMERS));
             return;
         }
 
         var name = CustomerNameTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(name))
         {
-            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_INVALID_INPUT_FIELDS, Brushes.Red);
             return;
         }
 
@@ -326,7 +442,7 @@ public partial class SalesPage : Page
         if (!decimal.TryParse(discountRaw, NumberStyles.Any, CultureInfo.InvariantCulture, out var personalDiscount) ||
             personalDiscount < 0m || personalDiscount > 100m)
         {
-            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_INVALID_INPUT_FIELDS, Brushes.Red);
             return;
         }
 
@@ -380,8 +496,8 @@ public partial class SalesPage : Page
         if (isSuccess)
         {
             var msgKey = _editingCustomerId.HasValue
-                ? "SALES_MSG_CUSTOMER_UPDATED_SUCCESS"
-                : "SALES_MSG_CUSTOMER_CREATED_SUCCESS";
+                ? KEY_MSG_CUSTOMER_UPDATED
+                : KEY_MSG_CUSTOMER_CREATED;
 
             SetStatus(msgKey, Brushes.Green);
             AlertWindow.ShowSuccess(Window.GetWindow(this), Get(msgKey));
@@ -419,12 +535,12 @@ public partial class SalesPage : Page
         CustomerTaxIdTextBox.Text = customer.TaxId ?? string.Empty;
         CustomerPhoneTextBox.Text = customer.Phone ?? string.Empty;
         CustomerEmailTextBox.Text = customer.Email ?? string.Empty;
-        CustomerDiscountTextBox.Text = customer.PersonalDiscountPercentage.ToString("0.##", CultureInfo.InvariantCulture);
+        CustomerDiscountTextBox.Text = customer.PersonalDiscountPercentage.ToString(DISCOUNT_NUMBER_FORMAT, CultureInfo.InvariantCulture);
         CustomerAddressTextBox.Text = customer.DeliveryAddress ?? string.Empty;
         CustomerNotesTextBox.Text = customer.Notes ?? string.Empty;
 
-        CustomerFormGroupBox.Header = Get("SALES_HEADER_CUSTOMER_EDIT");
-        SaveCustomerButton.Content = Get("UI_BTN_SAVE_CHANGES");
+        CustomerFormGroupBox.Header = Get(KEY_HEADER_CUSTOMER_EDIT);
+        SaveCustomerButton.Content = Get(KEY_SAVE_CHANGES);
         ResetCustomerFormButton.Visibility = Visibility.Visible;
     }
 
@@ -439,12 +555,12 @@ public partial class SalesPage : Page
         CustomerTaxIdTextBox.Clear();
         CustomerPhoneTextBox.Clear();
         CustomerEmailTextBox.Clear();
-        CustomerDiscountTextBox.Text = "0";
+        CustomerDiscountTextBox.Text = DEFAULT_ZERO_TEXT;
         CustomerAddressTextBox.Clear();
         CustomerNotesTextBox.Clear();
 
-        CustomerFormGroupBox.Header = Get("SALES_GROUP_REGISTER_CUSTOMER");
-        SaveCustomerButton.Content = Get("SALES_BTN_CREATE_CUSTOMER");
+        CustomerFormGroupBox.Header = Get(KEY_GROUP_REGISTER_CUSTOMER);
+        SaveCustomerButton.Content = Get(KEY_BTN_CREATE_CUSTOMER);
         ResetCustomerFormButton.Visibility = Visibility.Collapsed;
     }
 
@@ -456,13 +572,13 @@ public partial class SalesPage : Page
         if (OrderCustomerComboBox.SelectedValue is not Guid customerId ||
             OrderWarehouseComboBox.SelectedValue is not Guid warehouseId)
         {
-            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_INVALID_INPUT_FIELDS, Brushes.Red);
             return;
         }
 
         if (InvoiceItems.Count == 0)
         {
-            SetStatus("UI_MSG_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_INVALID_INPUT_FIELDS, Brushes.Red);
             return;
         }
 
@@ -471,7 +587,7 @@ public partial class SalesPage : Page
             if (item.Quantity <= 0 || item.Quantity > item.AvailableQuantity)
             {
                 SetStatusRaw(
-                    string.Format(Get("SALES_ERR_INVALID_SHIP_QTY_FMT"), item.BatchNumber, item.Quantity, item.AvailableQuantity),
+                    string.Format(Get(KEY_ERR_INVALID_SHIP_QTY_FMT), item.BatchNumber, item.Quantity, item.AvailableQuantity),
                     Brushes.Red);
                 return;
             }
@@ -482,7 +598,8 @@ public partial class SalesPage : Page
             StockLotId = i.StockLotId,
             Quantity = i.Quantity,
             UnitPrice = i.SellingPrice,
-            StockLotItemIds = i.SelectedItemIds.Count > 0 ? i.SelectedItemIds : null
+            StockLotItemIds = i.SelectedItemIds.Count > 0 ? i.SelectedItemIds : null,
+            ManualDiscountPercentage = i.HasManualOverride ? i.ManualDiscountPercentage : (decimal?)null
         }).ToList();
 
         var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(SalesConstants.ORDERS_SHIP, new
@@ -495,13 +612,13 @@ public partial class SalesPage : Page
 
         if (isSuccess)
         {
-            var msgFormat = Get("SALES_MSG_ORDER_SHIPPED_SUCCESS_FMT");
+            var msgFormat = Get(KEY_MSG_ORDER_SHIPPED_FMT);
             SetStatusRaw(string.Format(msgFormat, contentOrError), Brushes.Green);
 
             PrintInvoiceDocument(customerId, InvoiceItems.ToList(), contentOrError);
 
             InvoiceItems.Clear();
-            ManualDiscountTextBox.Text = "0";
+            ManualDiscountTextBox.Text = DEFAULT_ZERO_TEXT;
             await LoadDataAsync();
         }
         else
@@ -515,7 +632,8 @@ public partial class SalesPage : Page
         try
         {
             var customer = OrderCustomerComboBox.SelectedItem as CustomerDto;
-            var customerName = customer?.Name ?? Get("SALES_LABEL_SELECT_CUSTOMER");
+            var customerName = customer?.Name ?? Get(KEY_SELECT_CUSTOMER);
+            decimal standardOrderDiscount = Math.Max(customer?.PersonalDiscountPercentage ?? 0m, GetManualDiscount());
 
             FlowDocument doc = new FlowDocument
             {
@@ -523,7 +641,7 @@ public partial class SalesPage : Page
                 ColumnWidth = double.PositiveInfinity
             };
 
-            Paragraph header = new Paragraph(new Run(string.Format(Get("SALES_PRINT_HEADER_FMT"), orderId[..Math.Min(8, orderId.Length)].ToUpper())))
+            Paragraph header = new Paragraph(new Run(string.Format(Get(KEY_PRINT_HEADER_FMT), orderId[..Math.Min(8, orderId.Length)].ToUpper())))
             {
                 FontSize = 18,
                 FontWeight = FontWeights.Bold,
@@ -532,11 +650,11 @@ public partial class SalesPage : Page
             };
             doc.Blocks.Add(header);
 
-            var infoLines = $"{Get("SALES_PRINT_DATE")}: {DateTime.Now:dd.MM.yyyy HH:mm}\n{Get("SALES_LABEL_SELECT_CUSTOMER")} {customerName}";
+            var infoLines = $"{Get(KEY_PRINT_DATE)}: {DateTime.Now.ToString(DATETIME_FORMAT)}\n{Get(KEY_SELECT_CUSTOMER)} {customerName}";
             if (!string.IsNullOrWhiteSpace(customer?.LegalName))
                 infoLines += $" ({customer.LegalName})";
             if (!string.IsNullOrWhiteSpace(customer?.DeliveryAddress))
-                infoLines += $"\n{Get("SALES_CUSTOMER_DELIVERY_ADDRESS")} {customer.DeliveryAddress}";
+                infoLines += $"\n{Get(KEY_DELIVERY_ADDRESS)} {customer.DeliveryAddress}";
 
             Paragraph info = new Paragraph(new Run(infoLines))
             {
@@ -546,38 +664,62 @@ public partial class SalesPage : Page
             doc.Blocks.Add(info);
 
             Table table = new Table { CellSpacing = 0, BorderThickness = new Thickness(1), BorderBrush = Brushes.Black };
-            table.Columns.Add(new TableColumn { Width = new GridLength(220) });
-            table.Columns.Add(new TableColumn { Width = new GridLength(90) });
-            table.Columns.Add(new TableColumn { Width = new GridLength(90) });
-            table.Columns.Add(new TableColumn { Width = new GridLength(100) });
+            table.Columns.Add(new TableColumn { Width = new GridLength(210) });
+            table.Columns.Add(new TableColumn { Width = new GridLength(75) });
+            table.Columns.Add(new TableColumn { Width = new GridLength(75) });
+            table.Columns.Add(new TableColumn { Width = new GridLength(65) });
+            table.Columns.Add(new TableColumn { Width = new GridLength(95) });
 
             TableRowGroup group = new TableRowGroup();
 
             TableRow headerRow = new TableRow { Background = Brushes.LightGray };
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_PRINT_COL_PRODUCT"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_PRINT_COL_QTY"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_PRINT_COL_PRICE"))) { FontWeight = FontWeights.Bold }));
-            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get("SALES_COL_TOTAL_SUM"))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get(KEY_PRINT_COL_PRODUCT))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get(KEY_PRINT_COL_QTY))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get(KEY_PRINT_COL_PRICE))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get(KEY_PRINT_COL_DISCOUNT))) { FontWeight = FontWeights.Bold }));
+            headerRow.Cells.Add(new TableCell(new Paragraph(new Run(Get(KEY_COL_TOTAL_SUM))) { FontWeight = FontWeights.Bold }));
             group.Rows.Add(headerRow);
+
+            decimal totalSum = 0m;
+            var overriddenBatches = new List<string>();
 
             foreach (var item in items)
             {
+                decimal appliedDiscount = item.HasManualOverride ? item.ManualDiscountPercentage : standardOrderDiscount;
+                decimal lineTotal = Math.Round(item.Quantity * item.SellingPrice * (1m - appliedDiscount / 100m), 2);
+                totalSum += lineTotal;
+
+                string title = $"{item.ProductName} ({item.BatchNumber})";
+                if (item.HasManualOverride)
+                {
+                    title += " *";
+                    overriddenBatches.Add($"{item.ProductName} (-{item.ManualDiscountPercentage.ToString(DISCOUNT_NUMBER_FORMAT, CultureInfo.InvariantCulture)}%)");
+                }
+
                 TableRow row = new TableRow();
-                row.Cells.Add(new TableCell(new Paragraph(new Run($"{item.ProductName} ({item.BatchNumber})"))));
-                row.Cells.Add(new TableCell(new Paragraph(new Run(item.Quantity.ToString("F2")))));
-                row.Cells.Add(new TableCell(new Paragraph(new Run(item.SellingPrice.ToString("F2")))));
-                row.Cells.Add(new TableCell(new Paragraph(new Run(item.TotalSum.ToString("F2")))));
+                row.Cells.Add(new TableCell(new Paragraph(new Run(title))));
+                row.Cells.Add(new TableCell(new Paragraph(new Run(item.Quantity.ToString(DECIMAL_NUMBER_FORMAT)))));
+                row.Cells.Add(new TableCell(new Paragraph(new Run(item.SellingPrice.ToString(DECIMAL_NUMBER_FORMAT)))));
+                row.Cells.Add(new TableCell(new Paragraph(new Run($"{appliedDiscount.ToString(DISCOUNT_NUMBER_FORMAT)}%"))));
+                row.Cells.Add(new TableCell(new Paragraph(new Run(lineTotal.ToString(DECIMAL_NUMBER_FORMAT)))));
                 group.Rows.Add(row);
             }
 
             table.RowGroups.Add(group);
             doc.Blocks.Add(table);
 
-            decimal subtotal = items.Sum(i => i.TotalSum);
-            decimal previewDiscount = Math.Max(customer?.PersonalDiscountPercentage ?? 0m, GetManualDiscount());
-            decimal totalSum = Math.Round(subtotal * (1m - previewDiscount / 100m), 2);
+            if (overriddenBatches.Count > 0)
+            {
+                Paragraph overrideNote = new Paragraph(new Run(string.Format(Get(KEY_PRINT_OVERRIDE_NOTE_FMT), string.Join(", ", overriddenBatches))))
+                {
+                    FontSize = 10,
+                    FontStyle = FontStyles.Italic,
+                    Margin = new Thickness(0, 8, 0, 0)
+                };
+                doc.Blocks.Add(overrideNote);
+            }
 
-            Paragraph total = new Paragraph(new Run($"\n{Get("SALES_LABEL_TOTAL_ORDER_SUM")}: ${totalSum:F2}"))
+            Paragraph total = new Paragraph(new Run($"\n{Get(KEY_TOTAL_ORDER_SUM)}: ${totalSum.ToString(DECIMAL_NUMBER_FORMAT, CultureInfo.InvariantCulture)}"))
             {
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,
@@ -589,7 +731,7 @@ public partial class SalesPage : Page
             if (printDialog.ShowDialog() == true)
             {
                 IDocumentPaginatorSource idpSource = doc;
-                printDialog.PrintDocument(idpSource.DocumentPaginator, Get("SALES_PRINT_DOC_TITLE"));
+                printDialog.PrintDocument(idpSource.DocumentPaginator, Get(KEY_PRINT_DOC_TITLE));
             }
         }
         catch { }

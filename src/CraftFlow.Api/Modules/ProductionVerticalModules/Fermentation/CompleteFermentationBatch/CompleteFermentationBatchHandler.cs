@@ -69,6 +69,7 @@ public sealed class CompleteFermentationBatchHandler : IRequestHandler<CompleteF
 
             decimal overheadMultiplier = 1m + ((request.OverheadPercentage ?? 0m) / 100m);
             decimal unitCost = (totalRawCost * overheadMultiplier) / totalOutput;
+            decimal finalUnitPrice = request.UnitPrice is > 0m ? request.UnitPrice.Value : unitCost;
 
             var finishedStockLot = StockLot.Create(
                 tenantId: batch.TenantId,
@@ -77,7 +78,7 @@ public sealed class CompleteFermentationBatchHandler : IRequestHandler<CompleteF
                 unitOfMeasureId: product.UnitOfMeasureId,
                 initialQuantity: totalOutput,
                 unitsCount: finalUnitsCount,
-                unitPrice: unitCost,
+                unitPrice: finalUnitPrice,
                 batchNumber: batch.BatchNumber,
                 productionBatchId: null
             );

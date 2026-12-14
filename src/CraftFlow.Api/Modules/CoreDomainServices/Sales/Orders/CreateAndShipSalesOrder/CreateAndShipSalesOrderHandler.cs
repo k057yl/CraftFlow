@@ -14,11 +14,16 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
 
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
+    private readonly ILogger<CreateAndShipSalesOrderHandler> _logger;
 
-    public CreateAndShipSalesOrderHandler(AppDbContext dbContext, ITenantContext tenantContext)
+    public CreateAndShipSalesOrderHandler(
+        AppDbContext dbContext,
+        ITenantContext tenantContext,
+        ILogger<CreateAndShipSalesOrderHandler> logger)
     {
         _dbContext = dbContext;
         _tenantContext = tenantContext;
+        _logger = logger;
     }
 
     public async Task<Result<Guid>> Handle(CreateAndShipSalesOrderCommand request, CancellationToken cancellationToken)
@@ -119,7 +124,20 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
                 productDiscount,
                 activePromos,
                 lot.ItemId,
-                request.ManualDiscountPercentage);
+                request.ManualDiscountPercentage,
+                item.ManualDiscountPercentage);
+
+            if (lineDiscount.IsManualOverride)
+            {
+                _logger.LogWarning(
+                    "SALES_LINE_DISCOUNT_OVERRIDE: OrderId={OrderId}, StockLotId={StockLotId}, DiscountPct={DiscountPct}, UnitPrice={UnitPrice}, UserId={UserId}, UserEmail={UserEmail}",
+                    order.Id,
+                    lot.Id,
+                    lineDiscount.DiscountPercentage,
+                    item.UnitPrice,
+                    _tenantContext.UserId,
+                    _tenantContext.UserEmail);
+            }
 
             order.AddItem(
                 lot.Id,

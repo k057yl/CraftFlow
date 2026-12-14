@@ -62,6 +62,10 @@ public class CheeseBatchCompletedEventHandler : INotificationHandler<CheeseBatch
             ? totalBatchCost / notification.ActualOutputQuantity
             : 0m;
 
+        decimal finalUnitPrice = notification.UnitPrice is > 0m
+            ? notification.UnitPrice.Value
+            : calculatedUnitCost;
+
         var destWarehouseId = batch.DestinationWarehouseId != Guid.Empty
             ? batch.DestinationWarehouseId
             : batch.WarehouseId;
@@ -77,7 +81,7 @@ public class CheeseBatchCompletedEventHandler : INotificationHandler<CheeseBatch
             unitOfMeasureId: product.UnitOfMeasureId,
             initialQuantity: notification.ActualOutputQuantity,
             unitsCount: notification.UnitsCount,
-            unitPrice: calculatedUnitCost,
+            unitPrice: finalUnitPrice,
             batchNumber: lotNumber,
             productionBatchId: batch.Id,
             expirationDate: notification.ExpirationDate

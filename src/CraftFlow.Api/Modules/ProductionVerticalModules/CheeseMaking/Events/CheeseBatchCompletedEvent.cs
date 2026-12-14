@@ -9,5 +9,6 @@ public record CheeseBatchCompletedEvent(
     decimal ActualOutputQuantity,
     int UnitsCount,
     IReadOnlyList<decimal>? HeadWeights = null,
-    DateTime? ExpirationDate = null
+    DateTime? ExpirationDate = null,
+    decimal? UnitPrice = null
 ) : INotification;

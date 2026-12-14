@@ -9,6 +9,7 @@ namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.G
 
 public class GetBatchCostHandler : IRequestHandler<GetBatchCostQuery, Result<BatchCostDto>>
 {
+    private const decimal HUNDRED_PERCENT = 100m;
     private readonly AppDbContext _dbContext;
 
     public GetBatchCostHandler(AppDbContext dbContext)
@@ -22,62 +23,75 @@ public class GetBatchCostHandler : IRequestHandler<GetBatchCostQuery, Result<Bat
             .AsNoTracking()
             .FirstOrDefaultAsync(b => b.Id == request.BatchId, cancellationToken);
 
-        if (batch == null)
+        if (batch != null)
         {
-            return Result.Failure<BatchCostDto>(Error.NotFound(ErrorCodes.Production.BATCH_NOT_FOUND));
-        }
-
-        var recipe = await _dbContext.Recipes
-            .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Id == batch.RecipeId, cancellationToken);
-
-        if (recipe == null || recipe.TargetOutputQuantity <= 0)
-        {
-            return Result.Failure<BatchCostDto>(Error.NotFound(ErrorCodes.General.NOT_FOUND));
-        }
-
-        var consumedIngredients = await _dbContext.CheeseConsumedIngredients
-            .AsNoTracking()
-            .Where(ci => ci.CheeseBatchId == batch.Id)
-            .ToListAsync(cancellationToken);
-
-        decimal totalRawMaterialCost = 0m;
-
-        foreach (var consumed in consumedIngredients)
-        {
-            var lot = await _dbContext.StockLots
+            var recipe = await _dbContext.Recipes
                 .AsNoTracking()
-                .FirstOrDefaultAsync(sl => sl.Id == consumed.StockLotId, cancellationToken);
+                .FirstOrDefaultAsync(r => r.Id == batch.RecipeId, cancellationToken);
 
-            if (lot != null)
-            {
-                totalRawMaterialCost += Math.Round(consumed.Quantity * lot.UnitPrice, 4);
-            }
+            if (recipe == null || recipe.TargetOutputQuantity <= 0)
+                return Result.Failure<BatchCostDto>(Error.NotFound(ErrorCodes.General.NOT_FOUND));
+
+            var consumedIngredients = await _dbContext.CheeseConsumedIngredients
+                .AsNoTracking()
+                .Where(ci => ci.CheeseBatchId == batch.Id)
+                .ToListAsync(cancellationToken);
+
+            var lotIds = consumedIngredients.Select(ci => ci.StockLotId).Distinct().ToList();
+            var lotPrices = await _dbContext.StockLots
+                .AsNoTracking()
+                .Where(sl => lotIds.Contains(sl.Id))
+                .ToDictionaryAsync(sl => sl.Id, sl => sl.UnitPrice, cancellationToken);
+
+            decimal totalRawMaterialCost = consumedIngredients
+                .Sum(ci => Math.Round(ci.Quantity * lotPrices.GetValueOrDefault(ci.StockLotId, 0m), 4));
+
+            var totalCostWithOverhead = batch.CalculateTotalCost(totalRawMaterialCost);
+            var outputQuantity = batch.ActualOutputQuantity > 0 ? batch.ActualOutputQuantity : batch.PlannedOutputQuantity;
+            var unitCost = outputQuantity > 0 ? totalCostWithOverhead / outputQuantity : 0m;
+            var recipeName = recipe.Name ?? DomainConstants.Defaults.DEFAULT_MATERIAL_NAME;
+
+            return Result.Success(new BatchCostDto(
+                batch.Id,
+                recipeName,
+                batch.PlannedOutputQuantity,
+                batch.ActualOutputQuantity,
+                totalRawMaterialCost,
+                totalCostWithOverhead,
+                batch.OverheadPercentage,
+                unitCost));
         }
 
-        var totalCostWithOverhead = batch.CalculateTotalCost(totalRawMaterialCost);
+        var fermBatch = await _dbContext.FermentationBatches
+            .AsNoTracking()
+            .Include(b => b.ConsumedIngredients)
+            .FirstOrDefaultAsync(b => b.Id == request.BatchId, cancellationToken);
 
-        var outputQuantity = batch.ActualOutputQuantity > 0
-            ? batch.ActualOutputQuantity
-            : batch.PlannedOutputQuantity;
+        if (fermBatch == null)
+            return Result.Failure<BatchCostDto>(Error.NotFound(ErrorCodes.Production.BATCH_NOT_FOUND));
 
-        var unitCost = outputQuantity > 0
-            ? totalCostWithOverhead / outputQuantity
-            : 0m;
+        var fermLotIds = fermBatch.ConsumedIngredients.Select(ci => ci.StockLotId).Distinct().ToList();
+        var fermLotPrices = await _dbContext.StockLots
+            .AsNoTracking()
+            .Where(sl => fermLotIds.Contains(sl.Id))
+            .ToDictionaryAsync(sl => sl.Id, sl => sl.UnitPrice, cancellationToken);
 
-        var recipeName = recipe.Name ?? DomainConstants.Defaults.DEFAULT_MATERIAL_NAME;
+        decimal fermRawCost = fermBatch.ConsumedIngredients
+            .Sum(ci => Math.Round(ci.Quantity * fermLotPrices.GetValueOrDefault(ci.StockLotId, 0m), 4));
 
-        var dto = new BatchCostDto(
-            batch.Id,
-            recipeName,
-            batch.PlannedOutputQuantity,
-            batch.ActualOutputQuantity,
-            totalRawMaterialCost,
-            totalCostWithOverhead,
-            batch.OverheadPercentage,
-            unitCost
-        );
+        decimal overheadPct = fermBatch.OverheadPercentage ?? 0m;
+        decimal fermTotalCost = Math.Round(fermRawCost * (1m + overheadPct / HUNDRED_PERCENT), 4);
+        decimal fermOutput = fermBatch.ActualOutputQuantity > 0 ? fermBatch.ActualOutputQuantity : fermBatch.SubstrateWeightKg;
+        decimal fermUnitCost = fermOutput > 0 ? fermTotalCost / fermOutput : 0m;
 
-        return Result.Success(dto);
+        return Result.Success(new BatchCostDto(
+            fermBatch.Id,
+            fermBatch.RecipeName,
+            fermBatch.SubstrateWeightKg,
+            fermBatch.ActualOutputQuantity,
+            fermRawCost,
+            fermTotalCost,
+            fermBatch.OverheadPercentage,
+            fermUnitCost));
     }
 }

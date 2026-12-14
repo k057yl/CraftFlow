@@ -93,4 +93,11 @@
 	<data name="FERM_COMPLETE_WIN_BADGE" xml:space="preserve"><value>ФАСОВКА И ПРИХОД</value></data>
 	<data name="FERM_COMPLETE_WIN_COST_TITLE" xml:space="preserve"><value>Калькуляция себестоимости</value></data>
 	<data name="FERM_COMPLETE_WIN_FOOTER_NOTE" xml:space="preserve"><value>Готовая продукция будет оприходована на выбранный склад, а тара освобождена</value></data>
+
+	<!-- Списание / Брак -->
+	<data name="FERM_DISCARD_GROUP_BATCH" xml:space="preserve"><value>Списание партии в брак</value></data>
+	<data name="FERM_DISCARD_LABEL_SELECT_BATCH" xml:space="preserve"><value>Выберите партию на ферментации</value></data>
+	<data name="FERM_DISCARD_LABEL_REASON" xml:space="preserve"><value>Причина брака / списания</value></data>
+	<data name="FERM_DISCARD_BTN_SUBMIT" xml:space="preserve"><value>Списать партию</value></data>
+	<data name="FERM_DISCARD_MSG_SUCCESS" xml:space="preserve"><value>Партия списана в брак, ёмкость освобождена.</value></data>
 </root>

@@ -8,6 +8,7 @@ public sealed class InvoiceItemRow : INotifyPropertyChanged
     public string BatchNumber { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
     public decimal AvailableQuantity { get; set; }
+    public decimal CostPrice { get; set; }
     public List<Guid> SelectedItemIds { get; set; } = [];
 
     private decimal _quantity;
@@ -18,8 +19,7 @@ public sealed class InvoiceItemRow : INotifyPropertyChanged
         {
             _quantity = Math.Min(value, AvailableQuantity);
             if (_quantity < 0) _quantity = 0;
-            OnPropertyChanged(nameof(Quantity));
-            OnPropertyChanged(nameof(TotalSum));
+            NotifyFinancialChanged();
         }
     }
 
@@ -30,13 +30,39 @@ public sealed class InvoiceItemRow : INotifyPropertyChanged
         set
         {
             _sellingPrice = value < 0 ? 0 : value;
-            OnPropertyChanged(nameof(SellingPrice));
-            OnPropertyChanged(nameof(TotalSum));
+            NotifyFinancialChanged();
         }
     }
 
-    public decimal TotalSum => Quantity * SellingPrice;
+    private decimal _manualDiscountPercentage;
+    public decimal ManualDiscountPercentage
+    {
+        get => _manualDiscountPercentage;
+        set
+        {
+            _manualDiscountPercentage = Math.Clamp(value, 0m, 100m);
+            NotifyFinancialChanged();
+        }
+    }
+
+    public bool HasManualOverride => ManualDiscountPercentage > 0m;
+
+    public decimal EffectiveUnitPrice => Math.Round(SellingPrice * (1m - ManualDiscountPercentage / 100m), 2);
+
+    public bool IsBelowCost => CostPrice > 0m && EffectiveUnitPrice < CostPrice;
+
+    public decimal TotalSum => Math.Round(Quantity * SellingPrice * (1m - ManualDiscountPercentage / 100m), 2);
+
+    private void NotifyFinancialChanged()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Quantity)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SellingPrice)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ManualDiscountPercentage)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasManualOverride)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EffectiveUnitPrice)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBelowCost)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TotalSum)));
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    private void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

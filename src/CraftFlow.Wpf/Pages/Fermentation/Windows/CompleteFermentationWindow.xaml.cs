@@ -11,11 +11,24 @@ namespace CraftFlow.Wpf.Pages.Fermentation.Windows;
 
 public partial class CompleteFermentationWindow : Window
 {
+    private const string DEFAULT_UNITS_TEXT = "1";
+    private const string PRICE_FORMAT = "F2";
+    private const string WEIGHT_FORMAT = "0.###";
+    private const string INITIAL_WEIGHT_FORMAT = "0.##";
+    private const int MAX_UNITS_COUNT = 200;
+
+    private const string KEY_UNIT_KG = "UI_UNIT_KG";
+    private const string KEY_FINISHED_PRODUCTS = "FERM_LABEL_FINISHED_PRODUCTS";
+    private const string KEY_ERR_UNIT_WEIGHT_FMT = "FERM_ERR_INVALID_UNIT_WEIGHT_FMT";
+    private const string KEY_ERR_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
+
     public ObservableCollection<PackagingUnitRow> PackagingUnits { get; } = [];
 
     private readonly Guid _batchId;
     private readonly decimal _rawCost;
     private bool _isSyncingWeights;
+    private bool _isSyncingPrice;
+    private bool _isPriceManuallyEdited;
 
     public CompleteFermentationWindow(
         Guid batchId,
@@ -35,9 +48,9 @@ public partial class CompleteFermentationWindow : Window
         PackagingUnitsItemsControl.ItemsSource = PackagingUnits;
 
         _isSyncingWeights = true;
-        CompleteBatchNameTextBox.Text = $"{batchNumber} ({Get("FERM_LABEL_FINISHED_PRODUCTS")})";
-        ActualOutputQuantityTextBox.Text = initialWeightKg.ToString("0.##", CultureInfo.InvariantCulture);
-        ActualUnitsCountTextBox.Text = "1";
+        CompleteBatchNameTextBox.Text = $"{batchNumber} ({Get(KEY_FINISHED_PRODUCTS)})";
+        ActualOutputQuantityTextBox.Text = initialWeightKg.ToString(INITIAL_WEIGHT_FORMAT, CultureInfo.InvariantCulture);
+        ActualUnitsCountTextBox.Text = DEFAULT_UNITS_TEXT;
         _isSyncingWeights = false;
 
         RebuildPackagingUnits(1, initialWeightKg);
@@ -48,7 +61,7 @@ public partial class CompleteFermentationWindow : Window
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            result = 0;
+            result = 0m;
             return false;
         }
 
@@ -79,7 +92,7 @@ public partial class CompleteFermentationWindow : Window
                 PackagingUnits.Add(new PackagingUnitRow
                 {
                     Index = i,
-                    WeightText = w > 0 ? w.ToString("0.###", CultureInfo.InvariantCulture) : string.Empty
+                    WeightText = w > 0 ? w.ToString(WEIGHT_FORMAT, CultureInfo.InvariantCulture) : string.Empty
                 });
             }
         }
@@ -92,7 +105,7 @@ public partial class CompleteFermentationWindow : Window
     private void UnitsCount_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_isSyncingWeights || ActualUnitsCountTextBox == null) return;
-        if (int.TryParse(ActualUnitsCountTextBox.Text.Trim(), out var count) && count > 0 && count <= 200)
+        if (int.TryParse(ActualUnitsCountTextBox.Text.Trim(), out var count) && count > 0 && count <= MAX_UNITS_COUNT)
         {
             TryParseDecimal(ActualOutputQuantityTextBox?.Text ?? string.Empty, out var totalWeight);
             RebuildPackagingUnits(count, totalWeight);
@@ -132,7 +145,7 @@ public partial class CompleteFermentationWindow : Window
         }
 
         _isSyncingWeights = true;
-        ActualOutputQuantityTextBox.Text = sum.ToString("0.###", CultureInfo.InvariantCulture);
+        ActualOutputQuantityTextBox.Text = sum.ToString(WEIGHT_FORMAT, CultureInfo.InvariantCulture);
         _isSyncingWeights = false;
 
         RecalculateCompletionCostUI();
@@ -141,6 +154,12 @@ public partial class CompleteFermentationWindow : Window
     private void CostInputs_Changed(object sender, RoutedEventArgs e)
     {
         RecalculateCompletionCostUI();
+    }
+
+    private void UnitPriceTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isSyncingPrice)
+            _isPriceManuallyEdited = true;
     }
 
     private void RecalculateCompletionCostUI()
@@ -158,8 +177,15 @@ public partial class CompleteFermentationWindow : Window
 
         decimal unitCostPerKg = totalBatchCost / actualWeight;
 
-        TotalBatchCostTextBlock.Text = $"${totalBatchCost:F2}";
-        UnitCostTextBlock.Text = $"(${unitCostPerKg:F2} / {Get("UI_UNIT_KG")})";
+        TotalBatchCostTextBlock.Text = $"${totalBatchCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
+        UnitCostTextBlock.Text = $"(${unitCostPerKg.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)} / {Get(KEY_UNIT_KG)})";
+
+        if (UnitPriceTextBox != null && !_isPriceManuallyEdited)
+        {
+            _isSyncingPrice = true;
+            UnitPriceTextBox.Text = unitCostPerKg.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture);
+            _isSyncingPrice = false;
+        }
     }
 
     private async void CompleteFermentation_Click(object sender, RoutedEventArgs e)
@@ -169,7 +195,7 @@ public partial class CompleteFermentationWindow : Window
         {
             if (!TryParseDecimal(unit.WeightText, out var w) || w <= 0)
             {
-                SetStatus(string.Format(Get("FERM_ERR_INVALID_UNIT_WEIGHT_FMT"), unit.Label), Brushes.Red);
+                SetStatus(string.Format(Get(KEY_ERR_UNIT_WEIGHT_FMT), unit.Label), Brushes.Red);
                 return;
             }
             itemWeights.Add(w);
@@ -177,7 +203,7 @@ public partial class CompleteFermentationWindow : Window
 
         if (itemWeights.Count == 0)
         {
-            SetStatus(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+            SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
             return;
         }
 
@@ -190,7 +216,21 @@ public partial class CompleteFermentationWindow : Window
             }
             else
             {
-                SetStatus(Get("UI_ERR_INVALID_INPUT_FIELDS"), Brushes.Red);
+                SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
+                return;
+            }
+        }
+
+        decimal? unitPrice = null;
+        if (UnitPriceTextBox != null && !string.IsNullOrWhiteSpace(UnitPriceTextBox.Text))
+        {
+            if (TryParseDecimal(UnitPriceTextBox.Text, out var parsedPrice) && parsedPrice > 0)
+            {
+                unitPrice = parsedPrice;
+            }
+            else
+            {
+                SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
                 return;
             }
         }
@@ -208,7 +248,8 @@ public partial class CompleteFermentationWindow : Window
                 UnitsCount = itemWeights.Count,
                 OverheadPercentage = overheadPercentage,
                 BatchNumber = string.IsNullOrWhiteSpace(customBatchName) ? null : customBatchName,
-                ItemWeights = itemWeights
+                ItemWeights = itemWeights,
+                UnitPrice = unitPrice
             });
 
             if (isSuccess)

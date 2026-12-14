@@ -110,6 +110,12 @@
 	<data name="UI_UNIT_HOURS_SHORT" xml:space="preserve"><value>ч</value></data>
 	<data name="UI_UNIT_DAYS_SHORT" xml:space="preserve"><value>дн</value></data>
 
+	<data name="UI_COMMON_LABEL_EXPIRATION_DATE" xml:space="preserve"><value>Срок годности:</value></data>
+	<data name="UI_COMMON_BTN_ADD_7_DAYS" xml:space="preserve"><value>+7 дн.</value></data>
+	<data name="UI_COMMON_BTN_ADD_14_DAYS" xml:space="preserve"><value>+14 дн.</value></data>
+	<data name="UI_COMMON_BTN_ADD_30_DAYS" xml:space="preserve"><value>+30 дн.</value></data>
+	<data name="UI_COMMON_BTN_ADD_90_DAYS" xml:space="preserve"><value>+90 дн.</value></data>
+
 	<!-- ========================================== -->
 	<!-- Общие статусы и сообщения                  -->
 	<!-- ========================================== -->

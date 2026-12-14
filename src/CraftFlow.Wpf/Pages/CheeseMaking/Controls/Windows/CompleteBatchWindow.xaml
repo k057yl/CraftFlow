@@ -146,84 +146,93 @@
                     </Grid>
                 </Border>
 
-                <!-- Правая колонка: Себестоимость и срок годности -->
-                <StackPanel Grid.Column="2">
-                    <!-- Карточка себестоимости -->
-                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12" Padding="14">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_COST_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0,0,0,10"/>
+                <!-- Правая колонка: Себестоимость, цена и срок годности -->
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Карточка себестоимости и цены -->
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_COST_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0,0,0,10"/>
 
-                            <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,10" Padding="10">
-                                <StackPanel>
-                                    <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_LABEL_FINAL_TOTAL_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBlock x:Name="TotalWeightTextBlock" Text="0.000" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                                </StackPanel>
-                            </Border>
+                                <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,10" Padding="10">
+                                    <StackPanel>
+                                        <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_LABEL_FINAL_TOTAL_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                        <TextBlock x:Name="TotalWeightTextBlock" Text="0.000" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </StackPanel>
+                                </Border>
 
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="60"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <CheckBox x:Name="UseOverheadCheckBox"
-                                          Grid.Column="0"
-                                          Content="{loc:Loc Key=CHEESE_BREWHOUSE_CHECKBOX_OVERHEAD}"
-                                          VerticalAlignment="Center"
-                                          Click="CostInputs_Changed"/>
-                                <TextBox x:Name="OverheadPercentageTextBox"
-                                         Grid.Column="1"
-                                         Text="15"
-                                         Height="24"
-                                         HorizontalContentAlignment="Right"
-                                         IsEnabled="{Binding IsChecked, ElementName=UseOverheadCheckBox}"
-                                         TextChanged="CostInputs_Changed"/>
-                                <TextBlock Grid.Column="2" Text="%" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0,0,0"/>
-                            </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox x:Name="UseOverheadCheckBox"
+                                              Grid.Column="0"
+                                              Content="{loc:Loc Key=CHEESE_BREWHOUSE_CHECKBOX_OVERHEAD}"
+                                              VerticalAlignment="Center"
+                                              Click="CostInputs_Changed"/>
+                                    <TextBox x:Name="OverheadPercentageTextBox"
+                                             Grid.Column="1"
+                                             Text="15"
+                                             Height="24"
+                                             HorizontalContentAlignment="Right"
+                                             IsEnabled="{Binding IsChecked, ElementName=UseOverheadCheckBox}"
+                                             TextChanged="CostInputs_Changed"/>
+                                    <TextBlock Grid.Column="2" Text="%" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                </Grid>
 
-                            <Grid Margin="0,0,0,4">
-                                <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_RAW_COST}" FontSize="12" Opacity="0.75"/>
-                                <TextBlock x:Name="RawCostTextBlock" Text="$ 0.00" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                            </Grid>
+                                <Grid Margin="0,0,0,4">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_RAW_COST}" FontSize="12" Opacity="0.75"/>
+                                    <TextBlock x:Name="RawCostTextBlock" Text="$ 0.00" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                </Grid>
 
-                            <Grid Margin="0,0,0,6">
-                                <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_OVERHEAD_COST}" FontSize="12" Opacity="0.75"/>
-                                <TextBlock x:Name="OverheadCostTextBlock" Text="+$ 0.00" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Right"/>
-                            </Grid>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_OVERHEAD_COST}" FontSize="12" Opacity="0.75"/>
+                                    <TextBlock x:Name="OverheadCostTextBlock" Text="+$ 0.00" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
 
-                            <Separator Margin="0,4,0,8"/>
+                                <Separator Margin="0,4,0,8"/>
 
-                            <Grid Margin="0,0,0,4">
-                                <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_TOTAL_COST}" FontSize="12" FontWeight="Bold"/>
-                                <TextBlock x:Name="TotalCostTextBlock" Text="$ 0.00" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
-                            </Grid>
+                                <Grid Margin="0,0,0,4">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_TOTAL_COST}" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TotalCostTextBlock" Text="$ 0.00" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
 
-                            <Grid>
-                                <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_UNIT_COST}" FontSize="12" Opacity="0.75"/>
-                                <TextBlock x:Name="UnitCostTextBlock" Text="$ 0.00" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_UNIT_COST}" FontSize="12" Opacity="0.75"/>
+                                    <TextBlock x:Name="UnitCostTextBlock" Text="$ 0.00" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
 
-                    <!-- Карточка срока годности -->
-                    <Border Style="{StaticResource CardBorderLastStyle}" Padding="14">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_EXPIRATION_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_EXPIRATION_SUBTITLE}"
-                                       Style="{StaticResource CardSubtitleTextStyle}"
-                                       Margin="0,0,0,8"/>
+                                <Separator Margin="0,0,0,8"/>
 
-                            <DatePicker x:Name="ExpirationDatePicker" Margin="0,0,0,8"/>
-
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_7_DAYS}" Click="AddDays_Click" Tag="7" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
-                                <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_14_DAYS}" Click="AddDays_Click" Tag="14" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
-                                <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_30_DAYS}" Click="AddDays_Click" Tag="30" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
-                                <Button Content="{loc:Loc Key=UI_COMMON_BTN_CLEAR}" Click="ClearDate_Click" Style="{StaticResource DangerButtonStyle}" Padding="6,2" FontSize="11"/>
+                                <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_LABEL_SELLING_PRICE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="UnitPriceTextBox"
+                                         FontWeight="SemiBold"
+                                         TextChanged="UnitPriceTextBox_TextChanged"/>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                        </Border>
+
+                        <!-- Карточка срока годности -->
+                        <Border Style="{StaticResource CardBorderLastStyle}" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_EXPIRATION_TITLE}" Style="{StaticResource CardTitleTextStyle}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Key=CHEESE_COMPLETE_WIN_EXPIRATION_SUBTITLE}"
+                                           Style="{StaticResource CardSubtitleTextStyle}"
+                                           Margin="0,0,0,8"/>
+
+                                <DatePicker x:Name="ExpirationDatePicker" Margin="0,0,0,8"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_7_DAYS}" Click="AddDays_Click" Tag="7" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_14_DAYS}" Click="AddDays_Click" Tag="14" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_30_DAYS}" Click="AddDays_Click" Tag="30" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                    <Button Content="{loc:Loc Key=UI_COMMON_BTN_CLEAR}" Click="ClearDate_Click" Style="{StaticResource DangerButtonStyle}" Padding="6,2" FontSize="11"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
 
             <!-- 3. ПОДВАЛ -->

@@ -131,7 +131,7 @@
                     </Grid>
                 </Border>
 
-                <!-- Правая карточка: Накладные расходы и расчёт себестоимости -->
+                <!-- Правая карточка: Накладные расходы, себестоимость и отпускная цена -->
                 <Border Grid.Column="2" Style="{StaticResource CardBorderLastStyle}" Padding="16">
                     <StackPanel>
                         <TextBlock Text="{loc:Loc Key=FERM_COMPLETE_WIN_COST_TITLE}" Style="{StaticResource CardTitleTextStyle}"/>
@@ -162,7 +162,15 @@
 
                         <TextBox x:Name="OverheadPercentageTextBox"
                                  Text="15"
+                                 Margin="0,0,0,14"
                                  TextChanged="CostInputs_Changed"/>
+
+                        <Separator Margin="0,0,0,12"/>
+
+                        <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_LABEL_SELLING_PRICE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <TextBox x:Name="UnitPriceTextBox"
+                                 FontWeight="SemiBold"
+                                 TextChanged="UnitPriceTextBox_TextChanged"/>
                     </StackPanel>
                 </Border>
             </Grid>

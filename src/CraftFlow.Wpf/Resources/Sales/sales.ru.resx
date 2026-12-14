@@ -32,9 +32,13 @@
 	<data name="SALES_COL_AVAILABLE_QTY" xml:space="preserve"><value>Остаток</value></data>
 	<data name="SALES_COL_COST_PER_UNIT" xml:space="preserve"><value>Себест.</value></data>
 	<data name="SALES_TOOLTIP_ADD_FULL_LOT" xml:space="preserve"><value>Добавить всю партию в накладную</value></data>
-	<data name="SALES_LABEL_LOT_ITEMS_COMPOSITION" xml:space="preserve"><value>Поштучный состав партии (выберите единицы):</value></data>
+	<data name="SALES_LABEL_LOT_ITEMS_COMPOSITION" xml:space="preserve"><value>Поштучный состав партии (нажмите «+» для переноса в накладную):</value></data>
 	<data name="SALES_BTN_ADD_SELECTED_UNITS" xml:space="preserve"><value>Добавить выбранные в накладную</value></data>
-	<data name="SALES_HINT_LOT_SELECTION" xml:space="preserve"><value>Двойной клик или «+» добавляет всю партию. Выделите строку, чтобы выбрать конкретные головы/единицы.</value></data>
+	<data name="SALES_HINT_LOT_SELECTION" xml:space="preserve"><value>Двойной клик или «+» добавляет всю партию. Выделите строку, чтобы перенести отдельные головы/единицы.</value></data>
+	<data name="SALES_TOOLTIP_ADD_SINGLE_UNIT" xml:space="preserve"><value>Перенести единицу в накладную</value></data>
+	<data name="SALES_COL_LINE_DISCOUNT_PCT" xml:space="preserve"><value>Скидка %</value></data>
+	<data name="SALES_WARN_BELOW_COST" xml:space="preserve"><value>⚠️ Внимание: цена продажи по одной или нескольким позициям ниже себестоимости!</value></data>
+	<data name="SALES_WARN_MANUAL_OVERRIDE" xml:space="preserve"><value>⚠️ Применена индивидуальная ручная скидка на позицию (перекрывает промо и лимиты, фиксируется в журнале аудита).</value></data>
 
 	<data name="SALES_GROUP_ORDER" xml:space="preserve"><value>Позиции накладной</value></data>
 	<data name="SALES_COL_SHIP_QTY" xml:space="preserve"><value>Отгрузка</value></data>
@@ -60,6 +64,8 @@
 	<data name="SALES_PRINT_COL_PRODUCT" xml:space="preserve"><value>Наименование</value></data>
 	<data name="SALES_PRINT_COL_QTY" xml:space="preserve"><value>Кол-во</value></data>
 	<data name="SALES_PRINT_COL_PRICE" xml:space="preserve"><value>Цена</value></data>
+	<data name="SALES_PRINT_COL_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
+	<data name="SALES_PRINT_OVERRIDE_NOTE_FMT" xml:space="preserve"><value>* Индивидуальная ручная скидка менеджера (оверрайд): {0}</value></data>
 
 	<!-- Клиенты -->
 	<data name="SALES_GROUP_REGISTER_CUSTOMER" xml:space="preserve"><value>Регистрация покупателя</value></data>

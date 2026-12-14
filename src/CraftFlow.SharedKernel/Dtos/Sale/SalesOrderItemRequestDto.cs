@@ -4,5 +4,6 @@ public sealed record SalesOrderItemRequestDto(
     Guid StockLotId,
     decimal Quantity,
     decimal UnitPrice,
-    List<Guid>? StockLotItemIds = null
+    List<Guid>? StockLotItemIds = null,
+    decimal? ManualDiscountPercentage = null
 );

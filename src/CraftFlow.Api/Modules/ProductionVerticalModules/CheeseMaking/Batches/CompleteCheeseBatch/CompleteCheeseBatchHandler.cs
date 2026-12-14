@@ -109,7 +109,8 @@ public class CompleteCheeseBatchHandler : IRequestHandler<CompleteCheeseBatchCom
                 batch.ActualOutputQuantity,
                 unitsCount,
                 validWeights,
-                finalExpirationDate),
+                finalExpirationDate,
+                request.UnitPrice),
             cancellationToken
         );
 
