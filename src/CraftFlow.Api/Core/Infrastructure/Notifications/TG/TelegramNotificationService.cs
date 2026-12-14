@@ -1,14 +1,22 @@
 ﻿using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Core.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CraftFlow.Api.Core.Infrastructure.Notifications.TG;
 
 public class TelegramNotificationService : ITelegramNotificationService
 {
     private const string MEDIA_TYPE_JSON = "application/json";
+    private const int BUTTONS_PER_ROW = 2;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
 
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
@@ -36,10 +44,14 @@ public class TelegramNotificationService : ITelegramNotificationService
             return;
         }
 
-        await SendMessageAsync(chatId, message, cancellationToken);
+        await SendMessageAsync(chatId, message, null, cancellationToken);
     }
 
-    public async Task<bool> SendUserNotificationAsync(Guid userId, string message, CancellationToken cancellationToken = default)
+    public async Task<bool> SendUserNotificationAsync(
+        Guid userId,
+        string message,
+        IReadOnlyList<NotificationButton>? buttons = null,
+        CancellationToken cancellationToken = default)
     {
         using var scope = _scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -56,10 +68,14 @@ public class TelegramNotificationService : ITelegramNotificationService
             return false;
         }
 
-        return await SendMessageAsync(user.TelegramChatId.Value, message, cancellationToken);
+        return await SendMessageAsync(user.TelegramChatId.Value, message, buttons, cancellationToken);
     }
 
-    public async Task<bool> SendMessageAsync(long chatId, string message, CancellationToken cancellationToken = default)
+    public async Task<bool> SendMessageAsync(
+        long chatId,
+        string message,
+        IReadOnlyList<NotificationButton>? buttons = null,
+        CancellationToken cancellationToken = default)
     {
         var botToken = _configuration[IntegrationConstants.Telegram.BOT_TOKEN_CONFIG_PATH];
         if (string.IsNullOrWhiteSpace(botToken))
@@ -70,14 +86,26 @@ public class TelegramNotificationService : ITelegramNotificationService
 
         var url = string.Format(IntegrationConstants.Telegram.SEND_MESSAGE_URL_FORMAT, botToken);
 
+        object? replyMarkup = null;
+        if (buttons is { Count: > 0 })
+        {
+            var rows = buttons
+                .Select(b => new { text = b.Text, callback_data = b.CallbackData })
+                .Chunk(BUTTONS_PER_ROW)
+                .ToArray();
+
+            replyMarkup = new { inline_keyboard = rows };
+        }
+
         var payload = new
         {
             chat_id = chatId,
             text = message,
-            parse_mode = IntegrationConstants.Telegram.PARSE_MODE_HTML
+            parse_mode = IntegrationConstants.Telegram.PARSE_MODE_HTML,
+            reply_markup = replyMarkup
         };
 
-        var json = JsonSerializer.Serialize(payload);
+        var json = JsonSerializer.Serialize(payload, JsonOptions);
         using var content = new StringContent(json, Encoding.UTF8, MEDIA_TYPE_JSON);
 
         try
@@ -86,7 +114,13 @@ public class TelegramNotificationService : ITelegramNotificationService
             if (!response.IsSuccessStatusCode)
             {
                 var errorResponse = await response.Content.ReadAsStringAsync(cancellationToken);
-                _logger.LogError("TELEGRAM_SEND_ERROR: ChatId={ChatId}, Error={Error}", chatId, errorResponse);
+                _logger.LogError("TELEGRAM_SEND_ERROR: ChatId={ChatId}, Status={Status}, Error={Error}", chatId, response.StatusCode, errorResponse);
+
+                if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    await DisableNotificationsForChatAsync(chatId, cancellationToken);
+                }
+
                 return false;
             }
 
@@ -97,5 +131,16 @@ public class TelegramNotificationService : ITelegramNotificationService
             _logger.LogError(ex, "TELEGRAM_SEND_EXCEPTION: ChatId={ChatId}", chatId);
             return false;
         }
+    }
+
+    private async Task DisableNotificationsForChatAsync(long chatId, CancellationToken cancellationToken)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await dbContext.Users
+            .IgnoreQueryFilters()
+            .Where(u => u.TelegramChatId == chatId && u.IsTelegramNotificationsEnabled)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsTelegramNotificationsEnabled, false), cancellationToken);
     }
 }

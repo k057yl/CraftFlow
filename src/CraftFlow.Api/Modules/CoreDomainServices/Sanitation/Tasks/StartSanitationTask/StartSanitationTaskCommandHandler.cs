@@ -37,8 +37,7 @@ public sealed class StartSanitationTaskCommandHandler : IRequestHandler<StartSan
                 if (!isShelfOrRack && location.IsOccupied)
                     return Result.Failure<Guid>(Error.Validation(ErrorCodes.Inventory.LOCATION_HAS_VOLUME));
 
-                if (!isShelfOrRack)
-                    location.StartSanitation();
+                location.StartSanitation();
             }
         }
 

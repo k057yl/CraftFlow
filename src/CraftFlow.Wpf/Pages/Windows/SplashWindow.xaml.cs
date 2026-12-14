@@ -12,8 +12,8 @@ public partial class SplashWindow : Window
 {
     private const string ORBIT_LOOP_STORYBOARD_KEY = "OrbitLoopStoryboard";
     private const string ORBIT_SLOGAN_PATTERN = "SYSTEM OVER CHAOS • TRUST THE PROCESS • ";
-    private const string ORBIT_LETTER_COLOR_HEX = "#38BDF8";
-    private const string ORBIT_SEPARATOR_COLOR_HEX = "#22D3EE";
+    private const string ORBIT_LETTER_COLOR_HEX = "#789EB5";
+    private const string ORBIT_SEPARATOR_COLOR_HEX = "#3B6E8C";
     private const char ORBIT_SEPARATOR_CHAR = '•';
 
     private const string ERR_LOAD_FAILED = "ERR_LOAD_FAILED";

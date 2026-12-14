@@ -1,4 +1,7 @@
-﻿using CraftFlow.Api.Core.MultiTenancy;
+﻿using CraftFlow.Api.Core.Enums;
+using CraftFlow.Api.Core.Infrastructure.Notifications;
+using CraftFlow.Api.Core.Infrastructure.Notifications.TG;
+using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
 using CraftFlow.SharedKernel.Constants;
@@ -16,15 +19,18 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
     private readonly IMemoryCache _cache;
+    private readonly INotificationQueue _notificationQueue;
 
     public CreateFermentationBatchHandler(
         AppDbContext dbContext,
         ITenantContext tenantContext,
-        IMemoryCache cache)
+        IMemoryCache cache,
+        INotificationQueue notificationQueue)
     {
         _dbContext = dbContext;
         _tenantContext = tenantContext;
         _cache = cache;
+        _notificationQueue = notificationQueue;
     }
 
     public async Task<Result<Guid>> Handle(CreateFermentationBatchCommand request, CancellationToken cancellationToken)
@@ -74,6 +80,12 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
             ? request.BatchName
             : $"{DomainConstants.Numbering.BATCH_PREFIX}{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
 
+        var responsibleUserId = request.ResponsibleUserId ?? (_tenantContext.UserId != Guid.Empty ? _tenantContext.UserId : null);
+
+        var durationMinutes = request.CustomDurationMinutes is > 0
+            ? request.CustomDurationMinutes.Value
+            : recipe.TargetDurationMinutes;
+
         var batch = FermentationBatch.Create(
             tenantId: _tenantContext.TenantId,
             recipeId: recipe.Id,
@@ -87,7 +99,9 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
             saltPercentage: 0m,
             targetTemperature: request.TargetTemperature,
             vesselInfo: equipmentLocation.Name,
-            initialPh: request.InitialPh
+            targetDurationMinutes: durationMinutes,
+            initialPh: request.InitialPh,
+            responsibleUserId: responsibleUserId
         );
 
         foreach (var recipeIngredient in recipe.Ingredients)
@@ -138,6 +152,34 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         _cache.Remove(CacheKeys.QuotaBatches(_tenantContext.TenantId, DateTime.UtcNow));
+
+        if (responsibleUserId.HasValue)
+        {
+            if (batch.TargetDurationMinutes >= TelegramBotConstants.SHORT_BATCH_MAX_MINUTES)
+            {
+                var recipient = await _dbContext.Users
+                    .AsNoTracking()
+                    .IgnoreQueryFilters()
+                    .Where(u => u.Id == responsibleUserId.Value && u.TelegramChatId != null && u.IsTelegramNotificationsEnabled)
+                    .Select(u => new { u.Id, u.TelegramLanguageCode })
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (recipient != null)
+                {
+                    var body = TelegramTemplates.GetFermentationBatchStarted(
+                        batch.BatchNumber,
+                        batch.TargetDurationMinutes,
+                        recipient.TelegramLanguageCode);
+
+                    await _notificationQueue.QueueNotificationAsync(
+                        new NotificationJob(NotificationType.TELEGRAM, recipient.Id.ToString(), string.Empty, body),
+                        cancellationToken);
+                }
+            }
+
+            batch.AdvanceNotificationStage(BatchNotificationStage.STARTED_SENT);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
 
         return Result.Success(batch.Id);
     }

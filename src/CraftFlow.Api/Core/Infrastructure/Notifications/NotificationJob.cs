@@ -6,5 +6,6 @@ public record NotificationJob(
     NotificationType Type,
     string Recipient,
     string Subject,
-    string Body
+    string Body,
+    IReadOnlyList<NotificationButton>? Buttons = null
 );

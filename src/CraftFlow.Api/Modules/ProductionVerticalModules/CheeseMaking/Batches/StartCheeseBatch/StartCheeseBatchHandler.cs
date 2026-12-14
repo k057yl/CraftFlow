@@ -170,24 +170,30 @@ public class StartCheeseBatchHandler : IRequestHandler<StartCheeseBatchCommand, 
 
         if (responsibleUserId.HasValue)
         {
-            var recipient = await _dbContext.Users
-                .AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(u => u.Id == responsibleUserId.Value && u.TelegramChatId != null && u.IsTelegramNotificationsEnabled)
-                .Select(u => new { u.Id, u.TelegramLanguageCode })
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (recipient != null)
+            if (batch.TargetDurationMinutes >= TelegramBotConstants.SHORT_BATCH_MAX_MINUTES)
             {
-                var body = TelegramTemplates.GetCheeseBatchStarted(
-                    batch.Name,
-                    batch.TargetDurationMinutes,
-                    recipient.TelegramLanguageCode);
+                var recipient = await _dbContext.Users
+                    .AsNoTracking()
+                    .IgnoreQueryFilters()
+                    .Where(u => u.Id == responsibleUserId.Value && u.TelegramChatId != null && u.IsTelegramNotificationsEnabled)
+                    .Select(u => new { u.Id, u.TelegramLanguageCode })
+                    .FirstOrDefaultAsync(cancellationToken);
 
-                await _notificationQueue.QueueNotificationAsync(
-                    new NotificationJob(NotificationType.TELEGRAM, recipient.Id.ToString(), string.Empty, body),
-                    cancellationToken);
+                if (recipient != null)
+                {
+                    var body = TelegramTemplates.GetCheeseBatchStarted(
+                        batch.Name,
+                        batch.TargetDurationMinutes,
+                        recipient.TelegramLanguageCode);
+
+                    await _notificationQueue.QueueNotificationAsync(
+                        new NotificationJob(NotificationType.TELEGRAM, recipient.Id.ToString(), string.Empty, body),
+                        cancellationToken);
+                }
             }
+
+            batch.AdvanceNotificationStage(BatchNotificationStage.STARTED_SENT);
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
         return Result.Success(batch.Id);

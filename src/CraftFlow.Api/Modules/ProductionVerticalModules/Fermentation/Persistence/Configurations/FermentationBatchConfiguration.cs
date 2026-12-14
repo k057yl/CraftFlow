@@ -14,6 +14,7 @@ public sealed class FermentationBatchConfiguration : IEntityTypeConfiguration<Fe
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.ResponsibleUserId);
         builder.Property(x => x.BatchNumber).HasMaxLength(100).IsRequired();
         builder.Property(x => x.RecipeName).HasMaxLength(200).IsRequired();
         builder.Property(x => x.SubstrateWeightKg).HasPrecision(18, 4);
@@ -22,7 +23,9 @@ public sealed class FermentationBatchConfiguration : IEntityTypeConfiguration<Fe
         builder.Property(x => x.CurrentPh).HasPrecision(4, 2);
         builder.Property(x => x.TargetTemperature).HasPrecision(5, 2);
         builder.Property(x => x.VesselInfo).HasMaxLength(200);
+        builder.Property(x => x.TargetDurationMinutes).IsRequired();
         builder.Property(x => x.Stage).HasConversion<string>().HasMaxLength(40).IsRequired();
+        builder.Property(x => x.NotificationStage).HasConversion<int>().IsRequired();
         builder.Property(x => x.ActualOutputQuantity).HasPrecision(18, 4);
         builder.Property(x => x.OverheadPercentage).HasPrecision(6, 2);
         builder.Property(x => x.DiscardReason).HasMaxLength(500);

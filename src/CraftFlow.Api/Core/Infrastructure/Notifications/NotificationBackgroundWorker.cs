@@ -39,7 +39,7 @@ public sealed class NotificationBackgroundWorker : BackgroundService
 
                     if (Guid.TryParse(job.Recipient, out var userId))
                     {
-                        await telegramService.SendUserNotificationAsync(userId, job.Body, stoppingToken);
+                        await telegramService.SendUserNotificationAsync(userId, job.Body, job.Buttons, stoppingToken);
                     }
                     else
                     {

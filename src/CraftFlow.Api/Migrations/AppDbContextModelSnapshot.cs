@@ -1493,16 +1493,13 @@ namespace CraftFlow.Api.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsPreCompletionNotified")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsTelegramNotified")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<int>("NotificationStage")
+                        .HasColumnType("integer");
 
                     b.Property<decimal?>("OverheadPercentage")
                         .HasColumnType("numeric");
@@ -1540,7 +1537,7 @@ namespace CraftFlow.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "State", "IsPreCompletionNotified", "IsTelegramNotified", "StartedAt")
+                    b.HasIndex("TenantId", "State", "NotificationStage", "StartedAt")
                         .HasDatabaseName("IX_CHEESE_BATCHES_TIMER_MONITORING");
 
                     b.ToTable("cheese_batches", "cheese_making");
@@ -1622,6 +1619,9 @@ namespace CraftFlow.Api.Migrations
                     b.Property<DateTime?>("MovedToColdAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("NotificationStage")
+                        .HasColumnType("integer");
+
                     b.Property<decimal?>("OverheadPercentage")
                         .HasPrecision(6, 2)
                         .HasColumnType("numeric(6,2)");
@@ -1633,6 +1633,9 @@ namespace CraftFlow.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("ResponsibleUserId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("SaltPercentage")
                         .HasPrecision(6, 2)
@@ -1649,6 +1652,9 @@ namespace CraftFlow.Api.Migrations
                     b.Property<decimal>("SubstrateWeightKg")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<int>("TargetDurationMinutes")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("TargetProductId")
                         .HasColumnType("uuid");

@@ -30,9 +30,13 @@ public sealed class CheeseBatchConfiguration : IEntityTypeConfiguration<CheeseBa
             .HasConversion<int>()
             .IsRequired();
 
+        builder.Property(p => p.NotificationStage)
+            .HasConversion<int>()
+            .IsRequired();
+
         builder.HasQueryFilter(p => p.TenantId == EF.Property<Guid>(p, "TenantId"));
 
-        builder.HasIndex(b => new { b.TenantId, b.State, b.IsPreCompletionNotified, b.IsTelegramNotified, b.StartedAt })
+        builder.HasIndex(b => new { b.TenantId, b.State, b.NotificationStage, b.StartedAt })
             .HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_BATCHES_TIMER_MONITORING);
     }
 }

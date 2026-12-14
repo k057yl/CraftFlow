@@ -20,6 +20,26 @@
                              Storyboard.TargetProperty="Angle"
                              From="360" To="0" Duration="0:0:15"/>
         </Storyboard>
+
+        <!-- Едва заметная инженерная сетка на фоне -->
+        <DrawingBrush x:Key="SubtleTechGridBrush"
+                      TileMode="Tile"
+                      Viewport="0,0,28,28"
+                      ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <LineGeometry StartPoint="0,0" EndPoint="28,0"/>
+                            <LineGeometry StartPoint="0,0" EndPoint="0,28"/>
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#09FFFFFF" Thickness="1"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
     </Window.Resources>
 
     <Window.Triggers>
@@ -82,38 +102,32 @@
             <ScaleTransform x:Name="RootScale" ScaleX="0.95" ScaleY="0.95"/>
         </Border.RenderTransform>
         <Border.BorderBrush>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#334155" Offset="0"/>
-                <GradientStop Color="#22D3EE" Offset="0.5"/>
-                <GradientStop Color="#1E293B" Offset="1"/>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#3B6E8C" Offset="0"/>
+                <GradientStop Color="#2C3038" Offset="0.35"/>
+                <GradientStop Color="#2C3038" Offset="1"/>
             </LinearGradientBrush>
         </Border.BorderBrush>
         <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#090E1A" Offset="0"/>
-                <GradientStop Color="#0F172A" Offset="0.6"/>
-                <GradientStop Color="#111C33" Offset="1"/>
+                <GradientStop Color="#1C1E22" Offset="0"/>
+                <GradientStop Color="#141517" Offset="1"/>
             </LinearGradientBrush>
         </Border.Background>
         <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="4" Opacity="0.65"/>
+            <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="4" Opacity="0.7"/>
         </Border.Effect>
 
         <Grid ClipToBounds="True">
-            <!-- Фоновое мягкое свечение -->
-            <Ellipse Width="460" Height="320"
-                     HorizontalAlignment="Center"
-                     VerticalAlignment="Center"
-                     Margin="0,-30,0,0"
-                     Opacity="0.11"
-                     IsHitTestVisible="False">
-                <Ellipse.Fill>
+            <!-- Фоновая инженерная сетка с затуханием к краям -->
+            <Rectangle Fill="{StaticResource SubtleTechGridBrush}" IsHitTestVisible="False">
+                <Rectangle.OpacityMask>
                     <RadialGradientBrush>
-                        <GradientStop Color="#22D3EE" Offset="0"/>
-                        <GradientStop Color="Transparent" Offset="0.75"/>
+                        <GradientStop Color="#CCFFFFFF" Offset="0"/>
+                        <GradientStop Color="Transparent" Offset="0.88"/>
                     </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
+                </Rectangle.OpacityMask>
+            </Rectangle>
 
             <Grid Margin="32,24,32,24">
                 <Grid.RowDefinitions>
@@ -128,7 +142,7 @@
                         <Canvas x:Name="StampOrbitCanvas"
                                 Width="138"
                                 Height="138"
-                                Opacity="0.75"
+                                Opacity="0.85"
                                 RenderTransformOrigin="0.5,0.5">
                             <Canvas.RenderTransform>
                                 <RotateTransform x:Name="StampOrbitRotate" Angle="0"/>
@@ -137,11 +151,11 @@
 
                         <!-- Внутренний круг из мелких точек (вращение против часовой) -->
                         <Ellipse Width="100" Height="100"
-                                 Stroke="#22D3EE"
+                                 Stroke="#3B6E8C"
                                  StrokeThickness="2.2"
                                  StrokeDashArray="0.15 3.85"
                                  StrokeDashCap="Round"
-                                 Opacity="0.65"
+                                 Opacity="0.85"
                                  RenderTransformOrigin="0.5,0.5">
                             <Ellipse.RenderTransform>
                                 <RotateTransform x:Name="InnerDotsRotate" Angle="0"/>
@@ -159,7 +173,7 @@
 
                     <TextBlock x:Name="TitleBlock"
                                Text="KARACRAFTIYA"
-                               Foreground="White"
+                               Foreground="#E4E4E7"
                                FontSize="24"
                                FontWeight="Bold"
                                HorizontalAlignment="Center"
@@ -167,7 +181,7 @@
 
                     <TextBlock x:Name="SubtitleBlock"
                                Text="ENTERPRISE ERP SYSTEM"
-                               Foreground="#22D3EE"
+                               Foreground="#5B97B8"
                                FontSize="10.5"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center"
@@ -180,7 +194,7 @@
                     <Grid Margin="0,0,0,8">
                         <TextBlock x:Name="StatusTextBlock"
                                    Text="{loc:Loc LBL_STARTUP_INIT}"
-                                   Foreground="#94A3B8"
+                                   Foreground="#A1A1AA"
                                    FontSize="11"
                                    HorizontalAlignment="Left"
                                    TextTrimming="CharacterEllipsis"
@@ -188,7 +202,7 @@
 
                         <TextBlock x:Name="PercentTextBlock"
                                    Text="0%"
-                                   Foreground="#22D3EE"
+                                   Foreground="#5B97B8"
                                    FontSize="11"
                                    FontWeight="Bold"
                                    HorizontalAlignment="Right"/>
@@ -198,21 +212,21 @@
                     <Border x:Name="ProgressTrackBorder"
                             Height="6"
                             CornerRadius="3"
-                            Background="#1E293B"
+                            Background="#141517"
+                            BorderBrush="#2C3038"
+                            BorderThickness="1"
                             ClipToBounds="True">
                         <Border x:Name="ProgressFillBorder"
                                 HorizontalAlignment="Left"
                                 Width="0"
-                                CornerRadius="3">
+                                CornerRadius="2">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                    <GradientStop Color="#0284C7" Offset="0"/>
-                                    <GradientStop Color="#22D3EE" Offset="1"/>
+                                    <GradientStop Color="#2B5269" Offset="0"/>
+                                    <GradientStop Color="#3B6E8C" Offset="0.65"/>
+                                    <GradientStop Color="#5B97B8" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
-                            <Border.Effect>
-                                <DropShadowEffect Color="#22D3EE" BlurRadius="8" ShadowDepth="0" Opacity="0.8"/>
-                            </Border.Effect>
                         </Border>
                     </Border>
                 </StackPanel>

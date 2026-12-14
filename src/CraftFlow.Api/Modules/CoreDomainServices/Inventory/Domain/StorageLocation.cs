@@ -145,7 +145,10 @@ public sealed class StorageLocation : AggregateRoot, ITenantEntity
         if (!isShelfOrRack && IsOccupied)
             throw new InvalidOperationException(ErrorCodes.Inventory.LOCATION_HAS_VOLUME);
 
-        if (Status != StorageLocationStatus.SANITATION_REQUIRED && Status != StorageLocationStatus.AVAILABLE)
+        bool canStart = Status is StorageLocationStatus.SANITATION_REQUIRED or StorageLocationStatus.AVAILABLE
+                        || (isShelfOrRack && Status == StorageLocationStatus.OCCUPIED);
+
+        if (!canStart)
             throw new InvalidOperationException(ErrorCodes.Inventory.LOCATION_NOT_EMPTY_FOR_SANITATION);
 
         Status = StorageLocationStatus.UNDER_SANITATION;

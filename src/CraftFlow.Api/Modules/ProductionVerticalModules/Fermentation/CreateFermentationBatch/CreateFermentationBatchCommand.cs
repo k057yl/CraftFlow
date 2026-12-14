@@ -13,7 +13,9 @@ public record CreateFermentationBatchCommand(
     decimal SubstrateWeightKg,
     decimal TargetTemperature,
     decimal? InitialPh = null,
-    string? BatchName = null
+    string? BatchName = null,
+    Guid? ResponsibleUserId = null,
+    int? CustomDurationMinutes = null
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.PRODUCTION_EXECUTE;

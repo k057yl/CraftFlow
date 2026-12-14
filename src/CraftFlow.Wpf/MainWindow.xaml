@@ -95,8 +95,8 @@
                         <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="0,10,0,4"/>
                         <Button x:Name="NavAuthButton" Content="{loc:Loc Key=NAV_AUTH}" Click="NavAuth_Click" Style="{StaticResource NavButtonStyle}" Visibility="Visible"/>
                         <Button x:Name="NavProfileButton" Content="{loc:Loc Key=NAV_PROFILE}" Click="NavProfile_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed"/>
-                        <!-- TEST_LOGO_SHOWCASE: удалить после проверки -->
-                        <Button x:Name="NavLogoTestButton" Content="TEST: Лого и эффекты" Click="NavLogoTest_Click" Style="{StaticResource NavButtonStyle}"/>
+                        <!-- TEST_LOGO_SHOWCASE: удалить после проверки 
+                        <Button x:Name="NavLogoTestButton" Content="TEST: Лого и эффекты" Click="NavLogoTest_Click" Style="{StaticResource NavButtonStyle}"/>-->
                     </StackPanel>
                 </ScrollViewer>
 

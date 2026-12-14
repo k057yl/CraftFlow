@@ -30,8 +30,7 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
     public DateTime? CompletedAt { get; private set; }
 
     public int TargetDurationMinutes { get; private set; }
-    public bool IsPreCompletionNotified { get; private set; }
-    public bool IsTelegramNotified { get; private set; }
+    public BatchNotificationStage NotificationStage { get; private set; }
     public string? DiscardReason { get; private set; }
     public int UnitsCount { get; private set; } = 1;
     public string? HeadWeightsSerialized { get; private set; }
@@ -71,8 +70,7 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
             ActualOutputQuantity = 0,
             State = BatchState.DRAFT,
             StartedAt = scheduledAt ?? DateTime.UtcNow,
-            IsPreCompletionNotified = false,
-            IsTelegramNotified = false
+            NotificationStage = BatchNotificationStage.NONE
         };
 
         batch.InitStateMachine();
@@ -175,14 +173,37 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
         _stateMachine!.Fire(BatchTrigger.DISCARD);
     }
 
-    public void MarkPreCompletionNotified()
+    public void AdvanceNotificationStage(BatchNotificationStage nextStage)
     {
-        IsPreCompletionNotified = true;
+        if (nextStage > NotificationStage)
+        {
+            NotificationStage = nextStage;
+        }
     }
 
-    public void MarkTelegramNotified()
+    public void ExtendDuration(int additionalMinutes, int preFinalThresholdMinutes, int pre24HThresholdMinutes)
     {
-        IsTelegramNotified = true;
+        if (additionalMinutes <= 0)
+            return;
+
+        TargetDurationMinutes += additionalMinutes;
+
+        var remainingMinutes = (StartedAt.AddMinutes(TargetDurationMinutes) - DateTime.UtcNow).TotalMinutes;
+
+        if (TargetDurationMinutes > pre24HThresholdMinutes && remainingMinutes > pre24HThresholdMinutes)
+        {
+            NotificationStage = BatchNotificationStage.STARTED_SENT;
+        }
+        else if (remainingMinutes > preFinalThresholdMinutes)
+        {
+            NotificationStage = TargetDurationMinutes > pre24HThresholdMinutes
+                ? BatchNotificationStage.PRE_24H_SENT
+                : BatchNotificationStage.STARTED_SENT;
+        }
+        else if (remainingMinutes > 0)
+        {
+            NotificationStage = BatchNotificationStage.PRE_FINAL_SENT;
+        }
     }
 
     private void EnsureMachine()

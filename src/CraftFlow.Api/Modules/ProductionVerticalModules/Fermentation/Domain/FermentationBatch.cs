@@ -1,6 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Domain;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
+using CraftFlow.SharedKernel.Enums.Inventory;
 
 namespace CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
 
@@ -15,6 +16,7 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
     public Guid WarehouseId { get; private set; }
     public Guid DestinationWarehouseId { get; private set; }
     public Guid EquipmentLocationId { get; private set; }
+    public Guid? ResponsibleUserId { get; private set; }
 
     public string BatchNumber { get; private set; } = null!;
     public string RecipeName { get; private set; } = null!;
@@ -34,6 +36,8 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
     public string? DiscardReason { get; private set; }
 
     public FermentationStage Stage { get; private set; }
+    public BatchNotificationStage NotificationStage { get; private set; }
+    public int TargetDurationMinutes { get; private set; }
     public DateTime StartedAt { get; private set; }
     public DateTime? MovedToColdAt { get; private set; }
     public DateTime? CompletedAt { get; private set; }
@@ -43,6 +47,8 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
     public IReadOnlyCollection<FermentationConsumedIngredient> ConsumedIngredients => _consumedIngredients.AsReadOnly();
 
     private FermentationBatch() { }
+
+    private const int DEFAULT_DURATION_MINUTES = 1440;
 
     public static FermentationBatch Create(
         Guid tenantId,
@@ -57,7 +63,9 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
         decimal saltPercentage,
         decimal targetTemperature,
         string vesselInfo,
-        decimal? initialPh = null)
+        int targetDurationMinutes,
+        decimal? initialPh = null,
+        Guid? responsibleUserId = null)
     {
         if (substrateWeightKg <= 0)
             throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
@@ -71,6 +79,7 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
             WarehouseId = warehouseId,
             DestinationWarehouseId = destinationWarehouseId != Guid.Empty ? destinationWarehouseId : warehouseId,
             EquipmentLocationId = equipmentLocationId,
+            ResponsibleUserId = responsibleUserId,
             BatchNumber = batchNumber,
             RecipeName = recipeName,
             SubstrateWeightKg = substrateWeightKg,
@@ -79,7 +88,9 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
             VesselInfo = vesselInfo,
             InitialPh = initialPh,
             CurrentPh = initialPh,
+            TargetDurationMinutes = targetDurationMinutes > 0 ? targetDurationMinutes : DEFAULT_DURATION_MINUTES,
             Stage = FermentationStage.ACTIVE_WARM,
+            NotificationStage = BatchNotificationStage.NONE,
             StartedAt = DateTime.UtcNow
         };
     }
@@ -142,5 +153,38 @@ public sealed class FermentationBatch : AggregateRoot, ITenantEntity
         DiscardReason = reason;
         Stage = FermentationStage.DISCARDED;
         DiscardedAt = DateTime.UtcNow;
+    }
+
+    public void AdvanceNotificationStage(BatchNotificationStage nextStage)
+    {
+        if (nextStage > NotificationStage)
+        {
+            NotificationStage = nextStage;
+        }
+    }
+
+    public void ExtendDuration(int additionalMinutes, int preFinalThresholdMinutes, int pre24HThresholdMinutes)
+    {
+        if (additionalMinutes <= 0)
+            return;
+
+        TargetDurationMinutes += additionalMinutes;
+
+        var remainingMinutes = (StartedAt.AddMinutes(TargetDurationMinutes) - DateTime.UtcNow).TotalMinutes;
+
+        if (TargetDurationMinutes > pre24HThresholdMinutes && remainingMinutes > pre24HThresholdMinutes)
+        {
+            NotificationStage = BatchNotificationStage.STARTED_SENT;
+        }
+        else if (remainingMinutes > preFinalThresholdMinutes)
+        {
+            NotificationStage = TargetDurationMinutes > pre24HThresholdMinutes
+                ? BatchNotificationStage.PRE_24H_SENT
+                : BatchNotificationStage.STARTED_SENT;
+        }
+        else if (remainingMinutes > 0)
+        {
+            NotificationStage = BatchNotificationStage.PRE_FINAL_SENT;
+        }
     }
 }

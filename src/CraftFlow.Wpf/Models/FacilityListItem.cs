@@ -9,6 +9,7 @@ public class FacilityListItem
     public Guid Id { get; init; }
     public string Name { get; init; } = string.Empty;
     public bool HasRule { get; init; }
+    public bool IsUnderSanitation { get; init; }
     public string SanitationBadgeText { get; init; } = string.Empty;
     public string SanitationTooltip { get; init; } = string.Empty;
     public Brush BadgeForeground { get; init; } = Brushes.Gray;

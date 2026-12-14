@@ -154,8 +154,9 @@ public partial class StorageControl : UserControl
                 Id = id,
                 Name = name,
                 HasRule = true,
+                IsUnderSanitation = true,
                 SanitationBadgeText = Get("SETTINGS_STORAGE_STATUS_UNDER_SANITATION"),
-                SanitationTooltip = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE"),
+                SanitationTooltip = Get("SETTINGS_STORAGE_MENU_SANITATION_APPROVE"),
                 BadgeForeground = palette.Foreground,
                 BadgeBackground = palette.Background,
                 BadgeBorderBrush = palette.Border,
@@ -400,7 +401,12 @@ public partial class StorageControl : UserControl
             var planItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
             planItem.Click += (s, args) => OpenFacilitySanitationRule(item, SanitationTargetType.WAREHOUSE);
 
-            var executeItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
+            var executeItem = new MenuItem
+            {
+                Header = item.IsUnderSanitation
+                    ? Get("SETTINGS_STORAGE_MENU_SANITATION_APPROVE")
+                    : Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE")
+            };
             executeItem.Click += (s, args) => OpenFacilitySanitationExecution(item, SanitationTargetType.WAREHOUSE);
 
             var detailsItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_SANITATION_DETAILS") };
@@ -429,7 +435,12 @@ public partial class StorageControl : UserControl
             var planItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_PLAN") };
             planItem.Click += (s, args) => OpenFacilitySanitationRule(item, SanitationTargetType.AGING_CHAMBER);
 
-            var executeItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE") };
+            var executeItem = new MenuItem
+            {
+                Header = item.IsUnderSanitation
+                    ? Get("SETTINGS_STORAGE_MENU_SANITATION_APPROVE")
+                    : Get("SETTINGS_STORAGE_MENU_FACILITY_SANITATION_EXECUTE")
+            };
             executeItem.Click += (s, args) => OpenFacilitySanitationExecution(item, SanitationTargetType.AGING_CHAMBER);
 
             var detailsItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_SANITATION_DETAILS") };

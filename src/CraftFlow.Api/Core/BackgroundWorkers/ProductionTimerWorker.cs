@@ -3,6 +3,8 @@ using CraftFlow.Api.Core.Infrastructure.Notifications;
 using CraftFlow.Api.Core.Infrastructure.Notifications.TG;
 using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
+using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +12,9 @@ namespace CraftFlow.Api.Core.BackgroundWorkers;
 
 public class ProductionTimerWorker : BackgroundService
 {
+    private const int POLLING_INTERVAL_MINUTES = 1;
+    private const string ADMIN_RECIPIENT_KEY = "ADMIN";
+
     private readonly IServiceProvider _serviceProvider;
     private readonly INotificationQueue _notificationQueue;
     private readonly ILogger<ProductionTimerWorker> _logger;
@@ -35,73 +40,87 @@ public class ProductionTimerWorker : BackgroundService
 
                 var now = DateTime.UtcNow;
 
-                var activeBatches = await dbContext.Set<CheeseBatch>()
+                var activeCheeseBatches = await dbContext.Set<CheeseBatch>()
                     .IgnoreQueryFilters()
                     .Where(b => b.State == BatchState.IN_PROGRESS
-                             && (!b.IsTelegramNotified || !b.IsPreCompletionNotified))
+                             && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
                     .ToListAsync(stoppingToken);
 
-                if (activeBatches.Count > 0)
-                {
-                    var recipeIds = activeBatches.Select(b => b.RecipeId).Distinct().ToList();
-                    var reminderMap = await dbContext.Recipes
-                        .AsNoTracking()
-                        .IgnoreQueryFilters()
-                        .Where(r => recipeIds.Contains(r.Id))
-                        .ToDictionaryAsync(r => r.Id, r => r.ReminderMinutesBeforeEnd, stoppingToken);
+                var activeFermBatches = await dbContext.Set<FermentationBatch>()
+                    .IgnoreQueryFilters()
+                    .Where(b => (b.Stage == FermentationStage.ACTIVE_WARM || b.Stage == FermentationStage.COLD_RETARDATION)
+                             && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
+                    .ToListAsync(stoppingToken);
 
-                    var userIds = activeBatches
+                if (activeCheeseBatches.Count > 0 || activeFermBatches.Count > 0)
+                {
+                    var userIds = activeCheeseBatches
                         .Where(b => b.ResponsibleUserId.HasValue)
                         .Select(b => b.ResponsibleUserId!.Value)
+                        .Concat(activeFermBatches
+                            .Where(b => b.ResponsibleUserId.HasValue)
+                            .Select(b => b.ResponsibleUserId!.Value))
                         .Distinct()
                         .ToList();
 
                     var usersMap = await dbContext.Users
                         .AsNoTracking()
                         .IgnoreQueryFilters()
-                        .Where(u => userIds.Contains(u.Id) && u.TelegramChatId != null && u.IsTelegramNotificationsEnabled)
-                        .ToDictionaryAsync(u => u.Id, u => u.TelegramLanguageCode, stoppingToken);
+                        .Where(u => userIds.Contains(u.Id))
+                        .ToDictionaryAsync(
+                            u => u.Id,
+                            u => new UserNotifyInfo(
+                                u.TelegramChatId != null && u.IsTelegramNotificationsEnabled,
+                                u.TelegramLanguageCode,
+                                u.Email ?? u.Id.ToString()),
+                            stoppingToken);
 
                     bool hasChanges = false;
 
-                    foreach (var batch in activeBatches)
+                    foreach (var batch in activeCheeseBatches)
                     {
-                        var endTimeUtc = batch.StartedAt.AddMinutes(batch.TargetDurationMinutes);
-                        var reminderMinutes = reminderMap.GetValueOrDefault(batch.RecipeId, 15);
-                        var isOverdue = endTimeUtc <= now;
+                        usersMap.TryGetValue(batch.ResponsibleUserId ?? Guid.Empty, out var userInfo);
+                        var nextStage = await ProcessTimerTickAsync(
+                            batchId: batch.Id,
+                            displayName: batch.Name,
+                            startedAtUtc: batch.StartedAt,
+                            targetDurationMinutes: batch.TargetDurationMinutes,
+                            currentStage: batch.NotificationStage,
+                            responsibleUserId: batch.ResponsibleUserId,
+                            userInfo: userInfo,
+                            nowUtc: now,
+                            getCompletedBody: lang => TelegramTemplates.GetCheeseBatchCompleted(batch.Name, batch.TargetDurationMinutes, lang),
+                            getButtons: lang => TelegramTemplates.GetBatchActionButtons(batch.Id, lang),
+                            ct: stoppingToken);
 
-                        var isPreWarningDue = !isOverdue
-                                              && !batch.IsPreCompletionNotified
-                                              && reminderMinutes > 0
-                                              && batch.TargetDurationMinutes > reminderMinutes
-                                              && endTimeUtc.AddMinutes(-reminderMinutes) <= now;
-
-                        if (isOverdue && !batch.IsTelegramNotified)
+                        if (nextStage.HasValue)
                         {
-                            if (batch.ResponsibleUserId.HasValue && usersMap.TryGetValue(batch.ResponsibleUserId.Value, out var lang))
-                            {
-                                var body = TelegramTemplates.GetCheeseBatchCompleted(batch.Name, batch.TargetDurationMinutes, lang);
-                                await _notificationQueue.QueueNotificationAsync(
-                                    new NotificationJob(NotificationType.TELEGRAM, batch.ResponsibleUserId.Value.ToString(), string.Empty, body),
-                                    stoppingToken);
-                            }
-
-                            batch.MarkPreCompletionNotified();
-                            batch.MarkTelegramNotified();
+                            batch.AdvanceNotificationStage(nextStage.Value);
                             hasChanges = true;
                         }
-                        else if (isPreWarningDue)
-                        {
-                            if (batch.ResponsibleUserId.HasValue && usersMap.TryGetValue(batch.ResponsibleUserId.Value, out var lang))
-                            {
-                                var minutesLeft = Math.Max(1, (int)Math.Ceiling((endTimeUtc - now).TotalMinutes));
-                                var body = TelegramTemplates.GetCheeseBatchPreCompletionWarning(batch.Name, minutesLeft, lang);
-                                await _notificationQueue.QueueNotificationAsync(
-                                    new NotificationJob(NotificationType.TELEGRAM, batch.ResponsibleUserId.Value.ToString(), string.Empty, body),
-                                    stoppingToken);
-                            }
+                    }
 
-                            batch.MarkPreCompletionNotified();
+                    foreach (var batch in activeFermBatches)
+                    {
+                        usersMap.TryGetValue(batch.ResponsibleUserId ?? Guid.Empty, out var userInfo);
+                        var canMoveToCold = batch.Stage == FermentationStage.ACTIVE_WARM;
+
+                        var nextStage = await ProcessTimerTickAsync(
+                            batchId: batch.Id,
+                            displayName: batch.BatchNumber,
+                            startedAtUtc: batch.StartedAt,
+                            targetDurationMinutes: batch.TargetDurationMinutes,
+                            currentStage: batch.NotificationStage,
+                            responsibleUserId: batch.ResponsibleUserId,
+                            userInfo: userInfo,
+                            nowUtc: now,
+                            getCompletedBody: lang => TelegramTemplates.GetFermentationCompleted(batch.BatchNumber, batch.TargetDurationMinutes, lang),
+                            getButtons: lang => TelegramTemplates.GetFermentationActionButtons(batch.Id, canMoveToCold, lang),
+                            ct: stoppingToken);
+
+                        if (nextStage.HasValue)
+                        {
+                            batch.AdvanceNotificationStage(nextStage.Value);
                             hasChanges = true;
                         }
                     }
@@ -117,7 +136,121 @@ public class ProductionTimerWorker : BackgroundService
                 _logger.LogError(ex, "PRODUCTION_TIMER_WORKER_ERROR");
             }
 
-            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+            await Task.Delay(TimeSpan.FromMinutes(POLLING_INTERVAL_MINUTES), stoppingToken);
         }
     }
+
+    private async Task<BatchNotificationStage?> ProcessTimerTickAsync(
+        Guid batchId,
+        string displayName,
+        DateTime startedAtUtc,
+        int targetDurationMinutes,
+        BatchNotificationStage currentStage,
+        Guid? responsibleUserId,
+        UserNotifyInfo? userInfo,
+        DateTime nowUtc,
+        Func<string?, string> getCompletedBody,
+        Func<string?, IReadOnlyList<NotificationButton>> getButtons,
+        CancellationToken ct)
+    {
+        var endTimeUtc = startedAtUtc.AddMinutes(targetDurationMinutes);
+        var minutesRemaining = (endTimeUtc - nowUtc).TotalMinutes;
+        var overdueMinutes = (int)Math.Floor(-minutesRemaining);
+        var canNotifyUser = responsibleUserId.HasValue && userInfo is { CanNotify: true };
+
+        if (overdueMinutes >= TelegramBotConstants.OVERDUE_ESCALATION_MINUTES
+            && currentStage < BatchNotificationStage.OVERDUE_ESCALATED)
+        {
+            var responsibleLabel = userInfo?.DisplayName ?? "-";
+            var adminBody = TelegramTemplates.GetAdminOverdueEscalation(displayName, overdueMinutes, responsibleLabel);
+
+            await _notificationQueue.QueueNotificationAsync(
+                new NotificationJob(NotificationType.TELEGRAM, ADMIN_RECIPIENT_KEY, string.Empty, adminBody),
+                ct);
+
+            return BatchNotificationStage.OVERDUE_ESCALATED;
+        }
+
+        if (overdueMinutes >= TelegramBotConstants.OVERDUE_REMINDER_MINUTES
+            && currentStage < BatchNotificationStage.OVERDUE_REMINDER_SENT)
+        {
+            if (canNotifyUser)
+            {
+                var body = TelegramTemplates.GetCheeseBatchOverdueReminder(displayName, overdueMinutes, userInfo!.Lang);
+                var buttons = getButtons(userInfo.Lang);
+
+                await _notificationQueue.QueueNotificationAsync(
+                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body, buttons),
+                    ct);
+            }
+
+            return BatchNotificationStage.OVERDUE_REMINDER_SENT;
+        }
+
+        if (minutesRemaining <= 0 && currentStage < BatchNotificationStage.COMPLETED_SENT)
+        {
+            if (canNotifyUser)
+            {
+                var body = getCompletedBody(userInfo!.Lang);
+                var buttons = getButtons(userInfo.Lang);
+
+                await _notificationQueue.QueueNotificationAsync(
+                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body, buttons),
+                    ct);
+            }
+
+            return BatchNotificationStage.COMPLETED_SENT;
+        }
+
+        var preFinalMinutes = GetPreFinalWarningMinutes(targetDurationMinutes);
+        if (minutesRemaining > 0
+            && minutesRemaining <= preFinalMinutes
+            && currentStage < BatchNotificationStage.PRE_FINAL_SENT)
+        {
+            if (canNotifyUser)
+            {
+                var minutesLeft = Math.Max(1, (int)Math.Ceiling(minutesRemaining));
+                var body = TelegramTemplates.GetCheeseBatchPreCompletionWarning(displayName, minutesLeft, userInfo!.Lang);
+
+                await _notificationQueue.QueueNotificationAsync(
+                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body),
+                    ct);
+            }
+
+            return BatchNotificationStage.PRE_FINAL_SENT;
+        }
+
+        if (targetDurationMinutes > TelegramBotConstants.LONG_BATCH_MIN_MINUTES
+            && minutesRemaining > preFinalMinutes
+            && minutesRemaining <= TelegramBotConstants.PRE_WARN_LONG_DAY_MINUTES
+            && currentStage < BatchNotificationStage.PRE_24H_SENT)
+        {
+            if (canNotifyUser)
+            {
+                var minutesLeft = Math.Max(1, (int)Math.Ceiling(minutesRemaining));
+                var body = TelegramTemplates.GetCheeseBatchPreCompletionWarning(displayName, minutesLeft, userInfo!.Lang);
+
+                await _notificationQueue.QueueNotificationAsync(
+                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body),
+                    ct);
+            }
+
+            return BatchNotificationStage.PRE_24H_SENT;
+        }
+
+        return null;
+    }
+
+    private static int GetPreFinalWarningMinutes(int targetDurationMinutes)
+    {
+        if (targetDurationMinutes < TelegramBotConstants.SHORT_BATCH_MAX_MINUTES)
+            return TelegramBotConstants.PRE_WARN_SHORT_MINUTES;
+
+        if (targetDurationMinutes > TelegramBotConstants.LONG_BATCH_MIN_MINUTES)
+            return TelegramBotConstants.PRE_WARN_LONG_FINAL_MINUTES;
+
+        return TelegramBotConstants.PRE_WARN_MEDIUM_MINUTES;
+    }
+
+    private sealed record UserNotifyInfo(bool CanNotify, string? Lang, string DisplayName);
 }
