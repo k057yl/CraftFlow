@@ -81,7 +81,12 @@ public partial class FermentationPage : Page
             {
                 var item = new LookupItem(w.Id, w.Name);
                 if (w.Type == WarehouseType.PRODUCTION_WORKSHOP)
-                    WorkshopWarehouses.Add(item);
+                {
+                    if (w.TargetModule is null or AppModule.FERMENTATION)
+                    {
+                        WorkshopWarehouses.Add(item);
+                    }
+                }
                 else
                 {
                     RawMaterialWarehouses.Add(item);
@@ -90,7 +95,12 @@ public partial class FermentationPage : Page
             }
 
             if (WorkshopWarehouses.Count == 0)
-                warehouses.ForEach(w => WorkshopWarehouses.Add(new LookupItem(w.Id, w.Name)));
+            {
+                warehouses
+                    .Where(w => w.TargetModule is null or AppModule.FERMENTATION)
+                    .ToList()
+                    .ForEach(w => WorkshopWarehouses.Add(new LookupItem(w.Id, w.Name)));
+            }
 
             if (RawMaterialWarehouses.Count == 0)
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));

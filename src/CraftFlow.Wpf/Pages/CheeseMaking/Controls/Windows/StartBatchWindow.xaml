@@ -104,31 +104,14 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_BREWING_VESSEL}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="EquipmentLocationComboBox"
-                                                  DisplayMemberPath="Name"
-                                                  SelectedValuePath="Id"/>
-                                        <Button Grid.Column="1"
-                                                Content="+"
-                                                Click="QuickCreateEquipment_Click"
-                                                Style="{StaticResource PrimaryButtonStyle}"
-                                                Width="{StaticResource ControlHeight}"
-                                                MinHeight="{StaticResource ControlHeight}"
-                                                Height="{StaticResource ControlHeight}"
-                                                Padding="0"
-                                                FontSize="16"
-                                                FontWeight="Bold"
-                                                Margin="6,0,0,0"
-                                                ToolTip="{loc:Loc Key=CHEESE_BREWHOUSE_TOOLTIP_ADD_VESSEL}"/>
-                                    </Grid>
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_RESPONSIBLE_USER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="ResponsibleUserComboBox"
+                                              DisplayMemberPath="Name"
+                                              SelectedValuePath="Id"/>
                                 </StackPanel>
                             </Grid>
 
+                            <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_BREWING_VESSEL}" Style="{StaticResource InputCaptionTextStyle}"/>
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -136,34 +119,58 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
+                                <ComboBox Grid.Column="0"
+                                          x:Name="EquipmentLocationComboBox"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Id"/>
+
+                                <Grid Grid.Column="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Content="{loc:Loc Key=FERM_BTN_GO_CREATE_EQUIPMENT}"
+                                            Click="QuickCreateEquipment_Click"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            MinHeight="{StaticResource ControlHeight}"
+                                            Height="{StaticResource ControlHeight}"
+                                            ToolTip="{loc:Loc Key=CHEESE_BREWHOUSE_TOOLTIP_ADD_VESSEL}"/>
+
+                                    <Button Grid.Column="2"
+                                            Content="{loc:Loc Key=FERM_BTN_GO_EQUIPMENT}"
+                                            Click="GoToEquipment_Click"
+                                            MinHeight="{StaticResource ControlHeight}"
+                                            Height="{StaticResource ControlHeight}"
+                                            Style="{StaticResource PrimaryButtonStyle}"/>
+                                </Grid>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_PLANNED_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="BatchQuantityTextBox"
-                                                 Text="10"
-                                                 FontWeight="SemiBold"
-                                                 TextChanged="BatchInputs_Changed"/>
-                                        <Button Grid.Column="1"
-                                                Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_CALC_MAX}"
-                                                Click="CalculateMaxQuantity_Click"
-                                                Margin="6,0,0,0"
-                                                Padding="10,0"
-                                                MinHeight="{StaticResource ControlHeight}"
-                                                Height="{StaticResource ControlHeight}"
-                                                Style="{StaticResource SecondaryButtonStyle}"/>
-                                    </Grid>
+                                    <TextBox x:Name="BatchQuantityTextBox"
+                                             Text="10"
+                                             FontWeight="SemiBold"
+                                             TextChanged="BatchInputs_Changed"/>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{loc:Loc Key=CHEESE_BREWHOUSE_LABEL_RESPONSIBLE_USER}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <ComboBox x:Name="ResponsibleUserComboBox"
-                                              DisplayMemberPath="Name"
-                                              SelectedValuePath="Id"/>
-                                </StackPanel>
+                                <Button Grid.Column="2"
+                                        Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_CALC_MAX}"
+                                        Click="CalculateMaxQuantity_Click"
+                                        Padding="10,0"
+                                        MinHeight="{StaticResource ControlHeight}"
+                                        Height="{StaticResource ControlHeight}"
+                                        VerticalAlignment="Bottom"
+                                        Style="{StaticResource PrimaryButtonStyle}"/>
                             </Grid>
                         </StackPanel>
                     </ScrollViewer>
@@ -208,7 +215,7 @@
                             <Button Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_PRINT_CARD}"
                                     Click="PrintRecipeCard_Click"
                                     HorizontalAlignment="Stretch"
-                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                                    Style="{StaticResource PrimaryButtonStyle}"/>
                         </StackPanel>
                     </Grid>
                 </Border>

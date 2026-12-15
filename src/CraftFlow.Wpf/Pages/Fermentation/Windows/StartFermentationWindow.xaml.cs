@@ -6,6 +6,7 @@ using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.Fermentations;
+using CraftFlow.Wpf.Pages.ProductionSettings;
 using CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
@@ -173,6 +174,18 @@ public partial class StartFermentationWindow : Window
     private async void LaydownInputs_Changed(object sender, RoutedEventArgs e)
     {
         await RecalculateRequirementsAsync();
+    }
+
+    private void GoToEquipment_Click(object sender, RoutedEventArgs e)
+    {
+        var mainWindow = Owner as MainWindow ?? Application.Current.MainWindow as MainWindow;
+        DialogResult = false;
+        if (mainWindow != null)
+        {
+            var settingsPage = new ProductionSettingsPage();
+            settingsPage.InfrastructureTabItem.IsSelected = true;
+            mainWindow.MainFrame.Navigate(settingsPage);
+        }
     }
 
     private async Task RecalculateRequirementsAsync()

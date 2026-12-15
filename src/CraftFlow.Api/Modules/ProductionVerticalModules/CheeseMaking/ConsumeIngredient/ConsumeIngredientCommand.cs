@@ -3,7 +3,7 @@ using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.ConsumeIngredient;
+namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.ConsumeIngredient;
 
 public sealed record ConsumeIngredientCommand(
     Guid CheeseBatchId,

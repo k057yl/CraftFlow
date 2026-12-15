@@ -3,11 +3,11 @@ using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.EstimateCost;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Planning.CalculateMaxOutput;
 
-public record EstimateCostQuery(
+public record CalculateMaxOutputQuery(
     Guid RecipeId,
-    decimal PlannedQty
+    Guid WarehouseId
 ) : IRequest<Result<decimal>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.PRODUCTION_VIEW;

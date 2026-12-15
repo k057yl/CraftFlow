@@ -5,11 +5,13 @@ using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.GetBatchCost;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Costing.GetBatchCost;
 
 public class GetBatchCostHandler : IRequestHandler<GetBatchCostQuery, Result<BatchCostDto>>
 {
     private const decimal HUNDRED_PERCENT = 100m;
+    private const int COST_ROUNDING_DECIMALS = 4;
+
     private readonly AppDbContext _dbContext;
 
     public GetBatchCostHandler(AppDbContext dbContext)
@@ -44,7 +46,7 @@ public class GetBatchCostHandler : IRequestHandler<GetBatchCostQuery, Result<Bat
                 .ToDictionaryAsync(sl => sl.Id, sl => sl.UnitPrice, cancellationToken);
 
             decimal totalRawMaterialCost = consumedIngredients
-                .Sum(ci => Math.Round(ci.Quantity * lotPrices.GetValueOrDefault(ci.StockLotId, 0m), 4));
+                .Sum(ci => Math.Round(ci.Quantity * lotPrices.GetValueOrDefault(ci.StockLotId, 0m), COST_ROUNDING_DECIMALS));
 
             var totalCostWithOverhead = batch.CalculateTotalCost(totalRawMaterialCost);
             var outputQuantity = batch.ActualOutputQuantity > 0 ? batch.ActualOutputQuantity : batch.PlannedOutputQuantity;
@@ -77,10 +79,10 @@ public class GetBatchCostHandler : IRequestHandler<GetBatchCostQuery, Result<Bat
             .ToDictionaryAsync(sl => sl.Id, sl => sl.UnitPrice, cancellationToken);
 
         decimal fermRawCost = fermBatch.ConsumedIngredients
-            .Sum(ci => Math.Round(ci.Quantity * fermLotPrices.GetValueOrDefault(ci.StockLotId, 0m), 4));
+            .Sum(ci => Math.Round(ci.Quantity * fermLotPrices.GetValueOrDefault(ci.StockLotId, 0m), COST_ROUNDING_DECIMALS));
 
         decimal overheadPct = fermBatch.OverheadPercentage ?? 0m;
-        decimal fermTotalCost = Math.Round(fermRawCost * (1m + overheadPct / HUNDRED_PERCENT), 4);
+        decimal fermTotalCost = Math.Round(fermRawCost * (1m + overheadPct / HUNDRED_PERCENT), COST_ROUNDING_DECIMALS);
         decimal fermOutput = fermBatch.ActualOutputQuantity > 0 ? fermBatch.ActualOutputQuantity : fermBatch.SubstrateWeightKg;
         decimal fermUnitCost = fermOutput > 0 ? fermTotalCost / fermOutput : 0m;
 

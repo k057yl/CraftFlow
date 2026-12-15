@@ -4,7 +4,7 @@ using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Planning.CalculateRequirements;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Planning.CalculateRequirements;
 
 public record CalculateBatchRequirementsQuery(
     Guid RecipeId,

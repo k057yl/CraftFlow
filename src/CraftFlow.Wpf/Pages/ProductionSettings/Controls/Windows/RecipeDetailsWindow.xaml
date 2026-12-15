@@ -5,7 +5,9 @@
         xmlns:conv="clr-namespace:CraftFlow.Wpf.Services.Converters"
         Title="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_TITLE}"
         WindowStartupLocation="CenterOwner"
-        Style="{StaticResource StandardModalWindowStyle}">
+        Style="{StaticResource StandardModalWindowStyle}"
+        Height="640"
+        MinHeight="560">
 
     <Window.Resources>
         <conv:UnitValueConverter x:Key="UnitValueConverter"/>
@@ -83,7 +85,9 @@
                 </Border>
 
                 <!-- Состав рецепта -->
-                <GroupBox Grid.Row="2" Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS}">
+                <GroupBox Grid.Row="2" 
+                          Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_GROUP_INGREDIENTS}"
+                          MinHeight="160">
                     <DataGrid x:Name="IngredientsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Key=PROD_SET_RECIPE_DETAILS_COL_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>

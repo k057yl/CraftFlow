@@ -4,7 +4,8 @@
         xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
         Title="CRAFTFLOW" Height="760" Width="1280" 
         Background="{DynamicResource AppBackgroundBrush}"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>

@@ -1,13 +1,17 @@
 ﻿using CraftFlow.Api.Core.Persistence;
+using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.Production;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Planning.CalculateRequirements;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Planning.CalculateRequirements;
 
 public class CalculateRequirementsHandler : IRequestHandler<CalculateBatchRequirementsQuery, Result<List<RequirementItemDto>>>
 {
+    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+    private const int QUANTITY_ROUNDING_DECIMALS = 4;
+
     private readonly AppDbContext _dbContext;
 
     public CalculateRequirementsHandler(AppDbContext dbContext)
@@ -42,19 +46,19 @@ public class CalculateRequirementsHandler : IRequestHandler<CalculateBatchRequir
         foreach (var ingredient in recipe.Ingredients)
         {
             var rawMaterial = ingredient.RawMaterial;
-            var matName = rawMaterial?.Name ?? "Raw materials";
+            var matName = rawMaterial?.Name ?? DomainConstants.Defaults.DEFAULT_MATERIAL_NAME;
 
-            decimal conversionFactor = rawMaterial?.UnitOfMeasure?.ConversionFactor ?? 1.0m;
-            if (conversionFactor <= 0m) conversionFactor = 1.0m;
+            decimal conversionFactor = rawMaterial?.UnitOfMeasure?.ConversionFactor ?? DEFAULT_CONVERSION_FACTOR;
+            if (conversionFactor <= 0m) conversionFactor = DEFAULT_CONVERSION_FACTOR;
 
             decimal requiredInBaseUnits = ingredient.Quantity * multiplier * conversionFactor;
-            decimal requiredQty = Math.Round(requiredInBaseUnits, 4);
+            decimal requiredQty = Math.Round(requiredInBaseUnits, QUANTITY_ROUNDING_DECIMALS);
 
             decimal totalAvailable = stockLots
                 .Where(s => s.ItemId == ingredient.RawMaterialId)
                 .Sum(s => s.Quantity);
 
-            decimal roundedAvailable = Math.Round(totalAvailable, 4);
+            decimal roundedAvailable = Math.Round(totalAvailable, QUANTITY_ROUNDING_DECIMALS);
             bool isSufficient = totalAvailable >= requiredQty;
 
             items.Add(new RequirementItemDto(matName, requiredQty, roundedAvailable, isSufficient));

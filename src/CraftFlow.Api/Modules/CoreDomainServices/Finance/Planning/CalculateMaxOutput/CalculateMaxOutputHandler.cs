@@ -3,10 +3,13 @@ using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Planning.CalculateMaxOutput;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Planning.CalculateMaxOutput;
 
 public class CalculateMaxOutputHandler : IRequestHandler<CalculateMaxOutputQuery, Result<decimal>>
 {
+    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+    private const decimal ROUNDING_PRECISION_FACTOR = 100m;
+
     private readonly AppDbContext _dbContext;
 
     public CalculateMaxOutputHandler(AppDbContext dbContext)
@@ -19,6 +22,8 @@ public class CalculateMaxOutputHandler : IRequestHandler<CalculateMaxOutputQuery
         var recipe = await _dbContext.Recipes
             .AsNoTracking()
             .Include(r => r.Ingredients)
+                .ThenInclude(i => i.RawMaterial)
+                    .ThenInclude(rm => rm.UnitOfMeasure)
             .FirstOrDefaultAsync(r => r.Id == request.RecipeId, cancellationToken);
 
         if (recipe == null || recipe.TargetOutputQuantity <= 0 || recipe.Ingredients == null || !recipe.Ingredients.Any())
@@ -27,6 +32,7 @@ public class CalculateMaxOutputHandler : IRequestHandler<CalculateMaxOutputQuery
         }
 
         var rawMaterialIds = recipe.Ingredients.Select(i => i.RawMaterialId).Distinct().ToList();
+
         var stockSums = await _dbContext.StockLots
             .AsNoTracking()
             .Where(s => s.WarehouseId == request.WarehouseId && rawMaterialIds.Contains(s.ItemId) && s.Quantity > 0)
@@ -38,14 +44,20 @@ public class CalculateMaxOutputHandler : IRequestHandler<CalculateMaxOutputQuery
 
         foreach (var ingredient in recipe.Ingredients)
         {
-            if (ingredient.Quantity <= 0) continue;
+            if (ingredient.Quantity <= 0m) continue;
 
-            if (!stockSums.TryGetValue(ingredient.RawMaterialId, out var totalAvailable) || totalAvailable <= 0)
+            decimal conversionFactor = ingredient.RawMaterial?.UnitOfMeasure?.ConversionFactor ?? DEFAULT_CONVERSION_FACTOR;
+            if (conversionFactor <= 0m) conversionFactor = DEFAULT_CONVERSION_FACTOR;
+
+            decimal requiredInBaseUnits = ingredient.Quantity * conversionFactor;
+            if (requiredInBaseUnits <= 0m) continue;
+
+            if (!stockSums.TryGetValue(ingredient.RawMaterialId, out var totalAvailable) || totalAvailable <= 0m)
             {
                 return Result.Success(0m);
             }
 
-            decimal ingredientLimitMultiplier = totalAvailable / ingredient.Quantity;
+            decimal ingredientLimitMultiplier = totalAvailable / requiredInBaseUnits;
 
             if (ingredientLimitMultiplier < maxPossibleMultiplier)
             {
@@ -58,7 +70,7 @@ public class CalculateMaxOutputHandler : IRequestHandler<CalculateMaxOutputQuery
             return Result.Success(0m);
         }
 
-        var maxPlannedOutput = Math.Floor(recipe.TargetOutputQuantity * maxPossibleMultiplier * 100m) / 100m;
+        var maxPlannedOutput = Math.Floor(recipe.TargetOutputQuantity * maxPossibleMultiplier * ROUNDING_PRECISION_FACTOR) / ROUNDING_PRECISION_FACTOR;
         return Result.Success(maxPlannedOutput);
     }
 }

@@ -18,6 +18,8 @@
 	<data name="FERM_PAGE_HEADER" xml:space="preserve"><value>Ферментация — журнал брожения и фасовка</value></data>
 	<data name="FERM_TAB_LOG" xml:space="preserve"><value>Закладка и журнал брожения</value></data>
 	<data name="FERM_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
+	<data name="FERM_BTN_GO_EQUIPMENT" xml:space="preserve"><value>Мойка</value></data>
+	<data name="FERM_BTN_GO_CREATE_EQUIPMENT" xml:space="preserve"><value>Новая</value></data>
 
 	<!-- Левая колонка: Закладка новой партии -->
 	<data name="FERM_GROUP_NEW_PASSPORT" xml:space="preserve"><value>Закладка новой партии</value></data>

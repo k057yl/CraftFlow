@@ -1,6 +1,7 @@
 ﻿using CraftFlow.Api.Core.Authorization;
 using CraftFlow.Api.Core.Behaviors;
 using CraftFlow.Api.Core.Enums;
+using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Result;
@@ -11,7 +12,8 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Inventory.Warehouses.CreateWa
 public record CreateWarehouseCommand(
     string Name,
     WarehouseType Type,
-    string? Address = null
+    string? Address = null,
+    AppModule? TargetModule = null
 ) : IRequest<Result<Guid>>, IRequireQuotaValidation, IRequirePermission
 {
     public QuotaType QuotaType => QuotaType.WAREHOUSES_COUNT;

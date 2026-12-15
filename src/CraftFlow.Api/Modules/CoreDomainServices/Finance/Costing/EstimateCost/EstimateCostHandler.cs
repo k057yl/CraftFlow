@@ -3,10 +3,13 @@ using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.EstimateCost;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Costing.EstimateCost;
 
 public class EstimateCostHandler : IRequestHandler<EstimateCostQuery, Result<decimal>>
 {
+    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+    private const int COST_DECIMAL_PLACES = 2;
+
     private readonly AppDbContext _dbContext;
 
     public EstimateCostHandler(AppDbContext dbContext)
@@ -42,8 +45,8 @@ public class EstimateCostHandler : IRequestHandler<EstimateCostQuery, Result<dec
             if (rawMaterial?.UnitOfMeasure == null) continue;
 
             var ingUom = rawMaterial.UnitOfMeasure;
-            var requiredQty = ingredient.Quantity * multiplier;
-            var normalizedRequiredQty = requiredQty * ingUom.ConversionFactor;
+            var conversionFactor = ingUom.ConversionFactor > 0m ? ingUom.ConversionFactor : DEFAULT_CONVERSION_FACTOR;
+            var normalizedRequiredQty = ingredient.Quantity * multiplier * conversionFactor;
 
             var activeLots = await _dbContext.StockLots
                 .AsNoTracking()
@@ -51,26 +54,24 @@ public class EstimateCostHandler : IRequestHandler<EstimateCostQuery, Result<dec
                 .Where(s => s.ItemId == ingredient.RawMaterialId && s.Quantity > 0)
                 .ToListAsync(cancellationToken);
 
-            var validLots = activeLots.Where(l => l.UnitOfMeasure.Type == ingUom.Type).ToList();
+            var validLots = activeLots.Where(l => l.UnitOfMeasure != null && l.UnitOfMeasure.Type == ingUom.Type).ToList();
 
             decimal totalStockCost = 0m;
-            decimal totalNormalizedStockQuantity = 0m;
+            decimal totalBaseStockQuantity = 0m;
 
             foreach (var lot in validLots)
             {
-                var normalizedLotQty = lot.Quantity * lot.UnitOfMeasure.ConversionFactor;
-
                 totalStockCost += lot.Quantity * lot.UnitPrice;
-                totalNormalizedStockQuantity += normalizedLotQty;
+                totalBaseStockQuantity += lot.Quantity;
             }
 
-            if (totalNormalizedStockQuantity > 0)
+            if (totalBaseStockQuantity > 0)
             {
-                var costPerBaseUnit = totalStockCost / totalNormalizedStockQuantity;
+                var costPerBaseUnit = totalStockCost / totalBaseStockQuantity;
                 totalEstimatedCost += normalizedRequiredQty * costPerBaseUnit;
             }
         }
 
-        return Result.Success(Math.Round(totalEstimatedCost, 2));
+        return Result.Success(Math.Round(totalEstimatedCost, COST_DECIMAL_PLACES));
     }
 }

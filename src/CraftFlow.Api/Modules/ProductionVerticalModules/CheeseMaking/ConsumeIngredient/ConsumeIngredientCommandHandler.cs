@@ -5,7 +5,7 @@ using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.ConsumeIngredient;
+namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.ConsumeIngredient;
 
 public sealed class ConsumeIngredientCommandHandler : IRequestHandler<ConsumeIngredientCommand, Result<Guid>>
 {

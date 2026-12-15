@@ -19,7 +19,7 @@ public class GetWarehousesHandler : IRequestHandler<GetWarehousesQuery, Result<L
     {
         var warehouses = await _dbContext.Warehouses
             .AsNoTracking()
-            .Select(w => new WarehouseDto(w.Id, w.Name, w.Address, w.Type))
+            .Select(w => new WarehouseDto(w.Id, w.Name, w.Address, w.Type, w.TargetModule))
             .ToListAsync(cancellationToken);
 
         return Result.Success(warehouses);

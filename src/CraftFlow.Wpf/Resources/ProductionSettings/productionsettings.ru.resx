@@ -31,6 +31,8 @@
 	<data name="SETTINGS_STORAGE_GUIDE_DETAILS" xml:space="preserve"><value>Для каждой единицы оборудования отслеживается занятость, остаточный объём и сроки плановой мойки/дезинфекции.</value></data>
 	<data name="SETTINGS_STORAGE_GUIDE_HIDE_TOOLTIP" xml:space="preserve"><value>Скрыть подсказку</value></data>
 	<data name="SETTINGS_STORAGE_GUIDE_SHOW_BTN" xml:space="preserve"><value>Подсказка по настройке</value></data>
+	<data name="SETTINGS_STORAGE_LABEL_TARGET_MODULE" xml:space="preserve"><value>Направление / цех</value></data>
+	<data name="SETTINGS_STORAGE_MODULE_ALL" xml:space="preserve"><value>Общий (все направления)</value></data>
 
 	<data name="SETTINGS_STORAGE_HEADER_WAREHOUSES" xml:space="preserve"><value>Склады и цеха</value></data>
 	<data name="SETTINGS_STORAGE_TOOLTIP_WAREHOUSES_HELP" xml:space="preserve"><value>Помещения для хранения сырья, готовой продукции и производственные цеха.</value></data>

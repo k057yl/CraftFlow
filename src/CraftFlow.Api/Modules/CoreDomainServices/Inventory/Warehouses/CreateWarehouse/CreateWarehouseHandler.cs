@@ -36,7 +36,8 @@ public class CreateWarehouseHandler : IRequestHandler<CreateWarehouseCommand, Re
             _tenantContext.TenantId,
             request.Name,
             request.Type,
-            request.Address
+            request.Address,
+            request.TargetModule
         );
 
         _dbContext.Warehouses.Add(warehouse);

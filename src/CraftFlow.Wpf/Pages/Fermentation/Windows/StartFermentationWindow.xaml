@@ -88,23 +88,36 @@
                             <Grid Margin="{StaticResource FieldRowMargin}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
+
                                 <ComboBox Grid.Column="0"
                                           x:Name="EquipmentLocationComboBox"
                                           DisplayMemberPath="Name"
                                           SelectedValuePath="Id"/>
-                                <Button Grid.Column="2"
-                                        Content="+"
-                                        Click="QuickCreateEquipment_Click"
-                                        Width="{StaticResource ControlHeight}"
-                                        MinHeight="{StaticResource ControlHeight}"
-                                        Height="{StaticResource ControlHeight}"
-                                        Padding="0"
-                                        FontSize="16"
-                                        FontWeight="Bold"
-                                        Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                <Grid Grid.Column="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Content="{loc:Loc Key=FERM_BTN_GO_CREATE_EQUIPMENT}"
+                                            Click="QuickCreateEquipment_Click"
+                                            MinHeight="{StaticResource ControlHeight}"
+                                            Height="{StaticResource ControlHeight}"
+                                            Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                    <Button Grid.Column="2"
+                                            Content="{loc:Loc Key=FERM_BTN_GO_EQUIPMENT}"
+                                            Click="GoToEquipment_Click"
+                                            MinHeight="{StaticResource ControlHeight}"
+                                            Height="{StaticResource ControlHeight}"
+                                            Style="{StaticResource PrimaryButtonStyle}"/>
+                                </Grid>
                             </Grid>
 
                             <Grid Margin="{StaticResource FieldRowMargin}">
@@ -127,7 +140,7 @@
                                         MinHeight="{StaticResource ControlHeight}"
                                         Height="{StaticResource ControlHeight}"
                                         VerticalAlignment="Bottom"
-                                        Style="{StaticResource SecondaryButtonStyle}"/>
+                                        Style="{StaticResource PrimaryButtonStyle}"/>
                             </Grid>
 
                             <Grid>

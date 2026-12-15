@@ -4,7 +4,7 @@ using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 
-namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Costing.GetBatchCost;
+namespace CraftFlow.Api.Modules.CoreDomainServices.Finance.Costing.GetBatchCost;
 
 public record GetBatchCostQuery(Guid BatchId) : IRequest<Result<BatchCostDto>>, IRequirePermission
 {

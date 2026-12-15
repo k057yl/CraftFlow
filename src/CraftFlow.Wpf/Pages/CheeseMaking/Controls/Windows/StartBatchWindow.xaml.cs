@@ -5,6 +5,7 @@ using CraftFlow.SharedKernel.Dtos.Production;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Pages.ProductionSettings;
 using CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
@@ -100,7 +101,10 @@ public partial class StartBatchWindow : Window
 
                 if (w.Type == WarehouseType.PRODUCTION_WORKSHOP)
                 {
-                    BreweryWarehouses.Add(item);
+                    if (w.TargetModule == null || w.TargetModule == _targetModule)
+                    {
+                        BreweryWarehouses.Add(item);
+                    }
                 }
                 else
                 {
@@ -110,7 +114,12 @@ public partial class StartBatchWindow : Window
             }
 
             if (BreweryWarehouses.Count == 0)
-                warehouses.ForEach(w => BreweryWarehouses.Add(new LookupItem(w.Id, w.Name)));
+            {
+                warehouses
+                    .Where(w => w.TargetModule == null || w.TargetModule == _targetModule)
+                    .ToList()
+                    .ForEach(w => BreweryWarehouses.Add(new LookupItem(w.Id, w.Name)));
+            }
 
             if (RawMaterialWarehouses.Count == 0)
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
@@ -315,6 +324,18 @@ public partial class StartBatchWindow : Window
         catch (Exception ex)
         {
             SetStatusFormatted(KEY_ERR_CALC_FMT, Brushes.Red, ex.Message);
+        }
+    }
+
+    private void GoToEquipment_Click(object sender, RoutedEventArgs e)
+    {
+        var mainWindow = Owner as MainWindow ?? Application.Current.MainWindow as MainWindow;
+        DialogResult = false;
+        if (mainWindow != null)
+        {
+            var settingsPage = new ProductionSettingsPage();
+            settingsPage.InfrastructureTabItem.IsSelected = true;
+            mainWindow.MainFrame.Navigate(settingsPage);
         }
     }
 
