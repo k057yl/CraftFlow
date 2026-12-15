@@ -2,13 +2,17 @@
 
 public static class PlanUpgradeCalculator
 {
-    /// <summary>
-    /// Рассчитывает новую дату окончания подписки с учетом пропорционального пересчета остатка дней при смене уровня тарифа.
-    /// Веса уровней: FREE = 0, STARTER = 1, STANDARD = 2, PRO = 4.
-    /// При продлении того же тарифа дни суммируются 1:1.
-    /// При переходе на другой тариф остаток дней умножается на коэффициент (вес_старого / вес_нового),
-    /// чтобы оплаченный остаток дешевого тарифа не превращался в полный срок дорогого тарифа.
-    /// </summary>
+    private const string TIER_STARTER = "STARTER";
+    private const string TIER_STANDARD = "STANDARD";
+    private const string TIER_PRO = "PRO";
+
+    private const int WEIGHT_FREE = 0;
+    private const int WEIGHT_STARTER = 1;
+    private const int WEIGHT_STANDARD = 2;
+    private const int WEIGHT_PRO = 4;
+
+    private const char PLAN_CODE_SEPARATOR = '_';
+
     public static DateTime CalculateNewExpirationUtc(
         string? currentPlanCode,
         DateTime? currentExpiresAtUtc,
@@ -35,7 +39,7 @@ public static class PlanUpgradeCalculator
         {
             convertedRemainingDays = remainingDays;
         }
-        else if (currentWeight == 0 || targetWeight == 0)
+        else if (currentWeight == WEIGHT_FREE || targetWeight == WEIGHT_FREE)
         {
             convertedRemainingDays = 0;
         }
@@ -50,13 +54,13 @@ public static class PlanUpgradeCalculator
 
     private static int GetTierWeight(string planCode)
     {
-        var suffix = planCode.Split('_').LastOrDefault()?.ToUpperInvariant();
+        var suffix = planCode.Split(PLAN_CODE_SEPARATOR).LastOrDefault()?.ToUpperInvariant();
         return suffix switch
         {
-            "STARTER" => 1,
-            "STANDARD" => 2,
-            "PRO" => 4,
-            _ => 0
+            TIER_STARTER => WEIGHT_STARTER,
+            TIER_STANDARD => WEIGHT_STANDARD,
+            TIER_PRO => WEIGHT_PRO,
+            _ => WEIGHT_FREE
         };
     }
 }

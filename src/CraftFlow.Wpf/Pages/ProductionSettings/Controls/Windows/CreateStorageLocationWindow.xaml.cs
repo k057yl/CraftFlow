@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Enums.Sanitation;
@@ -31,7 +31,7 @@ public partial class CreateStorageLocationWindow : Window
     {
         try
         {
-            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Inventory.WAREHOUSES) ?? [];
             WarehouseComboBox.ItemsSource = warehouses;
 
             if (_defaultWarehouseId.HasValue && _defaultWarehouseId.Value != Guid.Empty)
@@ -39,7 +39,7 @@ public partial class CreateStorageLocationWindow : Window
                 WarehouseComboBox.SelectedValue = _defaultWarehouseId.Value;
             }
 
-            var chambers = await ApiService.Instance.GetAsync<List<AgingChamberDto>>(AgingConstants.AGING_CHAMBERS) ?? [];
+            var chambers = await ApiService.Instance.GetAsync<List<AgingChamberDto>>(ApiEndpoints.Aging.CHAMBERS) ?? [];
             ChamberComboBox.ItemsSource = chambers;
         }
         catch (Exception ex)
@@ -157,7 +157,7 @@ public partial class CreateStorageLocationWindow : Window
             UnitOfMeasure = unitOfMeasure
         };
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"{InventoryConstants.WAREHOUSES}/locations", payload);
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Inventory.WAREHOUSES}/locations", payload);
 
         if (!isSuccess)
         {

@@ -1,7 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -71,7 +71,7 @@ public partial class StartFermentationWindow : Window
         try
         {
             var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
-                $"{CatalogConstants.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
 
             if (recipes != null)
             {
@@ -122,7 +122,7 @@ public partial class StartFermentationWindow : Window
     {
         try
         {
-            var url = $"{InventoryConstants.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}";
+            var url = $"{ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}";
             var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(url);
 
             EquipmentLocations.Clear();
@@ -206,7 +206,7 @@ public partial class StartFermentationWindow : Window
             var qtyStr = plannedQty.ToString(CultureInfo.InvariantCulture);
 
             var calc = await ApiService.Instance.GetAsync<List<RequirementCalculationDto>>(
-                $"{ProductionConstants.CALCULATE_REQUIREMENTS}?recipeId={recipeId}&warehouseId={warehouseId}&plannedQty={qtyStr}");
+                $"{ApiEndpoints.Mrp.CALCULATE_BATCH_REQUIREMENTS}?recipeId={recipeId}&warehouseId={warehouseId}&plannedQty={qtyStr}");
 
             _uiRequirements.Clear();
             if (calc != null)
@@ -224,7 +224,7 @@ public partial class StartFermentationWindow : Window
             }
 
             var estimatedCost = await ApiService.Instance.GetAsync<decimal>(
-                $"{ProductionConstants.ESTIMATE_COST}?recipeId={recipeId}&plannedQty={qtyStr}");
+                $"{ApiEndpoints.Finance.ESTIMATE_COST}?recipeId={recipeId}&plannedQty={qtyStr}");
 
             EstimatedCostTextBlock.Text = string.Format(Get("FERM_LABEL_RAW_COST_FMT"), estimatedCost);
         }
@@ -243,7 +243,7 @@ public partial class StartFermentationWindow : Window
         try
         {
             var maxQty = await ApiService.Instance.GetAsync<decimal>(
-                $"{ProductionConstants.CALCULATE_MAX_OUTPUT}?recipeId={recipeId}&warehouseId={warehouseId}");
+                $"{ApiEndpoints.Mrp.CALCULATE_MAX_OUTPUT}?recipeId={recipeId}&warehouseId={warehouseId}");
 
             if (maxQty > 0)
             {
@@ -294,7 +294,7 @@ public partial class StartFermentationWindow : Window
         CreateButton.IsEnabled = false;
         try
         {
-            var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(FermentationConstants.BATCHES, new
+            var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Fermentation.BATCHES, new
             {
                 RecipeId = recipeId,
                 WarehouseId = rawWarehouseId,

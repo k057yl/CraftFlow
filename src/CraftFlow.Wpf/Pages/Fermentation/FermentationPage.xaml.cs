@@ -1,8 +1,8 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Fermentation;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -71,7 +71,7 @@ public partial class FermentationPage : Page
     {
         try
         {
-            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(ApiEndpoints.Inventory.WAREHOUSES) ?? [];
 
             RawMaterialWarehouses.Clear();
             WorkshopWarehouses.Clear();
@@ -105,12 +105,12 @@ public partial class FermentationPage : Page
             if (RawMaterialWarehouses.Count == 0)
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
 
-            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{CatalogConstants.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
+            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
             Recipes.Clear();
             recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
 
             var selectedId = (FermentationBatchesDataGrid.SelectedItem as FermentationBatchUiModel)?.Id;
-            var batches = await ApiService.Instance.GetAsync<List<FermentationBatchDto>>($"{FermentationConstants.BATCHES}?includeCompleted=false");
+            var batches = await ApiService.Instance.GetAsync<List<FermentationBatchDto>>($"{ApiEndpoints.Fermentation.BATCHES}?includeCompleted=false");
 
             FermentationBatches.Clear();
             ActiveProductionBatches.Clear();
@@ -189,7 +189,7 @@ public partial class FermentationPage : Page
         decimal rawCost = 0m;
         try
         {
-            var costData = await ApiService.Instance.GetAsync<BatchCostDto>($"{ProductionConstants.PRODUCTION_COSTING}/{selected.Id}");
+            var costData = await ApiService.Instance.GetAsync<BatchCostDto>($"{ApiEndpoints.Finance.PRODUCTION_COSTING}/{selected.Id}");
             rawCost = costData?.TotalRawMaterialCost ?? 0m;
         }
         catch { }
@@ -287,7 +287,7 @@ public partial class FermentationPage : Page
             temp = parsedTemp;
         }
 
-        var url = $"{FermentationConstants.BATCHES}/{selected.Id}/{FermentationConstants.READINGS}";
+        var url = $"{ApiEndpoints.Fermentation.BATCHES}/{selected.Id}/{ApiEndpoints.Fermentation.READINGS}";
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new
         {
             Ph = ph,
@@ -318,7 +318,7 @@ public partial class FermentationPage : Page
     {
         if (FermentationBatchesDataGrid.SelectedItem is not FermentationBatchUiModel selected) return;
 
-        var url = $"{FermentationConstants.BATCHES}/{selected.Id}/{FermentationConstants.MOVE_TO_COLD}";
+        var url = $"{ApiEndpoints.Fermentation.BATCHES}/{selected.Id}/{ApiEndpoints.Fermentation.MOVE_TO_COLD}";
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new { });
 
         if (isSuccess)

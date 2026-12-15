@@ -9,7 +9,7 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 {
     public void Configure(EntityTypeBuilder<AuditLog> builder)
     {
-        builder.ToTable(DbTables.AUDIT_LOGS, DbSchemas.IDENTITY);
+        builder.ToTable(DbTables.AUDIT_LOGS, DbSchemas.ACCOUNTS);
         builder.HasKey(a => a.Id);
         builder.Property(a => a.EntityName).IsRequired().HasMaxLength(100);
         builder.Property(a => a.Action).IsRequired().HasMaxLength(50);

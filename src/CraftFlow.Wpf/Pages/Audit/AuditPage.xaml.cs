@@ -78,8 +78,8 @@ public partial class AuditPage : Page
                 queryParams.Add($"{AuditConstants.QUERY_PARAM_TO_DATE}={ToDatePicker.SelectedDate.Value.ToString(AuditConstants.QUERY_DATE_FORMAT)}");
 
             var url = queryParams.Count > 0
-                ? $"{AnalyticConstants.AUDIT_LOGS}?{string.Join("&", queryParams)}"
-                : AnalyticConstants.AUDIT_LOGS;
+                ? $"{ApiEndpoints.Analytics.AUDIT_LOGS}?{string.Join("&", queryParams)}"
+                : ApiEndpoints.Analytics.AUDIT_LOGS;
 
             var logs = await ApiService.Instance.GetAsync<List<AuditLogDto>>(url);
             _rawLogs = logs ?? [];

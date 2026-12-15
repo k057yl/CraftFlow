@@ -1,7 +1,7 @@
 ﻿using CraftFlow.Api.Core.Constants;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.BotActions;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.ConnectTelegram;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Telegram.SyncTelegramUsername;
+using CraftFlow.Api.Modules.CoreDomainServices.Telegram.BotActions;
+using CraftFlow.Api.Modules.CoreDomainServices.Telegram.ConnectTelegram;
+using CraftFlow.Api.Modules.CoreDomainServices.Telegram.SyncTelegramUsername;
 using MediatR;
 using Telegram.Bot;
 using Telegram.Bot.Polling;

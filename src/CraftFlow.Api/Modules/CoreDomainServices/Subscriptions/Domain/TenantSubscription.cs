@@ -6,6 +6,8 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
 
 public class TenantSubscription : Entity, ITenantEntity
 {
+    private const int DEFAULT_TRIAL_DAYS = 14;
+
     public Guid TenantId { get; private set; }
     public Guid PlanId { get; private set; }
     public SubscriptionState State { get; private set; }
@@ -33,20 +35,20 @@ public class TenantSubscription : Entity, ITenantEntity
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             PlanId = planId,
-            State = SubscriptionState.Active,
+            State = SubscriptionState.ACTIVE,
             StartedAtUtc = DateTime.UtcNow,
             ExpiresAtUtc = expiresAtUtc
         };
     }
 
-    public static TenantSubscription CreateTrial(Guid tenantId, Guid planId, int trialDays = 14)
+    public static TenantSubscription CreateTrial(Guid tenantId, Guid planId, int trialDays = DEFAULT_TRIAL_DAYS)
     {
         return new TenantSubscription
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             PlanId = planId,
-            State = SubscriptionState.Trial,
+            State = SubscriptionState.TRIAL,
             StartedAtUtc = DateTime.UtcNow,
             ExpiresAtUtc = DateTime.UtcNow.AddDays(trialDays)
         };
@@ -59,33 +61,33 @@ public class TenantSubscription : Entity, ITenantEntity
 
     private void ConfigureStateMachine()
     {
-        _machine.Configure(SubscriptionState.Active)
-            .PermitReentry(SubscriptionTrigger.Activate)
-            .Permit(SubscriptionTrigger.Suspend, SubscriptionState.Suspended)
-            .Permit(SubscriptionTrigger.Expire, SubscriptionState.Expired)
-            .Permit(SubscriptionTrigger.Cancel, SubscriptionState.Cancelled);
+        _machine.Configure(SubscriptionState.ACTIVE)
+            .PermitReentry(SubscriptionTrigger.ACTIVATE)
+            .Permit(SubscriptionTrigger.SUSPEND, SubscriptionState.SUSPENDED)
+            .Permit(SubscriptionTrigger.EXPIRE, SubscriptionState.EXPIRED)
+            .Permit(SubscriptionTrigger.CANCEL, SubscriptionState.CANCELLED);
 
-        _machine.Configure(SubscriptionState.Trial)
-            .Permit(SubscriptionTrigger.Activate, SubscriptionState.Active)
-            .Permit(SubscriptionTrigger.Expire, SubscriptionState.Expired)
-            .Permit(SubscriptionTrigger.Cancel, SubscriptionState.Cancelled);
+        _machine.Configure(SubscriptionState.TRIAL)
+            .Permit(SubscriptionTrigger.ACTIVATE, SubscriptionState.ACTIVE)
+            .Permit(SubscriptionTrigger.EXPIRE, SubscriptionState.EXPIRED)
+            .Permit(SubscriptionTrigger.CANCEL, SubscriptionState.CANCELLED);
 
-        _machine.Configure(SubscriptionState.Suspended)
-            .Permit(SubscriptionTrigger.Activate, SubscriptionState.Active)
-            .Permit(SubscriptionTrigger.Cancel, SubscriptionState.Cancelled);
+        _machine.Configure(SubscriptionState.SUSPENDED)
+            .Permit(SubscriptionTrigger.ACTIVATE, SubscriptionState.ACTIVE)
+            .Permit(SubscriptionTrigger.CANCEL, SubscriptionState.CANCELLED);
 
-        _machine.Configure(SubscriptionState.Expired)
-            .Permit(SubscriptionTrigger.Renew, SubscriptionState.Active)
-            .Permit(SubscriptionTrigger.Cancel, SubscriptionState.Cancelled);
+        _machine.Configure(SubscriptionState.EXPIRED)
+            .Permit(SubscriptionTrigger.RENEW, SubscriptionState.ACTIVE)
+            .Permit(SubscriptionTrigger.CANCEL, SubscriptionState.CANCELLED);
 
-        _machine.Configure(SubscriptionState.Cancelled)
-            .Ignore(SubscriptionTrigger.Cancel);
+        _machine.Configure(SubscriptionState.CANCELLED)
+            .Ignore(SubscriptionTrigger.CANCEL);
     }
 
     public void Activate(DateTime expiresAtUtc)
     {
-        EnsureCanFire(SubscriptionTrigger.Activate);
-        _machine.Fire(SubscriptionTrigger.Activate);
+        EnsureCanFire(SubscriptionTrigger.ACTIVATE);
+        _machine.Fire(SubscriptionTrigger.ACTIVATE);
         ExpiresAtUtc = expiresAtUtc;
     }
 
@@ -98,22 +100,22 @@ public class TenantSubscription : Entity, ITenantEntity
     {
         ExpiresAtUtc = newExpirationDateUtc;
 
-        if (State == SubscriptionState.Expired && _machine.CanFire(SubscriptionTrigger.Renew))
+        if (State == SubscriptionState.EXPIRED && _machine.CanFire(SubscriptionTrigger.RENEW))
         {
-            _machine.Fire(SubscriptionTrigger.Renew);
+            _machine.Fire(SubscriptionTrigger.RENEW);
         }
     }
 
     public void Expire()
     {
-        EnsureCanFire(SubscriptionTrigger.Expire);
-        _machine.Fire(SubscriptionTrigger.Expire);
+        EnsureCanFire(SubscriptionTrigger.EXPIRE);
+        _machine.Fire(SubscriptionTrigger.EXPIRE);
     }
 
     public void Cancel()
     {
-        EnsureCanFire(SubscriptionTrigger.Cancel);
-        _machine.Fire(SubscriptionTrigger.Cancel);
+        EnsureCanFire(SubscriptionTrigger.CANCEL);
+        _machine.Fire(SubscriptionTrigger.CANCEL);
     }
 
     public void DowngradeToFree(Guid freePlanId)
@@ -121,13 +123,13 @@ public class TenantSubscription : Entity, ITenantEntity
         PlanId = freePlanId;
         ExpiresAtUtc = null;
 
-        if (State == SubscriptionState.Trial && _machine.CanFire(SubscriptionTrigger.Activate))
+        if (State == SubscriptionState.TRIAL && _machine.CanFire(SubscriptionTrigger.ACTIVATE))
         {
-            _machine.Fire(SubscriptionTrigger.Activate);
+            _machine.Fire(SubscriptionTrigger.ACTIVATE);
         }
-        else if (State == SubscriptionState.Expired && _machine.CanFire(SubscriptionTrigger.Renew))
+        else if (State == SubscriptionState.EXPIRED && _machine.CanFire(SubscriptionTrigger.RENEW))
         {
-            _machine.Fire(SubscriptionTrigger.Renew);
+            _machine.Fire(SubscriptionTrigger.RENEW);
         }
     }
 

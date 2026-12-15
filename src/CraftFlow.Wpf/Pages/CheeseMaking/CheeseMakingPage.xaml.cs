@@ -1,8 +1,8 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Dtos.Common;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
@@ -93,7 +93,7 @@ public partial class CheeseMakingPage : Page
         {
             await BrewhouseView.LoadDataAsync();
 
-            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(ApiEndpoints.Inventory.WAREHOUSES) ?? [];
             DestinationWarehouses.Clear();
             foreach (var w in warehouses.Where(w => w.Type != WarehouseType.PRODUCTION_WORKSHOP))
             {
@@ -104,11 +104,11 @@ public partial class CheeseMakingPage : Page
                 warehouses.ForEach(w => DestinationWarehouses.Add(new LookupItem(w.Id, w.Name)));
             }
 
-            var readyBatches = await ApiService.Instance.GetAsync<List<BatchReadyForAgingDto>>(ProductionConstants.BATCHES_READY_AGING);
+            var readyBatches = await ApiService.Instance.GetAsync<List<BatchReadyForAgingDto>>(ApiEndpoints.CheeseMaking.BATCHES_READY_AGING);
             CompletedBatches.Clear();
             readyBatches?.ForEach(CompletedBatches.Add);
 
-            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(AgingConstants.AGING_CHAMBERS);
+            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Aging.CHAMBERS);
             AgingChambers.Clear();
             chambers?.ForEach(c => AgingChambers.Add(new LookupItem(c.Id, c.Name)));
 
@@ -117,7 +117,7 @@ public partial class CheeseMakingPage : Page
 
             try
             {
-                var activeSummary = await ApiService.Instance.GetAsync<List<AgingLotSummaryDto>>(AgingConstants.AGING_LOTS_ACTIVE);
+                var activeSummary = await ApiService.Instance.GetAsync<List<AgingLotSummaryDto>>(ApiEndpoints.Aging.LOTS_ACTIVE);
                 if (activeSummary != null && activeSummary.Count > 0)
                 {
                     foreach (var lot in activeSummary)

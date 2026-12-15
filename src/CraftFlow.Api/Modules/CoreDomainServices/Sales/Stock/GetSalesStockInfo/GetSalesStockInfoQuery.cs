@@ -1,5 +1,5 @@
 ﻿using CraftFlow.Api.Core.Authorization;
-using CraftFlow.SharedKernel.Dtos.Sale;
+using CraftFlow.SharedKernel.Dtos.Sales;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;

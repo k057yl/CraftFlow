@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Identity;
+using CraftFlow.SharedKernel.Dtos.Accounts;
 using CraftFlow.Wpf.Pages.Dashboard;
 using CraftFlow.Wpf.Services;
 using System.Net.Http.Json;
@@ -48,7 +48,7 @@ public partial class AuthPage : Page
             bool rememberMe = RememberMeCheckBox.IsChecked ?? false;
             var email = LoginEmailTextBox.Text.Trim();
 
-            var response = await ApiService.Instance.PostAsync(IdentityConstants.LOGIN, new
+            var response = await ApiService.Instance.PostAsync(ApiEndpoints.Accounts.LOGIN, new
             {
                 Email = email,
                 Password = LoginPasswordBox.Password,
@@ -82,7 +82,7 @@ public partial class AuthPage : Page
         {
             var email = RegisterEmailTextBox.Text.Trim();
 
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(IdentityConstants.REGISTER, new
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Accounts.REGISTER, new
             {
                 CompanyName = RegisterCompanyNameTextBox.Text.Trim(),
                 OwnerEmail = email,
@@ -117,7 +117,7 @@ public partial class AuthPage : Page
                 return;
             }
 
-            var response = await ApiService.Instance.PostAsync(IdentityConstants.VERIFY_OTP, new
+            var response = await ApiService.Instance.PostAsync(ApiEndpoints.Accounts.VERIFY_OTP, new
             {
                 Email = OtpEmailTextBox.Text.Trim(),
                 OtpCode = code
@@ -153,7 +153,7 @@ public partial class AuthPage : Page
 
         await ExecuteWithLockAsync(async () =>
         {
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(IdentityConstants.RESEND_OTP, new
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Accounts.RESEND_OTP, new
             {
                 Email = OtpEmailTextBox.Text.Trim()
             });

@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Dashboard;
-using CraftFlow.SharedKernel.Dtos.Subscription;
+using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
+using CraftFlow.SharedKernel.Dtos.Subscriptions;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Subscription;
@@ -92,7 +92,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(SubscriptionsConstants.MY_SUBSCRIPTIONS);
+        var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(ApiEndpoints.Subscriptions.MY_SUBSCRIPTIONS);
         if (overview == null) return;
 
         SidebarPlanBorder.Visibility = Visibility.Visible;

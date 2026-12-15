@@ -2,7 +2,7 @@
 
 public static class DbTables
 {
-    // --- IDENTITY (schema: identity) ---
+    // --- ACCOUNTS (schema: accounts) ---
     public const string USERS = "users";
     public const string SYSTEM_ADMINS = "system_admins";
     public const string ORGANIZATIONS = "organizations";
@@ -23,7 +23,7 @@ public static class DbTables
     public const string STOCK_LOT_ITEMS = "stock_lot_items";
     public const string STOCK_LOT_STORAGE_LOCATIONS = "stock_lot_storage_locations";
 
-    // --- PROCUREMENT (schema: procurement) ---
+    // --- PURCHASING (schema: purchasing) ---
     public const string SUPPLIERS = "suppliers";
     public const string PURCHASE_ORDERS = "purchase_orders";
     public const string PURCHASE_ORDER_ITEMS = "purchase_order_items";

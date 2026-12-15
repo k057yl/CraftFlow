@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Dashboard;
+using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Pages.CheeseMaking;
 using CraftFlow.Wpf.Pages.ProductionSettings;
@@ -112,7 +112,7 @@ public partial class DashboardPage : Page
         var fromDate = FromDatePicker.SelectedDate?.ToString(QUERY_DATE_FORMAT, CultureInfo.InvariantCulture);
         var toDate = ToDatePicker.SelectedDate?.ToString(QUERY_DATE_FORMAT, CultureInfo.InvariantCulture);
 
-        var url = $"{AnalyticConstants.DASHBOARD}?fromDate={fromDate}&toDate={toDate}";
+        var url = $"{ApiEndpoints.Analytics.DASHBOARD}?fromDate={fromDate}&toDate={toDate}";
 
         var summary = await ApiService.Instance.GetAsync<DashboardSummaryDto>(url);
         if (summary != null)

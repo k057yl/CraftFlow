@@ -51,7 +51,7 @@ public partial class FacilitySanitationExecutionWindow : Window
     {
         try
         {
-            var users = await ApiService.Instance.GetAsync<List<LookupDto>>($"{IdentityConstants.USERS}/lookup");
+            var users = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Accounts.USERS}/lookup");
             if (users is { Count: > 0 })
             {
                 PerformerComboBox.ItemsSource = users;
@@ -96,7 +96,7 @@ public partial class FacilitySanitationExecutionWindow : Window
             Notes = StartNotesTextBox.Text.Trim()
         };
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"{SanitationConstants.TASKS}/start-new", payload);
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Sanitation.TASKS}/start-new", payload);
 
         if (isSuccess && !string.IsNullOrWhiteSpace(contentOrError) && Guid.TryParse(contentOrError.Trim('"'), out var taskId))
         {
@@ -128,7 +128,7 @@ public partial class FacilitySanitationExecutionWindow : Window
             return;
         }
 
-        var (completeSuccess, completeErr) = await ApiService.Instance.PostAndReadAsync($"{SanitationConstants.TASKS}/complete", new
+        var (completeSuccess, completeErr) = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Sanitation.TASKS}/complete", new
         {
             TaskId = _activeTaskId.Value,
             ChemicalsUsed = chemicals,
@@ -143,7 +143,7 @@ public partial class FacilitySanitationExecutionWindow : Window
         }
 
         var currentUserId = ApiService.Instance.CurrentUser?.Id ?? Guid.Empty;
-        var (verifySuccess, verifyErr) = await ApiService.Instance.PostAndReadAsync(SanitationConstants.TASKS_VERIFY, new
+        var (verifySuccess, verifyErr) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Sanitation.TASKS_VERIFY, new
         {
             TaskId = _activeTaskId.Value,
             VerifierUserId = currentUserId,
@@ -167,7 +167,7 @@ public partial class FacilitySanitationExecutionWindow : Window
         if (!_activeTaskId.HasValue) return;
 
         var userId = ApiService.Instance.CurrentUser?.Id ?? Guid.Empty;
-        await ApiService.Instance.PostAndReadAsync(SanitationConstants.TASKS_VERIFY, new
+        await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Sanitation.TASKS_VERIFY, new
         {
             TaskId = _activeTaskId.Value,
             VerifierUserId = userId,

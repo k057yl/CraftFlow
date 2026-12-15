@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Identity;
-using CraftFlow.SharedKernel.Dtos.Subscription;
+using CraftFlow.SharedKernel.Dtos.Accounts;
+using CraftFlow.SharedKernel.Dtos.Subscriptions;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Pages.Profile.Windows;
@@ -317,7 +317,7 @@ public partial class ProfilePage : Page
 
     private async Task LoadSubscriptionOverviewAsync()
     {
-        var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(SubscriptionsConstants.MY_SUBSCRIPTIONS);
+        var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(ApiEndpoints.Subscriptions.MY_SUBSCRIPTIONS);
         if (overview == null)
         {
             SubscriptionLoadErrorText.Visibility = Visibility.Visible;
@@ -563,7 +563,7 @@ public partial class ProfilePage : Page
             try
             {
                 var payload = new { PlanCode = planCode, Days = DEFAULT_SUBSCRIPTION_DAYS };
-                var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(SubscriptionsConstants.REQUEST_INVOICE, payload);
+                var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Subscriptions.REQUEST_INVOICE, payload);
 
                 if (isSuccess)
                 {
@@ -638,7 +638,7 @@ public partial class ProfilePage : Page
         var selectedRole = (TenantRole)(NewUserRoleComboBox.SelectedValue ?? TenantRole.TECHNOLOGIST);
         var requestPayload = new CreateTenantUserRequest(email, password, fullName, selectedRole);
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(IdentityConstants.USERS, requestPayload);
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Accounts.USERS, requestPayload);
 
         if (isSuccess)
         {
@@ -671,7 +671,7 @@ public partial class ProfilePage : Page
             ? SEGMENT_DEACTIVATE
             : SEGMENT_CONFIRM;
 
-        var targetEndpoint = $"{IdentityConstants.DELETE_ACCOUNT}/{actionSegment}";
+        var targetEndpoint = $"{ApiEndpoints.Accounts.DELETE_ACCOUNT}/{actionSegment}";
 
         var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(targetEndpoint, new
         {

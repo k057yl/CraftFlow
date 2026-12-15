@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 using CraftFlow.Wpf.Services;
@@ -88,10 +88,10 @@ public partial class AgingControl : UserControl
             return;
         }
 
-        var details = await ApiService.Instance.GetAsync<GetAgingLotDetailsDto>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}");
+        var details = await ApiService.Instance.GetAsync<GetAgingLotDetailsDto>($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}");
         if (details == null) return;
 
-        var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
+        var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
 
         var selectedLotName = (ActiveAgingLotsComboBox.SelectedItem as LookupItem)?.Name ?? string.Empty;
         var selectedChamberName = AgingLotsSummary.FirstOrDefault(l => l.LotId == lotId)?.ChamberName ?? string.Empty;
@@ -110,7 +110,7 @@ public partial class AgingControl : UserControl
 
         if (weighWindow.ShowDialog() == true)
         {
-            var response = await ApiService.Instance.PostAndReadAsync(AgingConstants.AGING_LOTS_RELEASE, new
+            var response = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.LOTS_RELEASE, new
             {
                 AgingLotId = lotId,
                 TargetWarehouseId = weighWindow.TargetWarehouseId,

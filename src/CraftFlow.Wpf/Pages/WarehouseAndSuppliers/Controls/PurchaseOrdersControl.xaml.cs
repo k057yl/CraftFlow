@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Procurement;
+using CraftFlow.SharedKernel.Dtos.Purchasing;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -60,9 +60,9 @@ public partial class PurchaseOrdersControl : UserControl
     private const string STATUS_DRAFT = "DRAFT";
     private const string STATUS_SUBMITTED = "SUBMITTED";
 
-    private const string ENDPOINT_UPDATE_FMT = $"{ProcurementConstants.PURCHASE_ORDERS}/{{0}}";
-    private const string ENDPOINT_SUBMIT_FMT = $"{ProcurementConstants.PURCHASE_ORDERS}/{{0}}/submit";
-    private const string ENDPOINT_CANCEL_FMT = $"{ProcurementConstants.PURCHASE_ORDERS}/{{0}}/cancel";
+    private const string ENDPOINT_UPDATE_FMT = $"{ApiEndpoints.Purchasing.PURCHASE_ORDERS}/{{0}}";
+    private const string ENDPOINT_SUBMIT_FMT = $"{ApiEndpoints.Purchasing.PURCHASE_ORDERS}/{{0}}/submit";
+    private const string ENDPOINT_CANCEL_FMT = $"{ApiEndpoints.Purchasing.PURCHASE_ORDERS}/{{0}}/cancel";
 
     private const string RES_SUCCESS_BRUSH = "SuccessBrush";
     private const string RES_DANGER_BRUSH = "DangerBrush";
@@ -257,7 +257,7 @@ public partial class PurchaseOrdersControl : UserControl
         if (PurchaseOrdersDataGrid.SelectedItem is not PurchaseOrderDto order) return;
 
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(
-            ProcurementConstants.PURCHASE_ORDERS_RECEIVE,
+            ApiEndpoints.Purchasing.PURCHASE_ORDERS_RECEIVE,
             new { PurchaseOrderId = order.Id });
 
         if (isSuccess)

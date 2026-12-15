@@ -237,7 +237,7 @@ public partial class CompleteFermentationWindow : Window
 
         decimal totalActualOutput = itemWeights.Sum();
         var customBatchName = CompleteBatchNameTextBox.Text?.Trim();
-        var url = $"{FermentationConstants.BATCHES}/{_batchId}/{FermentationConstants.COMPLETE}";
+        var url = $"{ApiEndpoints.Fermentation.BATCHES}/{_batchId}/{ApiEndpoints.Fermentation.COMPLETE}";
 
         CompleteButton.IsEnabled = false;
         try

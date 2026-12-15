@@ -34,10 +34,10 @@ public class SubscriptionExpirationWorker : BackgroundService
                 var nowUtc = DateTime.UtcNow;
                 var expiredCount = await dbContext.Set<TenantSubscription>()
                     .IgnoreQueryFilters()
-                    .Where(s => (s.State == SubscriptionState.Active || s.State == SubscriptionState.Trial)
+                    .Where(s => (s.State == SubscriptionState.ACTIVE || s.State == SubscriptionState.TRIAL)
                              && s.ExpiresAtUtc.HasValue
                              && s.ExpiresAtUtc.Value <= nowUtc)
-                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.State, SubscriptionState.Expired), stoppingToken);
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.State, SubscriptionState.EXPIRED), stoppingToken);
 
                 if (downgraded || expiredCount > 0)
                 {

@@ -26,33 +26,33 @@ public static class InventoryEndpoints
             .RequireAuthorization();
 
         // --- WAREHOUSES ---
-        group.MapPost(InventoryConstants.WAREHOUSES, async (CreateWarehouseCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Inventory.WAREHOUSES, async (CreateWarehouseCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapGet(InventoryConstants.WAREHOUSES, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Inventory.WAREHOUSES, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetWarehousesQuery(), ct)).ToHttpResult());
 
-        group.MapDelete($"{InventoryConstants.WAREHOUSES}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapDelete($"{ApiEndpoints.Inventory.WAREHOUSES}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteWarehouseCommand(id), ct)).ToHttpResult());
 
         // --- STORAGE LOCATIONS ---
-        group.MapPost(InventoryConstants.WAREHOUSES_LOCATIONS, async (CreateStorageLocationCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS, async (CreateStorageLocationCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapGet(InventoryConstants.WAREHOUSES_LOCATIONS, async (Guid? warehouseId, Guid? chamberId, ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS, async (Guid? warehouseId, Guid? chamberId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetStorageLocationsQuery(warehouseId, chamberId), ct)).ToHttpResult());
 
-        group.MapDelete($"{InventoryConstants.WAREHOUSES_LOCATIONS}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapDelete($"{ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteStorageLocationCommand(id), ct)).ToHttpResult());
 
-        group.MapPost(InventoryConstants.WAREHOUSES_LOCATIONS_WRITE_OFF, async (WriteOffStorageLocationCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS_WRITE_OFF, async (WriteOffStorageLocationCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
         // --- STOCK LOTS ---
-        group.MapPost(InventoryConstants.STOCK_LOTS, async (AddStockLotCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Inventory.STOCK_LOTS, async (AddStockLotCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapGet(InventoryConstants.STOCK_LOTS, async (
+        group.MapGet(ApiEndpoints.Inventory.STOCK_LOTS, async (
             Guid? warehouseId,
             Guid? supplierId,
             bool? onlyExpiringSoon,
@@ -62,16 +62,16 @@ public static class InventoryEndpoints
             CancellationToken ct) =>
             (await sender.Send(new GetStockLotsQuery(warehouseId, supplierId, onlyExpiringSoon, onlyExpired, sortBy), ct)).ToHttpResult());
 
-        group.MapGet(InventoryConstants.STOCK_LOTS_RAW, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Inventory.STOCK_LOTS_RAW, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetRawStockLotsQuery(), ct)).ToHttpResult());
 
-        group.MapGet(InventoryConstants.STOCK_LOTS_PRODUCTS, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Inventory.STOCK_LOTS_PRODUCTS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetProductStockLotsQuery(), ct)).ToHttpResult());
 
-        group.MapPost(InventoryConstants.STOCK_LOTS_BATCH, async (ReceiveStockBatchCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Inventory.STOCK_LOTS_BATCH, async (ReceiveStockBatchCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(InventoryConstants.STOCK_LOTS_WRITE_OFF, async (WriteOffStockLotCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Inventory.STOCK_LOTS_WRITE_OFF, async (WriteOffStockLotCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
     }
 }

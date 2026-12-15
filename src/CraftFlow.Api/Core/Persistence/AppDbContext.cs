@@ -1,9 +1,9 @@
 ﻿using CraftFlow.Api.Core.Domain;
 using CraftFlow.Api.Core.MultiTenancy;
+using CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
-using CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain;
+using CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;

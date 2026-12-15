@@ -151,7 +151,7 @@ public partial class CreateWarehouseWindow : Window
             }
         }
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(InventoryConstants.WAREHOUSES, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Inventory.WAREHOUSES, new
         {
             Name = name,
             Type = type,

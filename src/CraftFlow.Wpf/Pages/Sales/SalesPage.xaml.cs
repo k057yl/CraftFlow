@@ -1,7 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
-using CraftFlow.SharedKernel.Dtos.Sale;
+using CraftFlow.SharedKernel.Dtos.Inventory;
+using CraftFlow.SharedKernel.Dtos.Sales;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.Sales;
@@ -102,11 +102,11 @@ public partial class SalesPage : Page
 
             CustomerFormGroupBox.IsEnabled = PermissionService.Instance.HasPermission(AppPermission.CUSTOMERS_MANAGE);
 
-            var customers = await ApiService.Instance.GetAsync<List<CustomerDto>>(SalesConstants.CUSTOMERS);
+            var customers = await ApiService.Instance.GetAsync<List<CustomerDto>>(ApiEndpoints.Sales.CUSTOMERS);
             Customers.Clear();
             customers?.ForEach(c => Customers.Add(c));
 
-            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES);
+            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Inventory.WAREHOUSES);
             Warehouses.Clear();
             warehouses?.ForEach(w => Warehouses.Add(new LookupItem(w.Id, w.Name)));
 
@@ -161,7 +161,7 @@ public partial class SalesPage : Page
 
         try
         {
-            var stockLots = await ApiService.Instance.GetAsync<List<StockLotDto>>($"{InventoryConstants.STOCK_LOTS}?warehouseId={warehouseId}");
+            var stockLots = await ApiService.Instance.GetAsync<List<StockLotDto>>($"{ApiEndpoints.Inventory.STOCK_LOTS}?warehouseId={warehouseId}");
 
             AvailableLots.Clear();
 
@@ -460,7 +460,7 @@ public partial class SalesPage : Page
         if (_editingCustomerId.HasValue)
         {
             (isSuccess, contentOrError) = await ApiService.Instance.PutAndReadAsync(
-                $"{SalesConstants.CUSTOMERS}/{_editingCustomerId.Value}",
+                $"{ApiEndpoints.Sales.CUSTOMERS}/{_editingCustomerId.Value}",
                 new
                 {
                     Id = _editingCustomerId.Value,
@@ -478,7 +478,7 @@ public partial class SalesPage : Page
         else
         {
             (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
-                SalesConstants.CUSTOMERS,
+                ApiEndpoints.Sales.CUSTOMERS,
                 new
                 {
                     Name = name,
@@ -602,7 +602,7 @@ public partial class SalesPage : Page
             ManualDiscountPercentage = i.HasManualOverride ? i.ManualDiscountPercentage : (decimal?)null
         }).ToList();
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(SalesConstants.ORDERS_SHIP, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Sales.ORDERS_SHIP, new
         {
             CustomerId = customerId,
             WarehouseId = warehouseId,

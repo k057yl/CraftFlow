@@ -1,7 +1,7 @@
 ﻿using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Dtos.Dashboard;
+using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Result;

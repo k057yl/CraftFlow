@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Dashboard;
-using CraftFlow.SharedKernel.Dtos.Subscription;
+using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
+using CraftFlow.SharedKernel.Dtos.Subscriptions;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Subscription;
 
@@ -69,7 +69,7 @@ public class AppStartupService
             {
                 if (!PermissionService.Instance.IsSuperAdmin)
                 {
-                    var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(SubscriptionsConstants.MY_SUBSCRIPTIONS);
+                    var overview = await ApiService.Instance.GetAsync<MySubscriptionOverviewDto>(ApiEndpoints.Subscriptions.MY_SUBSCRIPTIONS);
                     if (overview != null)
                     {
                         ApiService.Instance.ActiveModules = overview.ActiveModules;
@@ -89,7 +89,7 @@ public class AppStartupService
             {
                 if (canLoadDashboard)
                 {
-                    summary = await ApiService.Instance.GetAsync<DashboardSummaryDto>(AnalyticConstants.DASHBOARD);
+                    summary = await ApiService.Instance.GetAsync<DashboardSummaryDto>(ApiEndpoints.Analytics.DASHBOARD);
                 }
             });
 

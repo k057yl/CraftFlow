@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
@@ -63,7 +63,7 @@ public partial class DiscardActsControl : UserControl
             return;
         }
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ProductionConstants.BATCHES_DISCARD, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.BATCHES_DISCARD, new
         {
             BatchId = batchId,
             Reason = DiscardReasonTextBox.Text.Trim()
@@ -100,7 +100,7 @@ public partial class DiscardActsControl : UserControl
 
             try
             {
-                var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{AgingConstants.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
+                var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
                 var dialog = new WriteOffDialog(lot.BatchNumber, lot.ChamberName, lot.InitialQuantity, items)
                 {
                     Owner = Window.GetWindow(this)
@@ -113,7 +113,7 @@ public partial class DiscardActsControl : UserControl
 
                     if (dialog.SelectedItemIds.Count > 0)
                     {
-                        var res = await ApiService.Instance.PostAndReadAsync(AgingConstants.AGING_LOTS_DISCARD_ITEMS, new
+                        var res = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.LOTS_DISCARD_ITEMS, new
                         {
                             AgingLotId = lotId,
                             ItemIds = dialog.SelectedItemIds
@@ -124,7 +124,7 @@ public partial class DiscardActsControl : UserControl
                     }
                     else
                     {
-                        var res = await ApiService.Instance.PostAndReadAsync($"{AgingConstants.AGING_LOTS_ACTIVE}/{SEGMENT_DISCARD}", new
+                        var res = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{SEGMENT_DISCARD}", new
                         {
                             AgingLotId = lotId,
                             Quantity = dialog.QuantityToWriteOff,

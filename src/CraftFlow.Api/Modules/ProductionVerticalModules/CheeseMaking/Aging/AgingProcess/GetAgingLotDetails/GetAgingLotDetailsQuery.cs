@@ -1,4 +1,4 @@
-﻿using CraftFlow.SharedKernel.Dtos.Aging;
+﻿using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 

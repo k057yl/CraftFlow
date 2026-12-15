@@ -16,40 +16,42 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Sales;
 
 public static class SalesEndpoints
 {
+    private const string MODULE_TAG = "Sales";
+
     public static void MapSalesEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup(string.Empty)
-            .WithTags("Sales")
+            .WithTags(MODULE_TAG)
             .RequireAuthorization();
 
-        group.MapPost(SalesConstants.CUSTOMERS, async (CreateCustomerCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Sales.CUSTOMERS, async (CreateCustomerCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapGet(SalesConstants.CUSTOMERS, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Sales.CUSTOMERS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetCustomersQuery(), ct)).ToHttpResult());
 
-        group.MapPut(SalesConstants.CUSTOMERS_BY_ID, async (Guid id, UpdateCustomerCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPut(ApiEndpoints.Sales.CUSTOMER_BY_ID, async (Guid id, UpdateCustomerCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command with { Id = id }, ct)).ToHttpResult());
 
-        group.MapGet(SalesConstants.DISCOUNT_POLICY, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Sales.DISCOUNT_POLICY, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetSalesDiscountPolicyQuery(), ct)).ToHttpResult());
 
-        group.MapPut(SalesConstants.DISCOUNT_POLICY, async (UpdateSalesDiscountPolicyCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPut(ApiEndpoints.Sales.DISCOUNT_POLICY, async (UpdateSalesDiscountPolicyCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(SalesConstants.PROMOS, async (CreateSalesPromoCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Sales.PROMOS, async (CreateSalesPromoCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapGet(SalesConstants.PROMOS, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Sales.PROMOS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetSalesPromosQuery(), ct)).ToHttpResult());
 
-        group.MapPost(SalesConstants.ORDERS_SHIP, async (CreateAndShipSalesOrderCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Sales.ORDERS_SHIP, async (CreateAndShipSalesOrderCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapGet(SalesConstants.SALES_STOCK_INFO, async (Guid warehouseId, Guid productId, ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Sales.STOCK_INFO, async (Guid warehouseId, Guid productId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetSalesStockInfoQuery(warehouseId, productId), ct)).ToHttpResult());
 
-        group.MapGet(SalesConstants.SALES_STOCK_DETAIL_INFO, async (Guid lotId, ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Sales.STOCK_LOT_DETAILS, async (Guid lotId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetStockLotDetailsQuery(lotId), ct)).ToHttpResult());
     }
 }

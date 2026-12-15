@@ -1,11 +1,10 @@
 ﻿using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
-using CraftFlow.SharedKernel.Dtos.Identity;
-using CraftFlow.SharedKernel.Dtos.Identity.TG;
+using CraftFlow.SharedKernel.Dtos.Accounts;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Dtos.MRP;
-using CraftFlow.SharedKernel.Dtos.Supplier;
+using CraftFlow.SharedKernel.Dtos.Purchasing;
+using CraftFlow.SharedKernel.Dtos.Telegram;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Subscription;
@@ -456,24 +455,24 @@ public class ApiService
         }
     }
 
-    // --- Identity ---
+    // --- Accounts & Telegram ---
     public async Task<List<TenantUserDto>> GetTenantUsersAsync()
     {
-        var users = await GetAsync<List<TenantUserDto>>(IdentityConstants.USERS);
+        var users = await GetAsync<List<TenantUserDto>>(ApiEndpoints.Accounts.USERS);
         return users ?? new List<TenantUserDto>();
     }
 
     public Task<(bool IsSuccess, string ContentOrError)> ToggleUserStatusAsync(Guid userId) =>
-        PostAndReadAsync($"{IdentityConstants.USERS}/{userId}/toggle-status", new { });
+        PostAndReadAsync(ApiEndpoints.Accounts.ToggleUserStatus(userId), new { });
 
     public Task<TelegramStatusDto?> GetTelegramStatusAsync() =>
-        GetAsync<TelegramStatusDto>(IdentityConstants.TELEGRAM_STATUS);
+        GetAsync<TelegramStatusDto>(ApiEndpoints.Telegram.STATUS);
 
     public async Task<TelegramLinkResponseDto?> GenerateTelegramLinkAsync()
     {
         try
         {
-            var response = await PostAsync(IdentityConstants.TELEGRAM_LINK, new { });
+            var response = await PostAsync(ApiEndpoints.Telegram.LINK, new { });
             if (!response.IsSuccessStatusCode) return null;
             return await response.Content.ReadFromJsonAsync<TelegramLinkResponseDto>();
         }
@@ -484,31 +483,31 @@ public class ApiService
     }
 
     public Task<(bool IsSuccess, string ContentOrError)> UnlinkTelegramAsync() =>
-        PostAndReadAsync(IdentityConstants.TELEGRAM_UNLINK, new { });
+        PostAndReadAsync(ApiEndpoints.Telegram.UNLINK, new { });
 
     public Task<(bool IsSuccess, string ContentOrError)> ToggleTelegramNotificationsAsync(bool isEnabled) =>
-        PostAndReadAsync(IdentityConstants.TELEGRAM_TOGGLE_NOTIFICATIONS, new ToggleTelegramNotificationsRequest(isEnabled));
+        PostAndReadAsync(ApiEndpoints.Telegram.TOGGLE_NOTIFICATIONS, new ToggleTelegramNotificationsRequest(isEnabled));
 
-    // --- Procurement ---
+    // --- Purchasing ---
     public Task<(bool IsSuccess, string ContentOrError)> CreateSupplierAsync(CreateSupplierRequest request) =>
-        PostAndReadAsync(ProcurementConstants.SUPPLIERS, request);
+        PostAndReadAsync(ApiEndpoints.Purchasing.SUPPLIERS, request);
 
     public Task<(bool IsSuccess, string ContentOrError)> ReceiveGoodsAsync(ReceiveGoodsRequest request) =>
-        PostAndReadAsync(ProcurementConstants.PURCHASE_ORDERS_RECEIVE, request);
+        PostAndReadAsync(ApiEndpoints.Purchasing.PURCHASE_ORDERS_RECEIVE, request);
 
     // --- Aging ---
     public Task<(bool IsSuccess, string ContentOrError)> TransferToAgingAsync(TransferToAgingRequest request) =>
-        PostAndReadAsync(AgingConstants.AGING_LOTS_TRANSFER, request);
+        PostAndReadAsync(ApiEndpoints.Aging.LOTS_TRANSFER, request);
 
     public Task<(bool IsSuccess, string ContentOrError)> ReleaseFromAgingAsync(ReleaseFromAgingRequest request) =>
-        PostAndReadAsync(AgingConstants.AGING_LOTS_RELEASE, request);
+        PostAndReadAsync(ApiEndpoints.Aging.LOTS_RELEASE, request);
 
     // --- MRP ---
     public async Task<Result<MrpReportDto>> GetMrpRequirementsAsync(List<Guid>? batchIds = null)
     {
         try
         {
-            var (isSuccess, jsonOrError) = await PostAndReadAsync(MrpConstants.MRP_REQUIREMENTS, new { BatchIds = batchIds });
+            var (isSuccess, jsonOrError) = await PostAndReadAsync(ApiEndpoints.Mrp.REQUIREMENTS, new { BatchIds = batchIds });
 
             if (isSuccess && !string.IsNullOrWhiteSpace(jsonOrError))
             {

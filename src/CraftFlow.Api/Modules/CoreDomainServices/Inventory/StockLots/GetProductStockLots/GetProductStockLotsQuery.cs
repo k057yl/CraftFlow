@@ -1,4 +1,4 @@
-﻿using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+﻿using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 

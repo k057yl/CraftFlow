@@ -90,7 +90,7 @@ public partial class CreateAgingChamberWindow : Window
             }
         }
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(AgingConstants.AGING_CHAMBERS, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.CHAMBERS, new
         {
             Name = name,
             TargetTemperature = temp,

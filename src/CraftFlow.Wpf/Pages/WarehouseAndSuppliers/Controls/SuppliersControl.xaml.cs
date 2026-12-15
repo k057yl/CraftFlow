@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Supplier;
+using CraftFlow.SharedKernel.Dtos.Purchasing;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Models.WarehouseAndSuppliers;
 using CraftFlow.Wpf.Services;
@@ -74,12 +74,12 @@ public partial class SuppliersControl : UserControl
         if (_editingSupplierId.HasValue)
         {
             var updateRequest = new UpdateSupplierRequest(name, legalName, taxId, phone, email, address, notes);
-            (isSuccess, responseStr) = await ApiService.Instance.PutAndReadAsync($"{ProcurementConstants.SUPPLIERS}/{_editingSupplierId.Value}", updateRequest);
+            (isSuccess, responseStr) = await ApiService.Instance.PutAndReadAsync($"{ApiEndpoints.Purchasing.SUPPLIERS}/{_editingSupplierId.Value}", updateRequest);
         }
         else
         {
             var createRequest = new CreateSupplierRequest(name, legalName, taxId, phone, email, address, notes);
-            (isSuccess, responseStr) = await ApiService.Instance.PostAndReadAsync(ProcurementConstants.SUPPLIERS, createRequest);
+            (isSuccess, responseStr) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Purchasing.SUPPLIERS, createRequest);
         }
 
         if (isSuccess)
@@ -156,7 +156,7 @@ public partial class SuppliersControl : UserControl
 
         if (sender is Button btn && btn.Tag is SupplierGridDto supplier)
         {
-            var (isSuccess, responseStr) = await ApiService.Instance.PutAndReadAsync($"{ProcurementConstants.SUPPLIERS}/{supplier.Id}/toggle-active", new { });
+            var (isSuccess, responseStr) = await ApiService.Instance.PutAndReadAsync($"{ApiEndpoints.Purchasing.SUPPLIERS}/{supplier.Id}/toggle-active", new { });
             if (isSuccess)
             {
                 if (SuppliersChanged != null)

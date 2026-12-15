@@ -44,7 +44,7 @@ public partial class FermentationDiscardControl : UserControl
             return;
         }
 
-        var url = $"{FermentationConstants.BATCHES}/{batchId}/{FermentationConstants.DISCARD}";
+        var url = $"{ApiEndpoints.Fermentation.BATCHES}/{batchId}/{ApiEndpoints.Fermentation.DISCARD}";
         var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(url, new
         {
             FermentationBatchId = batchId,

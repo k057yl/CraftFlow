@@ -1,8 +1,8 @@
 ﻿using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.MRP;
-using CraftFlow.SharedKernel.Dtos.Production;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -30,17 +30,13 @@ public sealed record CreateProcurementFromMrpCommand(
 
 public partial class MrpPage : Page
 {
-    private const string DRAFT_PLAN_ENDPOINT = "api/production/batches/plan";
-    private const string BATCH_START_ENDPOINT_FMT = $"{ProductionConstants.BATCHES_START_DRAFT}/{{0}}/start";
-    private const string BATCH_DELETE_ENDPOINT_FMT = $"{ProductionConstants.BATCHES_DELETE_DRAFT}/{{0}}";
-    private const string ACTIVE_RECIPES_QUERY = $"{CatalogConstants.RECIPES}?includeArchived=false";
+    private const string ACTIVE_RECIPES_QUERY = $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false";
 
     private const string RES_SUCCESS_BRUSH = "SuccessBrush";
     private const string RES_WARNING_BRUSH = "WarningBrush";
     private const string RES_DANGER_BRUSH = "DangerBrush";
 
     private const string TIME_FORMAT = "HH:mm";
-    private const string DEFAULT_TIME_TEXT = "12:00";
     private const int DEFAULT_HORIZON_DAYS = 14;
     private const int DEFAULT_SCHEDULE_HOURS_OFFSET = 1;
     private const int DEFAULT_SCHEDULE_HOUR = 12;
@@ -140,12 +136,12 @@ public partial class MrpPage : Page
             if (PermissionService.Instance.HasPermission(AppPermission.SUPPLIERS_MANAGE) ||
                 PermissionService.Instance.HasPermission(AppPermission.PROCUREMENT_VIEW))
             {
-                var suppliers = await ApiService.Instance.GetAsync<List<LookupDto>>(ProcurementConstants.SUPPLIERS);
+                var suppliers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Purchasing.SUPPLIERS);
                 Suppliers.Clear();
                 suppliers?.ForEach(s => Suppliers.Add(new LookupItem(s.Id, s.Name)));
             }
 
-            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES);
+            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Inventory.WAREHOUSES);
             Warehouses.Clear();
             warehouses?.ForEach(w => Warehouses.Add(new LookupItem(w.Id, w.Name)));
 
@@ -182,7 +178,7 @@ public partial class MrpPage : Page
 
         try
         {
-            var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ProductionConstants.BATCHES_ACTIVE_SUMMARY);
+            var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ApiEndpoints.CheeseMaking.BATCHES_ACTIVE_SUMMARY);
 
             PlannedBatchesSummary.Clear();
 
@@ -345,7 +341,7 @@ public partial class MrpPage : Page
 
         var command = new CreateProcurementFromMrpCommand(supplierId, warehouseId, shortageItems);
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(MrpConstants.MRP_CREATE_PURCHARE_ORDER, command);
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Mrp.CREATE_PURCHASE_ORDER, command);
 
         if (isSuccess)
         {
@@ -385,7 +381,7 @@ public partial class MrpPage : Page
         var scheduledAtUtc = DateTime.SpecifyKind(selectedDate.Add(selectedTime), DateTimeKind.Local).ToUniversalTime();
         var customName = PlanBatchNameTextBox.Text?.Trim();
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ProductionConstants.BATCHES_PLAN, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.BATCHES_PLAN, new
         {
             RecipeId = recipeId,
             WarehouseId = rawWarehouseId,
@@ -413,7 +409,7 @@ public partial class MrpPage : Page
 
         if (sender is Button btn && btn.Tag is Guid batchId)
         {
-            var url = string.Format(CultureInfo.InvariantCulture, BATCH_START_ENDPOINT_FMT, batchId);
+            var url = ApiEndpoints.CheeseMaking.StartDraftBatch(batchId);
             var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(url, new { });
 
             if (isSuccess)
@@ -435,7 +431,7 @@ public partial class MrpPage : Page
 
         if (sender is Button btn && btn.Tag is Guid batchId)
         {
-            var url = string.Format(CultureInfo.InvariantCulture, BATCH_DELETE_ENDPOINT_FMT, batchId);
+            var url = ApiEndpoints.CheeseMaking.DeleteDraftBatch(batchId);
             var (isSuccess, contentOrError) = await ApiService.Instance.DeleteAndReadAsync(url);
 
             if (isSuccess)

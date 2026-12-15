@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Nomenclature;
+using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
@@ -93,14 +93,14 @@ public partial class RecipesControl : UserControl
     {
         try
         {
-            var uoms = await ApiService.Instance.GetAsync<List<LookupDto>>(CatalogConstants.UOM);
+            var uoms = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Catalog.UOM);
 
             if (uoms == null || uoms.Count == 0)
             {
-                var (isSuccess, _) = await ApiService.Instance.PostAndReadAsync($"{CatalogConstants.UOM}/seed", new { });
+                var (isSuccess, _) = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.UOM}/seed", new { });
                 if (isSuccess)
                 {
-                    uoms = await ApiService.Instance.GetAsync<List<LookupDto>>(CatalogConstants.UOM);
+                    uoms = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Catalog.UOM);
                 }
             }
 
@@ -108,7 +108,7 @@ public partial class RecipesControl : UserControl
             uoms?.ForEach(u => UnitsOfMeasure.Add(new LookupItem(u.Id, u.Name, u.Code)));
 
             bool showRawArchived = ShowArchivedRawCheckBox.IsChecked ?? false;
-            var rawUrl = $"{CatalogConstants.RAW_MATERIALS}?includeArchived={showRawArchived}";
+            var rawUrl = $"{ApiEndpoints.Catalog.RAW_MATERIALS}?includeArchived={showRawArchived}";
             var raw = await ApiService.Instance.GetAsync<List<RawMaterialDto>>(rawUrl);
 
             RawMaterials.Clear();
@@ -119,7 +119,7 @@ public partial class RecipesControl : UserControl
             });
 
             bool showRecipesArchived = ShowArchivedRecipesCheckBox.IsChecked ?? false;
-            var recipesUrl = $"{CatalogConstants.RECIPES}?includeArchived={showRecipesArchived}";
+            var recipesUrl = $"{ApiEndpoints.Catalog.RECIPES}?includeArchived={showRecipesArchived}";
             var recs = await ApiService.Instance.GetAsync<List<RecipeDto>>(recipesUrl);
 
             Recipes.Clear();
@@ -170,11 +170,11 @@ public partial class RecipesControl : UserControl
 
                 if (isArchived)
                 {
-                    await ApiService.Instance.PostAndReadAsync($"{CatalogConstants.RAW_MATERIALS}/{item.Id}/restore", new { });
+                    await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.RAW_MATERIALS}/{item.Id}/restore", new { });
                 }
                 else
                 {
-                    await ApiService.Instance.DeleteAsync($"{CatalogConstants.RAW_MATERIALS}/{item.Id}");
+                    await ApiService.Instance.DeleteAsync($"{ApiEndpoints.Catalog.RAW_MATERIALS}/{item.Id}");
                 }
                 await LoadDataAsync();
             };
@@ -220,11 +220,11 @@ public partial class RecipesControl : UserControl
 
                 if (isArchived)
                 {
-                    await ApiService.Instance.PostAndReadAsync($"{CatalogConstants.RECIPES}/{recipe.Id}/restore", new { });
+                    await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.RECIPES}/{recipe.Id}/restore", new { });
                 }
                 else
                 {
-                    await ApiService.Instance.DeleteAsync($"{CatalogConstants.RECIPES}/{recipe.Id}");
+                    await ApiService.Instance.DeleteAsync($"{ApiEndpoints.Catalog.RECIPES}/{recipe.Id}");
                 }
                 await LoadDataAsync();
             };
@@ -257,7 +257,7 @@ public partial class RecipesControl : UserControl
             return;
         }
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(CatalogConstants.RAW_MATERIALS, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Catalog.RAW_MATERIALS, new
         {
             Name = RawMaterialNameTextBox.Text.Trim(),
             UnitOfMeasureId = uomId

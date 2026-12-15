@@ -1,6 +1,6 @@
 ﻿using CraftFlow.Api.Core.Persistence;
 using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Dtos.Sale;
+using CraftFlow.SharedKernel.Dtos.Sales;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;

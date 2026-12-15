@@ -1,8 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
-using CraftFlow.SharedKernel.Dtos.Procurement;
-using CraftFlow.SharedKernel.Dtos.Supplier;
+using CraftFlow.SharedKernel.Dtos.Inventory;
+using CraftFlow.SharedKernel.Dtos.Purchasing;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.WarehouseAndSuppliers;
@@ -62,7 +61,7 @@ public partial class WarehouseAndSuppliersPage : Page
             bool canManageSuppliers = PermissionService.Instance.HasPermission(AppPermission.SUPPLIERS_MANAGE);
             SuppliersViewControl.ApplyPermissions(canManageSuppliers);
 
-            var suppliers = await ApiService.Instance.GetAsync<List<SupplierDto>>($"{ProcurementConstants.SUPPLIERS}?includeInactive={SuppliersViewControl.IncludeInactive}") ?? [];
+            var suppliers = await ApiService.Instance.GetAsync<List<SupplierDto>>($"{ApiEndpoints.Purchasing.SUPPLIERS}?includeInactive={SuppliersViewControl.IncludeInactive}") ?? [];
 
             FormSuppliers.Clear();
             FilterSuppliers.Clear();
@@ -93,7 +92,7 @@ public partial class WarehouseAndSuppliersPage : Page
                 });
             }
 
-            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Inventory.WAREHOUSES) ?? [];
             FormWarehouses.Clear();
             FilterWarehouses.Clear();
             FilterWarehouses.Add(new LookupItem(Guid.Empty, LocalizationService.Get("WH_ALL_WAREHOUSES")));
@@ -106,7 +105,7 @@ public partial class WarehouseAndSuppliersPage : Page
 
             ReceiptControl.SetDefaultSelections();
 
-            var raw = await ApiService.Instance.GetAsync<List<LookupDto>>($"{CatalogConstants.RAW_MATERIALS}?includeArchived=false") ?? [];
+            var raw = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Catalog.RAW_MATERIALS}?includeArchived=false") ?? [];
             RawMaterials.Clear();
             raw.ForEach(r => RawMaterials.Add(new LookupItem(r.Id, r.Name, r.Code)));
 
@@ -140,7 +139,7 @@ public partial class WarehouseAndSuppliersPage : Page
             if (supplierId.HasValue) queryParams.Add($"supplierId={supplierId.Value}");
             if (warehouseId.HasValue) queryParams.Add($"warehouseId={warehouseId.Value}");
 
-            string queryUrl = $"{InventoryConstants.STOCK_LOTS}?{string.Join("&", queryParams)}";
+            string queryUrl = $"{ApiEndpoints.Inventory.STOCK_LOTS}?{string.Join("&", queryParams)}";
             var lots = await ApiService.Instance.GetAsync<List<StockLotGridDto>>(queryUrl);
 
             StockLots.Clear();
@@ -162,7 +161,7 @@ public partial class WarehouseAndSuppliersPage : Page
 
         try
         {
-            var orders = await ApiService.Instance.GetAsync<List<PurchaseOrderDto>>(ProcurementConstants.PURCHASE_ORDERS);
+            var orders = await ApiService.Instance.GetAsync<List<PurchaseOrderDto>>(ApiEndpoints.Purchasing.PURCHASE_ORDERS);
             var selectedId = (PurchaseOrdersViewControl.PurchaseOrdersDataGrid.SelectedItem as PurchaseOrderDto)?.Id;
 
             PurchaseOrdersList.Clear();

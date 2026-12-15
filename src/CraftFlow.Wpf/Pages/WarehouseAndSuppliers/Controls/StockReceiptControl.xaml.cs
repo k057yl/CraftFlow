@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -104,7 +104,7 @@ public partial class StockReceiptControl : UserControl
             return;
         }
 
-        List<GetAgingLotItemDto>? agingItems = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{InventoryConstants.STOCK_LOTS}/{lot.Id}/items");
+        List<GetAgingLotItemDto>? agingItems = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.Inventory.STOCK_LOTS}/{lot.Id}/items");
 
         var dialog = new WriteOffDialog(lot.ItemName, lot.BatchNumber, lot.Quantity, items: agingItems)
         {
@@ -119,7 +119,7 @@ public partial class StockReceiptControl : UserControl
 
     private async Task ExecuteWriteOffAsync(Guid stockLotId, decimal quantity, List<Guid>? itemIds = null, string? reason = null)
     {
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(InventoryConstants.STOCK_LOTS_WRITE_OFF, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Inventory.STOCK_LOTS_WRITE_OFF, new
         {
             StockLotId = stockLotId,
             QuantityToWriteOff = quantity,

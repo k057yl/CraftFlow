@@ -2,7 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using CraftFlow.SharedKernel.Dtos.Dashboard;
+using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Services.Startup;
 

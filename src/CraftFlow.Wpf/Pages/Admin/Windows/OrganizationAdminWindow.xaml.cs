@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Identity;
-using CraftFlow.SharedKernel.Dtos.Subscription;
+using CraftFlow.SharedKernel.Dtos.Accounts;
+using CraftFlow.SharedKernel.Dtos.Subscriptions;
 using CraftFlow.Wpf.Services;
 using System.Windows;
 using static CraftFlow.Wpf.Services.LocalizationService;
@@ -32,7 +32,7 @@ public partial class OrganizationAdminWindow : Window
     private async Task LoadPlansAsync()
     {
         var plans = await ApiService.Instance.GetAsync<List<SubscriptionPlanDto>>(
-            $"{SubscriptionsConstants.PLANS}?organizationId={_org.Id}");
+            $"{ApiEndpoints.Subscriptions.PLANS}?organizationId={_org.Id}");
 
         if (plans == null || plans.Count == 0) return;
 

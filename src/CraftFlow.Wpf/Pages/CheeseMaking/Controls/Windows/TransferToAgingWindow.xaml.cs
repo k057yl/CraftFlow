@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Windows;
@@ -72,7 +72,7 @@ public partial class TransferToAgingWindow : Window
         TransferButton.IsEnabled = false;
         try
         {
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(AgingConstants.AGING_LOTS_TRANSFER, new
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.LOTS_TRANSFER, new
             {
                 ProductionBatchId = selectedBatch.Id,
                 AgingChamberId = chamberId,

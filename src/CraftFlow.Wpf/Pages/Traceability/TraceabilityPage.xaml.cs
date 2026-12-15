@@ -67,8 +67,8 @@ public partial class TraceabilityPage : Page
     {
         try
         {
-            var rawTask = ApiService.Instance.GetAsync<List<LookupDto>>(TraceabilityConstants.TRACEABILITY_FORWARD_LOTS);
-            var productTask = ApiService.Instance.GetAsync<List<LookupDto>>(TraceabilityConstants.TRACEABILITY_BACKWARD_LOTS);
+            var rawTask = ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Traceability.FORWARD_LOTS);
+            var productTask = ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Traceability.BACKWARD_LOTS);
 
             await Task.WhenAll(rawTask, productTask);
 
@@ -173,7 +173,7 @@ public partial class TraceabilityPage : Page
     {
         try
         {
-            var endpoint = $"{TraceabilityConstants.TRACEABILITY_FORWARD}/{stockLotId}";
+            var endpoint = $"{ApiEndpoints.Traceability.FORWARD}/{stockLotId}";
             var traceData = await ApiService.Instance.GetAsync<ForwardTraceabilityDto>(endpoint);
 
             if (traceData != null && !string.IsNullOrEmpty(traceData.RawMaterialName))
@@ -239,7 +239,7 @@ public partial class TraceabilityPage : Page
     {
         try
         {
-            var endpoint = $"{TraceabilityConstants.TRACEABILITY_BACKWARD}/{productStockLotId}";
+            var endpoint = $"{ApiEndpoints.Traceability.BACKWARD}/{productStockLotId}";
             var traceData = await ApiService.Instance.GetAsync<BackwardTraceabilityDto>(endpoint);
 
             if (traceData != null)

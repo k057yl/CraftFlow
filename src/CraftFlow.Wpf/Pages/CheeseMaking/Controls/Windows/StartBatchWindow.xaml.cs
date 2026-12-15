@@ -1,7 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -89,7 +89,7 @@ public partial class StartBatchWindow : Window
         _isInitializing = true;
         try
         {
-            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(InventoryConstants.WAREHOUSES) ?? [];
+            var warehouses = await ApiService.Instance.GetAsync<List<WarehouseDto>>(ApiEndpoints.Inventory.WAREHOUSES) ?? [];
 
             RawMaterialWarehouses.Clear();
             BreweryWarehouses.Clear();
@@ -124,11 +124,11 @@ public partial class StartBatchWindow : Window
             if (RawMaterialWarehouses.Count == 0)
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
 
-            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{CatalogConstants.RECIPES}?includeArchived=false&module={_targetModule}");
+            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={_targetModule}");
             Recipes.Clear();
             recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
 
-            var usersLookup = await ApiService.Instance.GetAsync<List<LookupDto>>($"{IdentityConstants.USERS}/{SEGMENT_LOOKUP}");
+            var usersLookup = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Accounts.USERS}/{SEGMENT_LOOKUP}");
             ResponsibleUsers.Clear();
             ResponsibleUsers.Add(new LookupItem(Guid.Empty, Get(KEY_CURRENT_USER)));
             usersLookup?.ForEach(u => ResponsibleUsers.Add(new LookupItem(u.Id, u.Name)));
@@ -178,7 +178,7 @@ public partial class StartBatchWindow : Window
     {
         try
         {
-            var url = $"{InventoryConstants.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}";
+            var url = $"{ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}";
             var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(url);
 
             EquipmentLocations.Clear();
@@ -269,7 +269,7 @@ public partial class StartBatchWindow : Window
             var qtyStr = plannedQty.ToString(CultureInfo.InvariantCulture);
 
             var calc = await ApiService.Instance.GetAsync<List<RequirementCalculationDto>>(
-                $"{ProductionConstants.CALCULATE_REQUIREMENTS}?recipeId={recipeId}&warehouseId={warehouseId}&plannedQty={qtyStr}");
+                $"{ApiEndpoints.Mrp.CALCULATE_BATCH_REQUIREMENTS}?recipeId={recipeId}&warehouseId={warehouseId}&plannedQty={qtyStr}");
 
             _uiRequirements.Clear();
 
@@ -288,7 +288,7 @@ public partial class StartBatchWindow : Window
             }
 
             var estimatedCost = await ApiService.Instance.GetAsync<decimal>(
-                $"{ProductionConstants.ESTIMATE_COST}?recipeId={recipeId}&plannedQty={qtyStr}");
+                $"{ApiEndpoints.Finance.ESTIMATE_COST}?recipeId={recipeId}&plannedQty={qtyStr}");
 
             EstimatedCostTextBlock.Text = $"$ {estimatedCost:F2}";
         }
@@ -307,7 +307,7 @@ public partial class StartBatchWindow : Window
         try
         {
             var maxQty = await ApiService.Instance.GetAsync<decimal>(
-                $"{ProductionConstants.CALCULATE_MAX_OUTPUT}?recipeId={recipeId}&warehouseId={warehouseId}");
+                $"{ApiEndpoints.Mrp.CALCULATE_MAX_OUTPUT}?recipeId={recipeId}&warehouseId={warehouseId}");
 
             if (maxQty > 0)
             {
@@ -410,7 +410,7 @@ public partial class StartBatchWindow : Window
                 ? selectedUserId
                 : null;
 
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ProductionConstants.BATCHES_START, new
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.BATCHES_START, new
             {
                 RecipeId = recipeId,
                 WarehouseId = rawWarehouseId,

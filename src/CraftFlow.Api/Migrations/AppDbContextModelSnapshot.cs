@@ -69,7 +69,194 @@ namespace CraftFlow.Api.Migrations
                     b.HasIndex("TenantId", "CreatedAtUtc")
                         .HasDatabaseName("IX_AUDIT_LOGS_TENANT_CREATED_AT");
 
-                    b.ToTable("audit_logs", "identity");
+                    b.ToTable("audit_logs", "accounts");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.Organization", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeactivatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastRetentionNoticeSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SalesDiscountPolicyJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "DeactivatedAtUtc")
+                        .HasDatabaseName("IX_ORGANIZATIONS_RETENTION_CHECK");
+
+                    b.ToTable("organizations", "accounts");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.OrganizationMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Role")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(4);
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TenantId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_MEMBERS_TENANT_USER");
+
+                    b.HasIndex("TenantId", "Role", "Status")
+                        .HasDatabaseName("IX_MEMBERS_TENANT_ROLE_ACTIVE");
+
+                    b.ToTable("organization_members", "accounts");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.SystemAdmin", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("GrantedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SYSTEM_ADMINS_USER_ID");
+
+                    b.ToTable("system_admins", "accounts");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsTelegramNotificationsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("OtpCodeHash")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("OtpExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.Property<long?>("TelegramChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TelegramLanguageCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("TelegramLinkToken")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("TelegramLinkTokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("TelegramLinkedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TelegramUsername")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("IX_USERS_EMAIL");
+
+                    b.HasIndex("OtpExpiresAtUtc")
+                        .HasDatabaseName("IX_USERS_OTP_EXPIRATION");
+
+                    b.HasIndex("TelegramChatId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_USERS_TELEGRAM_CHAT_ID")
+                        .HasFilter("\"TelegramChatId\" IS NOT NULL");
+
+                    b.HasIndex("TelegramLinkToken")
+                        .HasDatabaseName("IX_USERS_TELEGRAM_LINK_TOKEN")
+                        .HasFilter("\"TelegramLinkToken\" IS NOT NULL");
+
+                    b.ToTable("users", "accounts");
                 });
 
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Product", b =>
@@ -269,193 +456,6 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("units_of_measure", "catalog");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.Organization", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("DeactivatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("LastRetentionNoticeSentAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("SalesDiscountPolicyJson")
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("Status")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "DeactivatedAtUtc")
-                        .HasDatabaseName("IX_ORGANIZATIONS_RETENTION_CHECK");
-
-                    b.ToTable("organizations", "identity");
-                });
-
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.OrganizationMember", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("JoinedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Role")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(4);
-
-                    b.Property<int>("Status")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("TenantId", "UserId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_MEMBERS_TENANT_USER");
-
-                    b.HasIndex("TenantId", "Role", "Status")
-                        .HasDatabaseName("IX_MEMBERS_TENANT_ROLE_ACTIVE");
-
-                    b.ToTable("organization_members", "identity");
-                });
-
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.SystemAdmin", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("GrantedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_SYSTEM_ADMINS_USER_ID");
-
-                    b.ToTable("system_admins", "identity");
-                });
-
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.User", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsTelegramNotificationsEnabled")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
-
-                    b.Property<string>("OtpCodeHash")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<DateTime?>("OtpExpiresAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("Status")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(1);
-
-                    b.Property<long?>("TelegramChatId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("TelegramLanguageCode")
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.Property<string>("TelegramLinkToken")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<DateTime?>("TelegramLinkTokenExpiresAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("TelegramLinkedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("TelegramUsername")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Email")
-                        .IsUnique()
-                        .HasDatabaseName("IX_USERS_EMAIL");
-
-                    b.HasIndex("OtpExpiresAtUtc")
-                        .HasDatabaseName("IX_USERS_OTP_EXPIRATION");
-
-                    b.HasIndex("TelegramChatId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_USERS_TELEGRAM_CHAT_ID")
-                        .HasFilter("\"TelegramChatId\" IS NOT NULL");
-
-                    b.HasIndex("TelegramLinkToken")
-                        .HasDatabaseName("IX_USERS_TELEGRAM_LINK_TOKEN")
-                        .HasFilter("\"TelegramLinkToken\" IS NOT NULL");
-
-                    b.ToTable("users", "identity");
-                });
-
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain.StockLot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -646,7 +646,7 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("warehouses", "inventory");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain.PurchaseOrder", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain.PurchaseOrder", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -682,10 +682,10 @@ namespace CraftFlow.Api.Migrations
                     b.HasIndex("TenantId", "Status")
                         .HasDatabaseName("IX_PURCHASE_ORDERS_TENANT_STATUS");
 
-                    b.ToTable("purchase_orders", "procurement");
+                    b.ToTable("purchase_orders", "purchasing");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain.PurchaseOrderItem", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain.PurchaseOrderItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -713,10 +713,10 @@ namespace CraftFlow.Api.Migrations
                     b.HasIndex("PurchaseOrderId")
                         .HasDatabaseName("IX_PURCHASE_ORDER_ITEMS_ORDER");
 
-                    b.ToTable("purchase_order_items", "procurement");
+                    b.ToTable("purchase_order_items", "purchasing");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain.Supplier", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain.Supplier", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -767,7 +767,7 @@ namespace CraftFlow.Api.Migrations
                         .HasDatabaseName("IX_SUPPLIERS_TENANT_TAX_ID")
                         .HasFilter("\"TaxId\" IS NOT NULL");
 
-                    b.ToTable("suppliers", "procurement");
+                    b.ToTable("suppliers", "purchasing");
                 });
 
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain.Customer", b =>
@@ -1763,6 +1763,25 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("fermentation_readings", "fermentation");
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.OrganizationMember", b =>
+                {
+                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.Organization", "Organization")
+                        .WithMany("Members")
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Product", b =>
                 {
                     b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.UnitOfMeasure", "UnitOfMeasure")
@@ -1830,25 +1849,6 @@ namespace CraftFlow.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.OrganizationMember", b =>
-                {
-                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.Organization", "Organization")
-                        .WithMany("Members")
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain.StockLot", b =>
                 {
                     b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.UnitOfMeasure", "UnitOfMeasure")
@@ -1900,9 +1900,9 @@ namespace CraftFlow.Api.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain.PurchaseOrderItem", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain.PurchaseOrderItem", b =>
                 {
-                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain.PurchaseOrder", null)
+                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain.PurchaseOrder", null)
                         .WithMany("Items")
                         .HasForeignKey("PurchaseOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1956,14 +1956,14 @@ namespace CraftFlow.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain.Organization", b =>
+                {
+                    b.Navigation("Members");
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Recipe", b =>
                 {
                     b.Navigation("Ingredients");
-                });
-
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain.Organization", b =>
-                {
-                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain.StockLot", b =>
@@ -1971,7 +1971,7 @@ namespace CraftFlow.Api.Migrations
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Procurement.Domain.PurchaseOrder", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain.PurchaseOrder", b =>
                 {
                     b.Navigation("Items");
                 });

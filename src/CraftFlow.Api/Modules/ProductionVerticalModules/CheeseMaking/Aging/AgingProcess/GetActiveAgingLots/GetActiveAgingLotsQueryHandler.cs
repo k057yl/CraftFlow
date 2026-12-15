@@ -1,6 +1,6 @@
 ﻿using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Core.MultiTenancy;
-using CraftFlow.SharedKernel.Dtos.Aging;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Result;
 using Dapper;
 using MediatR;

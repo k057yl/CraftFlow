@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
 using CraftFlow.SharedKernel.Dtos.Common;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Dtos.Sanitation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Enums.Sanitation;
@@ -218,7 +218,7 @@ public partial class StorageControl : UserControl
 
             var facilityStatuses = await ApiService.Instance.GetAsync<List<FacilitySanitationStatusDto>>("api/sanitation/facilities-status") ?? [];
 
-            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(InventoryConstants.WAREHOUSES);
+            var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Inventory.WAREHOUSES);
             Warehouses.Clear();
             warehouses?.ForEach(w =>
             {
@@ -226,7 +226,7 @@ public partial class StorageControl : UserControl
                 Warehouses.Add(BuildFacilityItem(w.Id, w.Name, st, now));
             });
 
-            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(AgingConstants.AGING_CHAMBERS);
+            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Aging.CHAMBERS);
             Chambers.Clear();
             chambers?.ForEach(c =>
             {
@@ -234,7 +234,7 @@ public partial class StorageControl : UserControl
                 Chambers.Add(BuildFacilityItem(c.Id, c.Name, st, now));
             });
 
-            var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>($"{InventoryConstants.WAREHOUSES}/locations");
+            var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>($"{ApiEndpoints.Inventory.WAREHOUSES}/locations");
             _allStorageLocations.Clear();
 
             locations?.ForEach(l =>
@@ -565,7 +565,7 @@ public partial class StorageControl : UserControl
                 Reason = dialog.Reason
             };
 
-            var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(InventoryConstants.WAREHOUSES_LOCATIONS_WRITE_OFF, payload);
+            var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS_WRITE_OFF, payload);
 
             if (isSuccess)
             {
@@ -652,7 +652,7 @@ public partial class StorageControl : UserControl
         var owner = Window.GetWindow(this);
         if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_WAREHOUSE")) return;
 
-        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{InventoryConstants.WAREHOUSES}/{id}");
+        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{ApiEndpoints.Inventory.WAREHOUSES}/{id}");
         if (isSuccess)
         {
             SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
@@ -669,7 +669,7 @@ public partial class StorageControl : UserControl
         var owner = Window.GetWindow(this);
         if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_CHAMBER")) return;
 
-        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{AgingConstants.AGING_CHAMBERS}/{id}");
+        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{ApiEndpoints.Aging.CHAMBERS}/{id}");
         if (isSuccess)
         {
             SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
@@ -686,7 +686,7 @@ public partial class StorageControl : UserControl
         var owner = Window.GetWindow(this);
         if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_LOCATION")) return;
 
-        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{InventoryConstants.WAREHOUSES}/locations/{id}");
+        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{ApiEndpoints.Inventory.WAREHOUSES}/locations/{id}");
         if (isSuccess)
         {
             SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));

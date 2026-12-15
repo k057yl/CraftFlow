@@ -1,5 +1,5 @@
 ﻿using CraftFlow.Api.Core.Persistence;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Sanitation;
 using CraftFlow.SharedKernel.Result;
 using MediatR;

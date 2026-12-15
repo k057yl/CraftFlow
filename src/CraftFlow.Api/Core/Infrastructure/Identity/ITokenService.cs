@@ -1,4 +1,4 @@
-﻿using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
+﻿using CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain;
 using System.Security.Claims;
 
 namespace CraftFlow.Api.Core.Infrastructure.Identity;

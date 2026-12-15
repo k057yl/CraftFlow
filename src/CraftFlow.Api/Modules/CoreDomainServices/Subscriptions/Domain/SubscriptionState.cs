@@ -1,18 +1,19 @@
 ﻿namespace CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
+
 public enum SubscriptionState
 {
-    Trial = 1,
-    Active = 2,
-    Suspended = 3,
-    Expired = 4,
-    Cancelled = 5
+    TRIAL = 1,
+    ACTIVE = 2,
+    SUSPENDED = 3,
+    EXPIRED = 4,
+    CANCELLED = 5
 }
 
 public enum SubscriptionTrigger
 {
-    Activate = 1,
-    Suspend = 2,
-    Expire = 3,
-    Cancel = 4,
-    Renew = 5
+    ACTIVATE = 1,
+    SUSPEND = 2,
+    EXPIRE = 3,
+    CANCEL = 4,
+    RENEW = 5
 }

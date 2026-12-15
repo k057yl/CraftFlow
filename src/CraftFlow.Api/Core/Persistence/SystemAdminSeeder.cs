@@ -1,5 +1,5 @@
 ﻿using CraftFlow.Api.Core.Constants;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
+using CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftFlow.Api.Core.Persistence;

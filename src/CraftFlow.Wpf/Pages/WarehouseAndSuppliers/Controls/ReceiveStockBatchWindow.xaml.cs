@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.WarehouseAndSuppliers;
@@ -99,7 +99,7 @@ public partial class ReceiveStockBatchWindow : Window
     {
         try
         {
-            var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>($"{InventoryConstants.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}");
+            var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>($"{ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS}?warehouseId={warehouseId}");
             AvailableLocations.Clear();
 
             locations?.Where(l => l.LocationType != StorageLocationType.BREWING_VESSEL
@@ -343,7 +343,7 @@ public partial class ReceiveStockBatchWindow : Window
         SubmitReceiptBatchButton.IsEnabled = false;
         try
         {
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(InventoryConstants.STOCK_LOTS_BATCH, request);
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Inventory.STOCK_LOTS_BATCH, request);
 
             if (isSuccess)
             {

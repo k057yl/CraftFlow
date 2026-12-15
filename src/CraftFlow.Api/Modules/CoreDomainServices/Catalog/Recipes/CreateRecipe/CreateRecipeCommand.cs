@@ -1,5 +1,5 @@
 ﻿using CraftFlow.Api.Core.Authorization;
-using CraftFlow.SharedKernel.Dtos.Catalog.Nomenclature;
+using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;

@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Catalog.Nomenclature;
+using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
@@ -280,7 +280,7 @@ public partial class CreateRecipeWindow : Window
             defaultOverheadPct = parsedOh;
         }
 
-        var (isProdSuccess, prodContentOrError) = await ApiService.Instance.PostAndReadAsync(CatalogConstants.PRODUCTS, new
+        var (isProdSuccess, prodContentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Catalog.PRODUCTS, new
         {
             Name = productName,
             UnitOfMeasureId = productUomId
@@ -311,7 +311,7 @@ public partial class CreateRecipeWindow : Window
             ? null
             : TechnologyNotesTextBox.Text.Trim();
 
-        var (isRecipeSuccess, recipeContentOrError) = await ApiService.Instance.PostAndReadAsync(CatalogConstants.RECIPES, new
+        var (isRecipeSuccess, recipeContentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Catalog.RECIPES, new
         {
             ProductId = productId,
             Name = productName,

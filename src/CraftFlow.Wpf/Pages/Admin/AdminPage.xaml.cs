@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Identity;
-using CraftFlow.SharedKernel.Dtos.Subscription;
+using CraftFlow.SharedKernel.Dtos.Accounts;
+using CraftFlow.SharedKernel.Dtos.Subscriptions;
 using CraftFlow.Wpf.Pages.Admin.Windows;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -37,7 +37,7 @@ public partial class AdminPage : Page
 
     private async Task LoadOrganizationsAsync()
     {
-        var orgs = await ApiService.Instance.GetAsync<List<OrganizationAdminDto>>(IdentityConstants.ORGANIZATIONS);
+        var orgs = await ApiService.Instance.GetAsync<List<OrganizationAdminDto>>(ApiEndpoints.Accounts.ORGANIZATIONS);
         if (orgs != null)
         {
             OrganizationsDataGrid.ItemsSource = orgs;
@@ -46,7 +46,7 @@ public partial class AdminPage : Page
 
     private async Task LoadPendingInvoicesAsync()
     {
-        var invoices = await ApiService.Instance.GetAsync<List<PendingInvoiceDto>>(SubscriptionsConstants.PENDING_INVOICES);
+        var invoices = await ApiService.Instance.GetAsync<List<PendingInvoiceDto>>(ApiEndpoints.Subscriptions.PENDING_INVOICES);
         if (invoices != null)
         {
             PendingInvoicesDataGrid.ItemsSource = invoices;
@@ -60,7 +60,7 @@ public partial class AdminPage : Page
             button.IsEnabled = false;
 
             var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
-                SubscriptionsConstants.ApproveInvoice(invoiceId),
+                ApiEndpoints.Subscriptions.ApproveInvoice(invoiceId),
                 new { });
 
             if (isSuccess)
@@ -99,7 +99,7 @@ public partial class AdminPage : Page
             button.IsEnabled = false;
 
             var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
-                SubscriptionsConstants.RejectInvoice(invoiceId),
+                ApiEndpoints.Subscriptions.RejectInvoice(invoiceId),
                 new { });
 
             if (isSuccess)

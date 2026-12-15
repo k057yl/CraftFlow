@@ -1,6 +1,6 @@
 ﻿using CraftFlow.Api.Core.Persistence;
 using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Dtos.Aging;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;

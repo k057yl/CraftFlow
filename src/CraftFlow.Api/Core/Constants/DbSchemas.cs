@@ -3,10 +3,10 @@
 public static class DbSchemas
 {
     // --- Core Domain Services ---
-    public const string IDENTITY = "identity";
+    public const string ACCOUNTS = "accounts";
     public const string CATALOG = "catalog";
     public const string INVENTORY = "inventory";
-    public const string PROCUREMENT = "procurement";
+    public const string PURCHASING = "purchasing";
     public const string SALES = "sales";
     public const string SAAS = "saas";
     public const string SANITATION = "sanitation";

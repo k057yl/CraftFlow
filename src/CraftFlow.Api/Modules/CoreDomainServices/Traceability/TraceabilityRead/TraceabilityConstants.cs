@@ -68,7 +68,7 @@ public static class TraceabilityConstants
         FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_CONSUMED_INGREDIENTS} ci
         JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_BATCHES} pb ON pb."Id" = ci."CheeseBatchId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = pb."EquipmentLocationId"
-        LEFT JOIN {DbSchemas.IDENTITY}.{DbTables.USERS} u ON u."Id" = pb."ResponsibleUserId"
+        LEFT JOIN {DbSchemas.ACCOUNTS}.{DbTables.USERS} u ON u."Id" = pb."ResponsibleUserId"
         WHERE (ci."StockLotId" = @StockLotId OR ci."RawMaterialId" = @StockLotId) 
           AND pb."TenantId" = @TenantId
 
@@ -223,7 +223,7 @@ public static class TraceabilityConstants
         LEFT JOIN {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_BATCHES} fb ON fb."Id" = tl."ProductionBatchId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} pb_loc ON pb_loc."Id" = pb."EquipmentLocationId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} fb_loc ON fb_loc."Id" = fb."EquipmentLocationId"
-        LEFT JOIN {DbSchemas.IDENTITY}.{DbTables.USERS} u ON u."Id" = pb."ResponsibleUserId"
+        LEFT JOIN {DbSchemas.ACCOUNTS}.{DbTables.USERS} u ON u."Id" = pb."ResponsibleUserId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = tl."ItemId"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_LOTS} al ON al."ProductionBatchId" = pb."Id"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_CHAMBERS} ach ON ach."Id" = al."AgingChamberId"
@@ -245,7 +245,7 @@ public static class TraceabilityConstants
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = ci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = ci."RawMaterialId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = rm."UnitOfMeasureId"
-        LEFT JOIN {DbSchemas.PROCUREMENT}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
+        LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
         WHERE ci."CheeseBatchId" = @BatchId AND ci."TenantId" = @TenantId
 
         UNION ALL
@@ -262,7 +262,7 @@ public static class TraceabilityConstants
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = fci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = fci."RawMaterialId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = rm."UnitOfMeasureId"
-        LEFT JOIN {DbSchemas.PROCUREMENT}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
+        LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
         WHERE fci."FermentationBatchId" = @BatchId AND fci."TenantId" = @TenantId;
         """;
 }

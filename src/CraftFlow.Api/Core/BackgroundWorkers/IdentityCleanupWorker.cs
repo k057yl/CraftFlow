@@ -1,6 +1,6 @@
 ﻿using CraftFlow.Api.Core.Infrastructure.Notifications.Email;
 using CraftFlow.Api.Core.Persistence;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Users.DeleteAccount;
+using CraftFlow.Api.Modules.CoreDomainServices.Accounts.Users.DeleteAccount;
 using CraftFlow.SharedKernel.Enums.Identity;
 using Microsoft.EntityFrameworkCore;
 

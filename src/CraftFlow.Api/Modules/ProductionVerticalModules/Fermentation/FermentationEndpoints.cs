@@ -26,19 +26,23 @@ public sealed record DiscardFermentationBatchRequest(
 
 public static class FermentationEndpoints
 {
+    private const string MODULE_TAG = "Fermentation";
+    private const string ROUTE_ID_PARAM = "{id:guid}";
+    private const string SEGMENT_DISCARD = "discard";
+
     public static void MapFermentationEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("")
-            .WithTags("Fermentation")
+        var group = app.MapGroup(string.Empty)
+            .WithTags(MODULE_TAG)
             .RequireAuthorization();
 
-        group.MapGet(FermentationConstants.BATCHES, async ([FromQuery] bool includeCompleted, ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Fermentation.BATCHES, async ([FromQuery] bool includeCompleted, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetFermentationBatchesQuery(includeCompleted), ct)).ToHttpResult());
 
-        group.MapPost(FermentationConstants.BATCHES, async ([FromBody] CreateFermentationBatchCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Fermentation.BATCHES, async ([FromBody] CreateFermentationBatchCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost($"{FermentationConstants.BATCHES}/{{id:guid}}/{FermentationConstants.READINGS}", async (
+        group.MapPost($"{ApiEndpoints.Fermentation.BATCHES}/{ROUTE_ID_PARAM}/{ApiEndpoints.Fermentation.READINGS}", async (
             [FromRoute] Guid id,
             [FromBody] AddFermentationReadingRequest body,
             ISender sender,
@@ -55,13 +59,13 @@ public static class FermentationEndpoints
             return (await sender.Send(command, ct)).ToHttpResult();
         });
 
-        group.MapPost($"{FermentationConstants.BATCHES}/{{id:guid}}/{FermentationConstants.MOVE_TO_COLD}", async (
+        group.MapPost($"{ApiEndpoints.Fermentation.BATCHES}/{ROUTE_ID_PARAM}/{ApiEndpoints.Fermentation.MOVE_TO_COLD}", async (
             [FromRoute] Guid id,
             ISender sender,
             CancellationToken ct) =>
             (await sender.Send(new MoveToColdStorageCommand(id), ct)).ToHttpResult(noContent: true));
 
-        group.MapPost($"{FermentationConstants.BATCHES}/{{id:guid}}/{FermentationConstants.COMPLETE}", async (
+        group.MapPost($"{ApiEndpoints.Fermentation.BATCHES}/{ROUTE_ID_PARAM}/{ApiEndpoints.Fermentation.COMPLETE}", async (
             [FromRoute] Guid id,
             [FromBody] CompleteFermentationBatchRequest body,
             ISender sender,
@@ -78,7 +82,7 @@ public static class FermentationEndpoints
             return (await sender.Send(command, ct)).ToHttpResult(noContent: true);
         });
 
-        group.MapPost($"{FermentationConstants.BATCHES}/{{id:guid}}/discard", async (
+        group.MapPost($"{ApiEndpoints.Fermentation.BATCHES}/{ROUTE_ID_PARAM}/{SEGMENT_DISCARD}", async (
             [FromRoute] Guid id,
             [FromBody] DiscardFermentationBatchRequest body,
             ISender sender,

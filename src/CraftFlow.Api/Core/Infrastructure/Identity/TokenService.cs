@@ -1,6 +1,6 @@
 ﻿using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Core.Persistence;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
+using CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
@@ -47,7 +47,7 @@ public class TokenService : ITokenService
                 .Include(s => s.Plan)
                 .AsNoTracking()
                 .Where(s => s.TenantId == tenantId &&
-                            (s.State == SubscriptionState.Active || s.State == SubscriptionState.Trial) &&
+                            (s.State == SubscriptionState.ACTIVE || s.State == SubscriptionState.TRIAL) &&
                             (!s.ExpiresAtUtc.HasValue || s.ExpiresAtUtc > DateTime.UtcNow))
                 .ToList();
 

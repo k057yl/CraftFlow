@@ -25,39 +25,39 @@ public static class CatalogEndpoints
             .RequireAuthorization();
 
         // --- COMMANDS (CREATE) ---
-        group.MapPost(CatalogConstants.RAW_MATERIALS, async (CreateRawMaterialCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Catalog.RAW_MATERIALS, async (CreateRawMaterialCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(CatalogConstants.PRODUCTS, async (CreateProductCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Catalog.PRODUCTS, async (CreateProductCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(CatalogConstants.RECIPES, async (CreateRecipeCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Catalog.RECIPES, async (CreateRecipeCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost($"{CatalogConstants.UOM}/seed", async (SeedUnitsOfMeasureCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost($"{ApiEndpoints.Catalog.UOM}/seed", async (SeedUnitsOfMeasureCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
         // --- COMMANDS (DELETE) ---
-        group.MapDelete($"{CatalogConstants.RAW_MATERIALS}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapDelete($"{ApiEndpoints.Catalog.RAW_MATERIALS}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteRawMaterialCommand(id), ct)).ToHttpResult(noContent: true));
 
-        group.MapDelete($"{CatalogConstants.PRODUCTS}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapDelete($"{ApiEndpoints.Catalog.PRODUCTS}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteProductCommand(id), ct)).ToHttpResult(noContent: true));
 
-        group.MapDelete($"{CatalogConstants.RECIPES}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapDelete($"{ApiEndpoints.Catalog.RECIPES}/{{id:guid}}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteRecipeCommand(id), ct)).ToHttpResult(noContent: true));
 
         // --- QUERIES ---
-        group.MapGet(CatalogConstants.UOM, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Catalog.UOM, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetUnitsOfMeasureQuery(), ct)).ToHttpResult());
 
-        group.MapGet(CatalogConstants.RAW_MATERIALS, async (bool includeArchived, ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Catalog.RAW_MATERIALS, async (bool includeArchived, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetRawMaterialsQuery(includeArchived), ct)).ToHttpResult());
 
-        group.MapGet(CatalogConstants.PRODUCTS, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Catalog.PRODUCTS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetProductsQuery(), ct)).ToHttpResult());
 
-        group.MapGet(CatalogConstants.RECIPES, async (bool includeArchived, AppModule? module, ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.Catalog.RECIPES, async (bool includeArchived, AppModule? module, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetRecipesQuery(includeArchived, module), ct)).ToHttpResult());
     }
 }

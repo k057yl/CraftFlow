@@ -1,15 +1,16 @@
 using CraftFlow.Api;
 using CraftFlow.Api.Core.Persistence;
+using CraftFlow.Api.Modules.CoreDomainServices.Accounts;
 using CraftFlow.Api.Modules.CoreDomainServices.Analytics;
 using CraftFlow.Api.Modules.CoreDomainServices.Catalog;
 using CraftFlow.Api.Modules.CoreDomainServices.Finance;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory;
 using CraftFlow.Api.Modules.CoreDomainServices.MRP;
-using CraftFlow.Api.Modules.CoreDomainServices.Procurement;
+using CraftFlow.Api.Modules.CoreDomainServices.Purchasing;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions;
+using CraftFlow.Api.Modules.CoreDomainServices.Telegram;
 using CraftFlow.Api.Modules.CoreDomainServices.Traceability;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging;
@@ -44,14 +45,15 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Эндпоинты модулей
-app.MapIdentityEndpoints();
+app.MapAccountsEndpoints();
+app.MapTelegramEndpoints();
 app.MapCatalogEndpoints();
 app.MapInventoryEndpoints();
 app.MapCheeseMakingEndpoints();
 app.MapSalesEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapFinanceEndpoints();
-app.MapProcurementEndpoints();
+app.MapPurchasingEndpoints();
 app.MapAgingEndpoints();
 app.MapTraceabilityEndpoints();
 app.MapMrpEndpoints();

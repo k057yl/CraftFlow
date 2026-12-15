@@ -49,7 +49,7 @@ public partial class DiscountsControl : UserControl
     {
         try
         {
-            var policy = await ApiService.Instance.GetAsync<SalesDiscountPolicyDto>(SalesConstants.DISCOUNT_POLICY);
+            var policy = await ApiService.Instance.GetAsync<SalesDiscountPolicyDto>(ApiEndpoints.Sales.DISCOUNT_POLICY);
             if (policy != null)
             {
                 StackingModeComboBox.SelectedValue = policy.StackingMode;
@@ -62,7 +62,7 @@ public partial class DiscountsControl : UserControl
                 }
             }
 
-            var products = await ApiService.Instance.GetAsync<List<LookupDto>>(CatalogConstants.PRODUCTS) ?? [];
+            var products = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Catalog.PRODUCTS) ?? [];
             Products.Clear();
             Products.Add(new LookupItem(Guid.Empty, Get("SALES_PROMO_ALL_PRODUCTS")));
             foreach (var p in products)
@@ -81,7 +81,7 @@ public partial class DiscountsControl : UserControl
 
     private async Task LoadPromosAsync()
     {
-        var promos = await ApiService.Instance.GetAsync<List<SalesPromoClientDto>>(SalesConstants.PROMOS) ?? [];
+        var promos = await ApiService.Instance.GetAsync<List<SalesPromoClientDto>>(ApiEndpoints.Sales.PROMOS) ?? [];
         Promos.Clear();
 
         var now = DateTime.UtcNow;
@@ -159,7 +159,7 @@ public partial class DiscountsControl : UserControl
             }).ToList()
         };
 
-        var (isSuccess, response) = await ApiService.Instance.PutAndReadAsync(SalesConstants.DISCOUNT_POLICY, payload);
+        var (isSuccess, response) = await ApiService.Instance.PutAndReadAsync(ApiEndpoints.Sales.DISCOUNT_POLICY, payload);
 
         if (isSuccess)
         {
@@ -199,7 +199,7 @@ public partial class DiscountsControl : UserControl
             ? selectedId
             : null;
 
-        var (isSuccess, response) = await ApiService.Instance.PostAndReadAsync(SalesConstants.PROMOS, new
+        var (isSuccess, response) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Sales.PROMOS, new
         {
             Name = name,
             DiscountPercentage = discount,

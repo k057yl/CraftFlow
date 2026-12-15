@@ -1,6 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Aging;
-using CraftFlow.SharedKernel.Dtos.Catalog.Inventory;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
+using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
@@ -110,7 +110,7 @@ public partial class LotReleaseWeighingWindow : Window
             try
             {
                 var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(
-                    $"{InventoryConstants.WAREHOUSES}/{SEGMENT_LOCATIONS}?warehouseId={warehouseId}");
+                    $"{ApiEndpoints.Inventory.WAREHOUSES}/{SEGMENT_LOCATIONS}?warehouseId={warehouseId}");
                 locations?.ForEach(TargetStorageLocations.Add);
             }
             catch { }

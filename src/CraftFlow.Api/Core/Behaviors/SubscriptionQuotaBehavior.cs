@@ -2,7 +2,7 @@
 using CraftFlow.Api.Core.Enums;
 using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
-using CraftFlow.Api.Modules.CoreDomainServices.Identity.Domain;
+using CraftFlow.Api.Modules.CoreDomainServices.Accounts.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Services;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain;

@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Production;
+using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -71,7 +71,7 @@ public partial class BrewhouseControl : UserControl
     {
         try
         {
-            var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ProductionConstants.BATCHES_ACTIVE_SUMMARY);
+            var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ApiEndpoints.CheeseMaking.BATCHES_ACTIVE_SUMMARY);
 
             ActiveBatchesSummary.Clear();
             ActiveBatches.Clear();
@@ -164,7 +164,7 @@ public partial class BrewhouseControl : UserControl
 
         try
         {
-            var costData = await ApiService.Instance.GetAsync<BatchCostDto>($"{ProductionConstants.PRODUCTION_COSTING}/{batchId}");
+            var costData = await ApiService.Instance.GetAsync<BatchCostDto>($"{ApiEndpoints.Finance.PRODUCTION_COSTING}/{batchId}");
             if (costData != null)
             {
                 rawCost = costData.TotalRawMaterialCost;
@@ -184,7 +184,7 @@ public partial class BrewhouseControl : UserControl
 
         if (dialog.ShowDialog() != true) return;
 
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ProductionConstants.BATCHES_COMPLETE, new
+        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.BATCHES_COMPLETE, new
         {
             BatchId = batchId,
             ActualOutputQuantity = dialog.TotalWeight,

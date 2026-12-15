@@ -112,7 +112,7 @@ public sealed class TenantEntitlementService : ITenantEntitlementService
                 .Include(s => s.Plan)
                 .AsNoTracking()
                 .Where(s => s.TenantId == tenantId &&
-                            (s.State == SubscriptionState.Active || s.State == SubscriptionState.Trial) &&
+                            (s.State == SubscriptionState.ACTIVE || s.State == SubscriptionState.TRIAL) &&
                             (!s.ExpiresAtUtc.HasValue || s.ExpiresAtUtc > now) &&
                             s.Plan != null)
                 .Select(s => new PlanSnapshot(

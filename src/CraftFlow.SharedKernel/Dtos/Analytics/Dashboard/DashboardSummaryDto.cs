@@ -1,0 +1,24 @@
+﻿namespace CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
+
+public record DashboardSummaryDto(
+    int TotalProducts,
+    int TotalRecipes,
+    int TotalCustomers,
+    int ActiveCheeseBatchesCount,
+    int ActiveFermentationBatchesCount,
+    int ActiveAgingLotsCount,
+    int CompletedBatchesInPeriodCount,
+    int DiscardedBatchesInPeriodCount,
+    int RawMaterialLotsCount,
+    int FinishedProductLotsCount,
+    decimal TotalSalesRevenue,
+    int SalesOrdersCount,
+    decimal AverageOrderValue,
+    decimal TotalDiscountsGiven,
+    int ExpiringStockLotsCount,
+    int OverdueSanitationTasksCount,
+    int ReadyForReleaseAgingLotsCount,
+    int PendingProcurementsCount,
+    List<TopProductSalesDto> TopSellingProducts,
+    List<DashboardAttentionItemDto> AttentionItems
+);
