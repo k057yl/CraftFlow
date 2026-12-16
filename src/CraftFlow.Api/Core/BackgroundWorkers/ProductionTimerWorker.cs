@@ -13,7 +13,9 @@ namespace CraftFlow.Api.Core.BackgroundWorkers;
 public class ProductionTimerWorker : BackgroundService
 {
     private const int POLLING_INTERVAL_MINUTES = 1;
+    private const int MIN_REMAINING_MINUTES_DISPLAY = 1;
     private const string ADMIN_RECIPIENT_KEY = "ADMIN";
+    private const string UNKNOWN_RESPONSIBLE_LABEL = "-";
 
     private readonly IServiceProvider _serviceProvider;
     private readonly INotificationQueue _notificationQueue;
@@ -81,7 +83,6 @@ public class ProductionTimerWorker : BackgroundService
                     {
                         usersMap.TryGetValue(batch.ResponsibleUserId ?? Guid.Empty, out var userInfo);
                         var nextStage = await ProcessTimerTickAsync(
-                            batchId: batch.Id,
                             displayName: batch.Name,
                             startedAtUtc: batch.StartedAt,
                             targetDurationMinutes: batch.TargetDurationMinutes,
@@ -90,7 +91,6 @@ public class ProductionTimerWorker : BackgroundService
                             userInfo: userInfo,
                             nowUtc: now,
                             getCompletedBody: lang => TelegramTemplates.GetCheeseBatchCompleted(batch.Name, batch.TargetDurationMinutes, lang),
-                            getButtons: lang => TelegramTemplates.GetBatchActionButtons(batch.Id, lang),
                             ct: stoppingToken);
 
                         if (nextStage.HasValue)
@@ -103,10 +103,8 @@ public class ProductionTimerWorker : BackgroundService
                     foreach (var batch in activeFermBatches)
                     {
                         usersMap.TryGetValue(batch.ResponsibleUserId ?? Guid.Empty, out var userInfo);
-                        var canMoveToCold = batch.Stage == FermentationStage.ACTIVE_WARM;
 
                         var nextStage = await ProcessTimerTickAsync(
-                            batchId: batch.Id,
                             displayName: batch.BatchNumber,
                             startedAtUtc: batch.StartedAt,
                             targetDurationMinutes: batch.TargetDurationMinutes,
@@ -115,7 +113,6 @@ public class ProductionTimerWorker : BackgroundService
                             userInfo: userInfo,
                             nowUtc: now,
                             getCompletedBody: lang => TelegramTemplates.GetFermentationCompleted(batch.BatchNumber, batch.TargetDurationMinutes, lang),
-                            getButtons: lang => TelegramTemplates.GetFermentationActionButtons(batch.Id, canMoveToCold, lang),
                             ct: stoppingToken);
 
                         if (nextStage.HasValue)
@@ -141,7 +138,6 @@ public class ProductionTimerWorker : BackgroundService
     }
 
     private async Task<BatchNotificationStage?> ProcessTimerTickAsync(
-        Guid batchId,
         string displayName,
         DateTime startedAtUtc,
         int targetDurationMinutes,
@@ -150,7 +146,6 @@ public class ProductionTimerWorker : BackgroundService
         UserNotifyInfo? userInfo,
         DateTime nowUtc,
         Func<string?, string> getCompletedBody,
-        Func<string?, IReadOnlyList<NotificationButton>> getButtons,
         CancellationToken ct)
     {
         var endTimeUtc = startedAtUtc.AddMinutes(targetDurationMinutes);
@@ -161,7 +156,7 @@ public class ProductionTimerWorker : BackgroundService
         if (overdueMinutes >= TelegramBotConstants.OVERDUE_ESCALATION_MINUTES
             && currentStage < BatchNotificationStage.OVERDUE_ESCALATED)
         {
-            var responsibleLabel = userInfo?.DisplayName ?? "-";
+            var responsibleLabel = userInfo?.DisplayName ?? UNKNOWN_RESPONSIBLE_LABEL;
             var adminBody = TelegramTemplates.GetAdminOverdueEscalation(displayName, overdueMinutes, responsibleLabel);
 
             await _notificationQueue.QueueNotificationAsync(
@@ -177,10 +172,9 @@ public class ProductionTimerWorker : BackgroundService
             if (canNotifyUser)
             {
                 var body = TelegramTemplates.GetCheeseBatchOverdueReminder(displayName, overdueMinutes, userInfo!.Lang);
-                var buttons = getButtons(userInfo.Lang);
 
                 await _notificationQueue.QueueNotificationAsync(
-                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body, buttons),
+                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body),
                     ct);
             }
 
@@ -192,10 +186,9 @@ public class ProductionTimerWorker : BackgroundService
             if (canNotifyUser)
             {
                 var body = getCompletedBody(userInfo!.Lang);
-                var buttons = getButtons(userInfo.Lang);
 
                 await _notificationQueue.QueueNotificationAsync(
-                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body, buttons),
+                    new NotificationJob(NotificationType.TELEGRAM, responsibleUserId!.Value.ToString(), string.Empty, body),
                     ct);
             }
 
@@ -209,7 +202,7 @@ public class ProductionTimerWorker : BackgroundService
         {
             if (canNotifyUser)
             {
-                var minutesLeft = Math.Max(1, (int)Math.Ceiling(minutesRemaining));
+                var minutesLeft = Math.Max(MIN_REMAINING_MINUTES_DISPLAY, (int)Math.Ceiling(minutesRemaining));
                 var body = TelegramTemplates.GetCheeseBatchPreCompletionWarning(displayName, minutesLeft, userInfo!.Lang);
 
                 await _notificationQueue.QueueNotificationAsync(
@@ -227,7 +220,7 @@ public class ProductionTimerWorker : BackgroundService
         {
             if (canNotifyUser)
             {
-                var minutesLeft = Math.Max(1, (int)Math.Ceiling(minutesRemaining));
+                var minutesLeft = Math.Max(MIN_REMAINING_MINUTES_DISPLAY, (int)Math.Ceiling(minutesRemaining));
                 var body = TelegramTemplates.GetCheeseBatchPreCompletionWarning(displayName, minutesLeft, userInfo!.Lang);
 
                 await _notificationQueue.QueueNotificationAsync(

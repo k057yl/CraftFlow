@@ -30,6 +30,7 @@ public static class DbIndexes
         public const string IX_AGING_LOTS_BATCH = "IX_AGING_LOTS_BATCH";
         public const string IX_AGING_LOT_ITEMS_LOT = "IX_AGING_LOT_ITEMS_LOT";
         public const string IX_AGING_LOTS_TENANT_STATE = "IX_AGING_LOTS_TENANT_STATE";
+        public const string IX_AGING_READINGS_LOT_RECORDED_AT = "IX_AGING_READINGS_LOT_RECORDED_AT";
     }
 
     public static class Procurement
@@ -79,5 +80,21 @@ public static class DbIndexes
     {
         public const string IX_CHEESE_BATCHES_TIMER_MONITORING = "IX_CHEESE_BATCHES_TIMER_MONITORING";
         public const string IX_CHEESE_CONSUMED_INGREDIENTS_BATCH = "IX_CHEESE_CONSUMED_INGREDIENTS_BATCH";
+    }
+
+    public static class Brewery
+    {
+        public const string IX_BREW_BATCHES_TENANT_STAGE = "IX_BREW_BATCHES_TENANT_STAGE";
+        public const string IX_BREW_CONSUMED_INGREDIENTS_TENANT = "IX_BREW_CONSUMED_INGREDIENTS_TENANT";
+        public const string IX_BREW_CONSUMED_INGREDIENTS_BATCH = "IX_BREW_CONSUMED_INGREDIENTS_BATCH";
+        public const string IX_BREW_READINGS_BATCH_RECORDED_AT = "IX_BREW_READINGS_BATCH_RECORDED_AT";
+    }
+
+    public static class MeatProcessing
+    {
+        public const string IX_MEAT_BATCHES_TENANT_STAGE = "IX_MEAT_BATCHES_TENANT_STAGE";
+        public const string IX_MEAT_CONSUMED_INGREDIENTS_TENANT = "IX_MEAT_CONSUMED_INGREDIENTS_TENANT";
+        public const string IX_MEAT_CONSUMED_INGREDIENTS_BATCH = "IX_MEAT_CONSUMED_INGREDIENTS_BATCH";
+        public const string IX_MEAT_READINGS_BATCH_RECORDED_AT = "IX_MEAT_READINGS_BATCH_RECORDED_AT";
     }
 }

@@ -9,6 +9,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
 {
     private StateMachine<AgingState, AgingTrigger>? _stateMachine;
     private readonly List<AgingLotItem> _items = [];
+    private readonly List<AgingReading> _readings = [];
 
     public Guid TenantId { get; private set; }
     public Guid ProductionBatchId { get; private set; }
@@ -18,6 +19,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
     public string BatchNumber { get; private set; } = null!;
 
     public IReadOnlyCollection<AgingLotItem> Items => _items.AsReadOnly();
+    public IReadOnlyCollection<AgingReading> Readings => _readings.AsReadOnly();
 
     public int UnitsCount => _items.Count(i => i.State == AgingItemState.IN_CHAMBER);
     public decimal InitialQuantity { get; private set; }
@@ -222,6 +224,32 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
                 activeItems[i].SetFinalWeight(newWeights[i]);
             }
         }
+    }
+
+    public AgingReading AddReading(
+        decimal? temperature,
+        decimal? humidityPercentage,
+        decimal? sampleWeightKg,
+        bool flipped,
+        bool washedOrBrushed,
+        string? sensoryNotes)
+    {
+        EnsureMachine();
+
+        if (_stateMachine!.State != AgingState.IN_CHAMBER && _stateMachine!.State != AgingState.READY_FOR_RELEASE)
+            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+
+        var reading = AgingReading.Create(
+            Id,
+            temperature,
+            humidityPercentage,
+            sampleWeightKg,
+            flipped,
+            washedOrBrushed,
+            sensoryNotes);
+
+        _readings.Add(reading);
+        return reading;
     }
 
     private void EnsureMachine()

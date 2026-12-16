@@ -1,7 +1,5 @@
 ﻿using CraftFlow.Api.Core.Infrastructure.Notifications.TG;
 using CraftFlow.Api.Core.Persistence;
-using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
-using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Events;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Inventory;
@@ -14,22 +12,29 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Telegram.BotActions;
 
 public sealed class TelegramBotActionsHandlers :
     IRequestHandler<ToggleTelegramMuteCommand, string>,
-    IRequestHandler<GetTelegramStatusQuery, string>,
-    IRequestHandler<CompleteBatchFromTelegramCommand, string>,
-    IRequestHandler<ExtendBatchFromTelegramCommand, string>,
-    IRequestHandler<CompleteFermentationFromTelegramCommand, string>,
-    IRequestHandler<MoveFermentationToColdFromTelegramCommand, string>,
-    IRequestHandler<ExtendFermentationFromTelegramCommand, string>
+    IRequestHandler<GetTelegramStatusQuery, string>
 {
-    private const int DEFAULT_UNITS_COUNT = 1;
+    private const string LANG_UK = "uk";
+    private const string LANG_EN = "en";
+
+    private const string MSG_EMPTY_UK = "📭 Активних партій у цеху зараз немає.";
+    private const string MSG_EMPTY_EN = "📭 No active batches in production right now.";
+    private const string MSG_EMPTY_RU = "📭 Активных партий в цеху сейчас нет.";
+
+    private const string HEADER_ACTIVE_UK = "📊 <b>Активні партії в цеху:</b>";
+    private const string HEADER_ACTIVE_EN = "📊 <b>Active production batches:</b>";
+    private const string HEADER_ACTIVE_RU = "📊 <b>Активные партии в цеху:</b>";
+
+    private const string ICON_CHEESE = "🧀";
+    private const string ICON_FERMENTATION = "🫙";
+    private const string ICON_TIMER = "⏳";
+    private const string ICON_OVERDUE = "🚨";
 
     private readonly AppDbContext _dbContext;
-    private readonly IPublisher _publisher;
 
-    public TelegramBotActionsHandlers(AppDbContext dbContext, IPublisher publisher)
+    public TelegramBotActionsHandlers(AppDbContext dbContext)
     {
         _dbContext = dbContext;
-        _publisher = publisher;
     }
 
     public async Task<string> Handle(ToggleTelegramMuteCommand request, CancellationToken ct)
@@ -85,19 +90,15 @@ public sealed class TelegramBotActionsHandlers :
 
         if (cheeseBatches.Count == 0 && fermentationBatches.Count == 0)
         {
-            return lang?.StartsWith("uk", StringComparison.OrdinalIgnoreCase) == true
-                ? "📭 Активних партій у цеху зараз немає."
-                : lang?.StartsWith("en", StringComparison.OrdinalIgnoreCase) == true
-                    ? "📭 No active batches in production right now."
-                    : "📭 Активных партий в цеху сейчас нет.";
+            return IsLang(lang, LANG_UK) ? MSG_EMPTY_UK
+                 : IsLang(lang, LANG_EN) ? MSG_EMPTY_EN
+                 : MSG_EMPTY_RU;
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine(lang?.StartsWith("uk", StringComparison.OrdinalIgnoreCase) == true
-            ? "📊 <b>Активні партії в цеху:</b>"
-            : lang?.StartsWith("en", StringComparison.OrdinalIgnoreCase) == true
-                ? "📊 <b>Active production batches:</b>"
-                : "📊 <b>Активные партии в цеху:</b>");
+        sb.AppendLine(IsLang(lang, LANG_UK) ? HEADER_ACTIVE_UK
+                    : IsLang(lang, LANG_EN) ? HEADER_ACTIVE_EN
+                    : HEADER_ACTIVE_RU);
 
         foreach (var b in cheeseBatches)
         {
@@ -106,10 +107,10 @@ public sealed class TelegramBotActionsHandlers :
             var safeName = WebUtility.HtmlEncode(b.Name);
 
             var statusText = diffMinutes >= 0
-                ? $"⏳ {TelegramTemplates.FormatMinutes(diffMinutes, lang)}"
-                : $"🚨 +{TelegramTemplates.FormatMinutes(-diffMinutes, lang)}";
+                ? $"{ICON_TIMER} {TelegramTemplates.FormatMinutes(diffMinutes, lang)}"
+                : $"{ICON_OVERDUE} +{TelegramTemplates.FormatMinutes(-diffMinutes, lang)}";
 
-            sb.AppendLine($"• 🧀 <code>{safeName}</code> — {statusText}");
+            sb.AppendLine($"• {ICON_CHEESE} <code>{safeName}</code> — {statusText}");
         }
 
         foreach (var f in fermentationBatches)
@@ -119,218 +120,13 @@ public sealed class TelegramBotActionsHandlers :
             var safeName = WebUtility.HtmlEncode(f.BatchNumber);
 
             var statusText = diffMinutes >= 0
-                ? $"⏳ {TelegramTemplates.FormatMinutes(diffMinutes, lang)}"
-                : $"🚨 +{TelegramTemplates.FormatMinutes(-diffMinutes, lang)}";
+                ? $"{ICON_TIMER} {TelegramTemplates.FormatMinutes(diffMinutes, lang)}"
+                : $"{ICON_OVERDUE} +{TelegramTemplates.FormatMinutes(-diffMinutes, lang)}";
 
-            sb.AppendLine($"• 🫙 <code>{safeName}</code> — {statusText}");
+            sb.AppendLine($"• {ICON_FERMENTATION} <code>{safeName}</code> — {statusText}");
         }
 
         return sb.ToString();
-    }
-
-    public async Task<string> Handle(CompleteBatchFromTelegramCommand request, CancellationToken ct)
-    {
-        var user = await _dbContext.Users
-            .AsNoTracking()
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.TelegramChatId == request.ChatId, ct);
-
-        if (user is null)
-            return TelegramTemplates.GetUnlinkedUser(request.FallbackLang);
-
-        var lang = user.TelegramLanguageCode ?? request.FallbackLang;
-        var tenantIds = await GetActiveTenantIdsAsync(user.Id, ct);
-
-        var batch = await _dbContext.CheeseBatches
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(b => b.Id == request.BatchId && tenantIds.Contains(b.TenantId), ct);
-
-        if (batch is null || batch.State != BatchState.IN_PROGRESS)
-            return TelegramTemplates.GetCallbackBatchNotAvailable(lang);
-
-        if (batch.EquipmentLocationId != Guid.Empty)
-        {
-            var equipmentLocation = await _dbContext.StorageLocations
-                .IgnoreQueryFilters()
-                .FirstOrDefaultAsync(l => l.Id == batch.EquipmentLocationId, ct);
-
-            equipmentLocation?.ReleaseFromProduction();
-        }
-
-        batch.Complete(
-            actualOutputQuantity: batch.PlannedOutputQuantity,
-            unitsCount: DEFAULT_UNITS_COUNT,
-            overheadPercentage: null,
-            headWeights: null);
-
-        await _publisher.Publish(
-            new CheeseBatchCompletedEvent(
-                batch.Id,
-                batch.RecipeId,
-                batch.DestinationWarehouseId,
-                batch.ActualOutputQuantity,
-                DEFAULT_UNITS_COUNT,
-                null,
-                null),
-            ct);
-
-        await _dbContext.SaveChangesAsync(ct);
-
-        return TelegramTemplates.GetCallbackBatchCompleted(batch.Name, batch.ActualOutputQuantity, lang);
-    }
-
-    public async Task<string> Handle(ExtendBatchFromTelegramCommand request, CancellationToken ct)
-    {
-        var user = await _dbContext.Users
-            .AsNoTracking()
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.TelegramChatId == request.ChatId, ct);
-
-        if (user is null)
-            return TelegramTemplates.GetUnlinkedUser(request.FallbackLang);
-
-        var lang = user.TelegramLanguageCode ?? request.FallbackLang;
-        var tenantIds = await GetActiveTenantIdsAsync(user.Id, ct);
-
-        var batch = await _dbContext.CheeseBatches
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(b => b.Id == request.BatchId && tenantIds.Contains(b.TenantId), ct);
-
-        if (batch is null || batch.State != BatchState.IN_PROGRESS)
-            return TelegramTemplates.GetCallbackBatchNotAvailable(lang);
-
-        var preFinalThreshold = GetPreFinalThreshold(batch.TargetDurationMinutes);
-        batch.ExtendDuration(request.AdditionalMinutes, preFinalThreshold, TelegramBotConstants.PRE_WARN_LONG_DAY_MINUTES);
-        await _dbContext.SaveChangesAsync(ct);
-
-        var newEndUtc = batch.StartedAt.AddMinutes(batch.TargetDurationMinutes);
-        return TelegramTemplates.GetCallbackBatchExtended(batch.Name, request.AdditionalMinutes, newEndUtc, lang);
-    }
-
-    public async Task<string> Handle(CompleteFermentationFromTelegramCommand request, CancellationToken ct)
-    {
-        var user = await _dbContext.Users
-            .AsNoTracking()
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.TelegramChatId == request.ChatId, ct);
-
-        if (user is null)
-            return TelegramTemplates.GetUnlinkedUser(request.FallbackLang);
-
-        var lang = user.TelegramLanguageCode ?? request.FallbackLang;
-        var tenantIds = await GetActiveTenantIdsAsync(user.Id, ct);
-
-        var batch = await _dbContext.FermentationBatches
-            .IgnoreQueryFilters()
-            .Include(b => b.ConsumedIngredients)
-            .FirstOrDefaultAsync(b => b.Id == request.BatchId && tenantIds.Contains(b.TenantId), ct);
-
-        if (batch is null || batch.Stage is FermentationStage.COMPLETED or FermentationStage.DISCARDED)
-            return TelegramTemplates.GetCallbackBatchNotAvailable(lang);
-
-        if (batch.EquipmentLocationId != Guid.Empty)
-        {
-            var equipmentLocation = await _dbContext.StorageLocations
-                .IgnoreQueryFilters()
-                .FirstOrDefaultAsync(l => l.Id == batch.EquipmentLocationId, ct);
-
-            equipmentLocation?.ReleaseFromProduction();
-        }
-
-        var totalOutput = batch.SubstrateWeightKg;
-        batch.Complete(totalOutput, DEFAULT_UNITS_COUNT, null, null);
-
-        var product = await _dbContext.Products
-            .AsNoTracking()
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(p => p.Id == batch.TargetProductId, ct);
-
-        if (product != null && totalOutput > 0)
-        {
-            var lotIds = batch.ConsumedIngredients.Select(ci => ci.StockLotId).Distinct().ToList();
-            var lotPrices = await _dbContext.StockLots
-                .AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(sl => lotIds.Contains(sl.Id))
-                .ToDictionaryAsync(sl => sl.Id, sl => sl.UnitPrice, ct);
-
-            var totalRawCost = batch.ConsumedIngredients
-                .Sum(ci => ci.Quantity * lotPrices.GetValueOrDefault(ci.StockLotId, 0m));
-
-            var unitCost = totalRawCost / totalOutput;
-
-            var finishedStockLot = StockLot.Create(
-                tenantId: batch.TenantId,
-                warehouseId: batch.DestinationWarehouseId,
-                itemId: batch.TargetProductId,
-                unitOfMeasureId: product.UnitOfMeasureId,
-                initialQuantity: totalOutput,
-                unitsCount: DEFAULT_UNITS_COUNT,
-                unitPrice: unitCost,
-                batchNumber: batch.BatchNumber,
-                productionBatchId: null);
-
-            finishedStockLot.PopulateItemsEvenly(DEFAULT_UNITS_COUNT, totalOutput, batch.BatchNumber);
-            await _dbContext.StockLots.AddAsync(finishedStockLot, ct);
-        }
-
-        await _dbContext.SaveChangesAsync(ct);
-
-        return TelegramTemplates.GetCallbackFermentationCompleted(batch.BatchNumber, totalOutput, lang);
-    }
-
-    public async Task<string> Handle(MoveFermentationToColdFromTelegramCommand request, CancellationToken ct)
-    {
-        var user = await _dbContext.Users
-            .AsNoTracking()
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.TelegramChatId == request.ChatId, ct);
-
-        if (user is null)
-            return TelegramTemplates.GetUnlinkedUser(request.FallbackLang);
-
-        var lang = user.TelegramLanguageCode ?? request.FallbackLang;
-        var tenantIds = await GetActiveTenantIdsAsync(user.Id, ct);
-
-        var batch = await _dbContext.FermentationBatches
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(b => b.Id == request.BatchId && tenantIds.Contains(b.TenantId), ct);
-
-        if (batch is null || batch.Stage != FermentationStage.ACTIVE_WARM)
-            return TelegramTemplates.GetCallbackBatchNotAvailable(lang);
-
-        batch.MoveToColdStorage();
-        await _dbContext.SaveChangesAsync(ct);
-
-        return TelegramTemplates.GetCallbackFermentationMovedToCold(batch.BatchNumber, lang);
-    }
-
-    public async Task<string> Handle(ExtendFermentationFromTelegramCommand request, CancellationToken ct)
-    {
-        var user = await _dbContext.Users
-            .AsNoTracking()
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.TelegramChatId == request.ChatId, ct);
-
-        if (user is null)
-            return TelegramTemplates.GetUnlinkedUser(request.FallbackLang);
-
-        var lang = user.TelegramLanguageCode ?? request.FallbackLang;
-        var tenantIds = await GetActiveTenantIdsAsync(user.Id, ct);
-
-        var batch = await _dbContext.FermentationBatches
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(b => b.Id == request.BatchId && tenantIds.Contains(b.TenantId), ct);
-
-        if (batch is null || batch.Stage is FermentationStage.COMPLETED or FermentationStage.DISCARDED)
-            return TelegramTemplates.GetCallbackBatchNotAvailable(lang);
-
-        var preFinalThreshold = GetPreFinalThreshold(batch.TargetDurationMinutes);
-        batch.ExtendDuration(request.AdditionalMinutes, preFinalThreshold, TelegramBotConstants.PRE_WARN_LONG_DAY_MINUTES);
-        await _dbContext.SaveChangesAsync(ct);
-
-        var newEndUtc = batch.StartedAt.AddMinutes(batch.TargetDurationMinutes);
-        return TelegramTemplates.GetCallbackBatchExtended(batch.BatchNumber, request.AdditionalMinutes, newEndUtc, lang);
     }
 
     private Task<List<Guid>> GetActiveTenantIdsAsync(Guid userId, CancellationToken ct)
@@ -344,14 +140,6 @@ public sealed class TelegramBotActionsHandlers :
             .ToListAsync(ct);
     }
 
-    private static int GetPreFinalThreshold(int targetDurationMinutes)
-    {
-        if (targetDurationMinutes < TelegramBotConstants.SHORT_BATCH_MAX_MINUTES)
-            return TelegramBotConstants.PRE_WARN_SHORT_MINUTES;
-
-        if (targetDurationMinutes > TelegramBotConstants.LONG_BATCH_MIN_MINUTES)
-            return TelegramBotConstants.PRE_WARN_LONG_FINAL_MINUTES;
-
-        return TelegramBotConstants.PRE_WARN_MEDIUM_MINUTES;
-    }
+    private static bool IsLang(string? lang, string prefix) =>
+        lang?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true;
 }

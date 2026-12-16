@@ -174,4 +174,18 @@
 	<data name="CHEESE_TRANSFER_WIN_TITLE" xml:space="preserve"><value>Закладка партии на созревание</value></data>
 	<data name="CHEESE_TRANSFER_WIN_BADGE" xml:space="preserve"><value>АФФИНАЖ</value></data>
 	<data name="CHEESE_TRANSFER_WIN_FOOTER_NOTE" xml:space="preserve"><value>Партия будет переведена в выбранную камеру созревания</value></data>
+
+	<!-- Журнал ухода и замеров при созревании -->
+	<data name="CHEESE_AGING_GROUP_ADD_READING" xml:space="preserve"><value>Замер микроклимата и уход</value></data>
+	<data name="CHEESE_AGING_LABEL_TEMP" xml:space="preserve"><value>Темп. (°C):</value></data>
+	<data name="CHEESE_AGING_LABEL_HUMIDITY" xml:space="preserve"><value>Влажн. (%):</value></data>
+	<data name="CHEESE_AGING_LABEL_SAMPLE_WEIGHT" xml:space="preserve"><value>Вес (кг):</value></data>
+	<data name="CHEESE_AGING_CHECK_FLIPPED" xml:space="preserve"><value>Выполнен переворот голов</value></data>
+	<data name="CHEESE_AGING_CHECK_WASHED" xml:space="preserve"><value>Выполнен обмыв / зачистка корки</value></data>
+	<data name="CHEESE_AGING_LABEL_NOTES" xml:space="preserve"><value>Органолептика / состояние корки:</value></data>
+	<data name="CHEESE_AGING_BTN_ADD_READING" xml:space="preserve"><value>+ Записать уход</value></data>
+	<data name="CHEESE_AGING_GROUP_HISTORY" xml:space="preserve"><value>Журнал ухода по лоту</value></data>
+	<data name="CHEESE_AGING_MSG_READING_ADDED" xml:space="preserve"><value>Запись ухода и замеров добавлена в журнал лота.</value></data>
+	<data name="CHEESE_AGING_BADGE_FLIPPED" xml:space="preserve"><value>Переворот</value></data>
+	<data name="CHEESE_AGING_BADGE_WASHED" xml:space="preserve"><value>Обмыв</value></data>
 </root>

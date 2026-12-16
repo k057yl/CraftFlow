@@ -53,25 +53,101 @@
                 </GroupBox>
             </Grid>
 
-            <!-- 2. Текущие партии в камерах созревания -->
-            <GroupBox Grid.Row="1" Header="{loc:Loc Key=CHEESE_AGING_GROUP_ACTIVE_LOTS}">
-                <DataGrid x:Name="AgingLotsDataGrid"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          Background="Transparent"
-                          SelectionMode="Single"
-                          SelectionChanged="AgingLotsDataGrid_SelectionChanged">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_LOT_BATCH}" Binding="{Binding BatchNumber}" Width="1.5*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CHAMBER}" Binding="{Binding ChamberName}" Width="1*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CURRENT_STOCK}" Binding="{Binding InitialQuantity, StringFormat={}{0:N2}}" Width="1*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="0.8*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_DAYS_IN_CHAMBER}" Binding="{Binding DaysInChamber}" Width="0.8*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_TARGET_DAYS}" Binding="{Binding TargetDays}" Width="0.8*"/>
-                        <DataGridCheckBoxColumn Header="{loc:Loc Key=CHEESE_AGING_COL_IS_READY}" Binding="{Binding IsReadyForRelease}" Width="Auto"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </GroupBox>
+            <!-- 2. Основная область: Партии в камерах + Журнал ухода и замеров -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Левая часть: Текущие партии в камерах созревания -->
+                <GroupBox Grid.Column="0" Header="{loc:Loc Key=CHEESE_AGING_GROUP_ACTIVE_LOTS}">
+                    <DataGrid x:Name="AgingLotsDataGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Background="Transparent"
+                              SelectionMode="Single"
+                              SelectionChanged="AgingLotsDataGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_LOT_BATCH}" Binding="{Binding BatchNumber}" Width="1.5*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CHAMBER}" Binding="{Binding ChamberName}" Width="1*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CURRENT_STOCK}" Binding="{Binding InitialQuantity, StringFormat={}{0:N2}}" Width="1*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_UNITS_COUNT}" Binding="{Binding UnitsCount}" Width="0.8*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_DAYS_IN_CHAMBER}" Binding="{Binding DaysInChamber}" Width="0.8*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_TARGET_DAYS}" Binding="{Binding TargetDays}" Width="0.8*"/>
+                            <DataGridCheckBoxColumn Header="{loc:Loc Key=CHEESE_AGING_COL_IS_READY}" Binding="{Binding IsReadyForRelease}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <!-- Правая боковая панель: Уход, замеры и история -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Grid.Row="0" Header="{loc:Loc Key=CHEESE_AGING_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
+                        <StackPanel>
+                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="ReadingTempTextBox" Height="{StaticResource ControlHeight}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_HUMIDITY}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="ReadingHumidityTextBox" Height="{StaticResource ControlHeight}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_SAMPLE_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="ReadingSampleWeightTextBox" Height="{StaticResource ControlHeight}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <CheckBox x:Name="FlippedCheckBox"
+                                      Content="{loc:Loc Key=CHEESE_AGING_CHECK_FLIPPED}"
+                                      FontSize="11"
+                                      Foreground="{DynamicResource AppForegroundBrush}"
+                                      Margin="0,0,0,4"/>
+                            <CheckBox x:Name="WashedOrBrushedCheckBox"
+                                      Content="{loc:Loc Key=CHEESE_AGING_CHECK_WASHED}"
+                                      FontSize="11"
+                                      Foreground="{DynamicResource AppForegroundBrush}"
+                                      Margin="0,0,0,8"/>
+
+                            <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBox x:Name="SensoryNotesTextBox"
+                                     Height="{StaticResource ControlHeight}"
+                                     Margin="0,0,0,12"/>
+
+                            <Button Content="{loc:Loc Key=CHEESE_AGING_BTN_ADD_READING}"
+                                    Click="AddReading_Click"
+                                    Height="{StaticResource ButtonHeight}"
+                                    HorizontalAlignment="Left"
+                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Grid.Row="1" Header="{loc:Loc Key=CHEESE_AGING_GROUP_HISTORY}">
+                        <ListBox x:Name="ReadingsHistoryListBox"
+                                 DisplayMemberPath="Summary"
+                                 Background="Transparent"
+                                 BorderThickness="1"
+                                 BorderBrush="{DynamicResource BorderBrush}"/>
+                    </GroupBox>
+                </Grid>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

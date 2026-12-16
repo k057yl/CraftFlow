@@ -7,6 +7,7 @@ public static class TelegramTemplates
     private const string CULTURE_UK = "uk";
     private const string CULTURE_EN = "en";
     private const string CULTURE_RU = "ru";
+    private const int MINUTES_PER_HOUR = 60;
 
     public static string GetWelcomeWithoutToken(string? languageCode) => NormalizeCulture(languageCode) switch
     {
@@ -80,9 +81,9 @@ public static class TelegramTemplates
         var durationFormatted = FormatMinutes(targetDurationMinutes, languageCode);
         return NormalizeCulture(languageCode) switch
         {
-            CULTURE_UK => $"⏳ <b>Час етапу вийшов!</b>\n\n<b>Партія:</b> <code>{safeName}</code>\n<b>Час у роботі:</b> {durationFormatted}\nПідтвердьте завершення або додайте час:",
-            CULTURE_EN => $"⏳ <b>Stage timer finished!</b>\n\n<b>Batch:</b> <code>{safeName}</code>\n<b>Duration:</b> {durationFormatted}\nComplete the stage or extend the timer:",
-            _ => $"⏳ <b>Время этапа вышло!</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Время в работе:</b> {durationFormatted}\nПодтвердите завершение или добавьте время:"
+            CULTURE_UK => $"⏳ <b>Час етапу вийшов!</b>\n\n<b>Партія:</b> <code>{safeName}</code>\n<b>Час у роботі:</b> {durationFormatted}\nЗавершіть етап та внесіть фактичний вихід у застосунку CraftFlow.",
+            CULTURE_EN => $"⏳ <b>Stage timer finished!</b>\n\n<b>Batch:</b> <code>{safeName}</code>\n<b>Duration:</b> {durationFormatted}\nComplete the stage and record actual output in CraftFlow.",
+            _ => $"⏳ <b>Время этапа вышло!</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Время в работе:</b> {durationFormatted}\nЗавершите этап и внесите фактический выход в приложении CraftFlow."
         };
     }
 
@@ -105,58 +106,11 @@ public static class TelegramTemplates
         return $"🔥 <b>Эскалация просрочки в цеху</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Просрочка:</b> {overdueMinutes} мин.\n<b>Ответственный:</b> {safeUser}";
     }
 
-    public static IReadOnlyList<NotificationButton> GetBatchActionButtons(Guid batchId, string? languageCode)
-    {
-        var completeLabel = NormalizeCulture(languageCode) switch
-        {
-            CULTURE_UK => "✅ Завершити етап",
-            CULTURE_EN => "✅ Complete stage",
-            _ => "✅ Завершить этап"
-        };
-
-        var minSuffix = NormalizeCulture(languageCode) switch
-        {
-            CULTURE_UK => "хв",
-            CULTURE_EN => "m",
-            _ => "мин"
-        };
-
-        return
-        [
-            new NotificationButton(completeLabel, $"{TelegramBotConstants.CB_ACTION_CHEESE_COMPLETE}{TelegramBotConstants.CB_DELIMITER}{batchId:N}"),
-            new NotificationButton($"⏳ +{TelegramBotConstants.SNOOZE_5_MIN} {minSuffix}", $"{TelegramBotConstants.CB_ACTION_CHEESE_EXTEND}{TelegramBotConstants.CB_DELIMITER}{batchId:N}{TelegramBotConstants.CB_DELIMITER}{TelegramBotConstants.SNOOZE_5_MIN}"),
-            new NotificationButton($"⏳ +{TelegramBotConstants.SNOOZE_10_MIN} {minSuffix}", $"{TelegramBotConstants.CB_ACTION_CHEESE_EXTEND}{TelegramBotConstants.CB_DELIMITER}{batchId:N}{TelegramBotConstants.CB_DELIMITER}{TelegramBotConstants.SNOOZE_10_MIN}"),
-            new NotificationButton($"⏳ +{TelegramBotConstants.SNOOZE_30_MIN} {minSuffix}", $"{TelegramBotConstants.CB_ACTION_CHEESE_EXTEND}{TelegramBotConstants.CB_DELIMITER}{batchId:N}{TelegramBotConstants.CB_DELIMITER}{TelegramBotConstants.SNOOZE_30_MIN}")
-        ];
-    }
-
-    public static string GetCallbackBatchCompleted(string batchName, decimal quantity, string? languageCode)
-    {
-        var safeName = WebUtility.HtmlEncode(batchName);
-        return NormalizeCulture(languageCode) switch
-        {
-            CULTURE_UK => $"✅ Партію <code>{safeName}</code> завершено (плановий вихід: {quantity:0.##}).",
-            CULTURE_EN => $"✅ Batch <code>{safeName}</code> completed (planned output: {quantity:0.##}).",
-            _ => $"✅ Партия <code>{safeName}</code> завершена (плановый выход: {quantity:0.##})."
-        };
-    }
-
-    public static string GetCallbackBatchExtended(string batchName, int addedMinutes, DateTime newEndUtc, string? languageCode)
-    {
-        var safeName = WebUtility.HtmlEncode(batchName);
-        return NormalizeCulture(languageCode) switch
-        {
-            CULTURE_UK => $"⏳ До партії <code>{safeName}</code> додано <b>+{addedMinutes} хв</b>. Новий фініш: {newEndUtc:HH:mm} UTC.",
-            CULTURE_EN => $"⏳ Extended batch <code>{safeName}</code> by <b>+{addedMinutes} min</b>. New end: {newEndUtc:HH:mm} UTC.",
-            _ => $"⏳ К партии <code>{safeName}</code> добавлено <b>+{addedMinutes} мин</b>. Новый финиш: {newEndUtc:HH:mm} UTC."
-        };
-    }
-
     public static string GetCallbackBatchNotAvailable(string? languageCode) => NormalizeCulture(languageCode) switch
     {
-        CULTURE_UK => "⚠️ Партію вже завершено або не знайдено.",
-        CULTURE_EN => "⚠️ Batch is already completed or not found.",
-        _ => "⚠️ Партия уже завершена или не найдена."
+        CULTURE_UK => "⚠️ Активних організацій не знайдено.",
+        CULTURE_EN => "⚠️ No active organizations found.",
+        _ => "⚠️ Активные организации не найдены."
     };
 
     public static string GetFermentationBatchStarted(string batchNumber, int targetDurationMinutes, string? languageCode)
@@ -177,79 +131,16 @@ public static class TelegramTemplates
         var durationFormatted = FormatMinutes(targetDurationMinutes, languageCode);
         return NormalizeCulture(languageCode) switch
         {
-            CULTURE_UK => $"⏳ <b>Час ферментації вийшов!</b>\n\n<b>Партія:</b> <code>{safeName}</code>\n<b>Час у роботі:</b> {durationFormatted}\nОберіть дію:",
-            CULTURE_EN => $"⏳ <b>Fermentation timer finished!</b>\n\n<b>Batch:</b> <code>{safeName}</code>\n<b>Duration:</b> {durationFormatted}\nChoose an action:",
-            _ => $"⏳ <b>Время ферментации вышло!</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Время в работе:</b> {durationFormatted}\nВыберите действие:"
-        };
-    }
-
-    public static IReadOnlyList<NotificationButton> GetFermentationActionButtons(Guid batchId, bool canMoveToCold, string? languageCode)
-    {
-        var culture = NormalizeCulture(languageCode);
-
-        var completeLabel = culture switch
-        {
-            CULTURE_UK => "✅ Завершити",
-            CULTURE_EN => "✅ Complete",
-            _ => "✅ Завершить"
-        };
-
-        var coldLabel = culture switch
-        {
-            CULTURE_UK => "❄️ В холод",
-            CULTURE_EN => "❄️ To cold",
-            _ => "❄️ В холод"
-        };
-
-        var hourSuffix = culture switch
-        {
-            CULTURE_UK => "год",
-            CULTURE_EN => "h",
-            _ => "ч"
-        };
-
-        var buttons = new List<NotificationButton>
-        {
-            new(completeLabel, $"{TelegramBotConstants.CB_ACTION_FERM_COMPLETE}{TelegramBotConstants.CB_DELIMITER}{batchId:N}")
-        };
-
-        if (canMoveToCold)
-        {
-            buttons.Add(new NotificationButton(coldLabel, $"{TelegramBotConstants.CB_ACTION_FERM_COLD}{TelegramBotConstants.CB_DELIMITER}{batchId:N}"));
-        }
-
-        buttons.Add(new NotificationButton($"⏳ +6 {hourSuffix}", $"{TelegramBotConstants.CB_ACTION_FERM_EXTEND}{TelegramBotConstants.CB_DELIMITER}{batchId:N}{TelegramBotConstants.CB_DELIMITER}{TelegramBotConstants.SNOOZE_6_HOURS_MIN}"));
-        buttons.Add(new NotificationButton($"⏳ +12 {hourSuffix}", $"{TelegramBotConstants.CB_ACTION_FERM_EXTEND}{TelegramBotConstants.CB_DELIMITER}{batchId:N}{TelegramBotConstants.CB_DELIMITER}{TelegramBotConstants.SNOOZE_12_HOURS_MIN}"));
-
-        return buttons;
-    }
-
-    public static string GetCallbackFermentationCompleted(string batchNumber, decimal weightKg, string? languageCode)
-    {
-        var safeName = WebUtility.HtmlEncode(batchNumber);
-        return NormalizeCulture(languageCode) switch
-        {
-            CULTURE_UK => $"✅ Ферментацію <code>{safeName}</code> завершено (вихід: {weightKg:0.##} кг).",
-            CULTURE_EN => $"✅ Fermentation <code>{safeName}</code> completed (output: {weightKg:0.##} kg).",
-            _ => $"✅ Ферментация <code>{safeName}</code> завершена (выход: {weightKg:0.##} кг)."
-        };
-    }
-
-    public static string GetCallbackFermentationMovedToCold(string batchNumber, string? languageCode)
-    {
-        var safeName = WebUtility.HtmlEncode(batchNumber);
-        return NormalizeCulture(languageCode) switch
-        {
-            CULTURE_UK => $"❄️ Партію <code>{safeName}</code> переведено в холод.",
-            CULTURE_EN => $"❄️ Batch <code>{safeName}</code> moved to cold storage.",
-            _ => $"❄️ Партия <code>{safeName}</code> переведена в холод."
+            CULTURE_UK => $"⏳ <b>Час ферментації вийшов!</b>\n\n<b>Партія:</b> <code>{safeName}</code>\n<b>Час у роботі:</b> {durationFormatted}\nЗавершіть партію або переведіть у холод у застосунку CraftFlow.",
+            CULTURE_EN => $"⏳ <b>Fermentation timer finished!</b>\n\n<b>Batch:</b> <code>{safeName}</code>\n<b>Duration:</b> {durationFormatted}\nComplete the batch or move to cold storage in CraftFlow.",
+            _ => $"⏳ <b>Время ферментации вышло!</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Время в работе:</b> {durationFormatted}\nЗавершите партию или переведите в холод в приложении CraftFlow."
         };
     }
 
     public static string FormatMinutes(int totalMinutes, string? languageCode)
     {
         var culture = NormalizeCulture(languageCode);
-        if (totalMinutes < 60)
+        if (totalMinutes < MINUTES_PER_HOUR)
         {
             return culture switch
             {
@@ -259,8 +150,8 @@ public static class TelegramTemplates
             };
         }
 
-        var hours = totalMinutes / 60;
-        var mins = totalMinutes % 60;
+        var hours = totalMinutes / MINUTES_PER_HOUR;
+        var mins = totalMinutes % MINUTES_PER_HOUR;
         return culture switch
         {
             CULTURE_UK => mins > 0 ? $"{hours} год {mins} хв" : $"{hours} год",

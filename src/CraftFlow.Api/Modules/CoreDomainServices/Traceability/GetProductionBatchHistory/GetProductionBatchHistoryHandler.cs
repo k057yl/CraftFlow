@@ -16,6 +16,8 @@ public sealed class GetProductionBatchHistoryHandler
 {
     private const int DEFAULT_LOOKBACK_DAYS = 30;
     private const int MAX_HISTORY_ROWS = 500;
+    private const int DISCARDED_HEAD_UNITS = 1;
+    private const decimal DISCARDED_ACTUAL_QUANTITY = 0m;
 
     private readonly AppDbContext _dbContext;
 
@@ -105,6 +107,73 @@ public sealed class GetProductionBatchHistoryHandler
                         ? batchToStockLot.GetValueOrDefault(b.Id)
                         : null
                 ));
+            }
+
+            // Брак отдельных голов и лотов на этапе созревания (аффинажа)
+            if (request.Outcome != ProductionBatchOutcome.COMPLETED)
+            {
+                var discardedAgingItems = await (
+                    from item in _dbContext.AgingLotItems.AsNoTracking()
+                    join lot in _dbContext.AgingLots.AsNoTracking() on item.AgingLotId equals lot.Id
+                    where item.State == AgingItemState.DISCARDED
+                          && (lot.ActualReleaseDate ?? lot.PlacedAt) >= fromUtc
+                          && (lot.ActualReleaseDate ?? lot.PlacedAt) <= toUtc
+                    select new
+                    {
+                        item.ItemNumber,
+                        item.InitialWeight,
+                        item.DiscardReason,
+                        LotId = lot.Id,
+                        lot.ProductionBatchId,
+                        lot.ProductId,
+                        lot.PlacedAt,
+                        lot.ActualReleaseDate
+                    }
+                ).ToListAsync(cancellationToken);
+
+                if (discardedAgingItems.Count > 0)
+                {
+                    var parentBatchIds = discardedAgingItems
+                        .Select(x => x.ProductionBatchId)
+                        .Where(id => id != Guid.Empty)
+                        .Distinct()
+                        .ToList();
+
+                    var parentBatches = await _dbContext.CheeseBatches
+                        .AsNoTracking()
+                        .Where(b => parentBatchIds.Contains(b.Id))
+                        .ToDictionaryAsync(b => b.Id, cancellationToken);
+
+                    foreach (var d in discardedAgingItems)
+                    {
+                        parentBatches.TryGetValue(d.ProductionBatchId, out var parentBatch);
+
+                        var responsible = parentBatch?.ResponsibleUserId is Guid respId
+                            ? userNames.GetValueOrDefault(respId, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME)
+                            : DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME;
+
+                        var recipeName = parentBatch != null
+                            ? recipeNames.GetValueOrDefault(parentBatch.RecipeId, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME)
+                            : DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME;
+
+                        result.Add(new ProductionBatchHistoryItemDto(
+                            BatchId: d.ProductionBatchId != Guid.Empty ? d.ProductionBatchId : d.LotId,
+                            BatchNumber: d.ItemNumber,
+                            Module: AppModule.CHEESE_MAKING,
+                            ProductName: productNames.GetValueOrDefault(d.ProductId, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME),
+                            RecipeName: recipeName,
+                            Outcome: ProductionBatchOutcome.DISCARDED,
+                            PlannedQuantity: d.InitialWeight,
+                            ActualQuantity: DISCARDED_ACTUAL_QUANTITY,
+                            UnitsCount: DISCARDED_HEAD_UNITS,
+                            StartedAtUtc: d.PlacedAt,
+                            FinishedAtUtc: d.ActualReleaseDate ?? d.PlacedAt,
+                            DiscardReason: d.DiscardReason,
+                            ResponsibleUserDisplay: responsible,
+                            OutputStockLotId: null
+                        ));
+                    }
+                }
             }
         }
 

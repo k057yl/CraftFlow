@@ -7,9 +7,11 @@ using CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Domain;
 using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Domain;
 using CraftFlow.SharedKernel.Enums.Identity;
@@ -37,41 +39,77 @@ public class AppDbContext : DbContext
         _tenantContext = new DesignTimeTenantContext();
     }
 
+    #region Accounts, SaaS & Audit
+
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<SystemAdmin> SystemAdmins => Set<SystemAdmin>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<TenantSubscription> TenantSubscriptions => Set<TenantSubscription>();
+    public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();
+    public DbSet<SubscriptionPayment> SubscriptionPayments => Set<SubscriptionPayment>();
+    public DbSet<SubscriptionInvoice> SubscriptionInvoices => Set<SubscriptionInvoice>();
+
+    #endregion
+
+    #region Catalog, Inventory, Purchasing & Sales
+
     public DbSet<UnitOfMeasure> UnitsOfMeasure => Set<UnitOfMeasure>();
     public DbSet<RawMaterial> RawMaterials => Set<RawMaterial>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Recipe> Recipes => Set<Recipe>();
     public DbSet<RecipeIngredient> RecipeIngredients => Set<RecipeIngredient>();
+
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
     public DbSet<StorageLocation> StorageLocations => Set<StorageLocation>();
     public DbSet<StockLot> StockLots => Set<StockLot>();
     public DbSet<StockLotItem> StockLotItems => Set<StockLotItem>();
-    public DbSet<CheeseBatch> CheeseBatches => Set<CheeseBatch>();
-    public DbSet<CheeseConsumedIngredient> CheeseConsumedIngredients => Set<CheeseConsumedIngredient>();
-    public DbSet<Customer> Customers => Set<Customer>();
-    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
-    public DbSet<User> Users => Set<User>();
-    public DbSet<SystemAdmin> SystemAdmins => Set<SystemAdmin>();
-    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
-    public DbSet<AgingChamber> AgingChambers => Set<AgingChamber>();
-    public DbSet<AgingLot> AgingLots => Set<AgingLot>();
-    public DbSet<AgingLotItem> AgingLotItems => Set<AgingLotItem>();
-    public DbSet<TenantSubscription> TenantSubscriptions => Set<TenantSubscription>();
-    public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();
-    public DbSet<SubscriptionPayment> SubscriptionPayments => Set<SubscriptionPayment>();
-    public DbSet<SubscriptionInvoice> SubscriptionInvoices => Set<SubscriptionInvoice>();
+
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    public DbSet<SalesPromo> SalesPromos => Set<SalesPromo>();
+
+    #endregion
+
+    #region Sanitation
+
     public DbSet<SanitationRule> SanitationRules => Set<SanitationRule>();
     public DbSet<SanitationTask> SanitationTasks => Set<SanitationTask>();
     public DbSet<SanitationLog> SanitationLogs => Set<SanitationLog>();
+
+    #endregion
+
+    #region Production Verticals
+
+    // CheeseMaking & Aging
+    public DbSet<CheeseBatch> CheeseBatches => Set<CheeseBatch>();
+    public DbSet<CheeseConsumedIngredient> CheeseConsumedIngredients => Set<CheeseConsumedIngredient>();
+    public DbSet<AgingChamber> AgingChambers => Set<AgingChamber>();
+    public DbSet<AgingLot> AgingLots => Set<AgingLot>();
+    public DbSet<AgingLotItem> AgingLotItems => Set<AgingLotItem>();
+    public DbSet<AgingReading> AgingReadings => Set<AgingReading>();
+
+    // Fermentation
     public DbSet<FermentationBatch> FermentationBatches => Set<FermentationBatch>();
     public DbSet<FermentationReading> FermentationReadings => Set<FermentationReading>();
     public DbSet<FermentationConsumedIngredient> FermentationConsumedIngredients => Set<FermentationConsumedIngredient>();
-    public DbSet<SalesPromo> SalesPromos => Set<SalesPromo>();
+
+    // Brewery
+    public DbSet<BrewBatch> BrewBatches => Set<BrewBatch>();
+    public DbSet<BrewReading> BrewReadings => Set<BrewReading>();
+    public DbSet<BrewConsumedIngredient> BrewConsumedIngredients => Set<BrewConsumedIngredient>();
+
+    // MeatProcessing
+    public DbSet<MeatBatch> MeatBatches => Set<MeatBatch>();
+    public DbSet<MeatReading> MeatReadings => Set<MeatReading>();
+    public DbSet<MeatConsumedIngredient> MeatConsumedIngredients => Set<MeatConsumedIngredient>();
+
+    #endregion
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -234,6 +272,10 @@ public class AppDbContext : DbContext
         nameof(CheeseConsumedIngredient),
         nameof(FermentationConsumedIngredient),
         nameof(FermentationReading),
+        nameof(BrewConsumedIngredient),
+        nameof(BrewReading),
+        nameof(MeatConsumedIngredient),
+        nameof(MeatReading),
         nameof(PurchaseOrderItem),
         nameof(RecipeIngredient),
         nameof(StorageLocation),
@@ -241,7 +283,8 @@ public class AppDbContext : DbContext
         nameof(TenantSubscription),
         nameof(SubscriptionPlan),
         nameof(SubscriptionPayment),
-        nameof(SubscriptionInvoice)
+        nameof(SubscriptionInvoice),
+        nameof(AgingReading),
     };
 
     private static readonly string[] ReadableIdentifierProperties =

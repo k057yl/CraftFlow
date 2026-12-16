@@ -188,6 +188,9 @@ public static class ApiEndpoints
         public const string LOTS_RELEASE = "api/aging/lots/release";
         public const string LOTS_ACTIVE_SUMMARY = "api/aging/lots/active-summary";
         public const string LOTS_DISCARD_ITEMS = "api/aging/lots/active/discard-items";
+        public const string READINGS = "readings";
+        public const string LOT_READINGS = "api/aging/lots/{id:guid}/readings";
+        public static string AddReading(Guid lotId) => $"api/aging/lots/{lotId}/readings";
     }
 
     public static class Fermentation
@@ -208,5 +211,35 @@ public static class ApiEndpoints
         public static string MoveToCold(Guid batchId) => $"api/fermentation/batches/{batchId}/move-to-cold";
         public static string Complete(Guid batchId) => $"api/fermentation/batches/{batchId}/complete";
         public static string Discard(Guid batchId) => $"api/fermentation/batches/{batchId}/discard";
+    }
+
+    public static class Brewery
+    {
+        public const string BASE = "api/brewery";
+        public const string BATCHES = "api/brewery/batches";
+        public const string READINGS = "readings";
+        public const string MOVE_TO_CONDITIONING = "move-to-conditioning";
+        public const string COMPLETE = "complete";
+        public const string DISCARD = "discard";
+
+        public const string BATCH_READINGS = "api/brewery/batches/{id:guid}/readings";
+        public const string BATCH_MOVE_TO_CONDITIONING = "api/brewery/batches/{id:guid}/move-to-conditioning";
+        public const string BATCH_COMPLETE = "api/brewery/batches/{id:guid}/complete";
+        public const string BATCH_DISCARD = "api/brewery/batches/{id:guid}/discard";
+    }
+
+    public static class MeatProcessing
+    {
+        public const string BASE = "api/meat-processing";
+        public const string BATCHES = "api/meat-processing/batches";
+        public const string READINGS = "readings";
+        public const string ADVANCE_STAGE = "advance-stage";
+        public const string COMPLETE = "complete";
+        public const string DISCARD = "discard";
+
+        public const string BATCH_READINGS = "api/meat-processing/batches/{id:guid}/readings";
+        public const string BATCH_ADVANCE_STAGE = "api/meat-processing/batches/{id:guid}/advance-stage";
+        public const string BATCH_COMPLETE = "api/meat-processing/batches/{id:guid}/complete";
+        public const string BATCH_DISCARD = "api/meat-processing/batches/{id:guid}/discard";
     }
 }

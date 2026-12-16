@@ -51,9 +51,20 @@ public static class DbTables
     public const string AGING_CHAMBERS = "aging_chambers";
     public const string AGING_LOTS = "aging_lots";
     public const string AGING_LOT_ITEMS = "aging_lot_items";
+    public const string AGING_READINGS = "aging_readings";
 
     // --- VERTICAL MODULE: FERMENTATION (schema: fermentation) ---
     public const string FERMENTATION_BATCHES = "fermentation_batches";
     public const string FERMENTATION_READINGS = "fermentation_readings";
     public const string FERMENTATION_CONSUMED_INGREDIENTS = "fermentation_consumed_ingredients";
+
+    // --- VERTICAL MODULE: BREWERY (schema: brewery) ---
+    public const string BREW_BATCHES = "brew_batches";
+    public const string BREW_READINGS = "brew_readings";
+    public const string BREW_CONSUMED_INGREDIENTS = "brew_consumed_ingredients";
+
+    // --- VERTICAL MODULE: MEAT PROCESSING (schema: meat_processing) ---
+    public const string MEAT_BATCHES = "meat_batches";
+    public const string MEAT_READINGS = "meat_readings";
+    public const string MEAT_CONSUMED_INGREDIENTS = "meat_consumed_ingredients";
 }

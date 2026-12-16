@@ -12,7 +12,9 @@ namespace CraftFlow.Api.Core.Infrastructure.Notifications.TG;
 
 public sealed class TelegramBotBackgroundService : BackgroundService
 {
-    private const string GUID_FORMAT_NO_HYPHENS = "N";
+    private const char COMMAND_ARGS_DELIMITER = ' ';
+    private const int MIN_LINK_COMMAND_PARTS = 2;
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<TelegramBotBackgroundService> _logger;
@@ -83,7 +85,11 @@ public sealed class TelegramBotBackgroundService : BackgroundService
     {
         if (update.CallbackQuery is { } callbackQuery)
         {
-            await HandleCallbackQueryAsync(botClient, callbackQuery, ct);
+            await botClient.AnswerCallbackQuery(callbackQuery.Id, cancellationToken: ct);
+            if (callbackQuery.Message is { } msg)
+            {
+                await botClient.EditMessageReplyMarkup(msg.Chat.Id, msg.MessageId, replyMarkup: null, cancellationToken: ct);
+            }
             return;
         }
 
@@ -101,13 +107,13 @@ public sealed class TelegramBotBackgroundService : BackgroundService
 
         await mediator.Send(new SyncTelegramUsernameCommand(chatId, username, lang), ct);
 
-        var parts = messageText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var parts = messageText.Split(COMMAND_ARGS_DELIMITER, StringSplitOptions.RemoveEmptyEntries);
         var command = parts[0].ToLowerInvariant();
 
         switch (command)
         {
             case TelegramBotConstants.CMD_START:
-                if (parts.Length < 2)
+                if (parts.Length < MIN_LINK_COMMAND_PARTS)
                 {
                     var unmuteReply = await mediator.Send(new ToggleTelegramMuteCommand(chatId, Mute: false, lang), ct);
                     await botClient.SendMessage(chatId, unmuteReply, cancellationToken: ct);
@@ -132,53 +138,6 @@ public sealed class TelegramBotBackgroundService : BackgroundService
                 var statusReply = await mediator.Send(new GetTelegramStatusQuery(chatId, lang), ct);
                 await botClient.SendMessage(chatId, statusReply, parseMode: ParseMode.Html, cancellationToken: ct);
                 break;
-        }
-    }
-
-    private async Task HandleCallbackQueryAsync(ITelegramBotClient botClient, CallbackQuery callbackQuery, CancellationToken ct)
-    {
-        if (callbackQuery.Message is not { } message || string.IsNullOrWhiteSpace(callbackQuery.Data))
-        {
-            await botClient.AnswerCallbackQuery(callbackQuery.Id, cancellationToken: ct);
-            return;
-        }
-
-        var chatId = message.Chat.Id;
-        var lang = callbackQuery.From.LanguageCode;
-        var parts = callbackQuery.Data.Split(TelegramBotConstants.CB_DELIMITER);
-
-        using var scope = _scopeFactory.CreateScope();
-        var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
-
-        string? resultText = null;
-
-        if (parts.Length >= 2 && Guid.TryParseExact(parts[1], GUID_FORMAT_NO_HYPHENS, out var batchId))
-        {
-            var parsedMinutes = 0;
-            var hasMinutes = parts.Length == 3 && int.TryParse(parts[2], out parsedMinutes);
-
-            IRequest<string>? command = (parts[0], hasMinutes) switch
-            {
-                (TelegramBotConstants.CB_ACTION_CHEESE_COMPLETE, false) => new CompleteBatchFromTelegramCommand(chatId, batchId, lang),
-                (TelegramBotConstants.CB_ACTION_CHEESE_EXTEND, true) => new ExtendBatchFromTelegramCommand(chatId, batchId, parsedMinutes, lang),
-                (TelegramBotConstants.CB_ACTION_FERM_COMPLETE, false) => new CompleteFermentationFromTelegramCommand(chatId, batchId, lang),
-                (TelegramBotConstants.CB_ACTION_FERM_COLD, false) => new MoveFermentationToColdFromTelegramCommand(chatId, batchId, lang),
-                (TelegramBotConstants.CB_ACTION_FERM_EXTEND, true) => new ExtendFermentationFromTelegramCommand(chatId, batchId, parsedMinutes, lang),
-                _ => null
-            };
-
-            if (command is not null)
-            {
-                resultText = await mediator.Send(command, ct);
-            }
-        }
-
-        await botClient.AnswerCallbackQuery(callbackQuery.Id, cancellationToken: ct);
-
-        if (!string.IsNullOrWhiteSpace(resultText))
-        {
-            await botClient.EditMessageReplyMarkup(chatId, message.MessageId, replyMarkup: null, cancellationToken: ct);
-            await botClient.SendMessage(chatId, resultText, parseMode: ParseMode.Html, cancellationToken: ct);
         }
     }
 

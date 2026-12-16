@@ -42,5 +42,12 @@ public sealed class AgingLotConfiguration : IEntityTypeConfiguration<AgingLot>
 
         builder.HasIndex(l => new { l.TenantId, l.State })
             .HasDatabaseName(DbIndexes.Aging.IX_AGING_LOTS_TENANT_STATE);
+
+        builder.HasMany(x => x.Readings)
+            .WithOne()
+            .HasForeignKey(r => r.AgingLotId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Readings).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

@@ -1,9 +1,11 @@
 ﻿using CraftFlow.Api.Core.Extensions;
+using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.AddAgingReading;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.DiscardAgingLot;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.DiscardSpecificAgingItems;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.GetActiveAgingLots;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.GetAgingLotDetails;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.GetAgingLotItems;
+using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.GetAgingLotReadings;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.ReleaseFromAging;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.AgingProcess.TransferToAging;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Chambers.CreateChamber;
@@ -14,12 +16,22 @@ using MediatR;
 
 namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging;
 
+public sealed record AddAgingReadingRequest(
+    decimal? Temperature,
+    decimal? HumidityPercentage,
+    decimal? SampleWeightKg,
+    bool Flipped,
+    bool WashedOrBrushed,
+    string? SensoryNotes
+);
+
 public static class AgingEndpoints
 {
     private const string MODULE_TAG = "Aging";
     private const string ROUTE_ID_PARAM = "{id:guid}";
     private const string SEGMENT_DISCARD = "discard";
     private const string SEGMENT_ITEMS = "items";
+    private const string SEGMENT_READINGS = "readings";
 
     public static void MapAgingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -40,6 +52,21 @@ public static class AgingEndpoints
         group.MapPost(ApiEndpoints.Aging.LOTS_DISCARD_ITEMS, async (DiscardSpecificAgingItemsCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
+        group.MapPost($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_READINGS}",
+            async (Guid id, AddAgingReadingRequest request, ISender sender, CancellationToken ct) =>
+            {
+                var command = new AddAgingReadingCommand(
+                    id,
+                    request.Temperature,
+                    request.HumidityPercentage,
+                    request.SampleWeightKg,
+                    request.Flipped,
+                    request.WashedOrBrushed,
+                    request.SensoryNotes);
+
+                return (await sender.Send(command, ct)).ToHttpResult();
+            });
+
         // --- AGING CHAMBERS ---
         group.MapGet(ApiEndpoints.Aging.CHAMBERS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetAgingChambersQuery(), ct)).ToHttpResult());
@@ -59,5 +86,8 @@ public static class AgingEndpoints
 
         group.MapGet($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_ITEMS}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetAgingLotItemsQuery(id), ct)).ToHttpResult(notFoundOnError: true));
+
+        group.MapGet($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_READINGS}", async (Guid id, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetAgingLotReadingsQuery(id), ct)).ToHttpResult());
     }
 }

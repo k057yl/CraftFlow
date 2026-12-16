@@ -177,4 +177,18 @@ public static class ErrorCodes
         public const string INVALID_STAGE_FOR_COLD = "FERMENTATION.INVALID_STAGE_FOR_COLD";
         public const string CANNOT_COMPLETE_DISCARDED = "FERMENTATION.CANNOT_COMPLETE_DISCARDED";
     }
+
+    public static class Brewery
+    {
+        public const string BATCH_ALREADY_COMPLETED = "BREWERY_BATCH_ALREADY_COMPLETED";
+        public const string INVALID_STAGE_FOR_CONDITIONING = "BREWERY_INVALID_STAGE_FOR_CONDITIONING";
+        public const string CANNOT_COMPLETE_DISCARDED = "BREWERY_CANNOT_COMPLETE_DISCARDED";
+    }
+
+    public static class MeatProcessing
+    {
+        public const string BATCH_ALREADY_COMPLETED = "MEAT_BATCH_ALREADY_COMPLETED";
+        public const string INVALID_STAGE_TRANSITION = "MEAT_INVALID_STAGE_TRANSITION";
+        public const string CANNOT_COMPLETE_DISCARDED = "MEAT_CANNOT_COMPLETE_DISCARDED";
+    }
 }
