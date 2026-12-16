@@ -1,11 +1,14 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Traceability;
+using CraftFlow.SharedKernel.Enums;
+using CraftFlow.SharedKernel.Enums.Traceability;
 using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -39,28 +42,233 @@ public sealed class TraceTreeNode
     public ObservableCollection<TraceTreeNode> Children { get; } = [];
 }
 
+public sealed class BatchHistoryRowVm
+{
+    public Guid BatchId { get; init; }
+    public string BatchNumber { get; init; } = string.Empty;
+    public string ModuleDisplay { get; init; } = string.Empty;
+    public string ProductName { get; init; } = string.Empty;
+    public bool IsDiscarded { get; init; }
+    public string OutcomeDisplay { get; init; } = string.Empty;
+    public string OutputDisplay { get; init; } = string.Empty;
+    public string DiscardReasonDisplay { get; init; } = string.Empty;
+    public string ResponsibleUserDisplay { get; init; } = string.Empty;
+    public string FinishedAtDisplay { get; init; } = string.Empty;
+    public Guid? OutputStockLotId { get; init; }
+
+    public Visibility CanTraceVisibility => OutputStockLotId.HasValue && OutputStockLotId.Value != Guid.Empty
+        ? Visibility.Visible
+        : Visibility.Collapsed;
+}
+
+public sealed record BatchHistoryNavigationPreset(
+    ProductionBatchOutcome? Outcome = null,
+    DateTime? FromDate = null,
+    DateTime? ToDate = null
+);
+
 public partial class TraceabilityPage : Page
 {
+    private const int DEFAULT_JOURNAL_LOOKBACK_DAYS = 30;
+    private const string QUERY_DATE_FORMAT = "yyyy-MM-dd";
+    private const string DISPLAY_DATETIME_FORMAT = "dd.MM.yyyy HH:mm";
+    private const string EMPTY_DASH = "—";
+    private const string PROP_DISPLAY = "Display";
+    private const string PROP_VALUE = "Value";
+
     private List<LookupItem> _allRawLots = [];
     private List<LookupItem> _allProductLots = [];
+    private bool _journalLoadedOnce;
 
     public ObservableCollection<LookupItem> FilteredRawLots { get; } = [];
     public ObservableCollection<LookupItem> FilteredProductLots { get; } = [];
     public ObservableCollection<TraceTreeNode> TreeNodes { get; } = [];
+    public ObservableCollection<BatchHistoryRowVm> BatchHistoryRows { get; } = [];
 
     public TraceabilityPage() : this(null)
     {
     }
 
-    public TraceabilityPage(object? dummy = null)
+    public TraceabilityPage(object? presetObj = null)
     {
         InitializeComponent();
 
         RawLotsComboBox.ItemsSource = FilteredRawLots;
         ProductLotsComboBox.ItemsSource = FilteredProductLots;
         TraceTreeView.ItemsSource = TreeNodes;
+        BatchHistoryDataGrid.ItemsSource = BatchHistoryRows;
 
-        Loaded += async (s, e) => await LoadAllLotsAsync();
+        InitJournalFilters(presetObj as BatchHistoryNavigationPreset);
+
+        Loaded += async (_, _) =>
+        {
+            await LoadAllLotsAsync();
+            if (TabJournalBtn.IsChecked == true && !_journalLoadedOnce)
+            {
+                await LoadJournalAsync();
+            }
+        };
+    }
+
+    private void InitJournalFilters(BatchHistoryNavigationPreset? preset)
+    {
+        JournalFromDatePicker.SelectedDate = preset?.FromDate ?? DateTime.Now.AddDays(-DEFAULT_JOURNAL_LOOKBACK_DAYS);
+        JournalToDatePicker.SelectedDate = preset?.ToDate ?? DateTime.Now;
+
+        JournalModuleComboBox.ItemsSource = new[]
+        {
+            new { Value = (AppModule?)null, Display = Get("TRACE_JRN_OPT_ALL_MODULES") },
+            new { Value = (AppModule?)AppModule.CHEESE_MAKING, Display = Get("NAV_CHEESE_MAKING") },
+            new { Value = (AppModule?)AppModule.FERMENTATION, Display = Get("NAV_FERMENTATION") }
+        };
+        JournalModuleComboBox.DisplayMemberPath = PROP_DISPLAY;
+        JournalModuleComboBox.SelectedValuePath = PROP_VALUE;
+        JournalModuleComboBox.SelectedIndex = 0;
+
+        JournalOutcomeComboBox.ItemsSource = new[]
+        {
+            new { Value = (ProductionBatchOutcome?)null, Display = Get("TRACE_JRN_OPT_ALL_STATUSES") },
+            new { Value = (ProductionBatchOutcome?)ProductionBatchOutcome.COMPLETED, Display = Get("TRACE_JRN_STATUS_COMPLETED") },
+            new { Value = (ProductionBatchOutcome?)ProductionBatchOutcome.DISCARDED, Display = Get("TRACE_JRN_STATUS_DISCARDED") }
+        };
+        JournalOutcomeComboBox.DisplayMemberPath = PROP_DISPLAY;
+        JournalOutcomeComboBox.SelectedValuePath = PROP_VALUE;
+        JournalOutcomeComboBox.SelectedValue = preset?.Outcome;
+
+        if (preset != null)
+        {
+            TabJournalBtn.IsChecked = true;
+        }
+    }
+
+    private async void SubMenuTab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (TraceabilitySectionGrid == null || JournalSectionGrid == null) return;
+
+        bool isJournal = TabJournalBtn.IsChecked == true;
+        TraceabilitySectionGrid.Visibility = isJournal ? Visibility.Collapsed : Visibility.Visible;
+        JournalSectionGrid.Visibility = isJournal ? Visibility.Visible : Visibility.Collapsed;
+
+        if (isJournal && !_journalLoadedOnce && IsLoaded)
+        {
+            await LoadJournalAsync();
+        }
+    }
+
+    private async void LoadJournal_Click(object sender, RoutedEventArgs e)
+    {
+        await LoadJournalAsync();
+    }
+
+    private async Task LoadJournalAsync()
+    {
+        try
+        {
+            var queryParts = new List<string>();
+
+            if (JournalFromDatePicker.SelectedDate.HasValue)
+                queryParts.Add($"fromDate={JournalFromDatePicker.SelectedDate.Value.ToString(QUERY_DATE_FORMAT, CultureInfo.InvariantCulture)}");
+
+            if (JournalToDatePicker.SelectedDate.HasValue)
+                queryParts.Add($"toDate={JournalToDatePicker.SelectedDate.Value.ToString(QUERY_DATE_FORMAT, CultureInfo.InvariantCulture)}");
+
+            if (JournalModuleComboBox.SelectedValue is AppModule selectedModule && selectedModule != AppModule.NONE)
+                queryParts.Add($"module={selectedModule}");
+
+            if (JournalOutcomeComboBox.SelectedValue is ProductionBatchOutcome selectedOutcome)
+                queryParts.Add($"outcome={selectedOutcome}");
+
+            var url = queryParts.Count > 0
+                ? $"{ApiEndpoints.Traceability.BATCH_HISTORY}?{string.Join("&", queryParts)}"
+                : ApiEndpoints.Traceability.BATCH_HISTORY;
+
+            var items = await ApiService.Instance.GetAsync<List<ProductionBatchHistoryItemDto>>(url) ?? [];
+            _journalLoadedOnce = true;
+
+            BatchHistoryRows.Clear();
+            int completedCount = 0;
+            int discardedCount = 0;
+
+            var unitsSuffix = Get("SALES_UNIT_PCS");
+            if (unitsSuffix == "SALES_UNIT_PCS") unitsSuffix = "шт";
+
+            foreach (var item in items)
+            {
+                bool isDiscarded = item.Outcome == ProductionBatchOutcome.DISCARDED;
+                if (isDiscarded)
+                    discardedCount++;
+                else
+                    completedCount++;
+
+                string outputText = isDiscarded
+                    ? $"{item.PlannedQuantity:N2} ({Get("TRACE_JRN_PLAN_SHORT")})"
+                    : item.UnitsCount > 1
+                        ? $"{item.ActualQuantity:N2} ({item.UnitsCount} {unitsSuffix})"
+                        : $"{item.ActualQuantity:N2}";
+
+                BatchHistoryRows.Add(new BatchHistoryRowVm
+                {
+                    BatchId = item.BatchId,
+                    BatchNumber = item.BatchNumber,
+                    ModuleDisplay = GetModuleDisplayName(item.Module),
+                    ProductName = item.ProductName,
+                    IsDiscarded = isDiscarded,
+                    OutcomeDisplay = isDiscarded
+                        ? Get("TRACE_JRN_STATUS_DISCARDED")
+                        : Get("TRACE_JRN_STATUS_COMPLETED"),
+                    OutputDisplay = outputText,
+                    DiscardReasonDisplay = !string.IsNullOrWhiteSpace(item.DiscardReason) ? item.DiscardReason : EMPTY_DASH,
+                    ResponsibleUserDisplay = item.ResponsibleUserDisplay,
+                    FinishedAtDisplay = item.FinishedAtUtc.ToLocalTime().ToString(DISPLAY_DATETIME_FORMAT, CultureInfo.CurrentCulture),
+                    OutputStockLotId = item.OutputStockLotId
+                });
+            }
+
+            JournalCompletedCountText.Text = string.Format(Get("TRACE_JRN_SUMMARY_COMPLETED_FMT"), completedCount);
+            JournalDiscardedCountText.Text = string.Format(Get("TRACE_JRN_SUMMARY_DISCARDED_FMT"), discardedCount);
+            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+        }
+        catch (Exception ex)
+        {
+            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+        }
+    }
+
+    private static string GetModuleDisplayName(AppModule module) => module switch
+    {
+        AppModule.CHEESE_MAKING => Get("NAV_CHEESE_MAKING"),
+        AppModule.FERMENTATION => Get("NAV_FERMENTATION"),
+        AppModule.BREWERY => Get("NAV_BREWERY"),
+        AppModule.MEAT_PROCESSING => Get("NAV_MEAT_PROCESSING"),
+        _ => module.ToString()
+    };
+
+    private async void BatchHistoryDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (BatchHistoryDataGrid.SelectedItem is BatchHistoryRowVm row && row.OutputStockLotId.HasValue)
+        {
+            await OpenBatchInTraceabilityAsync(row.OutputStockLotId.Value);
+        }
+    }
+
+    private async void TraceJournalBatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is BatchHistoryRowVm row && row.OutputStockLotId.HasValue)
+        {
+            await OpenBatchInTraceabilityAsync(row.OutputStockLotId.Value);
+        }
+    }
+
+    private async Task OpenBatchInTraceabilityAsync(Guid productStockLotId)
+    {
+        TabTraceabilityBtn.IsChecked = true;
+
+        ApplyComboFilter(ProductLotsComboBox, _allProductLots, FilteredProductLots, string.Empty);
+        ProductLotsComboBox.SelectedValue = productStockLotId;
+
+        TreeNodes.Clear();
+        PrintPassportButton.IsEnabled = false;
+        await RunBackwardTraceabilityAsync(productStockLotId);
     }
 
     private async Task LoadAllLotsAsync()
@@ -253,7 +461,6 @@ public partial class TraceabilityPage : Page
                     PrefixDetails = $"{Get("TRACE_LABEL_LOT")}: {traceData.ProductBatchNumber} | {Get("TRACE_LABEL_STOCK_REMAIN")}: {traceData.CurrentStockQuantity:N2} {uom}"
                 };
 
-                // Отгрузки покупателям (каждый покупатель — отдельный кликабельный узел)
                 AppendCustomerNodes(rootNode, traceData.Customers, uom, traceData.CustomerName);
 
                 TraceTreeNode parentForBatch = rootNode;
@@ -289,7 +496,7 @@ public partial class TraceabilityPage : Page
 
                     foreach (var ing in traceData.OriginBatch.ConsumedIngredients ?? [])
                     {
-                        bool hasSupplier = !string.IsNullOrEmpty(ing.SupplierName) && ing.SupplierName != "—" && ing.SupplierName != ClientConstants.NOT_AVAILABLE;
+                        bool hasSupplier = !string.IsNullOrEmpty(ing.SupplierName) && ing.SupplierName != EMPTY_DASH && ing.SupplierName != ClientConstants.NOT_AVAILABLE;
                         var ingUom = !string.IsNullOrEmpty(ing.UnitOfMeasure) ? $" {ing.UnitOfMeasure}" : string.Empty;
 
                         batchNode.Children.Add(new TraceTreeNode

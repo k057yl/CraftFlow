@@ -6,6 +6,48 @@
 
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+
+        <Style x:Key="TraceSubMenuTabStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="tabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter x:Name="tabContent"
+                                              Opacity="0.7"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource HoverOverlayBrush}"/>
+                                <Setter TargetName="tabContent" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource SelectionOverlayBrush}"/>
+                                <Setter TargetName="tabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="tabContent" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
 
     <Border Style="{StaticResource PageRootBorderStyle}">
@@ -22,165 +64,333 @@
                        Text="{loc:Loc Key=TRACE_TITLE}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
-            <!-- Два блока выбора: От сырья (прямая) и От продукции (обратная) -->
-            <Grid Grid.Row="1" Margin="0,0,0,16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Подменю раздела -->
+            <Border Grid.Row="1"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="{StaticResource SectionDividerBorderThickness}"
+                    Padding="0,0,0,12"
+                    Margin="0,0,0,16">
+                <WrapPanel>
+                    <RadioButton x:Name="TabTraceabilityBtn"
+                                 GroupName="TraceSubMenu"
+                                 Content="{loc:Loc Key=TRACE_NAV_CHAIN}"
+                                 IsChecked="True"
+                                 Checked="SubMenuTab_Checked"
+                                 Style="{StaticResource TraceSubMenuTabStyle}"/>
 
-                <!-- Левая карточка: От сырья -> куда ушло -->
-                <GroupBox Grid.Column="0" Header="{loc:Loc Key=TRACE_FORWARD}">
+                    <RadioButton x:Name="TabJournalBtn"
+                                 GroupName="TraceSubMenu"
+                                 Content="{loc:Loc Key=TRACE_NAV_JOURNAL}"
+                                 Checked="SubMenuTab_Checked"
+                                 Style="{StaticResource TraceSubMenuTabStyle}"/>
+                </WrapPanel>
+            </Border>
+
+            <!-- ==================== ВКЛАДКА 1: ТРАССИРОВКА ==================== -->
+            <Grid Grid.Row="2" x:Name="TraceabilitySectionGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Два блока выбора: От сырья (прямая) и От продукции (обратная) -->
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Левая карточка: От сырья -> куда ушло -->
+                    <GroupBox Grid.Column="0" Header="{loc:Loc Key=TRACE_FORWARD}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_RAW_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="RawLotsComboBox"
+                                          DisplayMemberPath="Name"
+                                          TextSearch.TextPath="Name"
+                                          SelectedValuePath="Id"
+                                          IsEditable="True"
+                                          IsTextSearchEnabled="False"
+                                          StaysOpenOnEdit="True"
+                                          KeyUp="RawLotsComboBox_KeyUp"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    Content="{loc:Loc Key=TRACE_BTN_RUN_FORWARD}"
+                                    Click="RunForward_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="{StaticResource ButtonHeight}"
+                                    Padding="16,0"
+                                    VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- Правая карточка: От продукции -> из чего сделано -->
+                    <GroupBox Grid.Column="2" Header="{loc:Loc Key=TRACE_BACKWARD}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_PRODUCT_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="ProductLotsComboBox"
+                                          DisplayMemberPath="Name"
+                                          TextSearch.TextPath="Name"
+                                          SelectedValuePath="Id"
+                                          IsEditable="True"
+                                          IsTextSearchEnabled="False"
+                                          StaysOpenOnEdit="True"
+                                          KeyUp="ProductLotsComboBox_KeyUp"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    Content="{loc:Loc Key=TRACE_BTN_RUN_BACKWARD}"
+                                    Click="RunBackward_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="{StaticResource ButtonHeight}"
+                                    Padding="16,0"
+                                    VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+
+                <!-- Дерево результатов -->
+                <GroupBox Grid.Row="1">
+                    <GroupBox.Header>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       Text="{loc:Loc Key=TRACE_GROUP_RESULTS}"
+                                       VerticalAlignment="Center"/>
+
+                            <Button x:Name="PrintPassportButton"
+                                    Grid.Column="1"
+                                    Content="{loc:Loc Key=TRACE_BTN_PRINT_PASSPORT}"
+                                    Click="PrintPassport_Click"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    FontSize="11"
+                                    Padding="12,4"
+                                    IsEnabled="False"/>
+                        </Grid>
+                    </GroupBox.Header>
+
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                        <TreeView x:Name="TraceTreeView"
+                                  FontSize="13.5"
+                                  BorderThickness="0"
+                                  Background="Transparent">
+                            <TreeView.ItemContainerStyle>
+                                <Style TargetType="TreeViewItem">
+                                    <Setter Property="IsExpanded" Value="True"/>
+                                    <Setter Property="Padding" Value="2,3"/>
+                                </Style>
+                            </TreeView.ItemContainerStyle>
 
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_RAW_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <ComboBox x:Name="RawLotsComboBox"
-                                      DisplayMemberPath="Name"
-                                      TextSearch.TextPath="Name"
-                                      SelectedValuePath="Id"
-                                      IsEditable="True"
-                                      IsTextSearchEnabled="False"
-                                      StaysOpenOnEdit="True"
-                                      KeyUp="RawLotsComboBox_KeyUp"/>
-                        </StackPanel>
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                    <StackPanel Orientation="Horizontal" Margin="2,4">
+                                        <TextBlock Text="{Binding Icon}" Margin="0,0,8,0" FontSize="15" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
 
-                        <Button Grid.Column="2"
-                                Content="{loc:Loc Key=TRACE_BTN_RUN_FORWARD}"
-                                Click="RunForward_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                Height="{StaticResource ButtonHeight}"
-                                Padding="16,0"
-                                VerticalAlignment="Bottom"/>
-                    </Grid>
-                </GroupBox>
+                                        <TextBlock Text="{Binding PrefixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center"/>
 
-                <!-- Правая карточка: От продукции -> из чего сделано -->
-                <GroupBox Grid.Column="2" Header="{loc:Loc Key=TRACE_BACKWARD}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                                        <TextBlock Visibility="{Binding HasLink, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,4,0" VerticalAlignment="Center">
+                                            <Hyperlink Click="EntityLink_Click" Foreground="{DynamicResource AccentBrush}">
+                                                <Run Text="{Binding LinkText}" FontWeight="SemiBold"/>
+                                            </Hyperlink>
+                                        </TextBlock>
 
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="{loc:Loc Key=TRACE_LABEL_SELECT_PRODUCT_LOT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <ComboBox x:Name="ProductLotsComboBox"
-                                      DisplayMemberPath="Name"
-                                      TextSearch.TextPath="Name"
-                                      SelectedValuePath="Id"
-                                      IsEditable="True"
-                                      IsTextSearchEnabled="False"
-                                      StaysOpenOnEdit="True"
-                                      KeyUp="ProductLotsComboBox_KeyUp"/>
-                        </StackPanel>
+                                        <TextBlock Text="{Binding LinkText}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasLink}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
 
-                        <Button Grid.Column="2"
-                                Content="{loc:Loc Key=TRACE_BTN_RUN_BACKWARD}"
-                                Click="RunBackward_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                Height="{StaticResource ButtonHeight}"
-                                Padding="16,0"
-                                VerticalAlignment="Bottom"/>
+                                        <TextBlock Text="{Binding SuffixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+
+                        <TextBlock Text="{loc:Loc Key=TRACE_EMPTY_HINT}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource AppForegroundBrush}"
+                                   Opacity="0.55"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Items.Count, ElementName=TraceTreeView}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </Grid>
                 </GroupBox>
             </Grid>
 
-            <!-- Дерево результатов -->
-            <GroupBox Grid.Row="2">
-                <GroupBox.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+            <!-- ==================== ВКЛАДКА 2: ЖУРНАЛ ПАРТИЙ И БРАКА ==================== -->
+            <Grid Grid.Row="2" x:Name="JournalSectionGrid" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Column="0"
-                                   Text="{loc:Loc Key=TRACE_GROUP_RESULTS}"
-                                   VerticalAlignment="Center"/>
+                <!-- Панель фильтров журнала + сводка -->
+                <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="{StaticResource CompactCardPadding}">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{loc:Loc Key=TRACE_JRN_DATE_FROM}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <DatePicker x:Name="JournalFromDatePicker" Width="125" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
 
-                        <Button x:Name="PrintPassportButton"
-                                Grid.Column="1"
-                                Content="{loc:Loc Key=TRACE_BTN_PRINT_PASSPORT}"
-                                Click="PrintPassport_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                FontSize="11"
-                                Padding="12,4"
-                                IsEnabled="False"/>
-                    </Grid>
-                </GroupBox.Header>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{loc:Loc Key=TRACE_JRN_DATE_TO}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <DatePicker x:Name="JournalToDatePicker" Width="125" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
 
-                <Grid>
-                    <TreeView x:Name="TraceTreeView"
-                              FontSize="13.5"
-                              BorderThickness="0"
-                              Background="Transparent">
-                        <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
-                                <Setter Property="IsExpanded" Value="True"/>
-                                <Setter Property="Padding" Value="2,3"/>
-                            </Style>
-                        </TreeView.ItemContainerStyle>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{loc:Loc Key=TRACE_JRN_FILTER_MODULE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="JournalModuleComboBox" Width="155" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
 
-                        <TreeView.ItemTemplate>
-                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                <StackPanel Orientation="Horizontal" Margin="2,4">
-                                    <TextBlock Text="{Binding Icon}" Margin="0,0,8,0" FontSize="15" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{loc:Loc Key=TRACE_JRN_FILTER_STATUS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="JournalOutcomeComboBox" Width="165" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
 
-                                    <TextBlock Text="{Binding PrefixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center"/>
+                            <Button Content="{loc:Loc Key=TRACE_JRN_BTN_APPLY}"
+                                    Click="LoadJournal_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="{StaticResource ControlHeight}"
+                                    Padding="16,0"
+                                    VerticalAlignment="Bottom"/>
+                        </StackPanel>
 
-                                    <TextBlock Visibility="{Binding HasLink, Converter={StaticResource BoolToVisConverter}}" Margin="0,0,4,0" VerticalAlignment="Center">
-                                        <Hyperlink Click="EntityLink_Click" Foreground="{DynamicResource AccentBrush}">
-                                            <Run Text="{Binding LinkText}" FontWeight="SemiBold"/>
-                                        </Hyperlink>
-                                    </TextBlock>
+                        <!-- Счётчики по текущей выборке -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource BadgeSuccessBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BadgeSuccessBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource ControlCornerRadius}"
+                                    Padding="10,4"
+                                    Margin="0,0,8,0">
+                                <TextBlock x:Name="JournalCompletedCountText"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource BadgeSuccessForegroundBrush}"/>
+                            </Border>
 
-                                    <TextBlock Text="{Binding LinkText}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasLink}" Value="False">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                            <Border Background="{DynamicResource BadgeDangerBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BadgeDangerBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource ControlCornerRadius}"
+                                    Padding="10,4">
+                                <TextBlock x:Name="JournalDiscardedCountText"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource BadgeDangerForegroundBrush}"/>
+                            </Border>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
 
-                                    <TextBlock Text="{Binding SuffixDetails}" Foreground="{DynamicResource AppForegroundBrush}" Opacity="0.85" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </HierarchicalDataTemplate>
-                        </TreeView.ItemTemplate>
-                    </TreeView>
+                <!-- Таблица партий -->
+                <Border Grid.Row="1" Style="{StaticResource CardBorderLastStyle}" Padding="{StaticResource CompactCardPadding}">
+                    <DataGrid x:Name="BatchHistoryDataGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              Background="Transparent"
+                              MouseDoubleClick="BatchHistoryDataGrid_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_DATE}" Binding="{Binding FinishedAtDisplay}" Width="125"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_BATCH}" Binding="{Binding BatchNumber}" Width="135"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_MODULE}" Binding="{Binding ModuleDisplay}" Width="125"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_PRODUCT}" Binding="{Binding ProductName}" Width="1.2*"/>
 
-                    <TextBlock Text="{loc:Loc Key=TRACE_EMPTY_HINT}"
-                               FontSize="12"
-                               Foreground="#94A3B8"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               IsHitTestVisible="False">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Items.Count, ElementName=TraceTreeView}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Grid>
-            </GroupBox>
+                            <DataGridTemplateColumn Header="{loc:Loc Key=TRACE_JRN_COL_STATUS}" Width="135">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource BadgeSuccessBackgroundBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BadgeSuccessBorderBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDiscarded}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource BadgeDangerBackgroundBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource BadgeDangerBorderBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding OutcomeDisplay}" FontSize="11" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource BadgeSuccessForegroundBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDiscarded}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource BadgeDangerForegroundBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_OUTPUT}" Binding="{Binding OutputDisplay}" Width="120"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_REASON}" Binding="{Binding DiscardReasonDisplay}" Width="1.5*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=TRACE_JRN_COL_USER}" Binding="{Binding ResponsibleUserDisplay}" Width="140"/>
+
+                            <DataGridTemplateColumn Header="" Width="105">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{loc:Loc Key=TRACE_JRN_BTN_TRACE}"
+                                                Click="TraceJournalBatch_Click"
+                                                Tag="{Binding}"
+                                                Visibility="{Binding CanTraceVisibility}"
+                                                Style="{StaticResource TableCellButtonStyle}"
+                                                VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
 
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="3"

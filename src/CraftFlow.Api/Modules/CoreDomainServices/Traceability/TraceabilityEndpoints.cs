@@ -2,6 +2,7 @@
 using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Modules.CoreDomainServices.Traceability.GetBackwardTraceability;
 using CraftFlow.Api.Modules.CoreDomainServices.Traceability.GetForwardTraceability;
+using CraftFlow.Api.Modules.CoreDomainServices.Traceability.GetProductionBatchHistory;
 using CraftFlow.SharedKernel.Constants.Endpoints;
 using MediatR;
 
@@ -28,5 +29,11 @@ public static class TraceabilityEndpoints
 
         group.MapGet(ApiEndpoints.Traceability.BACKWARD_BY_LOT, async (Guid productStockLotId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetBackwardTraceabilityQuery(productStockLotId), ct)).ToHttpResult());
+
+        group.MapGet(ApiEndpoints.Traceability.BATCH_HISTORY, async (
+            [AsParameters] GetProductionBatchHistoryQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+            (await sender.Send(query, ct)).ToHttpResult());
     }
 }

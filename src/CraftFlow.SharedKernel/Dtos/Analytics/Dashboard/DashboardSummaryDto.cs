@@ -15,6 +15,8 @@ public record DashboardSummaryDto(
     int SalesOrdersCount,
     decimal AverageOrderValue,
     decimal TotalDiscountsGiven,
+    decimal? RevenueDeltaPercentage,
+    decimal? OrdersDeltaPercentage,
     int ExpiringStockLotsCount,
     int OverdueSanitationTasksCount,
     int ReadyForReleaseAgingLotsCount,

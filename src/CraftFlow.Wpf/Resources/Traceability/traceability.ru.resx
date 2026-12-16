@@ -51,4 +51,29 @@
 	<data name="TRACE_BTN_RUN_BACKWARD" xml:space="preserve"><value>← Из чего сделано</value></data>
 	<data name="TRACE_BTN_PRINT_PASSPORT" xml:space="preserve"><value>🖨 Паспорт партии</value></data>
 	<data name="UI_UNIT_KG" xml:space="preserve"><value>кг</value></data>
+
+	<!-- Подменю и журнал партий / брака -->
+	<data name="TRACE_NAV_CHAIN" xml:space="preserve"><value>Трассировка</value></data>
+	<data name="TRACE_NAV_JOURNAL" xml:space="preserve"><value>Журнал партий и брака</value></data>
+	<data name="TRACE_JRN_DATE_FROM" xml:space="preserve"><value>С:</value></data>
+	<data name="TRACE_JRN_DATE_TO" xml:space="preserve"><value>По:</value></data>
+	<data name="TRACE_JRN_FILTER_MODULE" xml:space="preserve"><value>Цех:</value></data>
+	<data name="TRACE_JRN_FILTER_STATUS" xml:space="preserve"><value>Статус:</value></data>
+	<data name="TRACE_JRN_OPT_ALL_MODULES" xml:space="preserve"><value>Все цеха</value></data>
+	<data name="TRACE_JRN_OPT_ALL_STATUSES" xml:space="preserve"><value>Все статусы</value></data>
+	<data name="TRACE_JRN_STATUS_COMPLETED" xml:space="preserve"><value>Завершена</value></data>
+	<data name="TRACE_JRN_STATUS_DISCARDED" xml:space="preserve"><value>Списана в брак</value></data>
+	<data name="TRACE_JRN_BTN_APPLY" xml:space="preserve"><value>Показать</value></data>
+	<data name="TRACE_JRN_SUMMARY_COMPLETED_FMT" xml:space="preserve"><value>Завершено: {0}</value></data>
+	<data name="TRACE_JRN_SUMMARY_DISCARDED_FMT" xml:space="preserve"><value>В брак: {0}</value></data>
+	<data name="TRACE_JRN_COL_DATE" xml:space="preserve"><value>Дата закрытия</value></data>
+	<data name="TRACE_JRN_COL_BATCH" xml:space="preserve"><value>Партия</value></data>
+	<data name="TRACE_JRN_COL_MODULE" xml:space="preserve"><value>Цех</value></data>
+	<data name="TRACE_JRN_COL_PRODUCT" xml:space="preserve"><value>Продукт / рецепт</value></data>
+	<data name="TRACE_JRN_COL_STATUS" xml:space="preserve"><value>Статус</value></data>
+	<data name="TRACE_JRN_COL_OUTPUT" xml:space="preserve"><value>Выход / закладка</value></data>
+	<data name="TRACE_JRN_COL_REASON" xml:space="preserve"><value>Причина списания</value></data>
+	<data name="TRACE_JRN_COL_USER" xml:space="preserve"><value>Технолог</value></data>
+	<data name="TRACE_JRN_BTN_TRACE" xml:space="preserve"><value>Цепочка →</value></data>
+	<data name="TRACE_JRN_PLAN_SHORT" xml:space="preserve"><value>план</value></data>
 </root>

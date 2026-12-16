@@ -2,6 +2,7 @@
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
+using CraftFlow.SharedKernel.Enums.Analytics;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Result;
@@ -17,6 +18,7 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
     private const int SANITATION_WARNING_DAYS = 2;
     private const int TOP_PRODUCTS_LIMIT = 5;
     private const int ATTENTION_ITEMS_LIMIT = 12;
+    private const decimal PERCENTAGE_MULTIPLIER = 100m;
 
     private const int PURCHASE_STATUS_RECEIVED = 3;
     private const int PURCHASE_STATUS_CANCELLED = 4;
@@ -43,6 +45,10 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
         var toUtc = request.ToDate.HasValue
             ? DateTime.SpecifyKind(request.ToDate.Value.Date.AddDays(1).AddTicks(-1), DateTimeKind.Utc)
             : nowUtc;
+
+        var periodSpan = toUtc - fromUtc;
+        var prevToUtc = fromUtc.AddTicks(-1);
+        var prevFromUtc = prevToUtc - periodSpan;
 
         var totalProducts = await _dbContext.Products.AsNoTracking().CountAsync(cancellationToken);
         var totalRecipes = await _dbContext.Recipes.AsNoTracking().CountAsync(cancellationToken);
@@ -108,10 +114,29 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .Select(o => new { o.TotalAmount, o.DiscountAmount })
             .ToListAsync(cancellationToken);
 
+        var prevPeriodOrders = await _dbContext.SalesOrders
+            .AsNoTracking()
+            .Where(o => o.CreatedAt >= prevFromUtc
+                     && o.CreatedAt <= prevToUtc
+                     && o.Status != OrderState.Cancelled)
+            .Select(o => o.TotalAmount)
+            .ToListAsync(cancellationToken);
+
         var salesOrdersCount = periodOrders.Count;
         var totalRevenue = periodOrders.Sum(o => o.TotalAmount);
         var totalDiscounts = periodOrders.Sum(o => o.DiscountAmount);
         var avgOrderValue = salesOrdersCount > 0 ? Math.Round(totalRevenue / salesOrdersCount, 2) : 0m;
+
+        var prevRevenue = prevPeriodOrders.Sum();
+        var prevOrdersCount = prevPeriodOrders.Count;
+
+        decimal? revenueDeltaPercentage = prevRevenue > 0m
+            ? Math.Round(((totalRevenue - prevRevenue) / prevRevenue) * PERCENTAGE_MULTIPLIER, 1)
+            : null;
+
+        decimal? ordersDeltaPercentage = prevOrdersCount > 0
+            ? Math.Round(((decimal)(salesOrdersCount - prevOrdersCount) / prevOrdersCount) * PERCENTAGE_MULTIPLIER, 1)
+            : null;
 
         var expirationThreshold = nowUtc.AddDays(EXPIRATION_WARNING_DAYS);
         var expiringLots = await _dbContext.StockLots
@@ -119,7 +144,7 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .Where(s => s.ExpirationDate.HasValue
                      && s.ExpirationDate.Value <= expirationThreshold
                      && s.Quantity > 0)
-            .Select(s => new { s.ItemId, ExpirationDate = s.ExpirationDate!.Value })
+            .Select(s => new { s.Id, s.ItemId, ExpirationDate = s.ExpirationDate!.Value })
             .ToListAsync(cancellationToken);
 
         var overdueSanitationCount = await _dbContext.StorageLocations
@@ -130,7 +155,7 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .AsNoTracking()
             .Where(l => (l.State == AgingState.IN_CHAMBER || l.State == AgingState.READY_FOR_RELEASE)
                      && l.TargetReleaseDate <= nowUtc)
-            .Select(l => new { l.BatchNumber, l.ProductId, l.TargetReleaseDate })
+            .Select(l => new { l.Id, l.BatchNumber, l.ProductId, l.TargetReleaseDate })
             .ToListAsync(cancellationToken);
 
         var pendingProcurementsCount = await _dbContext.PurchaseOrders
@@ -183,26 +208,30 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
                 : rawMaterialNames.GetValueOrDefault(lot.ItemId, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME);
 
             attentionItems.Add(new DashboardAttentionItemDto(
+                Category: DashboardAttentionCategory.EXPIRING_STOCK,
                 CategoryKey: ATT_CATEGORY_EXPIRING,
                 Title: title,
                 DueDate: lot.ExpirationDate,
-                IsOverdue: lot.ExpirationDate < nowUtc));
+                IsOverdue: lot.ExpirationDate < nowUtc,
+                EntityId: lot.Id));
         }
 
         var sanitationThreshold = nowUtc.AddDays(SANITATION_WARNING_DAYS);
         var dueLocations = await _dbContext.StorageLocations
             .AsNoTracking()
             .Where(l => l.NextWashDueDate.HasValue && l.NextWashDueDate.Value <= sanitationThreshold)
-            .Select(l => new { l.Name, DueDate = l.NextWashDueDate!.Value })
+            .Select(l => new { l.Id, l.Name, DueDate = l.NextWashDueDate!.Value })
             .ToListAsync(cancellationToken);
 
         foreach (var loc in dueLocations)
         {
             attentionItems.Add(new DashboardAttentionItemDto(
+                Category: DashboardAttentionCategory.SANITATION_DUE,
                 CategoryKey: ATT_CATEGORY_SANITATION,
                 Title: loc.Name,
                 DueDate: loc.DueDate,
-                IsOverdue: loc.DueDate < nowUtc));
+                IsOverdue: loc.DueDate < nowUtc,
+                EntityId: loc.Id));
         }
 
         foreach (var agingLot in readyForReleaseLots)
@@ -213,10 +242,12 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
                 : $"{agingLot.BatchNumber} — {prodName}";
 
             attentionItems.Add(new DashboardAttentionItemDto(
+                Category: DashboardAttentionCategory.AGING_READY,
                 CategoryKey: ATT_CATEGORY_AGING_READY,
                 Title: title,
                 DueDate: agingLot.TargetReleaseDate,
-                IsOverdue: true));
+                IsOverdue: true,
+                EntityId: agingLot.Id));
         }
 
         var sortedAttention = attentionItems
@@ -239,6 +270,8 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             SalesOrdersCount: salesOrdersCount,
             AverageOrderValue: avgOrderValue,
             TotalDiscountsGiven: totalDiscounts,
+            RevenueDeltaPercentage: revenueDeltaPercentage,
+            OrdersDeltaPercentage: ordersDeltaPercentage,
             ExpiringStockLotsCount: expiringLots.Count,
             OverdueSanitationTasksCount: overdueSanitationCount,
             ReadyForReleaseAgingLotsCount: readyForReleaseLots.Count,

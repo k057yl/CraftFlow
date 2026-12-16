@@ -151,6 +151,7 @@ public static class ApiEndpoints
         public const string BACKWARD_LOTS = "api/traceability/backward/lots";
         public const string FORWARD_BY_LOT = "api/traceability/forward/{stockLotId:guid}";
         public const string BACKWARD_BY_LOT = "api/traceability/backward/{productStockLotId:guid}";
+        public const string BATCH_HISTORY = "api/traceability/batch-history";
 
         public static string ForwardByLot(Guid stockLotId) => $"api/traceability/forward/{stockLotId}";
         public static string BackwardByLot(Guid productStockLotId) => $"api/traceability/backward/{productStockLotId}";

@@ -4,6 +4,29 @@
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
       Title="{loc:Loc Key=DASH_PAGE_TITLE}">
+    <Page.Resources>
+        <Style x:Key="InteractiveMetricBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="-6,-4,4,-4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource HoverOverlayBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="QuickPeriodButtonStyle" TargetType="Button" BasedOn="{StaticResource OutlineButtonStyle}">
+            <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
+            <Setter Property="Height" Value="{StaticResource ControlHeight}"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+    </Page.Resources>
 
     <Grid Margin="{StaticResource PagePadding}" Visibility="{auth:HasPermission Permission=DASHBOARD_VIEW}">
         <Grid.RowDefinitions>
@@ -17,16 +40,30 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Loc Key=DASH_DATE_FROM}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
-                    <DatePicker x:Name="FromDatePicker" Width="130" Height="{StaticResource ControlHeight}" Margin="0,0,15,0"/>
+                    <DatePicker x:Name="FromDatePicker" Width="125" Height="{StaticResource ControlHeight}" Margin="0,0,12,0"/>
 
                     <TextBlock Text="{loc:Loc Key=DASH_DATE_TO}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
-                    <DatePicker x:Name="ToDatePicker" Width="130" Height="{StaticResource ControlHeight}" Margin="0,0,15,0"/>
+                    <DatePicker x:Name="ToDatePicker" Width="125" Height="{StaticResource ControlHeight}" Margin="0,0,12,0"/>
 
                     <Button Content="{loc:Loc Key=DASH_BTN_REFRESH}"
                             Click="RefreshDashboard_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ControlHeight}"
-                            Width="110"/>
+                            Padding="14,0"
+                            Margin="0,0,14,0"/>
+
+                    <Button Content="{loc:Loc Key=DASH_PERIOD_7D}"
+                            Click="Period7Days_Click"
+                            Style="{StaticResource QuickPeriodButtonStyle}"/>
+
+                    <Button Content="{loc:Loc Key=DASH_PERIOD_30D}"
+                            Click="Period30Days_Click"
+                            Style="{StaticResource QuickPeriodButtonStyle}"/>
+
+                    <Button Content="{loc:Loc Key=DASH_PERIOD_MONTH}"
+                            Click="PeriodCurrentMonth_Click"
+                            Style="{StaticResource QuickPeriodButtonStyle}"
+                            Margin="0"/>
                 </StackPanel>
 
                 <TextBlock Text="{loc:Loc Key=DASH_SUBTITLE_PERIOD}"
@@ -52,46 +89,50 @@
 
             <!-- Истекает срок годности -->
             <Border Grid.Column="0" Style="{StaticResource AlarmCardBorderStyle}"
-                    Background="#18EF4444" BorderBrush="#EF4444"
+                    Background="#18EF4444" BorderBrush="{DynamicResource DangerBrush}"
+                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
                     MouseLeftButtonUp="ExpiringLotsCard_Click">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_EXPIRING_LOTS}" FontSize="11" Foreground="#EF4444" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="ExpiringLotsTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="#EF4444" Margin="0,4,0,0"/>
+                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_EXPIRING_LOTS}" FontSize="11" Foreground="{DynamicResource DangerBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ExpiringLotsTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
 
             <!-- Просроченная санитария -->
             <Border Grid.Column="2" Style="{StaticResource AlarmCardBorderStyle}"
-                    Background="#18F59E0B" BorderBrush="#F59E0B"
+                    Background="{DynamicResource WarningBackgroundBrush}" BorderBrush="{DynamicResource WarningBrush}"
+                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
                     MouseLeftButtonUp="OverdueSanitationCard_Click">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_OVERDUE_SANITATION}" FontSize="11" Foreground="#D97706" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="OverdueSanitationTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="#D97706" Margin="0,4,0,0"/>
+                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_OVERDUE_SANITATION}" FontSize="11" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="OverdueSanitationTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
 
             <!-- Готово к выпуску из созревания -->
             <Border Grid.Column="4" Style="{StaticResource AlarmCardBorderStyle}"
-                    Background="#1810B981" BorderBrush="#10B981"
+                    Background="{DynamicResource BadgeSuccessBackgroundBrush}" BorderBrush="{DynamicResource SuccessBrush}"
+                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
                     MouseLeftButtonUp="ReadyAgingLotsCard_Click">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_AGING_READY_LOTS}" FontSize="11" Foreground="#059669" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="ReadyAgingLotsTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="#059669" Margin="0,4,0,0"/>
+                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_AGING_READY_LOTS}" FontSize="11" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ReadyAgingLotsTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
 
             <!-- Ожидаемые поставки -->
             <Border Grid.Column="6" Style="{StaticResource AlarmCardBorderStyle}"
-                    Background="#183B82F6" BorderBrush="#3B82F6"
+                    Background="{DynamicResource BadgeInfoBackgroundBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
                     MouseLeftButtonUp="PendingProcurementsCard_Click">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_PENDING_PROCUREMENTS}" FontSize="11" Foreground="#2563EB" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="PendingProcurementsTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="#2563EB" Margin="0,4,0,0"/>
+                    <TextBlock Text="{loc:Loc Key=DASH_ALARM_PENDING_PROCUREMENTS}" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="PendingProcurementsTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
         </Grid>
 
-        <!-- 3. ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ (50 / 50 СТРОГО ПОД ЦЕНТРАЛЬНЫМ ШВОМ) -->
+        <!-- 3. ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -111,28 +152,64 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" VerticalAlignment="Center" Margin="{StaticResource FieldRowMargin}">
-                        <TextBlock Text="{loc:Loc Key=DASH_SALES_PERIOD_REVENUE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        <TextBlock x:Name="TotalRevenueTextBlock" Text="$0.00" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"/>
-                    </StackPanel>
+                    <Border Grid.Row="0"
+                            Style="{StaticResource InteractiveMetricBorderStyle}"
+                            Margin="-6,-4,0,8"
+                            ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                            MouseLeftButtonUp="NavigateToSales_Click">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Key=DASH_SALES_PERIOD_REVENUE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
+                                <TextBlock x:Name="TotalRevenueTextBlock" Text="$0.00" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="RevenueDeltaTextBlock"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Bottom"
+                                           Margin="10,0,0,4"
+                                           Visibility="Collapsed"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
                     <Border Grid.Row="1"
                             BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="{StaticResource SectionDividerBorderThickness}"
                             Padding="{StaticResource SectionDividerPadding}">
                         <UniformGrid Columns="3">
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Key=DASH_ORDERS_COUNT}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                                <TextBlock x:Name="SalesOrdersCountTextBlock" Text="0" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Key=DASH_AVG_CHECK}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                                <TextBlock x:Name="AvgOrderValueTextBlock" Text="$0.00" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Key=DASH_DISCOUNTS_SUM}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                                <TextBlock x:Name="TotalDiscountsTextBlock" Text="$0.00" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                    MouseLeftButtonUp="NavigateToSales_Click">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Key=DASH_ORDERS_COUNT}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="SalesOrdersCountTextBlock" Text="0" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                        <TextBlock x:Name="OrdersDeltaTextBlock"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,0,0,0"
+                                                   Visibility="Collapsed"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                    MouseLeftButtonUp="NavigateToSales_Click">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Key=DASH_AVG_CHECK}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                    <TextBlock x:Name="AvgOrderValueTextBlock" Text="$0.00" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                    MouseLeftButtonUp="NavigateToSales_Click">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Key=DASH_DISCOUNTS_SUM}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                    <TextBlock x:Name="TotalDiscountsTextBlock" Text="$0.00" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                </StackPanel>
+                            </Border>
                         </UniformGrid>
                     </Border>
                 </Grid>
@@ -146,19 +223,33 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <UniformGrid Grid.Row="0" Columns="3" VerticalAlignment="Center" Margin="{StaticResource FieldRowMargin}">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_PROD_CHEESE_ACTIVE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="ActiveCheeseTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_PROD_FERM_ACTIVE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="ActiveFermTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_PROD_AGING_ACTIVE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="ActiveAgingTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        </StackPanel>
+                    <UniformGrid Grid.Row="0" Columns="3" VerticalAlignment="Center" Margin="0,0,0,8">
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToCheeseMaking_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_PROD_CHEESE_ACTIVE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="ActiveCheeseTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToFermentation_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_PROD_FERM_ACTIVE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="ActiveFermTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToCheeseMaking_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_PROD_AGING_ACTIVE}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="ActiveAgingTextBlock" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
                     </UniformGrid>
 
                     <Border Grid.Row="1"
@@ -166,14 +257,23 @@
                             BorderThickness="{StaticResource SectionDividerBorderThickness}"
                             Padding="{StaticResource SectionDividerPadding}">
                         <UniformGrid Columns="2">
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Key=DASH_PROD_COMPLETED_PERIOD}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                                <TextBlock x:Name="CompletedBatchesTextBlock" Text="0" FontSize="15" FontWeight="Bold" Foreground="#059669"/>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock Text="{loc:Loc Key=DASH_PROD_DISCARDED_PERIOD}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                                <TextBlock x:Name="DiscardedBatchesTextBlock" Text="0" FontSize="15" FontWeight="Bold" Foreground="#EF4444"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+        ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+        MouseLeftButtonUp="NavigateToCompletedBatches_Click">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Key=DASH_PROD_COMPLETED_PERIOD}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                    <TextBlock x:Name="CompletedBatchesTextBlock" Text="0" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                    ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                    MouseLeftButtonUp="NavigateToDiscardedBatches_Click">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:Loc Key=DASH_PROD_DISCARDED_PERIOD}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                    <TextBlock x:Name="DiscardedBatchesTextBlock" Text="0" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}"/>
+                                </StackPanel>
+                            </Border>
                         </UniformGrid>
                     </Border>
                 </Grid>
@@ -187,7 +287,10 @@
                           CanUserAddRows="False"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
-                          Background="Transparent">
+                          Background="Transparent"
+                          Cursor="Hand"
+                          ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                          MouseDoubleClick="TopProductsDataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:Loc Key=DASH_COL_PRODUCT}" Binding="{Binding ProductName}" Width="1.6*"/>
                         <DataGridTextColumn Header="{loc:Loc Key=DASH_COL_SOLD_QTY}" Binding="{Binding QuantityDisplay}" Width="0.85*"/>
@@ -205,22 +308,41 @@
 
                 <GroupBox Grid.Row="0" Header="{loc:Loc Key=DASH_CARD_INVENTORY}" Padding="{StaticResource CardPadding}" Margin="{StaticResource CardMarginBottom}">
                     <UniformGrid Columns="4">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_RAW_LOTS}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="RawLotsCountTextBlock" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_FINISHED_LOTS}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="FinishedLotsCountTextBlock" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_PRODUCTS_RECIPES}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="ProductsCountTextBlock" Text="0 / 0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Key=DASH_CUSTOMERS_COUNT}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
-                            <TextBlock x:Name="CustomersCountTextBlock" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
-                        </StackPanel>
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToWarehouse_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_RAW_LOTS}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="RawLotsCountTextBlock" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToWarehouse_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_FINISHED_LOTS}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="FinishedLotsCountTextBlock" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToProductionSettings_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_PRODUCTS_RECIPES}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="ProductsCountTextBlock" Text="0 / 0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InteractiveMetricBorderStyle}"
+                                ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                                MouseLeftButtonUp="NavigateToSales_Click">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Key=DASH_CUSTOMERS_COUNT}" FontSize="11" Opacity="0.7" Foreground="{DynamicResource AppForegroundBrush}"/>
+                                <TextBlock x:Name="CustomersCountTextBlock" Text="0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
                     </UniformGrid>
                 </GroupBox>
 
@@ -231,7 +353,10 @@
                               CanUserAddRows="False"
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
-                              Background="Transparent">
+                              Background="Transparent"
+                              Cursor="Hand"
+                              ToolTip="{loc:Loc Key=DASH_TOOLTIP_CLICK_TO_OPEN}"
+                              MouseDoubleClick="AttentionItemsDataGrid_MouseDoubleClick">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{loc:Loc Key=DASH_COL_ATT_TYPE}" Binding="{Binding CategoryDisplay}" Width="1.1*"/>
                             <DataGridTextColumn Header="{loc:Loc Key=DASH_COL_ATT_OBJECT}" Binding="{Binding Title}" Width="1.5*"/>
@@ -241,10 +366,10 @@
                                         <TextBlock Text="{Binding DateDisplay}" FontWeight="SemiBold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#D97706"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsOverdue}" Value="True">
-                                                            <Setter Property="Foreground" Value="#EF4444"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>

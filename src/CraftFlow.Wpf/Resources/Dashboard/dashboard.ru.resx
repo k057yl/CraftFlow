@@ -21,6 +21,11 @@
 	<data name="DASH_BTN_REFRESH" xml:space="preserve"><value>Обновить</value></data>
 	<data name="DASH_SUBTITLE_PERIOD" xml:space="preserve"><value>Продажи, выпуск и брак рассчитываются за выбранный период</value></data>
 
+	<data name="DASH_PERIOD_7D" xml:space="preserve"><value>7 дн.</value></data>
+	<data name="DASH_PERIOD_30D" xml:space="preserve"><value>30 дн.</value></data>
+	<data name="DASH_PERIOD_MONTH" xml:space="preserve"><value>Этот месяц</value></data>
+	<data name="DASH_TOOLTIP_CLICK_TO_OPEN" xml:space="preserve"><value>Нажмите, чтобы перейти в раздел</value></data>
+
 	<!-- Алармы -->
 	<data name="DASH_ALARM_EXPIRING_LOTS" xml:space="preserve"><value>Истекает срок годности (&lt; 7 дн.)</value></data>
 	<data name="DASH_ALARM_OVERDUE_SANITATION" xml:space="preserve"><value>Просроченная мойка</value></data>
