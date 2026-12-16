@@ -24,15 +24,43 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace CraftFlow.Wpf;
 
 public partial class MainWindow : Window
 {
+    private const string HIDDEN_MODULES_FOLDER = "CraftFlow";
+    private const string HIDDEN_MODULES_FILE = "hidden_modules.json";
+
+    private const string ORBIT_SLOGAN_PATTERN = "SYSTEM OVER CHAOS • TRUST THE PROCESS • ";
+    private const string ORBIT_LETTER_COLOR_HEX = "#5B88A3";
+    private const string ORBIT_SEPARATOR_COLOR_HEX = "#3B6E8C";
+    private const char ORBIT_SEPARATOR_CHAR = '•';
+
+    private const double ORBIT_CANVAS_SIZE = 108.0;
+    private const double ORBIT_TEXT_RADIUS = 46.0;
+    private const double ORBIT_CHAR_BOX_SIZE = 10.0;
+    private const double ORBIT_CHAR_FONT_SIZE = 5.8;
+    private const double FULL_CIRCLE_DEGREES = 360.0;
+    private const double TOP_ANGLE_OFFSET_DEGREES = 90.0;
+
+    private const int BEACON_MIN_INTERVAL_MS = 8000;
+    private const int BEACON_MAX_INTERVAL_MS = 10001;
+    private const int BEACON_TYPES_COUNT = 5;
+
+    private const string DATE_FORMAT_SHORT = "dd.MM.yyyy";
+
     private static readonly string HiddenModulesFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CraftFlow",
-        "hidden_modules.json");
+        HIDDEN_MODULES_FOLDER,
+        HIDDEN_MODULES_FILE);
+
+    private readonly DispatcherTimer _beaconTimer = new();
+    private readonly Random _beaconRandom = new();
+    private int _lastBeaconIndex = -1;
 
     private bool _isInitializing = true;
     private bool _isUpdatingModuleCheckboxes;
@@ -45,8 +73,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         Title = ClientConstants.APP_TITLE;
 
+        InitBrandStamp();
         LoadHiddenModules();
-        InitSettingsControls();
 
         LocalizationService.LanguageChanged += OnLanguageChanged;
 
@@ -99,7 +127,7 @@ public partial class MainWindow : Window
         SidebarPlanBadgeText.Text = LocalizationService.Get(overview.StatusBadge);
         SidebarPlanTitleText.Text = LocalizationService.Get(overview.ActivePlansSummary);
         SidebarPlanDetailsText.Text = overview.NearestExpirationUtc.HasValue
-            ? string.Format(LocalizationService.Get("UI_SUB_SIDEBAR_EXPIRES_FMT"), overview.NearestExpirationUtc.Value.ToLocalTime().ToString("dd.MM.yyyy"))
+            ? string.Format(LocalizationService.Get("UI_SUB_SIDEBAR_EXPIRES_FMT"), overview.NearestExpirationUtc.Value.ToLocalTime().ToString(DATE_FORMAT_SHORT))
             : LocalizationService.Get("UI_SUB_SIDEBAR_FREE_PERPETUAL");
 
         var modulesChanged = ApiService.Instance.ActiveModules != overview.ActiveModules;
@@ -239,6 +267,28 @@ public partial class MainWindow : Window
         }
     }
 
+    public void RefreshUiContent()
+    {
+        if (MainFrame.Content is object currentContent)
+        {
+            var contentType = currentContent.GetType();
+            var defaultConstructor = contentType.GetConstructor(Type.EmptyTypes);
+            if (defaultConstructor != null)
+            {
+                MainFrame.Navigate(Activator.CreateInstance(contentType));
+            }
+            else
+            {
+                var firstConstructor = contentType.GetConstructors().FirstOrDefault();
+                if (firstConstructor != null)
+                {
+                    var args = new object?[firstConstructor.GetParameters().Length];
+                    MainFrame.Navigate(Activator.CreateInstance(contentType, args));
+                }
+            }
+        }
+    }
+
     private void ToggleModulesConfig_Click(object sender, RoutedEventArgs e)
     {
         ModulesConfigPanel.Visibility = ModulesConfigPanel.Visibility == Visibility.Visible
@@ -346,74 +396,14 @@ public partial class MainWindow : Window
         NavigateToAuth();
     }
 
-    private void InitSettingsControls()
-    {
-        LanguageComboBox.ItemsSource = new[]
-        {
-            new { Code = ClientConstants.Cultures.RU, Display = LocalizationService.Get("LANG_RU_DISPLAY") },
-            new { Code = ClientConstants.Cultures.UA, Display = LocalizationService.Get("LANG_UA_DISPLAY") },
-            new { Code = ClientConstants.Cultures.EN, Display = LocalizationService.Get("LANG_EN_DISPLAY") }
-        };
-        LanguageComboBox.DisplayMemberPath = "Display";
-        LanguageComboBox.SelectedValuePath = "Code";
-        LanguageComboBox.SelectedValue = LocalizationService.CurrentCulture.Name;
-
-        ThemeComboBox.ItemsSource = new[]
-        {
-            new { Code = ClientConstants.Themes.LIGHT, Display = LocalizationService.Get("THEME_LIGHT_DISPLAY") },
-            new { Code = ClientConstants.Themes.DARK, Display = LocalizationService.Get("THEME_DARK_DISPLAY") }
-        };
-        ThemeComboBox.DisplayMemberPath = "Display";
-        ThemeComboBox.SelectedValuePath = "Code";
-        ThemeComboBox.SelectedValue = ThemeService.CurrentTheme;
-    }
-
-    private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isInitializing || LanguageComboBox.SelectedValue is not string cultureCode) return;
-        LocalizationService.SetCulture(cultureCode);
-    }
-
-    private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_isInitializing || ThemeComboBox.SelectedValue is not string themeName) return;
-        ThemeService.SetTheme(themeName);
-        RefreshUiContent();
-    }
-
     private void OnLanguageChanged()
     {
-        _isInitializing = true;
-        InitSettingsControls();
         UpdateNavigationPermissions();
         if (ApiService.Instance.IsAuthenticated)
         {
             _ = LoadSidebarSubscriptionAsync();
         }
-        _isInitializing = false;
         RefreshUiContent();
-    }
-
-    private void RefreshUiContent()
-    {
-        if (MainFrame.Content is object currentContent)
-        {
-            var contentType = currentContent.GetType();
-            var defaultConstructor = contentType.GetConstructor(Type.EmptyTypes);
-            if (defaultConstructor != null)
-            {
-                MainFrame.Navigate(Activator.CreateInstance(contentType));
-            }
-            else
-            {
-                var firstConstructor = contentType.GetConstructors().FirstOrDefault();
-                if (firstConstructor != null)
-                {
-                    var args = new object?[firstConstructor.GetParameters().Length];
-                    MainFrame.Navigate(Activator.CreateInstance(contentType, args));
-                }
-            }
-        }
     }
 
     private void NavDashboard_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new DashboardPage());
@@ -434,4 +424,235 @@ public partial class MainWindow : Window
     private void NavAuth_Click(object sender, RoutedEventArgs e) => NavigateToAuth();
     // TODO: TEST_LOGO_SHOWCASE - удалить после проверки эффектов логотипа
     private void NavLogoTest_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new ModulePreviewPage());
+
+    private void InitBrandStamp()
+    {
+        BuildOrbitSlogan();
+
+        _beaconTimer.Tick += OnBeaconTimerTick;
+        Closed += (_, _) => _beaconTimer.Stop();
+        UserSettingsService.LogoAnimationChanged += OnLogoAnimationChanged;
+
+        if (UserSettingsService.IsLogoAnimationEnabled)
+        {
+            ScheduleNextBeacon();
+        }
+    }
+
+    private void OnLogoAnimationChanged()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            if (UserSettingsService.IsLogoAnimationEnabled)
+            {
+                ScheduleNextBeacon();
+            }
+            else
+            {
+                StopAndResetBrandBeacons();
+            }
+        });
+    }
+
+    private void StopAndResetBrandBeacons()
+    {
+        _beaconTimer.Stop();
+
+        InnerDotsRotate.BeginAnimation(RotateTransform.AngleProperty, null);
+        StampOrbitRotate.BeginAnimation(RotateTransform.AngleProperty, null);
+        LogoGlareRect.BeginAnimation(OpacityProperty, null);
+        LogoGlareTranslate.BeginAnimation(TranslateTransform.XProperty, null);
+        TitleBlock.BeginAnimation(OpacityProperty, null);
+        TitleScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        TitleScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        SubtitleBlock.BeginAnimation(OpacityProperty, null);
+        InnerDotsEllipse.BeginAnimation(OpacityProperty, null);
+
+        LogoGlareRect.Opacity = 0;
+        TitleBlock.Opacity = 1.0;
+        TitleScale.ScaleX = 1.0;
+        TitleScale.ScaleY = 1.0;
+        SubtitleBlock.Opacity = 0.9;
+        InnerDotsEllipse.Opacity = 0.85;
+    }
+
+    private void BuildOrbitSlogan()
+    {
+        double center = ORBIT_CANVAS_SIZE / 2.0;
+        double halfBox = ORBIT_CHAR_BOX_SIZE / 2.0;
+        double stepAngle = FULL_CIRCLE_DEGREES / ORBIT_SLOGAN_PATTERN.Length;
+
+        var letterBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_LETTER_COLOR_HEX));
+        var separatorBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_SEPARATOR_COLOR_HEX));
+
+        for (int i = 0; i < ORBIT_SLOGAN_PATTERN.Length; i++)
+        {
+            char ch = ORBIT_SLOGAN_PATTERN[i];
+            double angleDeg = i * stepAngle;
+            double angleRad = (angleDeg - TOP_ANGLE_OFFSET_DEGREES) * Math.PI / 180.0;
+
+            var charBlock = new TextBlock
+            {
+                Text = ch.ToString(),
+                FontSize = ORBIT_CHAR_FONT_SIZE,
+                FontWeight = FontWeights.Bold,
+                Foreground = ch == ORBIT_SEPARATOR_CHAR ? separatorBrush : letterBrush,
+                Width = ORBIT_CHAR_BOX_SIZE,
+                Height = ORBIT_CHAR_BOX_SIZE,
+                TextAlignment = TextAlignment.Center,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = new RotateTransform(angleDeg)
+            };
+
+            double x = center + ORBIT_TEXT_RADIUS * Math.Cos(angleRad) - halfBox;
+            double y = center + ORBIT_TEXT_RADIUS * Math.Sin(angleRad) - halfBox;
+
+            Canvas.SetLeft(charBlock, x);
+            Canvas.SetTop(charBlock, y);
+            StampOrbitCanvas.Children.Add(charBlock);
+        }
+    }
+
+    private void ScheduleNextBeacon()
+    {
+        if (!UserSettingsService.IsLogoAnimationEnabled) return;
+
+        int delayMs = _beaconRandom.Next(BEACON_MIN_INTERVAL_MS, BEACON_MAX_INTERVAL_MS);
+        _beaconTimer.Interval = TimeSpan.FromMilliseconds(delayMs);
+        _beaconTimer.Start();
+    }
+
+    private void OnBeaconTimerTick(object? sender, EventArgs e)
+    {
+        _beaconTimer.Stop();
+
+        if (!UserSettingsService.IsLogoAnimationEnabled) return;
+
+        int nextBeacon;
+        do
+        {
+            nextBeacon = _beaconRandom.Next(0, BEACON_TYPES_COUNT);
+        }
+        while (nextBeacon == _lastBeaconIndex);
+
+        _lastBeaconIndex = nextBeacon;
+
+        switch (nextBeacon)
+        {
+            case 0:
+                RunInnerDotsBeacon();
+                break;
+            case 1:
+                RunOuterStampBeacon();
+                break;
+            case 2:
+                RunLogoGlareBeacon();
+                break;
+            case 3:
+                RunTitlePulseBeacon();
+                break;
+            case 4:
+                RunSubtitleGlowBeacon();
+                break;
+        }
+
+        ScheduleNextBeacon();
+    }
+
+    private void RunInnerDotsBeacon()
+    {
+        double currentAngle = InnerDotsRotate.Angle % FULL_CIRCLE_DEGREES;
+        var anim = new DoubleAnimation
+        {
+            From = currentAngle,
+            To = currentAngle - 180.0,
+            Duration = TimeSpan.FromSeconds(1.0),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+        InnerDotsRotate.BeginAnimation(RotateTransform.AngleProperty, anim);
+    }
+
+    private void RunOuterStampBeacon()
+    {
+        double currentAngle = StampOrbitRotate.Angle % FULL_CIRCLE_DEGREES;
+        var anim = new DoubleAnimation
+        {
+            From = currentAngle,
+            To = currentAngle + 72.0,
+            Duration = TimeSpan.FromSeconds(1.1),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+        StampOrbitRotate.BeginAnimation(RotateTransform.AngleProperty, anim);
+    }
+
+    private void RunLogoGlareBeacon()
+    {
+        var sweepAnim = new DoubleAnimation
+        {
+            From = -55.0,
+            To = 55.0,
+            Duration = TimeSpan.FromSeconds(0.85),
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        var opacityAnim = new DoubleAnimationUsingKeyFrames
+        {
+            Duration = TimeSpan.FromSeconds(0.85)
+        };
+        opacityAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromPercent(0.0)));
+        opacityAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.95, KeyTime.FromPercent(0.45)));
+        opacityAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromPercent(1.0)));
+
+        LogoGlareRect.BeginAnimation(OpacityProperty, opacityAnim);
+        LogoGlareTranslate.BeginAnimation(TranslateTransform.XProperty, sweepAnim);
+    }
+
+    private void RunTitlePulseBeacon()
+    {
+        var opacityAnim = new DoubleAnimation
+        {
+            From = 1.0,
+            To = 0.45,
+            Duration = TimeSpan.FromSeconds(0.5),
+            AutoReverse = true,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        var scaleAnim = new DoubleAnimation
+        {
+            From = 1.0,
+            To = 1.03,
+            Duration = TimeSpan.FromSeconds(0.5),
+            AutoReverse = true,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        TitleBlock.BeginAnimation(OpacityProperty, opacityAnim);
+        TitleScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+        TitleScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+    }
+
+    private void RunSubtitleGlowBeacon()
+    {
+        var subOpacity = new DoubleAnimation
+        {
+            From = 0.9,
+            To = 0.35,
+            Duration = TimeSpan.FromSeconds(0.5),
+            AutoReverse = true,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        var dotsOpacity = new DoubleAnimation
+        {
+            From = 0.85,
+            To = 0.25,
+            Duration = TimeSpan.FromSeconds(0.5),
+            AutoReverse = true,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        SubtitleBlock.BeginAnimation(OpacityProperty, subOpacity);
+        InnerDotsEllipse.BeginAnimation(OpacityProperty, dotsOpacity);
+    }
 }

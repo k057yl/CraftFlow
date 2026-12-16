@@ -76,6 +76,8 @@
 	<data name="ERR_LOAD_FAILED" xml:space="preserve"><value>Ошибка загрузки</value></data>
 	<data name="ERR_UNEXPECTED" xml:space="preserve"><value>Непредвиденная ошибка</value></data>
 
+	<data name="LBL_SPLASH_SUBTITLE" xml:space="preserve"><value>УПРАВЛЕНИЕ КРАФТОВЫМ ПРОИЗВОДСТВОМ</value></data>
+
 	<!-- ========================================== -->
 	<!-- Базовые диалоги и кнопки                   -->
 	<!-- ========================================== -->

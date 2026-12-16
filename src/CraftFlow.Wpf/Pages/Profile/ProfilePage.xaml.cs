@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.Accounts;
 using CraftFlow.SharedKernel.Dtos.Subscriptions;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Identity;
+using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Pages.Profile.Windows;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -102,11 +103,15 @@ public partial class ProfilePage : Page
     private const string EMPTY_VALUE_PLACEHOLDER = "-";
     private const int DEFAULT_SUBSCRIPTION_DAYS = 30;
 
+    private const string PROP_DISPLAY = "Display";
+    private const string PROP_CODE = "Code";
+
     private const string RES_SUCCESS_BRUSH = "SuccessBrush";
-    private const string RES_SECONDARY_FOREGROUND_BRUSH = "SecondaryForegroundBrush";
+    private const string RES_SECONDARY_BRUSH = "SecondaryBrush";
 
     private List<ModuleTabVm> _moduleTabs = [];
     private AppModule _selectedModule = AppModule.NONE;
+    private bool _isInitializingUiSettings = true;
 
     public ProfilePage() : this(null)
     {
@@ -119,10 +124,28 @@ public partial class ProfilePage : Page
         if (initialModule is AppModule mod && mod != AppModule.NONE)
         {
             _selectedModule = mod;
+            TabSubscriptionBtn.IsChecked = true;
         }
 
         InitRoleComboBox();
+        InitUiSettingsControls();
         _ = LoadUserDataAsync();
+    }
+
+    private void SubMenuTab_Checked(object sender, RoutedEventArgs e)
+    {
+        if (AccountSectionGrid == null
+            || SubscriptionSectionGrid == null
+            || NotificationsSectionGrid == null
+            || TeamSectionGrid == null)
+        {
+            return;
+        }
+
+        AccountSectionGrid.Visibility = TabAccountBtn.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        SubscriptionSectionGrid.Visibility = TabSubscriptionBtn.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        NotificationsSectionGrid.Visibility = TabNotificationsBtn.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        TeamSectionGrid.Visibility = TabTeamBtn.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static Brush GetThemeBrush(string key, Brush fallback) =>
@@ -139,9 +162,60 @@ public partial class ProfilePage : Page
             new { Role = TenantRole.SALES_MANAGER, Display = Get("ROLE_SALES_MANAGER") },
             new { Role = TenantRole.AUDITOR, Display = Get("ROLE_AUDITOR") }
         };
-        NewUserRoleComboBox.DisplayMemberPath = "Display";
+        NewUserRoleComboBox.DisplayMemberPath = PROP_DISPLAY;
         NewUserRoleComboBox.SelectedValuePath = "Role";
         NewUserRoleComboBox.SelectedIndex = 0;
+    }
+
+    private void InitUiSettingsControls()
+    {
+        _isInitializingUiSettings = true;
+
+        ProfileLanguageComboBox.ItemsSource = new[]
+        {
+            new { Code = ClientConstants.Cultures.RU, Display = Get("LANG_RU_DISPLAY") },
+            new { Code = ClientConstants.Cultures.UA, Display = Get("LANG_UA_DISPLAY") },
+            new { Code = ClientConstants.Cultures.EN, Display = Get("LANG_EN_DISPLAY") }
+        };
+        ProfileLanguageComboBox.DisplayMemberPath = PROP_DISPLAY;
+        ProfileLanguageComboBox.SelectedValuePath = PROP_CODE;
+        ProfileLanguageComboBox.SelectedValue = CurrentCulture.Name;
+
+        ProfileThemeComboBox.ItemsSource = new[]
+        {
+            new { Code = ClientConstants.Themes.LIGHT, Display = Get("THEME_LIGHT_DISPLAY") },
+            new { Code = ClientConstants.Themes.DARK, Display = Get("THEME_DARK_DISPLAY") }
+        };
+        ProfileThemeComboBox.DisplayMemberPath = PROP_DISPLAY;
+        ProfileThemeComboBox.SelectedValuePath = PROP_CODE;
+        ProfileThemeComboBox.SelectedValue = ThemeService.CurrentTheme;
+
+        LogoAnimationCheckBox.IsChecked = UserSettingsService.IsLogoAnimationEnabled;
+
+        _isInitializingUiSettings = false;
+    }
+
+    private void ProfileLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingUiSettings || ProfileLanguageComboBox.SelectedValue is not string cultureCode) return;
+        SetCulture(cultureCode);
+    }
+
+    private void ProfileThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingUiSettings || ProfileThemeComboBox.SelectedValue is not string themeName) return;
+        ThemeService.SetTheme(themeName);
+
+        if (Application.Current.MainWindow is MainWindow mainWindow)
+        {
+            mainWindow.RefreshUiContent();
+        }
+    }
+
+    private void LogoAnimationCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializingUiSettings) return;
+        UserSettingsService.SaveLogoAnimation(LogoAnimationCheckBox.IsChecked == true);
     }
 
     private async Task LoadUserDataAsync()
@@ -168,6 +242,7 @@ public partial class ProfilePage : Page
         bool isOwner = PermissionService.Instance.IsOwner;
         bool isSuperAdmin = PermissionService.Instance.IsSuperAdmin || user.Role == TenantRole.SUPER_ADMIN;
 
+        TabTeamBtn.Visibility = (isOwner || isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
         TeamManagementBorder.Visibility = (isOwner || isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
         DangerZoneBorder.Visibility = (isOwner && !isSuperAdmin) ? Visibility.Visible : Visibility.Collapsed;
 
@@ -215,7 +290,7 @@ public partial class ProfilePage : Page
         }
         else
         {
-            TelegramStatusBadge.Background = GetThemeBrush(RES_SECONDARY_FOREGROUND_BRUSH, new SolidColorBrush(Color.FromRgb(148, 163, 184)));
+            TelegramStatusBadge.Background = GetThemeBrush(RES_SECONDARY_BRUSH, new SolidColorBrush(Color.FromRgb(82, 88, 102)));
             TelegramStatusBadgeText.Text = Get("PROFILE_TG_STATUS_NOT_LINKED");
 
             TelegramNotLinkedPanel.Visibility = Visibility.Visible;

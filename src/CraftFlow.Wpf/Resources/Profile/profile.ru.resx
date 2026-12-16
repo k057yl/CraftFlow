@@ -145,4 +145,12 @@
 	<data name="PROFILE_DEL_WIN_BTN_DEACTIVATE" xml:space="preserve"><value>Заморозить (Soft)</value></data>
 	<data name="PROFILE_DEL_WIN_BTN_PURGE" xml:space="preserve"><value>Удалить насовсем (Hard)</value></data>
 	<data name="PROFILE_DEL_WIN_ERR_EMAIL_MISMATCH" xml:space="preserve"><value>Введённый Email не совпадает с вашим текущим адресом!</value></data>
+
+	<!-- Подменю профиля и настройки интерфейса -->
+	<data name="PROFILE_NAV_ACCOUNT" xml:space="preserve"><value>Аккаунт и интерфейс</value></data>
+	<data name="PROFILE_NAV_SUBSCRIPTION" xml:space="preserve"><value>Подписка и тарифы</value></data>
+	<data name="PROFILE_NAV_NOTIFICATIONS" xml:space="preserve"><value>Уведомления</value></data>
+	<data name="PROFILE_NAV_TEAM" xml:space="preserve"><value>Команда</value></data>
+	<data name="PROFILE_UI_SETTINGS_HEADER" xml:space="preserve"><value>Настройки интерфейса</value></data>
+	<data name="PROFILE_UI_CHK_LOGO_ANIMATION" xml:space="preserve"><value>Анимация логотипа в боковом меню</value></data>
 </root>

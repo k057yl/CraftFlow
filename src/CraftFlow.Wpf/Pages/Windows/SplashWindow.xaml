@@ -180,7 +180,7 @@
                                Opacity="0"/>
 
                     <TextBlock x:Name="SubtitleBlock"
-                               Text="ENTERPRISE ERP SYSTEM"
+                               Text="{loc:Loc LBL_SPLASH_SUBTITLE}"
                                Foreground="#5B97B8"
                                FontSize="10.5"
                                FontWeight="SemiBold"

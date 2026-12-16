@@ -1,51 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
-	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
-		<xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
-		<xsd:element name="root" msdata:IsDataSet="true">
-			<xsd:complexType>
-				<xsd:choice maxOccurs="unbounded">
-					<xsd:element name="metadata">
-						<xsd:complexType>
-							<xsd:sequence>
-								<xsd:element name="value" type="xsd:string" minOccurs="0" />
-							</xsd:sequence>
-							<xsd:attribute name="name" use="required" type="xsd:string" />
-							<xsd:attribute name="type" type="xsd:string" />
-							<xsd:attribute name="mimetype" type="xsd:string" />
-							<xsd:attribute ref="xml:space" />
-						</xsd:complexType>
-					</xsd:element>
-					<xsd:element name="assembly">
-						<xsd:complexType>
-							<xsd:attribute name="alias" type="xsd:string" />
-							<xsd:attribute name="name" type="xsd:string" />
-						</xsd:complexType>
-					</xsd:element>
-					<xsd:element name="data">
-						<xsd:complexType>
-							<xsd:sequence>
-								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
-							</xsd:sequence>
-							<xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-							<xsd:attribute ref="xml:space" />
-						</xsd:complexType>
-					</xsd:element>
-					<xsd:element name="resheader">
-						<xsd:complexType>
-							<xsd:sequence>
-								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-							</xsd:sequence>
-							<xsd:attribute name="name" type="xsd:string" use="required" />
-						</xsd:complexType>
-					</xsd:element>
-				</xsd:choice>
-			</xsd:complexType>
-		</xsd:element>
-	</xsd:schema>
 	<resheader name="resmimetype">
 		<value>text/microsoft-resx</value>
 	</resheader>
@@ -60,405 +14,137 @@
 	</resheader>
 
 	<!-- ========================================== -->
-	<!-- 0: Дiалоги									-->
+	<!-- Навігація та сайдбар                       -->
 	<!-- ========================================== -->
-	<data name="TITLE_ERROR" xml:space="preserve"><value>Помилка</value></data>
-	<data name="TITLE_SUCCESS" xml:space="preserve"><value>Успішно</value></data>
-	<data name="TITLE_WARNING" xml:space="preserve"><value>Увага</value></data>
-	<data name="TITLE_INFO" xml:space="preserve"><value>Інформація</value></data>
-
-	<data name="GENERAL_INVALID_EMAIL_FORMAT" xml:space="preserve"><value>Некоректний формат Email адреси</value></data>
-	<data name="SUPPLIER_PHONE_NUMBER_INVALID_FORMAT" xml:space="preserve"><value>Некоректний формат номера телефону (потрібно від 7 до 15 цифр)</value></data>
-	<data name="GENERAL_VALUE_REQUIRED" xml:space="preserve"><value>Обов'язкове поле не заповнено</value></data>
-	<data name="GENERAL_INVALID_TENANT" xml:space="preserve"><value>Недійсний ідентифікатор організації (Tenant)</value></data>
-	
-	<!-- ========================================== -->
-	<!-- 1. Навігація Сайдбару                      -->
-	<!-- ========================================== -->
-	<data name="NAV_RECIPES" xml:space="preserve"><value>Сировина та Рецепти</value></data>
+	<data name="NAV_DASHBOARD" xml:space="preserve"><value>Дашборд</value></data>
 	<data name="NAV_PRODUCTION_SETTINGS" xml:space="preserve"><value>Налаштування виробництва</value></data>
-	<data name="NAV_PRODUCTION" xml:space="preserve"><value>Варильний цех</value></data>
-	<data name="NAV_SALES" xml:space="preserve"><value>Продажі та Замовлення</value></data>
+	<data name="NAV_WAREHOUSE_AND_SUPPLIERS" xml:space="preserve"><value>Склад і постачальники</value></data>
+	<data name="NAV_MRP" xml:space="preserve"><value>MRP-планування</value></data>
+	<data name="NAV_CHEESE_MAKING" xml:space="preserve"><value>Сироварня</value></data>
+	<data name="NAV_BREWERY" xml:space="preserve"><value>Пивоварня</value></data>
+	<data name="NAV_MEAT_PROCESSING" xml:space="preserve"><value>М'ясний цех</value></data>
+	<data name="NAV_FERMENTATION" xml:space="preserve"><value>Ферментація</value></data>
+	<data name="NAV_SALES" xml:space="preserve"><value>Продажі та клієнти</value></data>
 	<data name="NAV_TRACEABILITY" xml:space="preserve"><value>Історія партій</value></data>
-	<data name="NAV_MRP" xml:space="preserve"><value>Розрахунок сировини</value></data>
-	<data name="NAV_AUDIT" xml:space="preserve"><value>Журнал подій</value></data>
-	<data name="NAV_ADMIN_KEYS" xml:space="preserve"><value>Ключі доступу (Адмін)</value></data>
-	<data name="NAV_AUTH" xml:space="preserve"><value>Вхід у систему</value></data>
-	<data name="NAV_PROFILE" xml:space="preserve"><value>Мій профіль</value></data>
+	<data name="NAV_AUDIT" xml:space="preserve"><value>Журнал аудиту</value></data>
+	<data name="NAV_TENANT_KEYS" xml:space="preserve"><value>Мої API Ключі</value></data>
+	<data name="NAV_ADMIN_KEYS" xml:space="preserve"><value>Керування Ключами (Admin)</value></data>
+	<data name="NAV_AUTH" xml:space="preserve"><value>Вхід / Реєстрація</value></data>
+	<data name="NAV_PROFILE" xml:space="preserve"><value>Профіль і підписка</value></data>
 
 	<!-- ========================================== -->
-	<!-- 1.1 Налаштування та Профіль                -->
+	<!-- Загальні налаштування інтерфейсу           -->
 	<!-- ========================================== -->
-	<data name="LABEL_LANGUAGE" xml:space="preserve"><value>Мова</value></data>
-	<data name="LABEL_THEME" xml:space="preserve"><value>Тема оформлення</value></data>
-	<data name="GUEST_USER" xml:space="preserve"><value>Гість (не увійшов)</value></data>
 	<data name="BTN_LOGOUT" xml:space="preserve"><value>Вийти</value></data>
-	<data name="THEME_LIGHT_DISPLAY" xml:space="preserve"><value>☀️ Світла</value></data>
-	<data name="THEME_DARK_DISPLAY" xml:space="preserve"><value>🌙 Темна</value></data>
+	<data name="GUEST_USER" xml:space="preserve"><value>Гостьовий режим</value></data>
+	<data name="LABEL_LANGUAGE" xml:space="preserve"><value>Язык / Lang</value></data>
+	<data name="LABEL_THEME" xml:space="preserve"><value>Тема / Theme</value></data>
 	<data name="LANG_RU_DISPLAY" xml:space="preserve"><value>Русский</value></data>
 	<data name="LANG_UA_DISPLAY" xml:space="preserve"><value>Українська</value></data>
 	<data name="LANG_EN_DISPLAY" xml:space="preserve"><value>English</value></data>
+	<data name="THEME_LIGHT_DISPLAY" xml:space="preserve"><value>Світла</value></data>
+	<data name="THEME_DARK_DISPLAY" xml:space="preserve"><value>Темна</value></data>
 
 	<!-- ========================================== -->
-	<!-- 1.2: Admin & SaaS Management               -->
+	<!-- Ролі                                       -->
 	<!-- ========================================== -->
-	<data name="ADMIN_TITLE_SAAS" xml:space="preserve"><value>Управління клієнтами SaaS</value></data>
-	<data name="ADMIN_HINT_DOUBLE_CLICK" xml:space="preserve"><value>* Натисніть двічі на рядок сироварні для зміни передплати або блокування</value></data>
-	<data name="ADMIN_COL_CHEESEMAKER" xml:space="preserve"><value>Сироварня</value></data>
-	<data name="ADMIN_COL_REG_DATE" xml:space="preserve"><value>Дата реєстрації</value></data>
-	<data name="ADMIN_COL_TARIFF_PLAN" xml:space="preserve"><value>Тарифний план</value></data>
-	<data name="ADMIN_COL_PAID_TIL" xml:space="preserve"><value>Оплачено до</value></data>
-	<data name="ADMIN_COL_ACCESS" xml:space="preserve"><value>Доступ</value></data>
+	<data name="ROLE_SUPER_ADMIN" xml:space="preserve"><value>SuperAdmin (SaaS)</value></data>
+	<data name="ROLE_OWNER" xml:space="preserve"><value>Власник</value></data>
+	<data name="ROLE_ACCOUNTANT" xml:space="preserve"><value>Бухгалтер</value></data>
+	<data name="ROLE_TECHNOLOGIST" xml:space="preserve"><value>Технолог</value></data>
+	<data name="ROLE_OPERATOR" xml:space="preserve"><value>Оператор</value></data>
+	<data name="ROLE_STOREKEEPER" xml:space="preserve"><value>Комірник</value></data>
+	<data name="ROLE_SALES_MANAGER" xml:space="preserve"><value>Менеджер з продажу</value></data>
+	<data name="ROLE_AUDITOR" xml:space="preserve"><value>Аудитор</value></data>
+	<data name="ROLE_EMPLOYEE" xml:space="preserve"><value>Співробітник</value></data>
 
 	<!-- ========================================== -->
-	<!-- 2: НАЛАШТУВАННЯ ВИРОБНИЦТВА (ЗАГАЛЬНЕ)     -->
+	<!-- Splash & Startup                           -->
 	<!-- ========================================== -->
-	<data name="NAV_PRODUCTION_SETTINGS" xml:space="preserve"><value>Налаштування виробництва</value></data>
-	<data name="TITLE_PRODUCTION_SETTINGS" xml:space="preserve"><value>Налаштування виробництва</value></data>
-	<data name="HEADER_TECHNOLOGY_AND_RECIPES" xml:space="preserve"><value>Технологія та Рецептури</value></data>
-	<data name="HEADER_INFRASTRUCTURE_AND_EQUIPMENT" xml:space="preserve"><value>Інфраструктура та Обладнання</value></data>
+	<data name="LBL_STARTUP_INIT" xml:space="preserve"><value>Ініціалізація системи...</value></data>
+	<data name="LBL_STARTUP_WAIT_API" xml:space="preserve"><value>Перевірка підключення до сервера...</value></data>
+	<data name="LBL_STARTUP_AUTH_CHECK" xml:space="preserve"><value>Перевірка авторизації...</value></data>
+	<data name="LBL_STARTUP_AUTH_VALIDATE" xml:space="preserve"><value>Перевірка сесії користувача...</value></data>
+	<data name="LBL_STARTUP_LOAD_DICTIONARIES" xml:space="preserve"><value>Завантаження довідників...</value></data>
+	<data name="LBL_STARTUP_LOAD_DASHBOARD" xml:space="preserve"><value>Завантаження даних дашборду...</value></data>
+	<data name="LBL_STARTUP_COMPLETE" xml:space="preserve"><value>Готово!</value></data>
+
+	<data name="ERR_SESSION_NOT_FOUND" xml:space="preserve"><value>Сесію не знайдено</value></data>
+	<data name="ERR_SESSION_EXPIRED" xml:space="preserve"><value>Термін дії сесії минув</value></data>
+	<data name="ERR_DASHBOARD_DATA_NULL" xml:space="preserve"><value>Не вдалося отримати дані дашборду</value></data>
+	<data name="ERR_API_UNAVAILABLE" xml:space="preserve"><value>Сервер недоступний. Перевірте мережеве підключення</value></data>
+	<data name="ERR_LOAD_FAILED" xml:space="preserve"><value>Помилка завантаження</value></data>
+	<data name="ERR_UNEXPECTED" xml:space="preserve"><value>Непередбачена помилка</value></data>
+
+	<data name="LBL_SPLASH_SUBTITLE" xml:space="preserve"><value>УПРАВЛІННЯ КРАФТОВИМ ВИРОБНИЦТВОМ</value></data>
 
 	<!-- ========================================== -->
-	<!-- 2.1: СИРОВИНА ТА РЕЦЕПТИ                   -->
+	<!-- Базові діалоги та кнопки                   -->
 	<!-- ========================================== -->
-	<data name="TITLE_RECIPES" xml:space="preserve"><value>Сировина та Технологічні Рецепти</value></data>
-	<data name="HEADER_RAW_MATERIALS" xml:space="preserve"><value>Сировина та Інгредієнти</value></data>
-	<data name="HEADER_NEW_RECIPE" xml:space="preserve"><value>Нова Рецептура</value></data>
-	<data name="HEADER_RECIPES" xml:space="preserve"><value>Технологічні Рецепти</value></data>
-	<data name="RAW_MATERIAL_NAME" xml:space="preserve"><value>Назва сировини:</value></data>
-	<data name="SELECT_UOM" xml:space="preserve"><value>Оберіть од. вим.:</value></data>
-	<data name="CREATE_RAW_MATERIAL" xml:space="preserve"><value>Додати сировину</value></data>
-	<data name="RECIPE_NAME" xml:space="preserve"><value>Назва рецепта:</value></data>
-	<data name="TARGET_OUTPUT_QUANTITY" xml:space="preserve"><value>Базовий вихід рецепта (кг/л):</value></data>
-	<data name="IS_AGING_REQUIRED" xml:space="preserve"><value>Потрібне дозрівання</value></data>
-	<data name="INGREDIENT_SECTION" xml:space="preserve"><value>СКЛАД РЕЦЕПТА</value></data>
-	<data name="CREATE_RECIPE" xml:space="preserve"><value>Зберегти рецепт</value></data>
-	<data name="BTN_ADD" xml:space="preserve"><value>Додати</value></data>
-	<data name="CHECKBOX_SHOW_ARCHIVED" xml:space="preserve"><value>Показати приховані</value></data>
+	<data name="UI_TITLE_ERROR" xml:space="preserve"><value>Помилка</value></data>
+	<data name="UI_TITLE_SUCCESS" xml:space="preserve"><value>Успішно</value></data>
+	<data name="UI_TITLE_WARNING" xml:space="preserve"><value>Увага</value></data>
+	<data name="UI_TITLE_INFO" xml:space="preserve"><value>Інформація</value></data>
+	<data name="UI_TITLE_CONFIRM_ACTION" xml:space="preserve"><value>Підтвердження дії</value></data>
 
-	<!-- Попередження та помилки сировини/рецептів -->
-	<data name="CATALOG.RAW_MATERIAL_HAS_STOCK" xml:space="preserve"><value>Неможливо приховати сировину: на складі є позитивні залишки.</value></data>
-	<data name="CATALOG.RAW_MATERIAL_IN_ACTIVE_RECIPE" xml:space="preserve"><value>Неможливо приховати сировину: вона використовується в активних рецептурах.</value></data>
-	<data name="CATALOG.RECIPE_HAS_ACTIVE_BATCHES" xml:space="preserve"><value>Неможливо приховати рецепт: за ним прямо зараз є активні або заплановані варіння.</value></data>
-	<data name="CONFIRM_ARCHIVE_RAW_MATERIAL" xml:space="preserve"><value>Ви впевнені, що хочете приховати цю сировину?</value></data>
-	<data name="CONFIRM_ARCHIVE_RECIPE" xml:space="preserve"><value>Ви впевнені, що хочете приховати цей рецепт?</value></data>
+	<data name="UI_BTN_CONFIRM" xml:space="preserve"><value>Підтвердити</value></data>
+	<data name="UI_BTN_CANCEL" xml:space="preserve"><value>Скасувати</value></data>
+	<data name="UI_BTN_CLOSE" xml:space="preserve"><value>Закрити</value></data>
 
 	<!-- ========================================== -->
-	<!-- 2.2: ІНФРАСТРУКТУРА ТА ОБЛАДНАННЯ          -->
+	<!-- Одиниці вимірювання                        -->
 	<!-- ========================================== -->
-	<data name="TITLE_STORAGE" xml:space="preserve"><value>Приміщення та Обладнання</value></data>
-	<data name="WAREHOUSES_HEADER" xml:space="preserve"><value>Приміщення</value></data>
-	<data name="HEADER_AGING_CHAMBERS" xml:space="preserve"><value>Камери дозрівання</value></data>
-	<data name="HEADER_EQUIPMENT" xml:space="preserve"><value>Ємності, танки та стелажі</value></data>
-	<data name="WAREHOUSE_NAME" xml:space="preserve"><value>Назва складу</value></data>
-	<data name="AGING_CHAMBER_NAME" xml:space="preserve"><value>Назва камери</value></data>
-	<data name="BTN_CREATE_EQUIPMENT" xml:space="preserve"><value>Додати обладнання</value></data>
-	<data name="LABEL_EQUIPMENT_NAME" xml:space="preserve"><value>Назва</value></data>
-	<data name="LABEL_TYPE" xml:space="preserve"><value>Тип</value></data>
-	<data name="LABEL_PARENT_LOCATION" xml:space="preserve"><value>Локація</value></data>
-	<data name="LABEL_VOLUME" xml:space="preserve"><value>Об'єм / Місткість</value></data>
-	<data name="LABEL_ADDRESS" xml:space="preserve"><value>Адреса:</value></data>
-	<data name="LABEL_TEMP_SHORT" xml:space="preserve"><value>Т, °C:</value></data>
-	<data name="LABEL_HUMIDITY_SHORT" xml:space="preserve"><value>Вол, %:</value></data>
-	<data name="LABEL_ZONE_TYPE" xml:space="preserve"><value>Тип зони:</value></data>
-	<data name="TYPE_WAREHOUSE" xml:space="preserve"><value>Склад</value></data>
-	<data name="TYPE_BREWHOUSE" xml:space="preserve"><value>Варильний цех</value></data>
-	<data name="LABEL_TOTAL_EQUIPMENT" xml:space="preserve"><value>Усього ємностей: </value></data>
-	<data name="LABEL_WASH_SOON" xml:space="preserve"><value>⚠️ Скоро мийка: </value></data>
-	<data name="LABEL_WASH_OVERDUE" xml:space="preserve"><value>🚨 Прострочено: </value></data>
-	<data name="TOOLTIP_SEARCH_FILTER" xml:space="preserve"><value>Пошук за назвою, типом або локацією</value></data>
-	<data name="FILTER_STATUS_ALL" xml:space="preserve"><value>Усі статуси</value></data>
-	<data name="FILTER_STATUS_OK" xml:space="preserve"><value>🟢 В нормі (ОК)</value></data>
-	<data name="FILTER_STATUS_WARNING" xml:space="preserve"><value>⚠️ Скоро мийка</value></data>
-	<data name="FILTER_STATUS_OVERDUE" xml:space="preserve"><value>🚨 Прострочено</value></data>
-	<data name="LABEL_PREV_WASH" xml:space="preserve"><value>Попер. мийка</value></data>
-	<data name="LABEL_NEXT_WASH" xml:space="preserve"><value>Термін мийки</value></data>
-	<data name="LABEL_WASH_STATUS" xml:space="preserve"><value>Статус мийки</value></data>
-	<data name="LABEL_ACTIONS" xml:space="preserve"><value>Дії</value></data>
-	<data name="MENU_SANITATION_PLAN" xml:space="preserve"><value>Планування мийки</value></data>
-	<data name="MENU_SANITATION_DETAILS" xml:space="preserve"><value>Мийка та Історія</value></data>
-	<data name="MENU_DELETE" xml:space="preserve"><value>Видалити</value></data>
-
-	<!-- Видалення об'єктів інфраструктури -->
-	<data name="CONFIRM_DELETE_WAREHOUSE" xml:space="preserve"><value>Ви впевнені, що хочете видалити цей склад?</value></data>
-	<data name="CONFIRM_DELETE_CHAMBER" xml:space="preserve"><value>Ви впевнені, що хочете видалити цю камеру?</value></data>
-	<data name="CONFIRM_DELETE_LOCATION" xml:space="preserve"><value>Ви впевнені, що хочете видалити це обладнання?</value></data>
+	<data name="UOM_L" xml:space="preserve"><value>л</value></data>
+	<data name="UOM_ML" xml:space="preserve"><value>мл</value></data>
+	<data name="UOM_KG" xml:space="preserve"><value>кг</value></data>
+	<data name="UOM_G" xml:space="preserve"><value>г</value></data>
+	<data name="UOM_PCS" xml:space="preserve"><value>шт</value></data>
 
 	<!-- ========================================== -->
-	<!-- ЗАГАЛЬНІ ЕЛЕМЕНТИ ДІАЛОГІВ ТА МОДАЛОК      -->
+	<!-- Модулі та одиниці часу                     -->
 	<!-- ========================================== -->
-	<data name="CONFIRM_ACTION_TITLE" xml:space="preserve"><value>Підтвердження дії</value></data>
-	<data name="BTN_CANCEL" xml:space="preserve"><value>Скасувати</value></data>
-	<data name="BTN_CONFIRM" xml:space="preserve"><value>Підтвердити</value></data>
+	<data name="UI_MODULE_CHEESE_MAKING" xml:space="preserve"><value>Сироваріння</value></data>
+	<data name="UI_MODULE_BREWERY" xml:space="preserve"><value>Пивоваріння</value></data>
+	<data name="UI_MODULE_MEAT_PROCESSING" xml:space="preserve"><value>М'ясопереробка</value></data>
+	<data name="UI_MODULE_FERMENTATION" xml:space="preserve"><value>Ферментація</value></data>
 
-	<!-- ========================================== -->
-	<!-- 3: Покупки та Поставки                     -->
-	<!-- ========================================== -->
-	<data name="TITLE_PROCUREMENT" xml:space="preserve"><value>Покупки та Поставки</value></data>
-	<data name="TAB_STOCK_RECEIPT" xml:space="preserve"><value>Прихід та Залишки сировини</value></data>
-	<data name="TAB_WRITE_OFF" xml:space="preserve"><value>Списання та Втрати</value></data>
-	<data name="TAB_SUPPLIERS" xml:space="preserve"><value>Постачальники сировини</value></data>
+	<data name="UI_UNIT_MINUTES_SHORT" xml:space="preserve"><value>хв</value></data>
+	<data name="UI_UNIT_HOURS_SHORT" xml:space="preserve"><value>год</value></data>
+	<data name="UI_UNIT_DAYS_SHORT" xml:space="preserve"><value>дн</value></data>
 
-	<data name="GROUP_RECEIVE_STOCK_LOT" xml:space="preserve"><value>Прийняти партію сировини на склад</value></data>
-	<data name="LABEL_SELECT_SUPPLIER" xml:space="preserve"><value>Вибір Постачальника:</value></data>
-	<data name="SELECT_WAREHOUSE" xml:space="preserve"><value>Оберіть склад:</value></data>
-	<data name="SELECT_RAW_MATERIAL" xml:space="preserve"><value>Оберіть Сировину:</value></data>
-	<data name="LOT_QUANTITY" xml:space="preserve"><value>Об'єм / Вага сировини (л/кг):</value></data>
-	<data name="LABEL_UNITS_COUNT" xml:space="preserve"><value>Кількість тар / місць (опц.):</value></data>
-	<data name="UNIT_PRICE" xml:space="preserve"><value>Ціна за Од.:</value></data>
-	<data name="BATCH_NUMBER" xml:space="preserve"><value>Номер Партії:</value></data>
-	<data name="LABEL_EXPIRATION_DATE" xml:space="preserve"><value>Термін придатності:</value></data>
-
-	<data name="LABEL_AVAILABLE_CONTAINERS" xml:space="preserve"><value>Доступні ємності на складі:</value></data>
-	<data name="BTN_QUICK_NEW_LOCATION" xml:space="preserve"><value>Нова ємність</value></data>
-	<data name="LABEL_AVAILABLE_CONTAINERS_HINT" xml:space="preserve"><value>Доступні ємності на складі (натисніть +, щоб додати):</value></data>
-	<data name="LABEL_SELECTED_CONTAINERS_HINT" xml:space="preserve"><value>Обрані ємності під цю партію:</value></data>
-	<data name="ADD_STOCK_LOT" xml:space="preserve"><value>Прийняти Партію</value></data>
-
-	<data name="GROUP_CURRENT_STOCK" xml:space="preserve"><value>Поточні залишки сировини на складах</value></data>
-	<data name="LABEL_SUPPLIER_FILTER" xml:space="preserve"><value>Постачальник:</value></data>
-	<data name="LABEL_WAREHOUSE_FILTER" xml:space="preserve"><value>Склад:</value></data>
-	<data name="ALL_SUPPLIERS" xml:space="preserve"><value>— Усі постачальники —</value></data>
-	<data name="ALL_WAREHOUSES" xml:space="preserve"><value>— Усі склади —</value></data>
-	<data name="CHECK_EXPIRING_SOON" xml:space="preserve"><value>Тільки швидко зіпсується</value></data>
-	<data name="BTN_REFRESH" xml:space="preserve"><value>Оновити</value></data>
-
-	<data name="LABEL_RAW_MATERIAL" xml:space="preserve"><value>Сировина / Матеріал</value></data>
-	<data name="LABEL_STORAGE_CONTAINERS" xml:space="preserve"><value>Ємності зберігання</value></data>
-	<data name="LABEL_REMAINING_STOCK" xml:space="preserve"><value>Залишок</value></data>
-
-	<data name="GROUP_WRITE_OFF_SELECTION" xml:space="preserve"><value>Вибір партії сировини для списання (промивка, увар, брак, втрата)</value></data>
-	<data name="LABEL_ACTION" xml:space="preserve"><value>Дія</value></data>
-	<data name="BTN_WRITE_OFF" xml:space="preserve"><value>Списати</value></data>
-
-	<data name="HEADER_SUPPLIERS" xml:space="preserve"><value>Новий постачальник</value></data>
-	<data name="SUPPLIER_NAME" xml:space="preserve"><value>Назва компанії / ПІБ:</value></data>
-	<data name="SUPPLIER_PHONE" xml:space="preserve"><value>Телефон:</value></data>
-	<data name="SUPPLIER_EMAIL" xml:space="preserve"><value>Email:</value></data>
-	<data name="CREATE_SUPPLIER" xml:space="preserve"><value>Додати постачальника</value></data>
-	
-	<data name="ALL_SUPPLIERS" xml:space="preserve"><value>— Усі постачальники —</value></data>
-	<data name="ALL_WAREHOUSES" xml:space="preserve"><value>— Усі склади —</value></data>
-	<data name="CAPACITY_WARNING_INSUFFICIENT" xml:space="preserve"><value>⚠️ Недостатньо місця! Потрібно: {0:N0} л/кг, доступно: {1:N0} л/кг</value></data>
-	<data name="CAPACITY_WARNING_SUFFICIENT" xml:space="preserve"><value>Місткість підходить (обрано на {0:N0} л/кг під партію в {1:N0} л/кг)</value></data>
-
-	<!-- DataGrid Columns -->
-	<data name="COL_ENTITY_NAME" xml:space="preserve"><value>Сутність</value></data>
-	<data name="COL_ACTION" xml:space="preserve"><value>Дія</value></data>
-	<data name="COL_DETAILS" xml:space="preserve"><value>Деталі</value></data>
-	<data name="COL_CREATED_AT" xml:space="preserve"><value>Дата / Час (UTC)</value></data>
-
-	<!-- UI & API Messages -->
-	<data name="UI_DATA_LOADED_SUCCESS" xml:space="preserve"><value>Дані успішно завантажено</value></data>
-	<data name="UI_DATA_LOAD_ERROR" xml:space="preserve"><value>Помилка завантаження даних</value></data>
-	<data name="UI_INVALID_INPUT_FIELDS" xml:space="preserve"><value>Заповніть усі обов'язкові поля!</value></data>
-	<data name="UI_EXPORT_SUCCESS" xml:space="preserve"><value>Звіт успішно вивантажено</value></data>
-	<data name="UI_UOM_CREATED_SUCCESS" xml:space="preserve"><value>Одиницю виміру створено</value></data>
-	<data name="UI_RAW_MATERIAL_CREATED_SUCCESS" xml:space="preserve"><value>Сировину успішно додано</value></data>
-	<data name="UI_PRODUCT_CREATED_SUCCESS" xml:space="preserve"><value>Продукт успішно створено</value></data>
-	<data name="UI_RECIPE_CREATED_SUCCESS" xml:space="preserve"><value>Рецепт успішно збережено</value></data>
-	<data name="UI_WAREHOUSE_CREATED_SUCCESS" xml:space="preserve"><value>Склад успішно створено</value></data>
-	<data name="UI_STOCK_LOT_CREATED_SUCCESS" xml:space="preserve"><value>Партію сировини прийнято на склад</value></data>
-	<data name="UI_BATCH_STARTED_SUCCESS" xml:space="preserve"><value>Варку успішно запущено!</value></data>
-	<data name="UI_BATCH_COMPLETED_SUCCESS" xml:space="preserve"><value>Варку завершено! Продукція на складі.</value></data>
-	<data name="UI_CUSTOMER_CREATED_SUCCESS" xml:space="preserve"><value>Клієнта успішно додано</value></data>
-	<data name="UI_ORDER_SHIPPED_SUCCESS" xml:space="preserve"><value>Замовлення успішно відвантажено!</value></data>
-	<data name="UI_REGISTER_SUCCESS" xml:space="preserve"><value>Користувача зареєстровано</value></data>
-	<data name="UI_LOGIN_SUCCESS" xml:space="preserve"><value>Успішний вхід у систему</value></data>
-	<data name="UI_BATCH_COST_CALCULATED" xml:space="preserve"><value>Собівартість розраховано</value></data>
-	<data name="SALES_INSUFFICIENT_PRODUCT_STOCK" xml:space="preserve"><value>Недостатньо товару на складі!</value></data>
-	<data name="PRODUCTION_INSUFFICIENT_RAW_MATERIAL" xml:space="preserve"><value>Недостатньо сировини для варки!</value></data>
-	<data name="PRODUCTION_BATCH_NOT_FOUND" xml:space="preserve"><value>Партію виробництва не знайдено</value></data>
-	<data name="GENERAL_NOT_FOUND" xml:space="preserve"><value>Запитуваний ресурс не знайдено</value></data>
+	<data name="UI_COMMON_LABEL_EXPIRATION_DATE" xml:space="preserve"><value>Термін придатності:</value></data>
+	<data name="UI_COMMON_BTN_ADD_7_DAYS" xml:space="preserve"><value>+7 дн.</value></data>
+	<data name="UI_COMMON_BTN_ADD_14_DAYS" xml:space="preserve"><value>+14 дн.</value></data>
+	<data name="UI_COMMON_BTN_ADD_30_DAYS" xml:space="preserve"><value>+30 дн.</value></data>
+	<data name="UI_COMMON_BTN_ADD_90_DAYS" xml:space="preserve"><value>+90 дн.</value></data>
 
 	<!-- ========================================== -->
-	<!-- 4: Аудит                          -->
+	<!-- Загальні статуси та повідомлення           -->
 	<!-- ========================================== -->
-	<data name="SYSTEM_AUDIT_LOGS" xml:space="preserve"><value>Аудит-лог системи</value></data>
-	<data name="AUDIT_SEARCH_LABEL" xml:space="preserve"><value>Пошук (Співробітник / Деталі):</value></data>
-	<data name="AUDIT_ACTION_LABEL" xml:space="preserve"><value>Дія:</value></data>
-	<data name="AUDIT_DATE_FROM" xml:space="preserve"><value>Дата З:</value></data>
-	<data name="AUDIT_DATE_TO" xml:space="preserve"><value>Дата ПО:</value></data>
-	<data name="AUDIT_ACTION_ALL" xml:space="preserve"><value>Усі</value></data>
-	<data name="AUDIT_ACTION_ADDED" xml:space="preserve"><value>Створено</value></data>
-	<data name="AUDIT_ACTION_MODIFIED" xml:space="preserve"><value>Змінено</value></data>
-	<data name="AUDIT_ACTION_DELETED" xml:space="preserve"><value>Видалено</value></data>
-	<data name="REFRESH_LOGS" xml:space="preserve"><value>Оновити</value></data>
-	<data name="BTN_RESET" xml:space="preserve"><value>Скинути</value></data>
-	<data name="EXPORT_CSV" xml:space="preserve"><value>Експорт CSV</value></data>
-	<data name="AUDIT_COL_DATETIME" xml:space="preserve"><value>Дата та час (UTC)</value></data>
-	<data name="AUDIT_COL_EMPLOYEE" xml:space="preserve"><value>Співробітник</value></data>
-	<data name="AUDIT_COL_ACTION" xml:space="preserve"><value>Дія</value></data>
-	<data name="AUDIT_COL_DETAILS" xml:space="preserve"><value>Деталі</value></data>
-	<data name="AUDIT_DENIED_ERROR" xml:space="preserve"><value>Доступ заборонено. У вас немає прав для перегляду аудит-логів.</value></data>
+	<data name="UI_MSG_STATUS_READY" xml:space="preserve"><value>ГОТОВО</value></data>
+	<data name="UI_MSG_DATA_LOADED_SUCCESS" xml:space="preserve"><value>Дані успішно завантажено</value></data>
+	<data name="UI_MSG_DATA_LOAD_ERROR" xml:space="preserve"><value>Помилка завантаження даних</value></data>
+	<data name="UI_MSG_INVALID_INPUT_FIELDS" xml:space="preserve"><value>Заповніть усі обов'язкові поля!</value></data>
+	<data name="UI_MSG_API_ERROR_PREFIX" xml:space="preserve"><value>Помилка виконання операції</value></data>
+	<data name="UI_MSG_EXPORT_SUCCESS" xml:space="preserve"><value>Звіт успішно вивантажено</value></data>
 
 	<!-- ========================================== -->
-	<!-- Authentication & Onboarding (uk-UA)        -->
+	<!-- Вікно списання / бракування (WriteOffDialog)-->
 	<!-- ========================================== -->
-	<data name="TITLE_AUTH" xml:space="preserve"><value>Авторизація</value></data>
-	<data name="LABEL_REMEMBER_ME" xml:space="preserve"><value>Запом'ятати мене</value></data>
-	<data name="BTN_LOGIN" xml:space="preserve"><value>Увійти</value></data>
-	<data name="LINK_NO_ACCOUNT" xml:space="preserve"><value>Немає акаунту? Зареєструвати броварню</value></data>
-	<data name="LABEL_COMPANY_NAME" xml:space="preserve"><value>Назва підприємства / броварні</value></data>
-	<data name="BTN_REGISTER_COMPANY" xml:space="preserve"><value>Зареєструвати підприємство</value></data>
-	<data name="LINK_HAS_ACCOUNT" xml:space="preserve"><value>Вже є акаунт? Увійти</value></data>
-	<data name="OTP_HINT_SENT" xml:space="preserve"><value>На ваш Email відправлено код активації підприємства</value></data>
-	<data name="LABEL_OTP_CODE" xml:space="preserve"><value>Код із листа (OTP)</value></data>
-	<data name="BTN_CONFIRM" xml:space="preserve"><value>Підтвердити</value></data>
-	<data name="LINK_RESEND_CODE" xml:space="preserve"><value>Надіслати повторно</value></data>
-	<data name="LINK_GOTO_LOGIN" xml:space="preserve"><value>На головну входу</value></data>
-
-	<!-- ========================================== -->
-	<!-- Dashboard Page                             -->
-	<!-- ========================================== -->
-	<data name="SYSTEM_DASHBOARD_OVERVIEW" xml:space="preserve"><value>Огляд ключових показників</value></data>
-	<data name="PRODUCTS_RECIPES" xml:space="preserve"><value>Продукти / Рецепти</value></data>
-	<data name="ACTIVE_BATCHES" xml:space="preserve"><value>Активні варіння</value></data>
-	<data name="CUSTOMERS" xml:space="preserve"><value>Клієнтська база</value></data>
-	<data name="TOTAL_STOCK_QTY" xml:space="preserve"><value>Загальний залишок на складах</value></data>
-	<data name="TOTAL_REVENUE" xml:space="preserve"><value>Загальний виторг від продажів</value></data>
-	<data name="DASH_RAW_STOCK" xml:space="preserve"><value>Запас сировини</value></data>
-	<data name="DASH_FINISHED_STOCK" xml:space="preserve"><value>Готова продукція</value></data>
-	<data name="DASH_EXPIRING_LOTS" xml:space="preserve"><value>Псується сировина (&lt; 7 днів)</value></data>
-	<data name="DASH_OVERDUE_SANITATION" xml:space="preserve"><value>Прострочено миття ємностей</value></data>
-	<data name="DASH_PENDING_PROCUREMENTS" xml:space="preserve"><value>Очікувані закупівлі</value></data>
-	<data name="DASH_PERIOD_REVENUE" xml:space="preserve"><value>Виторг за період</value></data>
-
-	<!-- ========================================== -->
-	<!-- MRP & Batch Planning                       -->
-	<!-- ========================================== -->
-	<data name="TITLE_MRP" xml:space="preserve"><value>Планування (MRP)</value></data>
-	<data name="TAB_MRP_CALC" xml:space="preserve"><value>Розрахунок потреб (MRP)</value></data>
-	<data name="TAB_BATCH_PLANNING" xml:space="preserve"><value>Планування варінь</value></data>
-	<data name="CALCULATE_MRP" xml:space="preserve"><value>Розрахувати MRP</value></data>
-	<data name="LABEL_SUPPLIER" xml:space="preserve"><value>Постачальник:</value></data>
-	<data name="LABEL_RECEIVING_WAREHOUSE" xml:space="preserve"><value>Склад приймання сировини:</value></data>
-	<data name="BTN_CREATE_PURCHASE_ORDER" xml:space="preserve"><value>Сформувати Замовлення Постачальнику</value></data>
-	<data name="RAW_MATERIAL_NAME" xml:space="preserve"><value>Сировина / Інгредієнт</value></data>
-	<data name="QUANTITY" xml:space="preserve"><value>Потреба</value></data>
-	<data name="AVAILABLE_STOCK" xml:space="preserve"><value>Поточний залишок</value></data>
-	<data name="CALCULATED_REQUIREMENTS" xml:space="preserve"><value>Дефіцит (До закупівлі)</value></data>
-	<data name="GROUP_PLAN_BATCH" xml:space="preserve"><value>Запланувати варіння</value></data>
-	<data name="GROUP_PLANNED_BATCHES" xml:space="preserve"><value>Заплановані варіння (Чернетки)</value></data>
-	<data name="LABEL_BATCH_CODE" xml:space="preserve"><value>Код / Назва варіння:</value></data>
-	<data name="LABEL_SELECT_RECIPE" xml:space="preserve"><value>Оберіть рецепт:</value></data>
-	<data name="LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списання сировини:</value></data>
-	<data name="LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад приймання продукції:</value></data>
-	<data name="LABEL_PLANNED_OUTPUT" xml:space="preserve"><value>Запланований об'єм:</value></data>
-	<data name="LABEL_SCHEDULED_DATE" xml:space="preserve"><value>Дата варіння:</value></data>
-	<data name="LABEL_SCHEDULED_TIME" xml:space="preserve"><value>Час:</value></data>
-	<data name="BTN_PLAN_BATCH" xml:space="preserve"><value>Запланувати варіння</value></data>
-	<data name="COLUMN_BATCH_CODE" xml:space="preserve"><value>Код партії</value></data>
-	<data name="COLUMN_RECIPE" xml:space="preserve"><value>Рецепт</value></data>
-	<data name="COLUMN_VOLUME" xml:space="preserve"><value>Об'єм</value></data>
-	<data name="COLUMN_SCHEDULED_AT" xml:space="preserve"><value>Заплановано на</value></data>
-	<data name="COLUMN_COUNTDOWN" xml:space="preserve"><value>До старту</value></data>
-	<data name="COLUMN_ACTIONS" xml:space="preserve"><value>Дії</value></data>
-	<data name="TOOLTIP_START" xml:space="preserve"><value>Запустити варіння зараз</value></data>
-	<data name="TOOLTIP_DELETE" xml:space="preserve"><value>Видалити чернетку</value></data>
-	<data name="MSG_BATCH_PLANNED_SUCCESS" xml:space="preserve"><value>Варіння успішно заплановано</value></data>
-	<data name="UI_BATCH_STARTED_SUCCESS" xml:space="preserve"><value>Варіння успішно запущено</value></data>
-	<data name="MSG_DRAFT_DELETED_SUCCESS" xml:space="preserve"><value>Чернетку варіння видалено</value></data>
-
-	<!-- ========================================== -->
-	<!-- 5: Варильний цех                           -->
-	<!-- ========================================== -->
-	<data name="TITLE_PRODUCTION" xml:space="preserve"><value>CRAFTFLOW — Виробництво</value></data>
-	<data name="PRODUCTION_HEADER" xml:space="preserve"><value>Виробництво та Варильний цех</value></data>
-	<!-- Вкладки -->
-	<data name="TAB_BREWHOUSE" xml:space="preserve"><value>Варильний цех</value></data>
-	<data name="TAB_AGING" xml:space="preserve"><value>Дозрівання та Афінаж</value></data>
-	<data name="TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак та Списання</value></data>
-	<!-- Групи (GroupBox) -->
-	<data name="GROUP_START_BATCH" xml:space="preserve"><value>Параметри запуску варки</value></data>
-	<data name="GROUP_RAW_REQUIREMENTS" xml:space="preserve"><value>Розрахунок потреби в сировині</value></data>
-	<data name="GROUP_PLANNED_BATCHES" xml:space="preserve"><value>Заплановані варки (Чернетки)</value></data>
-	<data name="GROUP_ACTIVE_BATCHES" xml:space="preserve"><value>Варки в процесі</value></data>
-	<data name="GROUP_COMPLETE_BATCH" xml:space="preserve"><value>Завершення варки</value></data>
-	<data name="GROUP_BATCH_COSTING" xml:space="preserve"><value>Калькуляція собівартості</value></data>
-	<!-- Лейбли полів -->
-	<data name="LABEL_BATCH_CODE" xml:space="preserve"><value>Код / Найменування партії:</value></data>
-	<data name="LABEL_SELECT_RECIPE" xml:space="preserve"><value>Оберіть Рецептуру:</value></data>
-	<data name="LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списання сировини:</value></data>
-	<data name="LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад зарахування продукції:</value></data>
-	<data name="LABEL_PLANNED_OUTPUT" xml:space="preserve"><value>Запланований об'єм (кг/л):</value></data>
-	<data name="LABEL_SCHEDULED_DATE" xml:space="preserve"><value>Запланована дата старту</value></data>
-	<data name="LABEL_SCHEDULED_TIME" xml:space="preserve"><value>Час (ГГ:ХХ)</value></data>
-	<data name="LABEL_ESTIMATED_RAW_COST" xml:space="preserve"><value>Попередня собівартість сировини:</value></data>
-	<data name="LABEL_ACTIVE_BATCH" xml:space="preserve"><value>Оберіть активну варку (В процесі):</value></data>
-	<data name="LABEL_COMPLETE_BATCH_NAME" xml:space="preserve"><value>Найменування готової партії / Маркування:</value></data>
-	<data name="LABEL_ACTUAL_OUTPUT" xml:space="preserve"><value>Фактична вага (кг/л):</value></data>
-	<data name="LABEL_UNITS_COUNT" xml:space="preserve"><value>Кількість тар / місць (опц.):</value></data>
-	<data name="LABEL_RAW_COST" xml:space="preserve"><value>Собівартість сировини:</value></data>
-	<data name="LABEL_OVERHEAD_COST" xml:space="preserve"><value>Накладні витрати:</value></data>
-	<data name="LABEL_TOTAL_COST" xml:space="preserve"><value>Підсумкова собівартість:</value></data>
-	<data name="LABEL_UNIT_COST" xml:space="preserve"><value>Собівартість за 1 кг/л:</value></data>
-	<!-- Чекбокси та Кнопки -->
-	<data name="CHECKBOX_OVERHEAD" xml:space="preserve"><value>Врахувати накладні витрати</value></data>
-	<data name="BTN_CALC_MAX" xml:space="preserve"><value>Максимум за залишками</value></data>
-	<data name="BTN_PRINT_CARD" xml:space="preserve"><value>Друк тех. карти</value></data>
-	<data name="BTN_START_BATCH" xml:space="preserve"><value>Запустити Варку</value></data>
-	<data name="BTN_PLAN_BATCH" xml:space="preserve"><value>Запланувати (в Чернетку)</value></data>
-	<data name="BTN_COMPLETE_BATCH" xml:space="preserve"><value>Завершити Варку</value></data>
-	<!-- Колонки таблиць -->
-	<data name="COLUMN_BATCH_CODE" xml:space="preserve"><value>Код партії</value></data>
-	<data name="COLUMN_BATCH_NAME" xml:space="preserve"><value>Партія</value></data>
-	<data name="COLUMN_RECIPE" xml:space="preserve"><value>Рецептура</value></data>
-	<data name="COLUMN_VOLUME" xml:space="preserve"><value>Об'єм</value></data>
-	<data name="COLUMN_PLANNED_QTY" xml:space="preserve"><value>План (кг)</value></data>
-	<data name="COLUMN_SCHEDULED_AT" xml:space="preserve"><value>Заплановано на</value></data>
-	<data name="COLUMN_STARTED_AT" xml:space="preserve"><value>Старт</value></data>
-	<data name="COLUMN_COUNTDOWN" xml:space="preserve"><value>До старту</value></data>
-	<data name="COLUMN_ELAPSED" xml:space="preserve"><value>Минуло часу</value></data>
-	<data name="COLUMN_TARGET_DURATION" xml:space="preserve"><value>План (хв)</value></data>
-	<data name="COLUMN_ACTIONS" xml:space="preserve"><value>Дії</value></data>
-	<!-- Тултипи та Повідомлення -->
-	<data name="TOOLTIP_START" xml:space="preserve"><value>Запустити варку</value></data>
-	<data name="TOOLTIP_DELETE" xml:space="preserve"><value>Видалити чернетку</value></data>
-	<data name="MSG_BATCH_PLANNED_SUCCESS" xml:space="preserve"><value>Партію успішно заплановано!</value></data>
-	<data name="MSG_DRAFT_DELETED_SUCCESS" xml:space="preserve"><value>Чернетку успішно видалено!</value></data>
-
-	<!-- ========================================== -->
-	<!-- 5.1: Дозрівання та Афінаж                  -->
-	<!-- ========================================== -->
-	<data name="GROUP_TRANSFER_AGING" xml:space="preserve"><value>Переміщення на дозрівання</value></data>
-	<data name="LABEL_COMPLETED_BATCH" xml:space="preserve"><value>Вибір завершеної варки:</value></data>
-	<data name="LABEL_AGING_CHAMBER" xml:space="preserve"><value>Вибір Кліматичної Камери:</value></data>
-	<data name="LABEL_AGING_LOT_NAME" xml:space="preserve"><value>Маркування лота на дозріванні:</value></data>
-	<data name="LABEL_MIN_AGING_DAYS" xml:space="preserve"><value>Термін витримки (днів):</value></data>
-	<data name="BTN_TRANSFER_AGING" xml:space="preserve"><value>Розмістити в Камеру</value></data>
-
-	<data name="GROUP_ACTIVE_AGING_LOTS" xml:space="preserve"><value>Поточні партії в камерах дозрівання</value></data>
-	<data name="COLUMN_LOT_BATCH" xml:space="preserve"><value>Партія / Лот</value></data>
-	<data name="COLUMN_CHAMBER" xml:space="preserve"><value>Камера</value></data>
-	<data name="COLUMN_CURRENT_STOCK" xml:space="preserve"><value>Маса (кг)</value></data>
-	<data name="COLUMN_UNITS_COUNT" xml:space="preserve"><value>Голів / Штук</value></data>
-	<data name="COLUMN_DAYS_IN_CHAMBER" xml:space="preserve"><value>Днів у камері</value></data>
-	<data name="COLUMN_TARGET_DAYS" xml:space="preserve"><value>План (днів)</value></data>
-	<data name="COLUMN_IS_READY" xml:space="preserve"><value>Готово</value></data>
-
-	<data name="GROUP_RELEASE_AGING" xml:space="preserve"><value>Вилучення з камери дозрівання</value></data>
-	<data name="LABEL_ACTIVE_AGING_LOT" xml:space="preserve"><value>Оберіть партію з камери:</value></data>
-	<data name="LABEL_TARGET_WAREHOUSE" xml:space="preserve"><value>Склад зарахування сиру:</value></data>
-	<data name="LABEL_TARGET_LOCATIONS" xml:space="preserve"><value>Коміркі зберігання на складі:</value></data>
-	<data name="LABEL_RELEASE_LOT_NAME" xml:space="preserve"><value>Маркування готової партії / Лота:</value></data>
-	<data name="LABEL_FINAL_WEIGHT" xml:space="preserve"><value>Фактична вага після усушки (кг):</value></data>
-	<data name="LABEL_UNIT_COST_KG" xml:space="preserve"><value>Розрахункова собівартість за 1 кг:</value></data>
-	<data name="LABEL_SELLING_PRICE_KG" xml:space="preserve"><value>Ціна продажу за 1 кг:</value></data>
-	<data name="BTN_RELEASE_AGING" xml:space="preserve"><value>Випустити в Продаж</value></data>
-	<data name="LABEL_CALCULATED_UNIT_COST" xml:space="preserve"><value>Розрахункова собівартість за 1 {0}:</value></data>
-	<data name="LABEL_SELLING_PRICE_PER_UNIT" xml:space="preserve"><value>Ціна продажу за 1 {0}:</value></data>
-	<data name="SELECT_WAREHOUSE" xml:space="preserve"><value>Оберіть склад зарахування</value></data>
-
-	<!-- ========================================== -->
-	<!-- 5.2: Брак та Списання                      -->
-	<!-- ========================================== -->
-	<data name="GROUP_DISCARD_IN_KETTLE" xml:space="preserve"><value>Списання варки з котла</value></data>
-	<data name="LABEL_SELECT_ACTIVE_BATCH" xml:space="preserve"><value>Оберіть активну варку:</value></data>
-	<data name="LABEL_DISCARD_REASON" xml:space="preserve"><value>Причина списання:</value></data>
-	<data name="BTN_DISCARD_BATCH_SUBMIT" xml:space="preserve"><value>Списати варку</value></data>
-	<data name="GROUP_DISCARD_AGING_LOTS" xml:space="preserve"><value>Списання з камер дозрівання</value></data>
-	<data name="COLUMN_DAYS_IN_AGING" xml:space="preserve"><value>Днів на витримці</value></data>
-	<data name="COLUMN_ACTION" xml:space="preserve"><value>Дія</value></data>
-	<data name="BTN_DISCARD_ROW" xml:space="preserve"><value>Списати</value></data>
+	<data name="WRITEOFF_TITLE" xml:space="preserve"><value>Списання / Бракування лоту</value></data>
+	<data name="WRITEOFF_GROUP_ITEMS" xml:space="preserve"><value>Оберіть конкретні одиниці для списання:</value></data>
+	<data name="WRITEOFF_ITEM_DISPLAY_FMT" xml:space="preserve"><value>{0} ({1:F2} кг)</value></data>
+	<data name="WRITEOFF_AVAILABLE_STOCK_FMT" xml:space="preserve"><value>Доступний залишок: {0:N2} кг</value></data>
+	<data name="WRITEOFF_ITEMS_COUNT_SUFFIX_FMT" xml:space="preserve"><value> | Одиниць: {0} шт.</value></data>
+	<data name="WRITEOFF_LABEL_QUANTITY" xml:space="preserve"><value>Маса, що списується / Усушка (кг):</value></data>
+	<data name="WRITEOFF_BTN_WRITE_OFF_ALL" xml:space="preserve"><value>Списати під 0</value></data>
+	<data name="WRITEOFF_LABEL_SELECTED_COUNT" xml:space="preserve"><value>Обрано штук:</value></data>
+	<data name="WRITEOFF_SELECTED_COUNT_FMT" xml:space="preserve"><value>{0} шт.</value></data>
+	<data name="WRITEOFF_SHRINKAGE_HINT" xml:space="preserve"><value>* Якщо це усушка/чищення без браку конкретних одиниць — вкажіть лише вагу.</value></data>
+	<data name="WRITEOFF_LABEL_REASON" xml:space="preserve"><value>Причина списання / коментар:</value></data>
+	<data name="WRITEOFF_DEFAULT_REASON" xml:space="preserve"><value>Промивання / Технічні втрати</value></data>
+	<data name="WRITEOFF_DEFAULT_REASON_FALLBACK" xml:space="preserve"><value>Технічні втрати / Усушка</value></data>
+	<data name="WRITEOFF_BTN_CONFIRM" xml:space="preserve"><value>Списати</value></data>
+	<data name="WRITEOFF_ERR_EMPTY_SELECTION" xml:space="preserve"><value>Вкажіть вагу для списання або оберіть конкретні одиниці!</value></data>
+	<data name="WRITEOFF_ERR_EXCEEDS_STOCK_FMT" xml:space="preserve"><value>Вага, що списується ({0:N2} кг), перевищує доступний залишок ({1:N2} кг)!</value></data>
 </root>

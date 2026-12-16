@@ -61,339 +61,6 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Active Batches.
-        /// </summary>
-        public static string ACTIVE_BATCHES {
-            get {
-                return ResourceManager.GetString("ACTIVE_BATCHES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Receive Lot.
-        /// </summary>
-        public static string ADD_STOCK_LOT {
-            get {
-                return ResourceManager.GetString("ADD_STOCK_LOT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Access Status.
-        /// </summary>
-        public static string ADMIN_COL_ACCESS {
-            get {
-                return ResourceManager.GetString("ADMIN_COL_ACCESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Brewery / Dairy.
-        /// </summary>
-        public static string ADMIN_COL_CHEESEMAKER {
-            get {
-                return ResourceManager.GetString("ADMIN_COL_CHEESEMAKER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Valid Until.
-        /// </summary>
-        public static string ADMIN_COL_PAID_TIL {
-            get {
-                return ResourceManager.GetString("ADMIN_COL_PAID_TIL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Registration Date.
-        /// </summary>
-        public static string ADMIN_COL_REG_DATE {
-            get {
-                return ResourceManager.GetString("ADMIN_COL_REG_DATE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Subscription Plan.
-        /// </summary>
-        public static string ADMIN_COL_TARIFF_PLAN {
-            get {
-                return ResourceManager.GetString("ADMIN_COL_TARIFF_PLAN", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на * Double-click a brewery row to manage subscription or block access.
-        /// </summary>
-        public static string ADMIN_HINT_DOUBLE_CLICK {
-            get {
-                return ResourceManager.GetString("ADMIN_HINT_DOUBLE_CLICK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на SaaS Client Management.
-        /// </summary>
-        public static string ADMIN_TITLE_SAAS {
-            get {
-                return ResourceManager.GetString("ADMIN_TITLE_SAAS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Chamber Name.
-        /// </summary>
-        public static string AGING_CHAMBER_NAME {
-            get {
-                return ResourceManager.GetString("AGING_CHAMBER_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на — All Suppliers —.
-        /// </summary>
-        public static string ALL_SUPPLIERS {
-            get {
-                return ResourceManager.GetString("ALL_SUPPLIERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на — All Warehouses —.
-        /// </summary>
-        public static string ALL_WAREHOUSES {
-            get {
-                return ResourceManager.GetString("ALL_WAREHOUSES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Created.
-        /// </summary>
-        public static string AUDIT_ACTION_ADDED {
-            get {
-                return ResourceManager.GetString("AUDIT_ACTION_ADDED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на All.
-        /// </summary>
-        public static string AUDIT_ACTION_ALL {
-            get {
-                return ResourceManager.GetString("AUDIT_ACTION_ALL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Deleted.
-        /// </summary>
-        public static string AUDIT_ACTION_DELETED {
-            get {
-                return ResourceManager.GetString("AUDIT_ACTION_DELETED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Action:.
-        /// </summary>
-        public static string AUDIT_ACTION_LABEL {
-            get {
-                return ResourceManager.GetString("AUDIT_ACTION_LABEL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Modified.
-        /// </summary>
-        public static string AUDIT_ACTION_MODIFIED {
-            get {
-                return ResourceManager.GetString("AUDIT_ACTION_MODIFIED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Action.
-        /// </summary>
-        public static string AUDIT_COL_ACTION {
-            get {
-                return ResourceManager.GetString("AUDIT_COL_ACTION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Date &amp; Time (UTC).
-        /// </summary>
-        public static string AUDIT_COL_DATETIME {
-            get {
-                return ResourceManager.GetString("AUDIT_COL_DATETIME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Details.
-        /// </summary>
-        public static string AUDIT_COL_DETAILS {
-            get {
-                return ResourceManager.GetString("AUDIT_COL_DETAILS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Employee.
-        /// </summary>
-        public static string AUDIT_COL_EMPLOYEE {
-            get {
-                return ResourceManager.GetString("AUDIT_COL_EMPLOYEE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на From Date:.
-        /// </summary>
-        public static string AUDIT_DATE_FROM {
-            get {
-                return ResourceManager.GetString("AUDIT_DATE_FROM", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на To Date:.
-        /// </summary>
-        public static string AUDIT_DATE_TO {
-            get {
-                return ResourceManager.GetString("AUDIT_DATE_TO", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Access denied. You do not have permission to view audit logs..
-        /// </summary>
-        public static string AUDIT_DENIED_ERROR {
-            get {
-                return ResourceManager.GetString("AUDIT_DENIED_ERROR", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Search (User / Details):.
-        /// </summary>
-        public static string AUDIT_SEARCH_LABEL {
-            get {
-                return ResourceManager.GetString("AUDIT_SEARCH_LABEL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Available Stock.
-        /// </summary>
-        public static string AVAILABLE_STOCK {
-            get {
-                return ResourceManager.GetString("AVAILABLE_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Number:.
-        /// </summary>
-        public static string BATCH_NUMBER {
-            get {
-                return ResourceManager.GetString("BATCH_NUMBER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Add.
-        /// </summary>
-        public static string BTN_ADD {
-            get {
-                return ResourceManager.GetString("BTN_ADD", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Max Output by Stock.
-        /// </summary>
-        public static string BTN_CALC_MAX {
-            get {
-                return ResourceManager.GetString("BTN_CALC_MAX", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cancel.
-        /// </summary>
-        public static string BTN_CANCEL {
-            get {
-                return ResourceManager.GetString("BTN_CANCEL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Complete Batch.
-        /// </summary>
-        public static string BTN_COMPLETE_BATCH {
-            get {
-                return ResourceManager.GetString("BTN_COMPLETE_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Verify Code.
-        /// </summary>
-        public static string BTN_CONFIRM {
-            get {
-                return ResourceManager.GetString("BTN_CONFIRM", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Add Equipment.
-        /// </summary>
-        public static string BTN_CREATE_EQUIPMENT {
-            get {
-                return ResourceManager.GetString("BTN_CREATE_EQUIPMENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Create Purchase Order.
-        /// </summary>
-        public static string BTN_CREATE_PURCHASE_ORDER {
-            get {
-                return ResourceManager.GetString("BTN_CREATE_PURCHASE_ORDER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Discard Batch.
-        /// </summary>
-        public static string BTN_DISCARD_BATCH_SUBMIT {
-            get {
-                return ResourceManager.GetString("BTN_DISCARD_BATCH_SUBMIT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Discard.
-        /// </summary>
-        public static string BTN_DISCARD_ROW {
-            get {
-                return ResourceManager.GetString("BTN_DISCARD_ROW", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Sign In.
-        /// </summary>
-        public static string BTN_LOGIN {
-            get {
-                return ResourceManager.GetString("BTN_LOGIN", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на Log Out.
         /// </summary>
         public static string BTN_LOGOUT {
@@ -403,763 +70,61 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Schedule (to Draft).
+        ///   Ищет локализованную строку, похожую на Server unavailable. Check your network connection.
         /// </summary>
-        public static string BTN_PLAN_BATCH {
+        public static string ERR_API_UNAVAILABLE {
             get {
-                return ResourceManager.GetString("BTN_PLAN_BATCH", resourceCulture);
+                return ResourceManager.GetString("ERR_API_UNAVAILABLE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Print Recipe Card.
+        ///   Ищет локализованную строку, похожую на Failed to retrieve dashboard data.
         /// </summary>
-        public static string BTN_PRINT_CARD {
+        public static string ERR_DASHBOARD_DATA_NULL {
             get {
-                return ResourceManager.GetString("BTN_PRINT_CARD", resourceCulture);
+                return ResourceManager.GetString("ERR_DASHBOARD_DATA_NULL", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на New Container.
+        ///   Ищет локализованную строку, похожую на Loading error.
         /// </summary>
-        public static string BTN_QUICK_NEW_LOCATION {
+        public static string ERR_LOAD_FAILED {
             get {
-                return ResourceManager.GetString("BTN_QUICK_NEW_LOCATION", resourceCulture);
+                return ResourceManager.GetString("ERR_LOAD_FAILED", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Refresh.
+        ///   Ищет локализованную строку, похожую на Session expired.
         /// </summary>
-        public static string BTN_REFRESH {
+        public static string ERR_SESSION_EXPIRED {
             get {
-                return ResourceManager.GetString("BTN_REFRESH", resourceCulture);
+                return ResourceManager.GetString("ERR_SESSION_EXPIRED", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Register Company.
+        ///   Ищет локализованную строку, похожую на Session not found.
         /// </summary>
-        public static string BTN_REGISTER_COMPANY {
+        public static string ERR_SESSION_NOT_FOUND {
             get {
-                return ResourceManager.GetString("BTN_REGISTER_COMPANY", resourceCulture);
+                return ResourceManager.GetString("ERR_SESSION_NOT_FOUND", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Release for Sale.
+        ///   Ищет локализованную строку, похожую на Unexpected error.
         /// </summary>
-        public static string BTN_RELEASE_AGING {
+        public static string ERR_UNEXPECTED {
             get {
-                return ResourceManager.GetString("BTN_RELEASE_AGING", resourceCulture);
+                return ResourceManager.GetString("ERR_UNEXPECTED", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Reset.
-        /// </summary>
-        public static string BTN_RESET {
-            get {
-                return ResourceManager.GetString("BTN_RESET", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Start Batch.
-        /// </summary>
-        public static string BTN_START_BATCH {
-            get {
-                return ResourceManager.GetString("BTN_START_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Place in Chamber.
-        /// </summary>
-        public static string BTN_TRANSFER_AGING {
-            get {
-                return ResourceManager.GetString("BTN_TRANSFER_AGING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Write Off.
-        /// </summary>
-        public static string BTN_WRITE_OFF {
-            get {
-                return ResourceManager.GetString("BTN_WRITE_OFF", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Calculate MRP.
-        /// </summary>
-        public static string CALCULATE_MRP {
-            get {
-                return ResourceManager.GetString("CALCULATE_MRP", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Shortage (To Order).
-        /// </summary>
-        public static string CALCULATED_REQUIREMENTS {
-            get {
-                return ResourceManager.GetString("CALCULATED_REQUIREMENTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на ⚠️ Insufficient capacity! Required: {0:N0} l/kg, available: {1:N0} l/kg.
-        /// </summary>
-        public static string CAPACITY_WARNING_INSUFFICIENT {
-            get {
-                return ResourceManager.GetString("CAPACITY_WARNING_INSUFFICIENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Capacity is sufficient (selected {0:N0} l/kg for batch of {1:N0} l/kg).
-        /// </summary>
-        public static string CAPACITY_WARNING_SUFFICIENT {
-            get {
-                return ResourceManager.GetString("CAPACITY_WARNING_SUFFICIENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cannot hide raw material: positive stock remaining in warehouse..
-        /// </summary>
-        public static string CATALOG_RAW_MATERIAL_HAS_STOCK {
-            get {
-                return ResourceManager.GetString("CATALOG.RAW_MATERIAL_HAS_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cannot hide raw material: it is used in active recipes..
-        /// </summary>
-        public static string CATALOG_RAW_MATERIAL_IN_ACTIVE_RECIPE {
-            get {
-                return ResourceManager.GetString("CATALOG.RAW_MATERIAL_IN_ACTIVE_RECIPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cannot hide recipe: there are currently active or planned batches for it..
-        /// </summary>
-        public static string CATALOG_RECIPE_HAS_ACTIVE_BATCHES {
-            get {
-                return ResourceManager.GetString("CATALOG.RECIPE_HAS_ACTIVE_BATCHES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Expiring Soon Only.
-        /// </summary>
-        public static string CHECK_EXPIRING_SOON {
-            get {
-                return ResourceManager.GetString("CHECK_EXPIRING_SOON", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Include overhead costs.
-        /// </summary>
-        public static string CHECKBOX_OVERHEAD {
-            get {
-                return ResourceManager.GetString("CHECKBOX_OVERHEAD", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Show Hidden.
-        /// </summary>
-        public static string CHECKBOX_SHOW_ARCHIVED {
-            get {
-                return ResourceManager.GetString("CHECKBOX_SHOW_ARCHIVED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Action.
-        /// </summary>
-        public static string COL_ACTION {
-            get {
-                return ResourceManager.GetString("COL_ACTION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Created At (UTC).
-        /// </summary>
-        public static string COL_CREATED_AT {
-            get {
-                return ResourceManager.GetString("COL_CREATED_AT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Details.
-        /// </summary>
-        public static string COL_DETAILS {
-            get {
-                return ResourceManager.GetString("COL_DETAILS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Entity Name.
-        /// </summary>
-        public static string COL_ENTITY_NAME {
-            get {
-                return ResourceManager.GetString("COL_ENTITY_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Action.
-        /// </summary>
-        public static string COLUMN_ACTION {
-            get {
-                return ResourceManager.GetString("COLUMN_ACTION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Actions.
-        /// </summary>
-        public static string COLUMN_ACTIONS {
-            get {
-                return ResourceManager.GetString("COLUMN_ACTIONS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Code.
-        /// </summary>
-        public static string COLUMN_BATCH_CODE {
-            get {
-                return ResourceManager.GetString("COLUMN_BATCH_CODE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Name.
-        /// </summary>
-        public static string COLUMN_BATCH_NAME {
-            get {
-                return ResourceManager.GetString("COLUMN_BATCH_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Chamber.
-        /// </summary>
-        public static string COLUMN_CHAMBER {
-            get {
-                return ResourceManager.GetString("COLUMN_CHAMBER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Starts In.
-        /// </summary>
-        public static string COLUMN_COUNTDOWN {
-            get {
-                return ResourceManager.GetString("COLUMN_COUNTDOWN", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Weight (kg).
-        /// </summary>
-        public static string COLUMN_CURRENT_STOCK {
-            get {
-                return ResourceManager.GetString("COLUMN_CURRENT_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Days in Aging.
-        /// </summary>
-        public static string COLUMN_DAYS_IN_AGING {
-            get {
-                return ResourceManager.GetString("COLUMN_DAYS_IN_AGING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Days in Chamber.
-        /// </summary>
-        public static string COLUMN_DAYS_IN_CHAMBER {
-            get {
-                return ResourceManager.GetString("COLUMN_DAYS_IN_CHAMBER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Elapsed Time.
-        /// </summary>
-        public static string COLUMN_ELAPSED {
-            get {
-                return ResourceManager.GetString("COLUMN_ELAPSED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Ready.
-        /// </summary>
-        public static string COLUMN_IS_READY {
-            get {
-                return ResourceManager.GetString("COLUMN_IS_READY", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch / Lot.
-        /// </summary>
-        public static string COLUMN_LOT_BATCH {
-            get {
-                return ResourceManager.GetString("COLUMN_LOT_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Planned (kg).
-        /// </summary>
-        public static string COLUMN_PLANNED_QTY {
-            get {
-                return ResourceManager.GetString("COLUMN_PLANNED_QTY", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Recipe.
-        /// </summary>
-        public static string COLUMN_RECIPE {
-            get {
-                return ResourceManager.GetString("COLUMN_RECIPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Scheduled For.
-        /// </summary>
-        public static string COLUMN_SCHEDULED_AT {
-            get {
-                return ResourceManager.GetString("COLUMN_SCHEDULED_AT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Started At.
-        /// </summary>
-        public static string COLUMN_STARTED_AT {
-            get {
-                return ResourceManager.GetString("COLUMN_STARTED_AT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Target (days).
-        /// </summary>
-        public static string COLUMN_TARGET_DAYS {
-            get {
-                return ResourceManager.GetString("COLUMN_TARGET_DAYS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Target (min).
-        /// </summary>
-        public static string COLUMN_TARGET_DURATION {
-            get {
-                return ResourceManager.GetString("COLUMN_TARGET_DURATION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Heads / Units.
-        /// </summary>
-        public static string COLUMN_UNITS_COUNT {
-            get {
-                return ResourceManager.GetString("COLUMN_UNITS_COUNT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Volume.
-        /// </summary>
-        public static string COLUMN_VOLUME {
-            get {
-                return ResourceManager.GetString("COLUMN_VOLUME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Confirm Action.
-        /// </summary>
-        public static string CONFIRM_ACTION_TITLE {
-            get {
-                return ResourceManager.GetString("CONFIRM_ACTION_TITLE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Are you sure you want to hide this raw material?.
-        /// </summary>
-        public static string CONFIRM_ARCHIVE_RAW_MATERIAL {
-            get {
-                return ResourceManager.GetString("CONFIRM_ARCHIVE_RAW_MATERIAL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Are you sure you want to hide this recipe?.
-        /// </summary>
-        public static string CONFIRM_ARCHIVE_RECIPE {
-            get {
-                return ResourceManager.GetString("CONFIRM_ARCHIVE_RECIPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Are you sure you want to delete this chamber?.
-        /// </summary>
-        public static string CONFIRM_DELETE_CHAMBER {
-            get {
-                return ResourceManager.GetString("CONFIRM_DELETE_CHAMBER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Are you sure you want to delete this equipment?.
-        /// </summary>
-        public static string CONFIRM_DELETE_LOCATION {
-            get {
-                return ResourceManager.GetString("CONFIRM_DELETE_LOCATION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Are you sure you want to delete this facility?.
-        /// </summary>
-        public static string CONFIRM_DELETE_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("CONFIRM_DELETE_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Add Material.
-        /// </summary>
-        public static string CREATE_RAW_MATERIAL {
-            get {
-                return ResourceManager.GetString("CREATE_RAW_MATERIAL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Save Recipe.
-        /// </summary>
-        public static string CREATE_RECIPE {
-            get {
-                return ResourceManager.GetString("CREATE_RECIPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Add Supplier.
-        /// </summary>
-        public static string CREATE_SUPPLIER {
-            get {
-                return ResourceManager.GetString("CREATE_SUPPLIER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Total Customers.
-        /// </summary>
-        public static string CUSTOMERS {
-            get {
-                return ResourceManager.GetString("CUSTOMERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Expiring Stock (&lt; 7 days).
-        /// </summary>
-        public static string DASH_EXPIRING_LOTS {
-            get {
-                return ResourceManager.GetString("DASH_EXPIRING_LOTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Finished Product Stock.
-        /// </summary>
-        public static string DASH_FINISHED_STOCK {
-            get {
-                return ResourceManager.GetString("DASH_FINISHED_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Overdue Equipment Wash.
-        /// </summary>
-        public static string DASH_OVERDUE_SANITATION {
-            get {
-                return ResourceManager.GetString("DASH_OVERDUE_SANITATION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Pending Procurements.
-        /// </summary>
-        public static string DASH_PENDING_PROCUREMENTS {
-            get {
-                return ResourceManager.GetString("DASH_PENDING_PROCUREMENTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Period Revenue.
-        /// </summary>
-        public static string DASH_PERIOD_REVENUE {
-            get {
-                return ResourceManager.GetString("DASH_PERIOD_REVENUE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material Stock.
-        /// </summary>
-        public static string DASH_RAW_STOCK {
-            get {
-                return ResourceManager.GetString("DASH_RAW_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Export CSV.
-        /// </summary>
-        public static string EXPORT_CSV {
-            get {
-                return ResourceManager.GetString("EXPORT_CSV", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на All Statuses.
-        /// </summary>
-        public static string FILTER_STATUS_ALL {
-            get {
-                return ResourceManager.GetString("FILTER_STATUS_ALL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 🟢 Normal (OK).
-        /// </summary>
-        public static string FILTER_STATUS_OK {
-            get {
-                return ResourceManager.GetString("FILTER_STATUS_OK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 🚨 Overdue.
-        /// </summary>
-        public static string FILTER_STATUS_OVERDUE {
-            get {
-                return ResourceManager.GetString("FILTER_STATUS_OVERDUE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на ⚠️ Wash Due Soon.
-        /// </summary>
-        public static string FILTER_STATUS_WARNING {
-            get {
-                return ResourceManager.GetString("FILTER_STATUS_WARNING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Invalid email format.
-        /// </summary>
-        public static string GENERAL_INVALID_EMAIL_FORMAT {
-            get {
-                return ResourceManager.GetString("GENERAL.INVALID_EMAIL_FORMAT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Invalid organization identifier (Tenant).
-        /// </summary>
-        public static string GENERAL_INVALID_TENANT {
-            get {
-                return ResourceManager.GetString("GENERAL_INVALID_TENANT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Requested resource not found.
-        /// </summary>
-        public static string GENERAL_NOT_FOUND {
-            get {
-                return ResourceManager.GetString("GENERAL_NOT_FOUND", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Required field not filled in.
-        /// </summary>
-        public static string GENERAL_VALUE_REQUIRED {
-            get {
-                return ResourceManager.GetString("GENERAL_VALUE_REQUIRED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Current Lots in Aging Chambers.
-        /// </summary>
-        public static string GROUP_ACTIVE_AGING_LOTS {
-            get {
-                return ResourceManager.GetString("GROUP_ACTIVE_AGING_LOTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batches in Progress.
-        /// </summary>
-        public static string GROUP_ACTIVE_BATCHES {
-            get {
-                return ResourceManager.GetString("GROUP_ACTIVE_BATCHES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Costing.
-        /// </summary>
-        public static string GROUP_BATCH_COSTING {
-            get {
-                return ResourceManager.GetString("GROUP_BATCH_COSTING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Completion.
-        /// </summary>
-        public static string GROUP_COMPLETE_BATCH {
-            get {
-                return ResourceManager.GetString("GROUP_COMPLETE_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Current Stock Balances in Warehouses.
-        /// </summary>
-        public static string GROUP_CURRENT_STOCK {
-            get {
-                return ResourceManager.GetString("GROUP_CURRENT_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Discard from Aging Chambers.
-        /// </summary>
-        public static string GROUP_DISCARD_AGING_LOTS {
-            get {
-                return ResourceManager.GetString("GROUP_DISCARD_AGING_LOTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Discard Batch from Kettle.
-        /// </summary>
-        public static string GROUP_DISCARD_IN_KETTLE {
-            get {
-                return ResourceManager.GetString("GROUP_DISCARD_IN_KETTLE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Schedule New Batch.
-        /// </summary>
-        public static string GROUP_PLAN_BATCH {
-            get {
-                return ResourceManager.GetString("GROUP_PLAN_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Planned Batches (Drafts).
-        /// </summary>
-        public static string GROUP_PLANNED_BATCHES {
-            get {
-                return ResourceManager.GetString("GROUP_PLANNED_BATCHES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material Requirements.
-        /// </summary>
-        public static string GROUP_RAW_REQUIREMENTS {
-            get {
-                return ResourceManager.GetString("GROUP_RAW_REQUIREMENTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Receive Stock Lot into Warehouse.
-        /// </summary>
-        public static string GROUP_RECEIVE_STOCK_LOT {
-            get {
-                return ResourceManager.GetString("GROUP_RECEIVE_STOCK_LOT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Release from Aging Chamber.
-        /// </summary>
-        public static string GROUP_RELEASE_AGING {
-            get {
-                return ResourceManager.GetString("GROUP_RELEASE_AGING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Launch Parameters.
-        /// </summary>
-        public static string GROUP_START_BATCH {
-            get {
-                return ResourceManager.GetString("GROUP_START_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Transfer to Aging.
-        /// </summary>
-        public static string GROUP_TRANSFER_AGING {
-            get {
-                return ResourceManager.GetString("GROUP_TRANSFER_AGING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Raw Material Lot for Write-off (flushing, boil-off, defect, loss).
-        /// </summary>
-        public static string GROUP_WRITE_OFF_SELECTION {
-            get {
-                return ResourceManager.GetString("GROUP_WRITE_OFF_SELECTION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Guest (not logged in).
+        ///   Ищет локализованную строку, похожую на Guest Mode.
         /// </summary>
         public static string GUEST_USER {
             get {
@@ -1168,295 +133,7 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Aging Chambers.
-        /// </summary>
-        public static string HEADER_AGING_CHAMBERS {
-            get {
-                return ResourceManager.GetString("HEADER_AGING_CHAMBERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Vessels, Tanks &amp; Racks.
-        /// </summary>
-        public static string HEADER_EQUIPMENT {
-            get {
-                return ResourceManager.GetString("HEADER_EQUIPMENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Infrastructure &amp; Equipment.
-        /// </summary>
-        public static string HEADER_INFRASTRUCTURE_AND_EQUIPMENT {
-            get {
-                return ResourceManager.GetString("HEADER_INFRASTRUCTURE_AND_EQUIPMENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на New Recipe.
-        /// </summary>
-        public static string HEADER_NEW_RECIPE {
-            get {
-                return ResourceManager.GetString("HEADER_NEW_RECIPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Materials &amp; Ingredients.
-        /// </summary>
-        public static string HEADER_RAW_MATERIALS {
-            get {
-                return ResourceManager.GetString("HEADER_RAW_MATERIALS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Production Recipes.
-        /// </summary>
-        public static string HEADER_RECIPES {
-            get {
-                return ResourceManager.GetString("HEADER_RECIPES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на New Supplier.
-        /// </summary>
-        public static string HEADER_SUPPLIERS {
-            get {
-                return ResourceManager.GetString("HEADER_SUPPLIERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Technology &amp; Recipes.
-        /// </summary>
-        public static string HEADER_TECHNOLOGY_AND_RECIPES {
-            get {
-                return ResourceManager.GetString("HEADER_TECHNOLOGY_AND_RECIPES", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на RECIPE INGREDIENTS.
-        /// </summary>
-        public static string INGREDIENT_SECTION {
-            get {
-                return ResourceManager.GetString("INGREDIENT_SECTION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Aging Required.
-        /// </summary>
-        public static string IS_AGING_REQUIRED {
-            get {
-                return ResourceManager.GetString("IS_AGING_REQUIRED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Action.
-        /// </summary>
-        public static string LABEL_ACTION {
-            get {
-                return ResourceManager.GetString("LABEL_ACTION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Actions.
-        /// </summary>
-        public static string LABEL_ACTIONS {
-            get {
-                return ResourceManager.GetString("LABEL_ACTIONS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Lot from Chamber:.
-        /// </summary>
-        public static string LABEL_ACTIVE_AGING_LOT {
-            get {
-                return ResourceManager.GetString("LABEL_ACTIVE_AGING_LOT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Active Batch (In Progress):.
-        /// </summary>
-        public static string LABEL_ACTIVE_BATCH {
-            get {
-                return ResourceManager.GetString("LABEL_ACTIVE_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Actual Weight (kg/l):.
-        /// </summary>
-        public static string LABEL_ACTUAL_OUTPUT {
-            get {
-                return ResourceManager.GetString("LABEL_ACTUAL_OUTPUT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Address:.
-        /// </summary>
-        public static string LABEL_ADDRESS {
-            get {
-                return ResourceManager.GetString("LABEL_ADDRESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Climate Chamber:.
-        /// </summary>
-        public static string LABEL_AGING_CHAMBER {
-            get {
-                return ResourceManager.GetString("LABEL_AGING_CHAMBER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Aging Lot Label:.
-        /// </summary>
-        public static string LABEL_AGING_LOT_NAME {
-            get {
-                return ResourceManager.GetString("LABEL_AGING_LOT_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Available Warehouse Containers:.
-        /// </summary>
-        public static string LABEL_AVAILABLE_CONTAINERS {
-            get {
-                return ResourceManager.GetString("LABEL_AVAILABLE_CONTAINERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Available warehouse containers (click + to add):.
-        /// </summary>
-        public static string LABEL_AVAILABLE_CONTAINERS_HINT {
-            get {
-                return ResourceManager.GetString("LABEL_AVAILABLE_CONTAINERS_HINT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Code / Name:.
-        /// </summary>
-        public static string LABEL_BATCH_CODE {
-            get {
-                return ResourceManager.GetString("LABEL_BATCH_CODE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Calculated Cost per 1 {0}:.
-        /// </summary>
-        public static string LABEL_CALCULATED_UNIT_COST {
-            get {
-                return ResourceManager.GetString("LABEL_CALCULATED_UNIT_COST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Company / Brewery Name.
-        /// </summary>
-        public static string LABEL_COMPANY_NAME {
-            get {
-                return ResourceManager.GetString("LABEL_COMPANY_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Finished Batch Name / Label:.
-        /// </summary>
-        public static string LABEL_COMPLETE_BATCH_NAME {
-            get {
-                return ResourceManager.GetString("LABEL_COMPLETE_BATCH_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Completed Batch:.
-        /// </summary>
-        public static string LABEL_COMPLETED_BATCH {
-            get {
-                return ResourceManager.GetString("LABEL_COMPLETED_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Product Credit Warehouse:.
-        /// </summary>
-        public static string LABEL_DEST_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("LABEL_DEST_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Discard Reason:.
-        /// </summary>
-        public static string LABEL_DISCARD_REASON {
-            get {
-                return ResourceManager.GetString("LABEL_DISCARD_REASON", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Name.
-        /// </summary>
-        public static string LABEL_EQUIPMENT_NAME {
-            get {
-                return ResourceManager.GetString("LABEL_EQUIPMENT_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Estimated Raw Material Cost:.
-        /// </summary>
-        public static string LABEL_ESTIMATED_RAW_COST {
-            get {
-                return ResourceManager.GetString("LABEL_ESTIMATED_RAW_COST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Expiration Date:.
-        /// </summary>
-        public static string LABEL_EXPIRATION_DATE {
-            get {
-                return ResourceManager.GetString("LABEL_EXPIRATION_DATE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Actual Weight After Shrinkage (kg):.
-        /// </summary>
-        public static string LABEL_FINAL_WEIGHT {
-            get {
-                return ResourceManager.GetString("LABEL_FINAL_WEIGHT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Hum, %:.
-        /// </summary>
-        public static string LABEL_HUMIDITY_SHORT {
-            get {
-                return ResourceManager.GetString("LABEL_HUMIDITY_SHORT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Language.
+        ///   Ищет локализованную строку, похожую на Язык / Lang.
         /// </summary>
         public static string LABEL_LANGUAGE {
             get {
@@ -1465,371 +142,11 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Aging Period (days):.
-        /// </summary>
-        public static string LABEL_MIN_AGING_DAYS {
-            get {
-                return ResourceManager.GetString("LABEL_MIN_AGING_DAYS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Next Wash.
-        /// </summary>
-        public static string LABEL_NEXT_WASH {
-            get {
-                return ResourceManager.GetString("LABEL_NEXT_WASH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Email Verification Code (OTP).
-        /// </summary>
-        public static string LABEL_OTP_CODE {
-            get {
-                return ResourceManager.GetString("LABEL_OTP_CODE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Overhead Costs:.
-        /// </summary>
-        public static string LABEL_OVERHEAD_COST {
-            get {
-                return ResourceManager.GetString("LABEL_OVERHEAD_COST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Location.
-        /// </summary>
-        public static string LABEL_PARENT_LOCATION {
-            get {
-                return ResourceManager.GetString("LABEL_PARENT_LOCATION", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Planned Output (kg/l):.
-        /// </summary>
-        public static string LABEL_PLANNED_OUTPUT {
-            get {
-                return ResourceManager.GetString("LABEL_PLANNED_OUTPUT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Last Wash.
-        /// </summary>
-        public static string LABEL_PREV_WASH {
-            get {
-                return ResourceManager.GetString("LABEL_PREV_WASH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material Cost:.
-        /// </summary>
-        public static string LABEL_RAW_COST {
-            get {
-                return ResourceManager.GetString("LABEL_RAW_COST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material.
-        /// </summary>
-        public static string LABEL_RAW_MATERIAL {
-            get {
-                return ResourceManager.GetString("LABEL_RAW_MATERIAL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material Deduction Warehouse:.
-        /// </summary>
-        public static string LABEL_RAW_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("LABEL_RAW_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Receiving Warehouse:.
-        /// </summary>
-        public static string LABEL_RECEIVING_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("LABEL_RECEIVING_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Finished Batch / Lot Label:.
-        /// </summary>
-        public static string LABEL_RELEASE_LOT_NAME {
-            get {
-                return ResourceManager.GetString("LABEL_RELEASE_LOT_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Balance.
-        /// </summary>
-        public static string LABEL_REMAINING_STOCK {
-            get {
-                return ResourceManager.GetString("LABEL_REMAINING_STOCK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Remember me.
-        /// </summary>
-        public static string LABEL_REMEMBER_ME {
-            get {
-                return ResourceManager.GetString("LABEL_REMEMBER_ME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Scheduled Start Date.
-        /// </summary>
-        public static string LABEL_SCHEDULED_DATE {
-            get {
-                return ResourceManager.GetString("LABEL_SCHEDULED_DATE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Time (HH:MM).
-        /// </summary>
-        public static string LABEL_SCHEDULED_TIME {
-            get {
-                return ResourceManager.GetString("LABEL_SCHEDULED_TIME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Active Batch:.
-        /// </summary>
-        public static string LABEL_SELECT_ACTIVE_BATCH {
-            get {
-                return ResourceManager.GetString("LABEL_SELECT_ACTIVE_BATCH", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Recipe:.
-        /// </summary>
-        public static string LABEL_SELECT_RECIPE {
-            get {
-                return ResourceManager.GetString("LABEL_SELECT_RECIPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Supplier:.
-        /// </summary>
-        public static string LABEL_SELECT_SUPPLIER {
-            get {
-                return ResourceManager.GetString("LABEL_SELECT_SUPPLIER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Selected containers for this lot:.
-        /// </summary>
-        public static string LABEL_SELECTED_CONTAINERS_HINT {
-            get {
-                return ResourceManager.GetString("LABEL_SELECTED_CONTAINERS_HINT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Selling Price per 1 kg:.
-        /// </summary>
-        public static string LABEL_SELLING_PRICE_KG {
-            get {
-                return ResourceManager.GetString("LABEL_SELLING_PRICE_KG", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Selling Price per 1 {0}:.
-        /// </summary>
-        public static string LABEL_SELLING_PRICE_PER_UNIT {
-            get {
-                return ResourceManager.GetString("LABEL_SELLING_PRICE_PER_UNIT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Storage Containers.
-        /// </summary>
-        public static string LABEL_STORAGE_CONTAINERS {
-            get {
-                return ResourceManager.GetString("LABEL_STORAGE_CONTAINERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Supplier:.
-        /// </summary>
-        public static string LABEL_SUPPLIER {
-            get {
-                return ResourceManager.GetString("LABEL_SUPPLIER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Supplier:.
-        /// </summary>
-        public static string LABEL_SUPPLIER_FILTER {
-            get {
-                return ResourceManager.GetString("LABEL_SUPPLIER_FILTER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Warehouse Storage Cells:.
-        /// </summary>
-        public static string LABEL_TARGET_LOCATIONS {
-            get {
-                return ResourceManager.GetString("LABEL_TARGET_LOCATIONS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cheese Credit Warehouse:.
-        /// </summary>
-        public static string LABEL_TARGET_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("LABEL_TARGET_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Temp, °C:.
-        /// </summary>
-        public static string LABEL_TEMP_SHORT {
-            get {
-                return ResourceManager.GetString("LABEL_TEMP_SHORT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Theme.
+        ///   Ищет локализованную строку, похожую на Тема / Theme.
         /// </summary>
         public static string LABEL_THEME {
             get {
                 return ResourceManager.GetString("LABEL_THEME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Total Cost:.
-        /// </summary>
-        public static string LABEL_TOTAL_COST {
-            get {
-                return ResourceManager.GetString("LABEL_TOTAL_COST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Total Vessels: .
-        /// </summary>
-        public static string LABEL_TOTAL_EQUIPMENT {
-            get {
-                return ResourceManager.GetString("LABEL_TOTAL_EQUIPMENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Type.
-        /// </summary>
-        public static string LABEL_TYPE {
-            get {
-                return ResourceManager.GetString("LABEL_TYPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cost per 1 kg/l:.
-        /// </summary>
-        public static string LABEL_UNIT_COST {
-            get {
-                return ResourceManager.GetString("LABEL_UNIT_COST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Calculated Unit Cost per 1 kg:.
-        /// </summary>
-        public static string LABEL_UNIT_COST_KG {
-            get {
-                return ResourceManager.GetString("LABEL_UNIT_COST_KG", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Containers / Units Count (opt.):.
-        /// </summary>
-        public static string LABEL_UNITS_COUNT {
-            get {
-                return ResourceManager.GetString("LABEL_UNITS_COUNT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Volume / Capacity.
-        /// </summary>
-        public static string LABEL_VOLUME {
-            get {
-                return ResourceManager.GetString("LABEL_VOLUME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Warehouse:.
-        /// </summary>
-        public static string LABEL_WAREHOUSE_FILTER {
-            get {
-                return ResourceManager.GetString("LABEL_WAREHOUSE_FILTER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 🚨 Overdue Wash: .
-        /// </summary>
-        public static string LABEL_WASH_OVERDUE {
-            get {
-                return ResourceManager.GetString("LABEL_WASH_OVERDUE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на ⚠️ Wash Due Soon: .
-        /// </summary>
-        public static string LABEL_WASH_SOON {
-            get {
-                return ResourceManager.GetString("LABEL_WASH_SOON", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Wash Status.
-        /// </summary>
-        public static string LABEL_WASH_STATUS {
-            get {
-                return ResourceManager.GetString("LABEL_WASH_STATUS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Zone Type:.
-        /// </summary>
-        public static string LABEL_ZONE_TYPE {
-            get {
-                return ResourceManager.GetString("LABEL_ZONE_TYPE", resourceCulture);
             }
         }
         
@@ -1861,97 +178,79 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Back to Sign In.
+        ///   Ищет локализованную строку, похожую на CRAFT PRODUCTION MANAGEMENT.
         /// </summary>
-        public static string LINK_GOTO_LOGIN {
+        public static string LBL_SPLASH_SUBTITLE {
             get {
-                return ResourceManager.GetString("LINK_GOTO_LOGIN", resourceCulture);
+                return ResourceManager.GetString("LBL_SPLASH_SUBTITLE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Already have an account? Sign In.
+        ///   Ищет локализованную строку, похожую на Checking authorization....
         /// </summary>
-        public static string LINK_HAS_ACCOUNT {
+        public static string LBL_STARTUP_AUTH_CHECK {
             get {
-                return ResourceManager.GetString("LINK_HAS_ACCOUNT", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_AUTH_CHECK", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Don&apos;t have an account? Register brewery.
+        ///   Ищет локализованную строку, похожую на Validating user session....
         /// </summary>
-        public static string LINK_NO_ACCOUNT {
+        public static string LBL_STARTUP_AUTH_VALIDATE {
             get {
-                return ResourceManager.GetString("LINK_NO_ACCOUNT", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_AUTH_VALIDATE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Resend Code.
+        ///   Ищет локализованную строку, похожую на Ready!.
         /// </summary>
-        public static string LINK_RESEND_CODE {
+        public static string LBL_STARTUP_COMPLETE {
             get {
-                return ResourceManager.GetString("LINK_RESEND_CODE", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_COMPLETE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Lot Volume / Weight (l/kg):.
+        ///   Ищет локализованную строку, похожую на Initializing system....
         /// </summary>
-        public static string LOT_QUANTITY {
+        public static string LBL_STARTUP_INIT {
             get {
-                return ResourceManager.GetString("LOT_QUANTITY", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_INIT", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Delete.
+        ///   Ищет локализованную строку, похожую на Loading dashboard data....
         /// </summary>
-        public static string MENU_DELETE {
+        public static string LBL_STARTUP_LOAD_DASHBOARD {
             get {
-                return ResourceManager.GetString("MENU_DELETE", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_LOAD_DASHBOARD", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Sanitation &amp; History.
+        ///   Ищет локализованную строку, похожую на Loading dictionaries....
         /// </summary>
-        public static string MENU_SANITATION_DETAILS {
+        public static string LBL_STARTUP_LOAD_DICTIONARIES {
             get {
-                return ResourceManager.GetString("MENU_SANITATION_DETAILS", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_LOAD_DICTIONARIES", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Plan Sanitation.
+        ///   Ищет локализованную строку, похожую на Checking server connection....
         /// </summary>
-        public static string MENU_SANITATION_PLAN {
+        public static string LBL_STARTUP_WAIT_API {
             get {
-                return ResourceManager.GetString("MENU_SANITATION_PLAN", resourceCulture);
+                return ResourceManager.GetString("LBL_STARTUP_WAIT_API", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch successfully planned!.
-        /// </summary>
-        public static string MSG_BATCH_PLANNED_SUCCESS {
-            get {
-                return ResourceManager.GetString("MSG_BATCH_PLANNED_SUCCESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Draft successfully deleted!.
-        /// </summary>
-        public static string MSG_DRAFT_DELETED_SUCCESS {
-            get {
-                return ResourceManager.GetString("MSG_DRAFT_DELETED_SUCCESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Access Keys (Admin).
+        ///   Ищет локализованную строку, похожую на Key Management (Admin).
         /// </summary>
         public static string NAV_ADMIN_KEYS {
             get {
@@ -1960,7 +259,7 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Event Log.
+        ///   Ищет локализованную строку, похожую на Audit Log.
         /// </summary>
         public static string NAV_AUDIT {
             get {
@@ -1969,7 +268,7 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Sign In.
+        ///   Ищет локализованную строку, похожую на Login / Register.
         /// </summary>
         public static string NAV_AUTH {
             get {
@@ -1978,29 +277,56 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Supply Planning.
+        ///   Ищет локализованную строку, похожую на Brewery.
+        /// </summary>
+        public static string NAV_BREWERY {
+            get {
+                return ResourceManager.GetString("NAV_BREWERY", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Cheesemaking.
+        /// </summary>
+        public static string NAV_CHEESE_MAKING {
+            get {
+                return ResourceManager.GetString("NAV_CHEESE_MAKING", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Dashboard.
+        /// </summary>
+        public static string NAV_DASHBOARD {
+            get {
+                return ResourceManager.GetString("NAV_DASHBOARD", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Fermentation.
+        /// </summary>
+        public static string NAV_FERMENTATION {
+            get {
+                return ResourceManager.GetString("NAV_FERMENTATION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Meat Processing.
+        /// </summary>
+        public static string NAV_MEAT_PROCESSING {
+            get {
+                return ResourceManager.GetString("NAV_MEAT_PROCESSING", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на MRP Planning.
         /// </summary>
         public static string NAV_MRP {
             get {
                 return ResourceManager.GetString("NAV_MRP", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Purchases &amp; Supplies.
-        /// </summary>
-        public static string NAV_PROCUREMENT {
-            get {
-                return ResourceManager.GetString("NAV_PROCUREMENT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Cheese House.
-        /// </summary>
-        public static string NAV_PRODUCTION {
-            get {
-                return ResourceManager.GetString("NAV_PRODUCTION", resourceCulture);
             }
         }
         
@@ -2014,7 +340,7 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на My Profile.
+        ///   Ищет локализованную строку, похожую на Profile &amp; Subscription.
         /// </summary>
         public static string NAV_PROFILE {
             get {
@@ -2023,11 +349,20 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Sales &amp; Orders.
+        ///   Ищет локализованную строку, похожую на Sales &amp; Customers.
         /// </summary>
         public static string NAV_SALES {
             get {
                 return ResourceManager.GetString("NAV_SALES", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на My API Keys.
+        /// </summary>
+        public static string NAV_TENANT_KEYS {
+            get {
+                return ResourceManager.GetString("NAV_TENANT_KEYS", resourceCulture);
             }
         }
         
@@ -2041,259 +376,97 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на An activation code has been sent to your Email.
+        ///   Ищет локализованную строку, похожую на Warehouse &amp; Suppliers.
         /// </summary>
-        public static string OTP_HINT_SENT {
+        public static string NAV_WAREHOUSE_AND_SUPPLIERS {
             get {
-                return ResourceManager.GetString("OTP_HINT_SENT", resourceCulture);
+                return ResourceManager.GetString("NAV_WAREHOUSE_AND_SUPPLIERS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Production batch not found.
+        ///   Ищет локализованную строку, похожую на Accountant.
         /// </summary>
-        public static string PRODUCTION_BATCH_NOT_FOUND {
+        public static string ROLE_ACCOUNTANT {
             get {
-                return ResourceManager.GetString("PRODUCTION_BATCH_NOT_FOUND", resourceCulture);
+                return ResourceManager.GetString("ROLE_ACCOUNTANT", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Production &amp; Brewhouse.
+        ///   Ищет локализованную строку, похожую на Auditor.
         /// </summary>
-        public static string PRODUCTION_HEADER {
+        public static string ROLE_AUDITOR {
             get {
-                return ResourceManager.GetString("PRODUCTION_HEADER", resourceCulture);
+                return ResourceManager.GetString("ROLE_AUDITOR", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Insufficient raw materials!.
+        ///   Ищет локализованную строку, похожую на Employee.
         /// </summary>
-        public static string PRODUCTION_INSUFFICIENT_RAW_MATERIAL {
+        public static string ROLE_EMPLOYEE {
             get {
-                return ResourceManager.GetString("PRODUCTION_INSUFFICIENT_RAW_MATERIAL", resourceCulture);
+                return ResourceManager.GetString("ROLE_EMPLOYEE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Products / Recipes.
+        ///   Ищет локализованную строку, похожую на Operator.
         /// </summary>
-        public static string PRODUCTS_RECIPES {
+        public static string ROLE_OPERATOR {
             get {
-                return ResourceManager.GetString("PRODUCTS_RECIPES", resourceCulture);
+                return ResourceManager.GetString("ROLE_OPERATOR", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Required Quantity.
+        ///   Ищет локализованную строку, похожую на Owner.
         /// </summary>
-        public static string QUANTITY {
+        public static string ROLE_OWNER {
             get {
-                return ResourceManager.GetString("QUANTITY", resourceCulture);
+                return ResourceManager.GetString("ROLE_OWNER", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material / Ingredient.
+        ///   Ищет локализованную строку, похожую на Sales Manager.
         /// </summary>
-        public static string RAW_MATERIAL_NAME {
+        public static string ROLE_SALES_MANAGER {
             get {
-                return ResourceManager.GetString("RAW_MATERIAL_NAME", resourceCulture);
+                return ResourceManager.GetString("ROLE_SALES_MANAGER", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Recipe Name:.
+        ///   Ищет локализованную строку, похожую на Storekeeper.
         /// </summary>
-        public static string RECIPE_NAME {
+        public static string ROLE_STOREKEEPER {
             get {
-                return ResourceManager.GetString("RECIPE_NAME", resourceCulture);
+                return ResourceManager.GetString("ROLE_STOREKEEPER", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Refresh.
+        ///   Ищет локализованную строку, похожую на SuperAdmin (SaaS).
         /// </summary>
-        public static string REFRESH_LOGS {
+        public static string ROLE_SUPER_ADMIN {
             get {
-                return ResourceManager.GetString("REFRESH_LOGS", resourceCulture);
+                return ResourceManager.GetString("ROLE_SUPER_ADMIN", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Insufficient product stock!.
+        ///   Ищет локализованную строку, похожую на Technologist.
         /// </summary>
-        public static string SALES_INSUFFICIENT_PRODUCT_STOCK {
+        public static string ROLE_TECHNOLOGIST {
             get {
-                return ResourceManager.GetString("SALES_INSUFFICIENT_PRODUCT_STOCK", resourceCulture);
+                return ResourceManager.GetString("ROLE_TECHNOLOGIST", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Raw Material:.
-        /// </summary>
-        public static string SELECT_RAW_MATERIAL {
-            get {
-                return ResourceManager.GetString("SELECT_RAW_MATERIAL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select Unit:.
-        /// </summary>
-        public static string SELECT_UOM {
-            get {
-                return ResourceManager.GetString("SELECT_UOM", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Select destination warehouse.
-        /// </summary>
-        public static string SELECT_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("SELECT_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Email:.
-        /// </summary>
-        public static string SUPPLIER_EMAIL {
-            get {
-                return ResourceManager.GetString("SUPPLIER_EMAIL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Company Name / Full Name:.
-        /// </summary>
-        public static string SUPPLIER_NAME {
-            get {
-                return ResourceManager.GetString("SUPPLIER_NAME", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Phone:.
-        /// </summary>
-        public static string SUPPLIER_PHONE {
-            get {
-                return ResourceManager.GetString("SUPPLIER_PHONE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Invalid phone number format (7 to 15 digits required).
-        /// </summary>
-        public static string SUPPLIER_PHONE_NUMBER_INVALID_FORMAT {
-            get {
-                return ResourceManager.GetString("SUPPLIER.PHONE_NUMBER_INVALID_FORMAT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на System Audit Logs.
-        /// </summary>
-        public static string SYSTEM_AUDIT_LOGS {
-            get {
-                return ResourceManager.GetString("SYSTEM_AUDIT_LOGS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Dashboard Overview.
-        /// </summary>
-        public static string SYSTEM_DASHBOARD_OVERVIEW {
-            get {
-                return ResourceManager.GetString("SYSTEM_DASHBOARD_OVERVIEW", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Aging &amp; Affinage.
-        /// </summary>
-        public static string TAB_AGING {
-            get {
-                return ResourceManager.GetString("TAB_AGING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch Scheduling.
-        /// </summary>
-        public static string TAB_BATCH_PLANNING {
-            get {
-                return ResourceManager.GetString("TAB_BATCH_PLANNING", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Brewhouse.
-        /// </summary>
-        public static string TAB_BREWHOUSE {
-            get {
-                return ResourceManager.GetString("TAB_BREWHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Discard &amp; Write-Off.
-        /// </summary>
-        public static string TAB_DISCARD_ACTS {
-            get {
-                return ResourceManager.GetString("TAB_DISCARD_ACTS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на MRP Calculation.
-        /// </summary>
-        public static string TAB_MRP_CALC {
-            get {
-                return ResourceManager.GetString("TAB_MRP_CALC", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Inbound &amp; Stock Balances.
-        /// </summary>
-        public static string TAB_STOCK_RECEIPT {
-            get {
-                return ResourceManager.GetString("TAB_STOCK_RECEIPT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Material Suppliers.
-        /// </summary>
-        public static string TAB_SUPPLIERS {
-            get {
-                return ResourceManager.GetString("TAB_SUPPLIERS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Write-off &amp; Losses.
-        /// </summary>
-        public static string TAB_WRITE_OFF {
-            get {
-                return ResourceManager.GetString("TAB_WRITE_OFF", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Base Output Yield (kg/l):.
-        /// </summary>
-        public static string TARGET_OUTPUT_QUANTITY {
-            get {
-                return ResourceManager.GetString("TARGET_OUTPUT_QUANTITY", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на 🌙 Dark.
+        ///   Ищет локализованную строку, похожую на Dark.
         /// </summary>
         public static string THEME_DARK_DISPLAY {
             get {
@@ -2302,7 +475,7 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на ☀️ Light.
+        ///   Ищет локализованную строку, похожую на Light.
         /// </summary>
         public static string THEME_LIGHT_DISPLAY {
             get {
@@ -2311,344 +484,425 @@ namespace CraftFlow.Wpf.Resources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Authentication.
+        ///   Ищет локализованную строку, похожую на Cancel.
         /// </summary>
-        public static string TITLE_AUTH {
+        public static string UI_BTN_CANCEL {
             get {
-                return ResourceManager.GetString("TITLE_AUTH", resourceCulture);
+                return ResourceManager.GetString("UI_BTN_CANCEL", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Error.
+        ///   Ищет локализованную строку, похожую на Close.
         /// </summary>
-        public static string TITLE_ERROR {
+        public static string UI_BTN_CLOSE {
             get {
-                return ResourceManager.GetString("TITLE_ERROR", resourceCulture);
+                return ResourceManager.GetString("UI_BTN_CLOSE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Information.
+        ///   Ищет локализованную строку, похожую на Confirm.
         /// </summary>
-        public static string TITLE_INFO {
+        public static string UI_BTN_CONFIRM {
             get {
-                return ResourceManager.GetString("TITLE_INFO", resourceCulture);
+                return ResourceManager.GetString("UI_BTN_CONFIRM", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Material Requirements Planning (MRP).
+        ///   Ищет локализованную строку, похожую на +14 d.
         /// </summary>
-        public static string TITLE_MRP {
+        public static string UI_COMMON_BTN_ADD_14_DAYS {
             get {
-                return ResourceManager.GetString("TITLE_MRP", resourceCulture);
+                return ResourceManager.GetString("UI_COMMON_BTN_ADD_14_DAYS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Procurement &amp; Deliveries.
+        ///   Ищет локализованную строку, похожую на +30 d.
         /// </summary>
-        public static string TITLE_PROCUREMENT {
+        public static string UI_COMMON_BTN_ADD_30_DAYS {
             get {
-                return ResourceManager.GetString("TITLE_PROCUREMENT", resourceCulture);
+                return ResourceManager.GetString("UI_COMMON_BTN_ADD_30_DAYS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на CRAFTFLOW — Production.
+        ///   Ищет локализованную строку, похожую на +7 d.
         /// </summary>
-        public static string TITLE_PRODUCTION {
+        public static string UI_COMMON_BTN_ADD_7_DAYS {
             get {
-                return ResourceManager.GetString("TITLE_PRODUCTION", resourceCulture);
+                return ResourceManager.GetString("UI_COMMON_BTN_ADD_7_DAYS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Production Settings.
+        ///   Ищет локализованную строку, похожую на +90 d.
         /// </summary>
-        public static string TITLE_PRODUCTION_SETTINGS {
+        public static string UI_COMMON_BTN_ADD_90_DAYS {
             get {
-                return ResourceManager.GetString("TITLE_PRODUCTION_SETTINGS", resourceCulture);
+                return ResourceManager.GetString("UI_COMMON_BTN_ADD_90_DAYS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw Materials &amp; Production Recipes.
+        ///   Ищет локализованную строку, похожую на Expiration date:.
         /// </summary>
-        public static string TITLE_RECIPES {
+        public static string UI_COMMON_LABEL_EXPIRATION_DATE {
             get {
-                return ResourceManager.GetString("TITLE_RECIPES", resourceCulture);
+                return ResourceManager.GetString("UI_COMMON_LABEL_EXPIRATION_DATE", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Facilities &amp; Equipment.
+        ///   Ищет локализованную строку, похожую на Brewery.
         /// </summary>
-        public static string TITLE_STORAGE {
+        public static string UI_MODULE_BREWERY {
             get {
-                return ResourceManager.GetString("TITLE_STORAGE", resourceCulture);
+                return ResourceManager.GetString("UI_MODULE_BREWERY", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Success.
+        ///   Ищет локализованную строку, похожую на Cheesemaking.
         /// </summary>
-        public static string TITLE_SUCCESS {
+        public static string UI_MODULE_CHEESE_MAKING {
             get {
-                return ResourceManager.GetString("TITLE_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_MODULE_CHEESE_MAKING", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Warning.
+        ///   Ищет локализованную строку, похожую на Fermentation.
         /// </summary>
-        public static string TITLE_WARNING {
+        public static string UI_MODULE_FERMENTATION {
             get {
-                return ResourceManager.GetString("TITLE_WARNING", resourceCulture);
+                return ResourceManager.GetString("UI_MODULE_FERMENTATION", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Delete draft.
+        ///   Ищет локализованную строку, похожую на Meat Processing.
         /// </summary>
-        public static string TOOLTIP_DELETE {
+        public static string UI_MODULE_MEAT_PROCESSING {
             get {
-                return ResourceManager.GetString("TOOLTIP_DELETE", resourceCulture);
+                return ResourceManager.GetString("UI_MODULE_MEAT_PROCESSING", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Search by name, type or location.
+        ///   Ищет локализованную строку, похожую на Operation failed.
         /// </summary>
-        public static string TOOLTIP_SEARCH_FILTER {
+        public static string UI_MSG_API_ERROR_PREFIX {
             get {
-                return ResourceManager.GetString("TOOLTIP_SEARCH_FILTER", resourceCulture);
+                return ResourceManager.GetString("UI_MSG_API_ERROR_PREFIX", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Start batch.
+        ///   Ищет локализованную строку, похожую на Failed to load data.
         /// </summary>
-        public static string TOOLTIP_START {
+        public static string UI_MSG_DATA_LOAD_ERROR {
             get {
-                return ResourceManager.GetString("TOOLTIP_START", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Total Sales Revenue.
-        /// </summary>
-        public static string TOTAL_REVENUE {
-            get {
-                return ResourceManager.GetString("TOTAL_REVENUE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Total Stock Quantity.
-        /// </summary>
-        public static string TOTAL_STOCK_QTY {
-            get {
-                return ResourceManager.GetString("TOTAL_STOCK_QTY", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Brewhouse.
-        /// </summary>
-        public static string TYPE_BREWHOUSE {
-            get {
-                return ResourceManager.GetString("TYPE_BREWHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Warehouse.
-        /// </summary>
-        public static string TYPE_WAREHOUSE {
-            get {
-                return ResourceManager.GetString("TYPE_WAREHOUSE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Production batch completed! Product in stock..
-        /// </summary>
-        public static string UI_BATCH_COMPLETED_SUCCESS {
-            get {
-                return ResourceManager.GetString("UI_BATCH_COMPLETED_SUCCESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch cost calculated.
-        /// </summary>
-        public static string UI_BATCH_COST_CALCULATED {
-            get {
-                return ResourceManager.GetString("UI_BATCH_COST_CALCULATED", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Batch successfully started.
-        /// </summary>
-        public static string UI_BATCH_STARTED_SUCCESS {
-            get {
-                return ResourceManager.GetString("UI_BATCH_STARTED_SUCCESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Customer created successfully.
-        /// </summary>
-        public static string UI_CUSTOMER_CREATED_SUCCESS {
-            get {
-                return ResourceManager.GetString("UI_CUSTOMER_CREATED_SUCCESS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Data load error.
-        /// </summary>
-        public static string UI_DATA_LOAD_ERROR {
-            get {
-                return ResourceManager.GetString("UI_DATA_LOAD_ERROR", resourceCulture);
+                return ResourceManager.GetString("UI_MSG_DATA_LOAD_ERROR", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Ищет локализованную строку, похожую на Data loaded successfully.
         /// </summary>
-        public static string UI_DATA_LOADED_SUCCESS {
+        public static string UI_MSG_DATA_LOADED_SUCCESS {
             get {
-                return ResourceManager.GetString("UI_DATA_LOADED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_MSG_DATA_LOADED_SUCCESS", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Ищет локализованную строку, похожую на Report exported successfully.
         /// </summary>
-        public static string UI_EXPORT_SUCCESS {
+        public static string UI_MSG_EXPORT_SUCCESS {
             get {
-                return ResourceManager.GetString("UI_EXPORT_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_MSG_EXPORT_SUCCESS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Fill in all required fields!.
+        ///   Ищет локализованную строку, похожую на Please fill in all required fields!.
         /// </summary>
-        public static string UI_INVALID_INPUT_FIELDS {
+        public static string UI_MSG_INVALID_INPUT_FIELDS {
             get {
-                return ResourceManager.GetString("UI_INVALID_INPUT_FIELDS", resourceCulture);
+                return ResourceManager.GetString("UI_MSG_INVALID_INPUT_FIELDS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Login successful.
+        ///   Ищет локализованную строку, похожую на READY.
         /// </summary>
-        public static string UI_LOGIN_SUCCESS {
+        public static string UI_MSG_STATUS_READY {
             get {
-                return ResourceManager.GetString("UI_LOGIN_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_MSG_STATUS_READY", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Order shipped successfully!.
+        ///   Ищет локализованную строку, похожую на Confirm Action.
         /// </summary>
-        public static string UI_ORDER_SHIPPED_SUCCESS {
+        public static string UI_TITLE_CONFIRM_ACTION {
             get {
-                return ResourceManager.GetString("UI_ORDER_SHIPPED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_TITLE_CONFIRM_ACTION", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Product created successfully.
+        ///   Ищет локализованную строку, похожую на Error.
         /// </summary>
-        public static string UI_PRODUCT_CREATED_SUCCESS {
+        public static string UI_TITLE_ERROR {
             get {
-                return ResourceManager.GetString("UI_PRODUCT_CREATED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_TITLE_ERROR", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Raw material added successfully.
+        ///   Ищет локализованную строку, похожую на Information.
         /// </summary>
-        public static string UI_RAW_MATERIAL_CREATED_SUCCESS {
+        public static string UI_TITLE_INFO {
             get {
-                return ResourceManager.GetString("UI_RAW_MATERIAL_CREATED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_TITLE_INFO", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Recipe saved successfully.
+        ///   Ищет локализованную строку, похожую на Success.
         /// </summary>
-        public static string UI_RECIPE_CREATED_SUCCESS {
+        public static string UI_TITLE_SUCCESS {
             get {
-                return ResourceManager.GetString("UI_RECIPE_CREATED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_TITLE_SUCCESS", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на User registered successfully.
+        ///   Ищет локализованную строку, похожую на Warning.
         /// </summary>
-        public static string UI_REGISTER_SUCCESS {
+        public static string UI_TITLE_WARNING {
             get {
-                return ResourceManager.GetString("UI_REGISTER_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_TITLE_WARNING", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Stock lot added successfully.
+        ///   Ищет локализованную строку, похожую на d.
         /// </summary>
-        public static string UI_STOCK_LOT_CREATED_SUCCESS {
+        public static string UI_UNIT_DAYS_SHORT {
             get {
-                return ResourceManager.GetString("UI_STOCK_LOT_CREATED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_UNIT_DAYS_SHORT", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Unit of Measure created successfully.
+        ///   Ищет локализованную строку, похожую на h.
         /// </summary>
-        public static string UI_UOM_CREATED_SUCCESS {
+        public static string UI_UNIT_HOURS_SHORT {
             get {
-                return ResourceManager.GetString("UI_UOM_CREATED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_UNIT_HOURS_SHORT", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Warehouse created successfully.
+        ///   Ищет локализованную строку, похожую на min.
         /// </summary>
-        public static string UI_WAREHOUSE_CREATED_SUCCESS {
+        public static string UI_UNIT_MINUTES_SHORT {
             get {
-                return ResourceManager.GetString("UI_WAREHOUSE_CREATED_SUCCESS", resourceCulture);
+                return ResourceManager.GetString("UI_UNIT_MINUTES_SHORT", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Unit Price:.
+        ///   Ищет локализованную строку, похожую на g.
         /// </summary>
-        public static string UNIT_PRICE {
+        public static string UOM_G {
             get {
-                return ResourceManager.GetString("UNIT_PRICE", resourceCulture);
+                return ResourceManager.GetString("UOM_G", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Facility Name.
+        ///   Ищет локализованную строку, похожую на kg.
         /// </summary>
-        public static string WAREHOUSE_NAME {
+        public static string UOM_KG {
             get {
-                return ResourceManager.GetString("WAREHOUSE_NAME", resourceCulture);
+                return ResourceManager.GetString("UOM_KG", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Facilities.
+        ///   Ищет локализованную строку, похожую на l.
         /// </summary>
-        public static string WAREHOUSES_HEADER {
+        public static string UOM_L {
             get {
-                return ResourceManager.GetString("WAREHOUSES_HEADER", resourceCulture);
+                return ResourceManager.GetString("UOM_L", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на ml.
+        /// </summary>
+        public static string UOM_ML {
+            get {
+                return ResourceManager.GetString("UOM_ML", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на pcs.
+        /// </summary>
+        public static string UOM_PCS {
+            get {
+                return ResourceManager.GetString("UOM_PCS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Available stock: {0:N2} kg.
+        /// </summary>
+        public static string WRITEOFF_AVAILABLE_STOCK_FMT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_AVAILABLE_STOCK_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Write Off.
+        /// </summary>
+        public static string WRITEOFF_BTN_CONFIRM {
+            get {
+                return ResourceManager.GetString("WRITEOFF_BTN_CONFIRM", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Write off all.
+        /// </summary>
+        public static string WRITEOFF_BTN_WRITE_OFF_ALL {
+            get {
+                return ResourceManager.GetString("WRITEOFF_BTN_WRITE_OFF_ALL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Washing / Technical losses.
+        /// </summary>
+        public static string WRITEOFF_DEFAULT_REASON {
+            get {
+                return ResourceManager.GetString("WRITEOFF_DEFAULT_REASON", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Technical losses / Shrinkage.
+        /// </summary>
+        public static string WRITEOFF_DEFAULT_REASON_FALLBACK {
+            get {
+                return ResourceManager.GetString("WRITEOFF_DEFAULT_REASON_FALLBACK", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter write-off weight or select specific units!.
+        /// </summary>
+        public static string WRITEOFF_ERR_EMPTY_SELECTION {
+            get {
+                return ResourceManager.GetString("WRITEOFF_ERR_EMPTY_SELECTION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Write-off weight ({0:N2} kg) exceeds available stock ({1:N2} kg)!.
+        /// </summary>
+        public static string WRITEOFF_ERR_EXCEEDS_STOCK_FMT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_ERR_EXCEEDS_STOCK_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Select specific units to write off:.
+        /// </summary>
+        public static string WRITEOFF_GROUP_ITEMS {
+            get {
+                return ResourceManager.GetString("WRITEOFF_GROUP_ITEMS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на {0} ({1:F2} kg).
+        /// </summary>
+        public static string WRITEOFF_ITEM_DISPLAY_FMT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_ITEM_DISPLAY_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на  | Units: {0} pcs.
+        /// </summary>
+        public static string WRITEOFF_ITEMS_COUNT_SUFFIX_FMT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_ITEMS_COUNT_SUFFIX_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Write-off weight / Shrinkage (kg):.
+        /// </summary>
+        public static string WRITEOFF_LABEL_QUANTITY {
+            get {
+                return ResourceManager.GetString("WRITEOFF_LABEL_QUANTITY", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Write-off reason / comment:.
+        /// </summary>
+        public static string WRITEOFF_LABEL_REASON {
+            get {
+                return ResourceManager.GetString("WRITEOFF_LABEL_REASON", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Selected units:.
+        /// </summary>
+        public static string WRITEOFF_LABEL_SELECTED_COUNT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_LABEL_SELECTED_COUNT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на {0} pcs.
+        /// </summary>
+        public static string WRITEOFF_SELECTED_COUNT_FMT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_SELECTED_COUNT_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на * If this is shrinkage/trimming without specific defective units, enter weight only..
+        /// </summary>
+        public static string WRITEOFF_SHRINKAGE_HINT {
+            get {
+                return ResourceManager.GetString("WRITEOFF_SHRINKAGE_HINT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Lot Write-Off / Discard.
+        /// </summary>
+        public static string WRITEOFF_TITLE {
+            get {
+                return ResourceManager.GetString("WRITEOFF_TITLE", resourceCulture);
             }
         }
     }
