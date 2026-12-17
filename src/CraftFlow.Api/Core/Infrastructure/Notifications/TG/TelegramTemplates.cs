@@ -137,6 +137,30 @@ public static class TelegramTemplates
         };
     }
 
+    public static string GetBrewBatchStarted(string batchNumber, int targetDurationMinutes, string? languageCode)
+    {
+        var safeName = WebUtility.HtmlEncode(batchNumber);
+        var durationFormatted = FormatMinutes(targetDurationMinutes, languageCode);
+        return NormalizeCulture(languageCode) switch
+        {
+            CULTURE_UK => $"🍺 <b>Варку пива запущено</b>\n\n<b>Партія:</b> <code>{safeName}</code>\n<b>Планова тривалість:</b> {durationFormatted}",
+            CULTURE_EN => $"🍺 <b>Brewing Started</b>\n\n<b>Batch:</b> <code>{safeName}</code>\n<b>Target duration:</b> {durationFormatted}",
+            _ => $"🍺 <b>Варка пива запущена</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Плановая длительность:</b> {durationFormatted}"
+        };
+    }
+
+    public static string GetBrewBatchCompleted(string batchNumber, int targetDurationMinutes, string? languageCode)
+    {
+        var safeName = WebUtility.HtmlEncode(batchNumber);
+        var durationFormatted = FormatMinutes(targetDurationMinutes, languageCode);
+        return NormalizeCulture(languageCode) switch
+        {
+            CULTURE_UK => $"⏳ <b>Час етапу пивоваріння вийшов!</b>\n\n<b>Партія:</b> <code>{safeName}</code>\n<b>Час у роботі:</b> {durationFormatted}\nЗавершіть партію або переведіть на дозрівання у застосунку CraftFlow.",
+            CULTURE_EN => $"⏳ <b>Brewing timer finished!</b>\n\n<b>Batch:</b> <code>{safeName}</code>\n<b>Duration:</b> {durationFormatted}\nComplete the batch or move to conditioning in CraftFlow.",
+            _ => $"⏳ <b>Время этапа пивоварения вышло!</b>\n\n<b>Партия:</b> <code>{safeName}</code>\n<b>Время в работе:</b> {durationFormatted}\nЗавершите партию или переведите на дображивание в приложении CraftFlow."
+        };
+    }
+
     public static string FormatMinutes(int totalMinutes, string? languageCode)
     {
         var culture = NormalizeCulture(languageCode);

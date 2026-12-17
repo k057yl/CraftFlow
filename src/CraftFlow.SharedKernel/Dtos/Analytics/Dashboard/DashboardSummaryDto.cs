@@ -6,6 +6,7 @@ public record DashboardSummaryDto(
     int TotalCustomers,
     int ActiveCheeseBatchesCount,
     int ActiveFermentationBatchesCount,
+    int ActiveBrewBatchesCount,
     int ActiveAgingLotsCount,
     int CompletedBatchesInPeriodCount,
     int DiscardedBatchesInPeriodCount,

@@ -2,6 +2,7 @@
 using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Dtos.Traceability;
 using CraftFlow.SharedKernel.Enums;
+using CraftFlow.SharedKernel.Enums.Brewery;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Enums.Traceability;
@@ -177,25 +178,25 @@ public sealed class GetProductionBatchHistoryHandler
             }
         }
 
-        if (!request.Module.HasValue || request.Module.Value == AppModule.NONE || request.Module.Value == AppModule.FERMENTATION)
+        if (!request.Module.HasValue || request.Module.Value == AppModule.NONE || request.Module.Value == AppModule.BREWERY)
         {
-            var fermQuery = _dbContext.FermentationBatches
+            var brewQuery = _dbContext.BrewBatches
                 .AsNoTracking()
-                .Where(b => b.Stage == FermentationStage.COMPLETED || b.Stage == FermentationStage.DISCARDED);
+                .Where(b => b.Stage == BrewStage.COMPLETED || b.Stage == BrewStage.DISCARDED);
 
             if (request.Outcome == ProductionBatchOutcome.COMPLETED)
-                fermQuery = fermQuery.Where(b => b.Stage == FermentationStage.COMPLETED);
+                brewQuery = brewQuery.Where(b => b.Stage == BrewStage.COMPLETED);
             else if (request.Outcome == ProductionBatchOutcome.DISCARDED)
-                fermQuery = fermQuery.Where(b => b.Stage == FermentationStage.DISCARDED);
+                brewQuery = brewQuery.Where(b => b.Stage == BrewStage.DISCARDED);
 
-            var fermBatches = await fermQuery
+            var brewBatches = await brewQuery
                 .Where(b => (b.DiscardedAt ?? b.CompletedAt ?? b.StartedAt) >= fromUtc
                          && (b.DiscardedAt ?? b.CompletedAt ?? b.StartedAt) <= toUtc)
                 .ToListAsync(cancellationToken);
 
-            foreach (var b in fermBatches)
+            foreach (var b in brewBatches)
             {
-                var outcome = b.Stage == FermentationStage.DISCARDED
+                var outcome = b.Stage == BrewStage.DISCARDED
                     ? ProductionBatchOutcome.DISCARDED
                     : ProductionBatchOutcome.COMPLETED;
 
@@ -210,11 +211,11 @@ public sealed class GetProductionBatchHistoryHandler
                 result.Add(new ProductionBatchHistoryItemDto(
                     BatchId: b.Id,
                     BatchNumber: b.BatchNumber,
-                    Module: AppModule.FERMENTATION,
+                    Module: AppModule.BREWERY,
                     ProductName: productNames.GetValueOrDefault(b.TargetProductId, b.RecipeName),
                     RecipeName: b.RecipeName,
                     Outcome: outcome,
-                    PlannedQuantity: b.SubstrateWeightKg,
+                    PlannedQuantity: b.PlannedVolumeLiters,
                     ActualQuantity: b.ActualOutputQuantity,
                     UnitsCount: b.UnitsCount,
                     StartedAtUtc: b.StartedAt,

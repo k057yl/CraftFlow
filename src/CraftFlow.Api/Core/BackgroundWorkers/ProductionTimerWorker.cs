@@ -2,8 +2,10 @@
 using CraftFlow.Api.Core.Infrastructure.Notifications;
 using CraftFlow.Api.Core.Infrastructure.Notifications.TG;
 using CraftFlow.Api.Core.Persistence;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
+using CraftFlow.SharedKernel.Enums.Brewery;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using Microsoft.EntityFrameworkCore;
@@ -54,12 +56,21 @@ public class ProductionTimerWorker : BackgroundService
                              && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
                     .ToListAsync(stoppingToken);
 
-                if (activeCheeseBatches.Count > 0 || activeFermBatches.Count > 0)
+                var activeBrewBatches = await dbContext.Set<BrewBatch>()
+                    .IgnoreQueryFilters()
+                    .Where(b => (b.Stage == BrewStage.BREWING_AND_PRIMARY || b.Stage == BrewStage.CONDITIONING_COLD)
+                             && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
+                    .ToListAsync(stoppingToken);
+
+                if (activeCheeseBatches.Count > 0 || activeFermBatches.Count > 0 || activeBrewBatches.Count > 0)
                 {
                     var userIds = activeCheeseBatches
                         .Where(b => b.ResponsibleUserId.HasValue)
                         .Select(b => b.ResponsibleUserId!.Value)
                         .Concat(activeFermBatches
+                            .Where(b => b.ResponsibleUserId.HasValue)
+                            .Select(b => b.ResponsibleUserId!.Value))
+                        .Concat(activeBrewBatches
                             .Where(b => b.ResponsibleUserId.HasValue)
                             .Select(b => b.ResponsibleUserId!.Value))
                         .Distinct()
@@ -91,6 +102,28 @@ public class ProductionTimerWorker : BackgroundService
                             userInfo: userInfo,
                             nowUtc: now,
                             getCompletedBody: lang => TelegramTemplates.GetCheeseBatchCompleted(batch.Name, batch.TargetDurationMinutes, lang),
+                            ct: stoppingToken);
+
+                        if (nextStage.HasValue)
+                        {
+                            batch.AdvanceNotificationStage(nextStage.Value);
+                            hasChanges = true;
+                        }
+                    }
+
+                    foreach (var batch in activeBrewBatches)
+                    {
+                        usersMap.TryGetValue(batch.ResponsibleUserId ?? Guid.Empty, out var userInfo);
+
+                        var nextStage = await ProcessTimerTickAsync(
+                            displayName: batch.BatchNumber,
+                            startedAtUtc: batch.StartedAt,
+                            targetDurationMinutes: batch.TargetDurationMinutes,
+                            currentStage: batch.NotificationStage,
+                            responsibleUserId: batch.ResponsibleUserId,
+                            userInfo: userInfo,
+                            nowUtc: now,
+                            getCompletedBody: lang => TelegramTemplates.GetBrewBatchCompleted(batch.BatchNumber, batch.TargetDurationMinutes, lang),
                             ct: stoppingToken);
 
                         if (nextStage.HasValue)
