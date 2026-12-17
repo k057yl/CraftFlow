@@ -110,7 +110,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
         EnsureMachine();
 
         if (_stateMachine!.State != AgingState.IN_CHAMBER && _stateMachine!.State != AgingState.READY_FOR_RELEASE)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         var activeItems = _items.Where(i => i.State == AgingItemState.IN_CHAMBER).ToList();
 
@@ -149,7 +149,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
         EnsureMachine();
 
         if (_stateMachine!.State != AgingState.IN_CHAMBER && _stateMachine!.State != AgingState.READY_FOR_RELEASE)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         var targetIds = itemIds.ToHashSet();
         var itemsToDiscard = _items
@@ -173,7 +173,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
         EnsureMachine();
 
         if (_stateMachine!.State != AgingState.IN_CHAMBER && _stateMachine!.State != AgingState.READY_FOR_RELEASE)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         if (actualQuantity <= 0 || actualUnitsCount <= 0)
             throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
@@ -181,7 +181,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
         decimal diffWeight = CurrentQuantity - actualQuantity;
         int diffUnits = UnitsCount - actualUnitsCount;
 
-        DiscardUnits(diffWeight > 0 ? diffWeight : 0, diffUnits > 0 ? diffUnits : 0, ErrorCodes.Aging.DISCARD_REASON_INVENTORY_LOSS);
+        DiscardUnits(diffWeight > 0 ? diffWeight : 0, diffUnits > 0 ? diffUnits : 0, ErrorCodes.CheeseMaking.AGING_DISCARD_REASON_INVENTORY_LOSS);
     }
 
     public void Release()
@@ -203,7 +203,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
 
         foreach (var item in _items.Where(i => i.State == AgingItemState.IN_CHAMBER))
         {
-            item.Discard(ErrorCodes.Aging.DISCARD_REASON_MANUAL_DISCARD);
+            item.Discard(ErrorCodes.CheeseMaking.AGING_DISCARD_REASON_MANUAL_DISCARD);
         }
 
         ActualReleaseDate = DateTime.UtcNow;
@@ -237,7 +237,7 @@ public sealed class AgingLot : AggregateRoot, ITenantEntity
         EnsureMachine();
 
         if (_stateMachine!.State != AgingState.IN_CHAMBER && _stateMachine!.State != AgingState.READY_FOR_RELEASE)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         var reading = AgingReading.Create(
             Id,

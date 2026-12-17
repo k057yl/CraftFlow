@@ -15,6 +15,6 @@ public class TransferToAgingValidator : AbstractValidator<TransferToAgingCommand
 
         RuleFor(x => x.AgingChamberId)
             .MustAsync(async (chamberId, ct) => await dbContext.AgingChambers.AnyAsync(c => c.Id == chamberId, ct))
-            .WithErrorCode(ErrorCodes.Aging.CHAMBER_NOT_FOUND);
+            .WithErrorCode(ErrorCodes.CheeseMaking.AGING_CHAMBER_NOT_FOUND);
     }
 }

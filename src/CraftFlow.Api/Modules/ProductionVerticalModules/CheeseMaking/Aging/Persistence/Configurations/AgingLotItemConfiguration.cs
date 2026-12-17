@@ -9,7 +9,7 @@ public sealed class AgingLotItemConfiguration : IEntityTypeConfiguration<AgingLo
 {
     public void Configure(EntityTypeBuilder<AgingLotItem> builder)
     {
-        builder.ToTable(DbTables.AGING_LOT_ITEMS, DbSchemas.CHEESE_MAKING);
+        builder.ToTable(DbTables.CHEESE_AGING_READINGS, DbSchemas.CHEESE_MAKING);
 
         builder.HasKey(i => i.Id);
 
@@ -36,6 +36,6 @@ public sealed class AgingLotItemConfiguration : IEntityTypeConfiguration<AgingLo
             .HasMaxLength(500)
             .IsRequired(false);
 
-        builder.HasIndex(i => i.AgingLotId).HasDatabaseName(DbIndexes.Aging.IX_AGING_LOT_ITEMS_LOT);
+        builder.HasIndex(i => i.AgingLotId).HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_AGING_READINGS_LOT_RECORDED_AT);
     }
 }

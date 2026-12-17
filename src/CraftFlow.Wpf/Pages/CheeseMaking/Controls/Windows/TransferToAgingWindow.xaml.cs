@@ -72,7 +72,7 @@ public partial class TransferToAgingWindow : Window
         TransferButton.IsEnabled = false;
         try
         {
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.LOTS_TRANSFER, new
+            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_TRANSFER, new
             {
                 ProductionBatchId = selectedBatch.Id,
                 AgingChamberId = chamberId,

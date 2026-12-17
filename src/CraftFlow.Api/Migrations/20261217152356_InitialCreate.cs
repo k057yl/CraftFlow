@@ -12,16 +12,22 @@ namespace CraftFlow.Api.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
-                name: "cheese_making");
+                name: "accounts");
 
             migrationBuilder.EnsureSchema(
-                name: "accounts");
+                name: "brewery");
+
+            migrationBuilder.EnsureSchema(
+                name: "cheese_making");
 
             migrationBuilder.EnsureSchema(
                 name: "sales");
 
             migrationBuilder.EnsureSchema(
                 name: "fermentation");
+
+            migrationBuilder.EnsureSchema(
+                name: "meat_processing");
 
             migrationBuilder.EnsureSchema(
                 name: "catalog");
@@ -37,47 +43,6 @@ namespace CraftFlow.Api.Migrations
 
             migrationBuilder.EnsureSchema(
                 name: "saas");
-
-            migrationBuilder.CreateTable(
-                name: "aging_chambers",
-                schema: "cheese_making",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    TargetTemperature = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
-                    TargetHumidity = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_aging_chambers", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "aging_lots",
-                schema: "cheese_making",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ProductionBatchId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ProductId = table.Column<Guid>(type: "uuid", nullable: false),
-                    AgingChamberId = table.Column<Guid>(type: "uuid", nullable: false),
-                    StorageLocationId = table.Column<Guid>(type: "uuid", nullable: true),
-                    BatchNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    InitialQuantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
-                    State = table.Column<int>(type: "integer", nullable: false),
-                    PlacedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    TargetReleaseDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ActualReleaseDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_aging_lots", x => x.Id);
-                });
 
             migrationBuilder.CreateTable(
                 name: "audit_logs",
@@ -98,6 +63,86 @@ namespace CraftFlow.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_audit_logs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "brew_batches",
+                schema: "brewery",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecipeId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TargetProductId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DestinationWarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    EquipmentLocationId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ResponsibleUserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    BatchNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    RecipeName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    PlannedVolumeLiters = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    OriginalGravityPlato = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    CurrentGravityPlato = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    CurrentPh = table.Column<decimal>(type: "numeric(4,2)", precision: 4, scale: 2, nullable: true),
+                    TargetTemperature = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                    FermenterInfo = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    ActualOutputQuantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    UnitsCount = table.Column<int>(type: "integer", nullable: false),
+                    OverheadPercentage = table.Column<decimal>(type: "numeric(6,2)", precision: 6, scale: 2, nullable: true),
+                    DiscardReason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Stage = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    NotificationStage = table.Column<int>(type: "integer", nullable: false),
+                    TargetDurationMinutes = table.Column<int>(type: "integer", nullable: false),
+                    StartedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    MovedToConditioningAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    DiscardedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_brew_batches", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "cheese_aging_chambers",
+                schema: "cheese_making",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    TargetTemperature = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                    TargetHumidity = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_cheese_aging_chambers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "cheese_aging_lots",
+                schema: "cheese_making",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ProductionBatchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ProductId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AgingChamberId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StorageLocationId = table.Column<Guid>(type: "uuid", nullable: true),
+                    BatchNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    InitialQuantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    State = table.Column<int>(type: "integer", nullable: false),
+                    PlacedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    TargetReleaseDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ActualReleaseDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_cheese_aging_lots", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -213,6 +258,83 @@ namespace CraftFlow.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_fermentation_batches", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_aging_chambers",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    TargetTemperature = table.Column<decimal>(type: "numeric(6,2)", nullable: false),
+                    TargetHumidity = table.Column<decimal>(type: "numeric(6,2)", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_aging_chambers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_aging_lots",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ProductionBatchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ProductId = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeatAgingChamberId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StorageLocationId = table.Column<Guid>(type: "uuid", nullable: true),
+                    BatchNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    InitialQuantityKg = table.Column<decimal>(type: "numeric(18,3)", nullable: false),
+                    State = table.Column<int>(type: "integer", nullable: false),
+                    PlacedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    TargetReleaseDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ActualReleaseDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_aging_lots", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_batches",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecipeId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TargetProductId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DestinationWarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    EquipmentLocationId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ResponsibleUserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    BatchNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    RecipeName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    RawMeatWeightKg = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    CurrentWeightKg = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: true),
+                    ChamberOrHookInfo = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    ActualOutputQuantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    UnitsCount = table.Column<int>(type: "integer", nullable: false),
+                    OverheadPercentage = table.Column<decimal>(type: "numeric(6,2)", precision: 6, scale: 2, nullable: true),
+                    DiscardReason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Stage = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    NotificationStage = table.Column<int>(type: "integer", nullable: false),
+                    TargetDurationMinutes = table.Column<int>(type: "integer", nullable: false),
+                    StartedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    StageChangedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    DiscardedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_batches", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -540,7 +662,88 @@ namespace CraftFlow.Api.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "aging_lot_items",
+                name: "brew_consumed_ingredients",
+                schema: "brewery",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    BrewBatchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StockLotId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RawMaterialId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_brew_consumed_ingredients", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_brew_consumed_ingredients_brew_batches_BrewBatchId",
+                        column: x => x.BrewBatchId,
+                        principalSchema: "brewery",
+                        principalTable: "brew_batches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "brew_readings",
+                schema: "brewery",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    BrewBatchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecordedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    GravityPlato = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    Ph = table.Column<decimal>(type: "numeric(4,2)", precision: 4, scale: 2, nullable: true),
+                    Temperature = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    PressureBar = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    DryHoppedOrTransferred = table.Column<bool>(type: "boolean", nullable: false),
+                    SensoryNotes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_brew_readings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_brew_readings_brew_batches_BrewBatchId",
+                        column: x => x.BrewBatchId,
+                        principalSchema: "brewery",
+                        principalTable: "brew_batches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "cheese_aging_lot_items",
+                schema: "cheese_making",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    AgingLotId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecordedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Temperature = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    HumidityPercentage = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    SampleWeightKg = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: true),
+                    Flipped = table.Column<bool>(type: "boolean", nullable: false),
+                    WashedOrBrushed = table.Column<bool>(type: "boolean", nullable: false),
+                    SensoryNotes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_cheese_aging_lot_items", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_cheese_aging_lot_items_cheese_aging_lots_AgingLotId",
+                        column: x => x.AgingLotId,
+                        principalSchema: "cheese_making",
+                        principalTable: "cheese_aging_lots",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "cheese_aging_readings",
                 schema: "cheese_making",
                 columns: table => new
                 {
@@ -555,12 +758,12 @@ namespace CraftFlow.Api.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_aging_lot_items", x => x.Id);
+                    table.PrimaryKey("PK_cheese_aging_readings", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_aging_lot_items_aging_lots_AgingLotId",
+                        name: "FK_cheese_aging_readings_cheese_aging_lots_AgingLotId",
                         column: x => x.AgingLotId,
                         principalSchema: "cheese_making",
-                        principalTable: "aging_lots",
+                        principalTable: "cheese_aging_lots",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -613,6 +816,112 @@ namespace CraftFlow.Api.Migrations
                         column: x => x.FermentationBatchId,
                         principalSchema: "fermentation",
                         principalTable: "fermentation_batches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_aging_lot_items",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeatAgingLotId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemNumber = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
+                    InitialWeightKg = table.Column<decimal>(type: "numeric(18,3)", nullable: false),
+                    CurrentWeightKg = table.Column<decimal>(type: "numeric(18,3)", nullable: false),
+                    State = table.Column<int>(type: "integer", nullable: false),
+                    DiscardReason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_aging_lot_items", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meat_aging_lot_items_meat_aging_lots_MeatAgingLotId",
+                        column: x => x.MeatAgingLotId,
+                        principalSchema: "meat_processing",
+                        principalTable: "meat_aging_lots",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_aging_readings",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeatAgingLotId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecordedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Temperature = table.Column<decimal>(type: "numeric(6,2)", nullable: true),
+                    HumidityPercentage = table.Column<decimal>(type: "numeric(6,2)", nullable: true),
+                    SampleWeightKg = table.Column<decimal>(type: "numeric(18,3)", nullable: true),
+                    Turned = table.Column<bool>(type: "boolean", nullable: false),
+                    Smoked = table.Column<bool>(type: "boolean", nullable: false),
+                    SensoryNotes = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_aging_readings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meat_aging_readings_meat_aging_lots_MeatAgingLotId",
+                        column: x => x.MeatAgingLotId,
+                        principalSchema: "meat_processing",
+                        principalTable: "meat_aging_lots",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_consumed_ingredients",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TenantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeatBatchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StockLotId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RawMaterialId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_consumed_ingredients", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meat_consumed_ingredients_meat_batches_MeatBatchId",
+                        column: x => x.MeatBatchId,
+                        principalSchema: "meat_processing",
+                        principalTable: "meat_batches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meat_readings",
+                schema: "meat_processing",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeatBatchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecordedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CurrentWeightKg = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: true),
+                    Temperature = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    HumidityPercentage = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: true),
+                    TurnedOrSmoked = table.Column<bool>(type: "boolean", nullable: false),
+                    SensoryNotes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meat_readings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meat_readings_meat_batches_MeatBatchId",
+                        column: x => x.MeatBatchId,
+                        principalSchema: "meat_processing",
+                        principalTable: "meat_batches",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -954,41 +1263,71 @@ namespace CraftFlow.Api.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_AGING_CHAMBERS_TENANT_NAME",
-                schema: "cheese_making",
-                table: "aging_chambers",
-                columns: new[] { "TenantId", "Name" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AGING_LOT_ITEMS_LOT",
-                schema: "cheese_making",
-                table: "aging_lot_items",
-                column: "AgingLotId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AGING_LOTS_BATCH",
-                schema: "cheese_making",
-                table: "aging_lots",
-                column: "ProductionBatchId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AGING_LOTS_CHAMBER",
-                schema: "cheese_making",
-                table: "aging_lots",
-                column: "AgingChamberId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AGING_LOTS_TENANT_STATE",
-                schema: "cheese_making",
-                table: "aging_lots",
-                columns: new[] { "TenantId", "State" });
-
-            migrationBuilder.CreateIndex(
                 name: "IX_AUDIT_LOGS_TENANT_CREATED_AT",
                 schema: "accounts",
                 table: "audit_logs",
                 columns: new[] { "TenantId", "CreatedAtUtc" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BREW_BATCHES_TENANT_STAGE",
+                schema: "brewery",
+                table: "brew_batches",
+                columns: new[] { "TenantId", "Stage" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BREW_CONSUMED_INGREDIENTS_BATCH",
+                schema: "brewery",
+                table: "brew_consumed_ingredients",
+                column: "BrewBatchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BREW_CONSUMED_INGREDIENTS_TENANT",
+                schema: "brewery",
+                table: "brew_consumed_ingredients",
+                column: "TenantId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BREW_READINGS_BATCH_RECORDED_AT",
+                schema: "brewery",
+                table: "brew_readings",
+                columns: new[] { "BrewBatchId", "RecordedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CHEESE_AGING_CHAMBERS_TENANT_NAME",
+                schema: "cheese_making",
+                table: "cheese_aging_chambers",
+                columns: new[] { "TenantId", "Name" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CHEESE_AGING_LOT_ITEMS_LOT",
+                schema: "cheese_making",
+                table: "cheese_aging_lot_items",
+                column: "AgingLotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CHEESE_AGING_LOTS_BATCH",
+                schema: "cheese_making",
+                table: "cheese_aging_lots",
+                column: "ProductionBatchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CHEESE_AGING_LOTS_CHAMBER",
+                schema: "cheese_making",
+                table: "cheese_aging_lots",
+                column: "AgingChamberId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CHEESE_AGING_LOTS_TENANT_STATE",
+                schema: "cheese_making",
+                table: "cheese_aging_lots",
+                columns: new[] { "TenantId", "State" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CHEESE_AGING_READINGS_LOT_RECORDED_AT",
+                schema: "cheese_making",
+                table: "cheese_aging_readings",
+                column: "AgingLotId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CHEESE_BATCHES_TIMER_MONITORING",
@@ -1031,6 +1370,66 @@ namespace CraftFlow.Api.Migrations
                 schema: "fermentation",
                 table: "fermentation_readings",
                 columns: new[] { "FermentationBatchId", "RecordedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meat_aging_chambers_TenantId",
+                schema: "meat_processing",
+                table: "meat_aging_chambers",
+                column: "TenantId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meat_aging_lot_items_MeatAgingLotId",
+                schema: "meat_processing",
+                table: "meat_aging_lot_items",
+                column: "MeatAgingLotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meat_aging_lots_MeatAgingChamberId",
+                schema: "meat_processing",
+                table: "meat_aging_lots",
+                column: "MeatAgingChamberId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meat_aging_lots_ProductionBatchId",
+                schema: "meat_processing",
+                table: "meat_aging_lots",
+                column: "ProductionBatchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meat_aging_lots_TenantId",
+                schema: "meat_processing",
+                table: "meat_aging_lots",
+                column: "TenantId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meat_aging_readings_MeatAgingLotId",
+                schema: "meat_processing",
+                table: "meat_aging_readings",
+                column: "MeatAgingLotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MEAT_BATCHES_TENANT_STAGE",
+                schema: "meat_processing",
+                table: "meat_batches",
+                columns: new[] { "TenantId", "Stage" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MEAT_CONSUMED_INGREDIENTS_BATCH",
+                schema: "meat_processing",
+                table: "meat_consumed_ingredients",
+                column: "MeatBatchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MEAT_CONSUMED_INGREDIENTS_TENANT",
+                schema: "meat_processing",
+                table: "meat_consumed_ingredients",
+                column: "TenantId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MEAT_READINGS_BATCH_RECORDED_AT",
+                schema: "meat_processing",
+                table: "meat_readings",
+                columns: new[] { "MeatBatchId", "RecordedAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_MEMBERS_TENANT_ROLE_ACTIVE",
@@ -1312,16 +1711,28 @@ namespace CraftFlow.Api.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "aging_chambers",
-                schema: "cheese_making");
-
-            migrationBuilder.DropTable(
-                name: "aging_lot_items",
-                schema: "cheese_making");
-
-            migrationBuilder.DropTable(
                 name: "audit_logs",
                 schema: "accounts");
+
+            migrationBuilder.DropTable(
+                name: "brew_consumed_ingredients",
+                schema: "brewery");
+
+            migrationBuilder.DropTable(
+                name: "brew_readings",
+                schema: "brewery");
+
+            migrationBuilder.DropTable(
+                name: "cheese_aging_chambers",
+                schema: "cheese_making");
+
+            migrationBuilder.DropTable(
+                name: "cheese_aging_lot_items",
+                schema: "cheese_making");
+
+            migrationBuilder.DropTable(
+                name: "cheese_aging_readings",
+                schema: "cheese_making");
 
             migrationBuilder.DropTable(
                 name: "cheese_batches",
@@ -1342,6 +1753,26 @@ namespace CraftFlow.Api.Migrations
             migrationBuilder.DropTable(
                 name: "fermentation_readings",
                 schema: "fermentation");
+
+            migrationBuilder.DropTable(
+                name: "meat_aging_chambers",
+                schema: "meat_processing");
+
+            migrationBuilder.DropTable(
+                name: "meat_aging_lot_items",
+                schema: "meat_processing");
+
+            migrationBuilder.DropTable(
+                name: "meat_aging_readings",
+                schema: "meat_processing");
+
+            migrationBuilder.DropTable(
+                name: "meat_consumed_ingredients",
+                schema: "meat_processing");
+
+            migrationBuilder.DropTable(
+                name: "meat_readings",
+                schema: "meat_processing");
 
             migrationBuilder.DropTable(
                 name: "organization_members",
@@ -1408,12 +1839,24 @@ namespace CraftFlow.Api.Migrations
                 schema: "saas");
 
             migrationBuilder.DropTable(
-                name: "aging_lots",
+                name: "brew_batches",
+                schema: "brewery");
+
+            migrationBuilder.DropTable(
+                name: "cheese_aging_lots",
                 schema: "cheese_making");
 
             migrationBuilder.DropTable(
                 name: "fermentation_batches",
                 schema: "fermentation");
+
+            migrationBuilder.DropTable(
+                name: "meat_aging_lots",
+                schema: "meat_processing");
+
+            migrationBuilder.DropTable(
+                name: "meat_batches",
+                schema: "meat_processing");
 
             migrationBuilder.DropTable(
                 name: "organizations",

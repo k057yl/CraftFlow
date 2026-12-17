@@ -8,9 +8,11 @@ using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Pages.Admin;
 using CraftFlow.Wpf.Pages.Audit;
 using CraftFlow.Wpf.Pages.Auth;
+using CraftFlow.Wpf.Pages.Brewery;
 using CraftFlow.Wpf.Pages.CheeseMaking;
 using CraftFlow.Wpf.Pages.Dashboard;
 using CraftFlow.Wpf.Pages.Fermentation;
+using CraftFlow.Wpf.Pages.MeatProcessing;
 using CraftFlow.Wpf.Pages.Mrp;
 using CraftFlow.Wpf.Pages.ProductionSettings;
 using CraftFlow.Wpf.Pages.Profile;
@@ -246,13 +248,21 @@ public partial class MainWindow : Window
                 MainFrame.Navigate(new CheeseMakingPage());
                 return;
             }
+            if (!_hiddenModules.Contains(AppModule.BREWERY))
+            {
+                MainFrame.Navigate(new BreweryPage());
+                return;
+            }
+            if (!_hiddenModules.Contains(AppModule.MEAT_PROCESSING))
+            {
+                MainFrame.Navigate(new MeatProcessingPage());
+                return;
+            }
             if (!_hiddenModules.Contains(AppModule.FERMENTATION))
             {
                 MainFrame.Navigate(new FermentationPage());
                 return;
             }
-            MainFrame.Navigate(new CheeseMakingPage());
-            return;
         }
 
         if (ps.HasPermission(AppPermission.RECIPES_MANAGE) || ps.HasPermission(AppPermission.RAW_MATERIALS_MANAGE))
@@ -412,8 +422,8 @@ public partial class MainWindow : Window
     private void NavMrp_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new MrpPage());
 
     private void NavCheeseMaking_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new CheeseMakingPage());
-    private void NavBrewery_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new CheeseMakingPage());
-    private void NavMeatProcessing_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new CheeseMakingPage());
+    private void NavBrewery_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new BreweryPage());
+    private void NavMeatProcessing_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new MeatProcessingPage());
     private void NavFermentation_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new FermentationPage());
 
     private void NavSales_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new SalesPage());

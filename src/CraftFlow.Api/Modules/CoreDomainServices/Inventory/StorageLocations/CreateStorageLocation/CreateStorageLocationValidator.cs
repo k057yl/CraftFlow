@@ -31,7 +31,7 @@ public class CreateStorageLocationValidator : AbstractValidator<CreateStorageLoc
         RuleFor(x => x.ChamberId)
             .MustAsync(async (chamberId, ct) =>
                 !chamberId.HasValue || await dbContext.AgingChambers.AnyAsync(c => c.Id == chamberId.Value, ct))
-            .WithErrorCode(ErrorCodes.Aging.CHAMBER_NOT_FOUND);
+            .WithErrorCode(ErrorCodes.CheeseMaking.AGING_CHAMBER_NOT_FOUND);
 
         RuleFor(x => x.Capacity)
             .GreaterThan(0)

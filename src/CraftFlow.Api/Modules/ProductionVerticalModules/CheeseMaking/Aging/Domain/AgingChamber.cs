@@ -18,7 +18,7 @@ public sealed class AgingChamber : AggregateRoot, ITenantEntity
             throw new ArgumentException(ErrorCodes.Auth.INVALID_CREDENTIALS);
 
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException(ErrorCodes.Aging.CHAMBER_NAME_REQUIRED);
+            throw new ArgumentException(ErrorCodes.CheeseMaking.AGING_CHAMBER_NAME_REQUIRED);
 
         return new AgingChamber
         {

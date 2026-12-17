@@ -16,6 +16,8 @@ using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation;
+using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing;
+using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging;
 
 DotNetEnv.Env.Load();
 var builder = WebApplication.CreateBuilder(args);
@@ -62,5 +64,7 @@ app.MapSubscriptionsEndpoints();
 app.MapSanitationEndpoints();
 app.MapFermentationEndpoints();
 app.MapBreweryEndpoints();
+app.MapMeatProcessingEndpoints();
+app.MapMeatAgingProcessingEndpoints();
 
 app.Run();

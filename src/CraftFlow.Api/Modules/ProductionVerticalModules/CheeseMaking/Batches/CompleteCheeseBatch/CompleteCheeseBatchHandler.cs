@@ -42,7 +42,7 @@ public class CompleteCheeseBatchHandler : IRequestHandler<CompleteCheeseBatchCom
             var trimmedName = request.BatchNumber.Trim();
             if (trimmedName.Length > MaxBatchNumberLength)
             {
-                return Result.Failure<Guid>(Error.Validation(ErrorCodes.Aging.BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
+                return Result.Failure<Guid>(Error.Validation(ErrorCodes.CheeseMaking.AGING_BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
             }
 
             batch.UpdateName(trimmedName);

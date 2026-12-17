@@ -176,21 +176,18 @@ public static class ApiEndpoints
         public const string BATCHES_DISCARD = "api/cheese-making/batches/discard";
         public const string BATCHES_READY_AGING = "api/cheese-making/batches/ready-for-aging";
 
+        public const string AGING_CHAMBERS = "api/cheese-making/aging/chambers";
+        public const string AGING_LOTS_ACTIVE = "api/cheese-making/aging/lots/active";
+        public const string AGING_LOTS_TRANSFER = "api/cheese-making/aging/lots/transfer";
+        public const string AGING_LOTS_RELEASE = "api/cheese-making/aging/lots/release";
+        public const string AGING_LOTS_ACTIVE_SUMMARY = "api/cheese-making/aging/lots/active-summary";
+        public const string AGING_LOTS_DISCARD_ITEMS = "api/cheese-making/aging/lots/active/discard-items";
+        public const string AGING_READINGS = "readings";
+        public const string AGING_LOT_READINGS = "api/cheese-making/aging/lots/{id:guid}/readings";
+
         public static string DeleteDraftBatch(Guid id) => $"api/cheese-making/batches/{id}";
         public static string StartDraftBatch(Guid id) => $"api/cheese-making/batches/{id}/start";
-    }
-
-    public static class Aging
-    {
-        public const string CHAMBERS = "api/aging/chambers";
-        public const string LOTS_ACTIVE = "api/aging/lots/active";
-        public const string LOTS_TRANSFER = "api/aging/lots/transfer";
-        public const string LOTS_RELEASE = "api/aging/lots/release";
-        public const string LOTS_ACTIVE_SUMMARY = "api/aging/lots/active-summary";
-        public const string LOTS_DISCARD_ITEMS = "api/aging/lots/active/discard-items";
-        public const string READINGS = "readings";
-        public const string LOT_READINGS = "api/aging/lots/{id:guid}/readings";
-        public static string AddReading(Guid lotId) => $"api/aging/lots/{lotId}/readings";
+        public static string AddAgingReading(Guid lotId) => $"api/cheese-making/aging/lots/{lotId}/readings";
     }
 
     public static class Fermentation
@@ -226,6 +223,16 @@ public static class ApiEndpoints
         public const string BATCH_MOVE_TO_CONDITIONING = "api/brewery/batches/{id:guid}/move-to-conditioning";
         public const string BATCH_COMPLETE = "api/brewery/batches/{id:guid}/complete";
         public const string BATCH_DISCARD = "api/brewery/batches/{id:guid}/discard";
+
+        public const string AGING_CHAMBERS = "api/brewery/aging/chambers";
+        public const string AGING_LOTS_ACTIVE = "api/brewery/aging/lots/active";
+        public const string AGING_LOTS_TRANSFER = "api/brewery/aging/lots/transfer";
+        public const string AGING_LOTS_RELEASE = "api/brewery/aging/lots/release";
+        public const string AGING_LOTS_ACTIVE_SUMMARY = "api/brewery/aging/lots/active-summary";
+        public const string AGING_LOTS_DISCARD_ITEMS = "api/brewery/aging/lots/active/discard-items";
+        public const string AGING_LOT_READINGS = "api/brewery/aging/lots/{id:guid}/readings";
+
+        public static string AddAgingReading(Guid lotId) => $"api/brewery/aging/lots/{lotId}/readings";
     }
 
     public static class MeatProcessing

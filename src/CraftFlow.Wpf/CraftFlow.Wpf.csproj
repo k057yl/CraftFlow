@@ -43,6 +43,11 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>auth.resx</DependentUpon>
     </Compile>
+    <Compile Update="Resources\Brewery\brewery.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>brewery.resx</DependentUpon>
+    </Compile>
     <Compile Update="Resources\CheeseMaking\cheesemaking.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
@@ -62,6 +67,11 @@
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>fermentation.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\MeatProcessing\meatprocessing.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>meatprocessing.resx</DependentUpon>
     </Compile>
     <Compile Update="Resources\Mrp\mrp.Designer.cs">
       <DesignTime>True</DesignTime>
@@ -118,6 +128,10 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>auth.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Brewery\brewery.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>brewery.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="Resources\CheeseMaking\cheesemaking.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>cheesemaking.Designer.cs</LastGenOutput>
@@ -133,6 +147,10 @@
     <EmbeddedResource Update="Resources\Fermentation\fermentation.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>fermentation.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\MeatProcessing\meatprocessing.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>meatprocessing.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\Mrp\mrp.resx">
       <Generator>ResXFileCodeGenerator</Generator>

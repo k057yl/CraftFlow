@@ -9,9 +9,6 @@ public sealed class MeatBatch : AggregateRoot, ITenantEntity
 {
     private readonly List<MeatReading> _readings = [];
     private readonly List<MeatConsumedIngredient> _consumedIngredients = [];
-
-    private const int DEFAULT_DURATION_MINUTES = 4320; // 3 суток посола по умолчанию
-    private const decimal GRAMS_PER_KG = 1000m;
     private const decimal PERCENT_DIVISOR = 100m;
 
     public Guid TenantId { get; private set; }
@@ -26,13 +23,7 @@ public sealed class MeatBatch : AggregateRoot, ITenantEntity
     public string RecipeName { get; private set; } = null!;
 
     public decimal RawMeatWeightKg { get; private set; }
-    public decimal SaltPercentage { get; private set; }
-    public decimal NitriteSaltPercentage { get; private set; }
-    public decimal CalculatedTotalSaltGrams => Math.Round(RawMeatWeightKg * GRAMS_PER_KG * (SaltPercentage / PERCENT_DIVISOR), 1);
-
     public decimal? CurrentWeightKg { get; private set; }
-    public decimal TargetTemperature { get; private set; }
-    public decimal? TargetHumidityPercentage { get; private set; }
     public string ChamberOrHookInfo { get; private set; } = string.Empty;
 
     public decimal? ShrinkagePercentage => RawMeatWeightKg > 0 && CurrentWeightKg.HasValue && CurrentWeightKg.Value > 0
@@ -67,15 +58,14 @@ public sealed class MeatBatch : AggregateRoot, ITenantEntity
         string batchNumber,
         string recipeName,
         decimal rawMeatWeightKg,
-        decimal saltPercentage,
-        decimal nitriteSaltPercentage,
-        decimal targetTemperature,
-        decimal? targetHumidityPercentage,
         string chamberOrHookInfo,
         int targetDurationMinutes,
         Guid? responsibleUserId = null)
     {
         if (rawMeatWeightKg <= 0)
+            throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
+
+        if (targetDurationMinutes <= 0)
             throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
 
         return new MeatBatch
@@ -92,12 +82,8 @@ public sealed class MeatBatch : AggregateRoot, ITenantEntity
             RecipeName = recipeName,
             RawMeatWeightKg = rawMeatWeightKg,
             CurrentWeightKg = rawMeatWeightKg,
-            SaltPercentage = saltPercentage,
-            NitriteSaltPercentage = nitriteSaltPercentage,
-            TargetTemperature = targetTemperature,
-            TargetHumidityPercentage = targetHumidityPercentage,
             ChamberOrHookInfo = chamberOrHookInfo,
-            TargetDurationMinutes = targetDurationMinutes > 0 ? targetDurationMinutes : DEFAULT_DURATION_MINUTES,
+            TargetDurationMinutes = targetDurationMinutes,
             Stage = MeatBatchStage.CURING_SALTING,
             NotificationStage = BatchNotificationStage.NONE,
             StartedAt = DateTime.UtcNow
@@ -127,15 +113,15 @@ public sealed class MeatBatch : AggregateRoot, ITenantEntity
         return reading;
     }
 
-    public void AdvanceStage(MeatBatchStage nextStage)
+    public void MarkAsTransferredToAging()
     {
         if (Stage is MeatBatchStage.COMPLETED or MeatBatchStage.DISCARDED)
             throw new InvalidOperationException(ErrorCodes.MeatProcessing.BATCH_ALREADY_COMPLETED);
 
-        if (nextStage is not (MeatBatchStage.DRYING_SMOKING or MeatBatchStage.AGING_MATURATION))
+        if (Stage != MeatBatchStage.CURING_SALTING)
             throw new InvalidOperationException(ErrorCodes.MeatProcessing.INVALID_STAGE_TRANSITION);
 
-        Stage = nextStage;
+        Stage = MeatBatchStage.IN_AGING;
         StageChangedAt = DateTime.UtcNow;
     }
 

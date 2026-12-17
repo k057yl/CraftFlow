@@ -48,10 +48,10 @@ public static class DbTables
     // --- VERTICAL MODULE: CHEESE MAKING (schema: cheese_making) ---
     public const string CHEESE_BATCHES = "cheese_batches";
     public const string CHEESE_CONSUMED_INGREDIENTS = "cheese_consumed_ingredients";
-    public const string AGING_CHAMBERS = "aging_chambers";
-    public const string AGING_LOTS = "aging_lots";
-    public const string AGING_LOT_ITEMS = "aging_lot_items";
-    public const string AGING_READINGS = "aging_readings";
+    public const string CHEESE_AGING_CHAMBERS = "cheese_aging_chambers";
+    public const string CHEESE_AGING_LOTS = "cheese_aging_lots";
+    public const string CHEESE_AGING_LOT_ITEMS = "cheese_aging_lot_items";
+    public const string CHEESE_AGING_READINGS = "cheese_aging_readings";
 
     // --- VERTICAL MODULE: FERMENTATION (schema: fermentation) ---
     public const string FERMENTATION_BATCHES = "fermentation_batches";
@@ -62,9 +62,17 @@ public static class DbTables
     public const string BREW_BATCHES = "brew_batches";
     public const string BREW_READINGS = "brew_readings";
     public const string BREW_CONSUMED_INGREDIENTS = "brew_consumed_ingredients";
+    public const string BREW_AGING_CHAMBERS = "brew_aging_chambers";
+    public const string BREW_AGING_LOTS = "brew_aging_lots";
+    public const string BREW_AGING_LOT_ITEMS = "brew_aging_lot_items";
+    public const string BREW_AGING_READINGS = "brew_aging_readings";
 
     // --- VERTICAL MODULE: MEAT PROCESSING (schema: meat_processing) ---
     public const string MEAT_BATCHES = "meat_batches";
     public const string MEAT_READINGS = "meat_readings";
     public const string MEAT_CONSUMED_INGREDIENTS = "meat_consumed_ingredients";
+    public const string MEAT_AGING_CHAMBERS = "meat_aging_chambers";
+    public const string MEAT_AGING_LOTS = "meat_aging_lots";
+    public const string MEAT_AGING_LOT_ITEMS = "meat_aging_lot_items";
+    public const string MEAT_AGING_READINGS = "meat_aging_readings";
 }

@@ -9,7 +9,7 @@ public sealed class AgingLotConfiguration : IEntityTypeConfiguration<AgingLot>
 {
     public void Configure(EntityTypeBuilder<AgingLot> builder)
     {
-        builder.ToTable(DbTables.AGING_LOTS, DbSchemas.CHEESE_MAKING);
+        builder.ToTable(DbTables.CHEESE_AGING_LOTS, DbSchemas.CHEESE_MAKING);
 
         builder.HasKey(l => l.Id);
 
@@ -35,13 +35,13 @@ public sealed class AgingLotConfiguration : IEntityTypeConfiguration<AgingLot>
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasIndex(l => l.AgingChamberId)
-            .HasDatabaseName(DbIndexes.Aging.IX_AGING_LOTS_CHAMBER);
+            .HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_AGING_LOTS_CHAMBER);
 
         builder.HasIndex(l => l.ProductionBatchId)
-            .HasDatabaseName(DbIndexes.Aging.IX_AGING_LOTS_BATCH);
+            .HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_AGING_LOTS_BATCH);
 
         builder.HasIndex(l => new { l.TenantId, l.State })
-            .HasDatabaseName(DbIndexes.Aging.IX_AGING_LOTS_TENANT_STATE);
+            .HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_AGING_LOTS_TENANT_STATE);
 
         builder.HasMany(x => x.Readings)
             .WithOne()

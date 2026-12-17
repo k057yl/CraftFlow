@@ -5,9 +5,11 @@ using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Domain;
 using CraftFlow.SharedKernel.Enums.Brewery;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
+using CraftFlow.SharedKernel.Enums.MeatProcessing;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftFlow.Api.Core.BackgroundWorkers;
@@ -18,6 +20,7 @@ public class ProductionTimerWorker : BackgroundService
     private const int MIN_REMAINING_MINUTES_DISPLAY = 1;
     private const string ADMIN_RECIPIENT_KEY = "ADMIN";
     private const string UNKNOWN_RESPONSIBLE_LABEL = "-";
+    private const string LOG_ERROR_KEY = "PRODUCTION_TIMER_WORKER_ERROR";
 
     private readonly IServiceProvider _serviceProvider;
     private readonly INotificationQueue _notificationQueue;
@@ -62,7 +65,13 @@ public class ProductionTimerWorker : BackgroundService
                              && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
                     .ToListAsync(stoppingToken);
 
-                if (activeCheeseBatches.Count > 0 || activeFermBatches.Count > 0 || activeBrewBatches.Count > 0)
+                var activeMeatBatches = await dbContext.Set<MeatBatch>()
+                    .IgnoreQueryFilters()
+                    .Where(b => b.Stage == MeatBatchStage.CURING_SALTING
+                             && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
+                    .ToListAsync(stoppingToken);
+
+                if (activeCheeseBatches.Count > 0 || activeFermBatches.Count > 0 || activeBrewBatches.Count > 0 || activeMeatBatches.Count > 0)
                 {
                     var userIds = activeCheeseBatches
                         .Where(b => b.ResponsibleUserId.HasValue)
@@ -71,6 +80,9 @@ public class ProductionTimerWorker : BackgroundService
                             .Where(b => b.ResponsibleUserId.HasValue)
                             .Select(b => b.ResponsibleUserId!.Value))
                         .Concat(activeBrewBatches
+                            .Where(b => b.ResponsibleUserId.HasValue)
+                            .Select(b => b.ResponsibleUserId!.Value))
+                        .Concat(activeMeatBatches
                             .Where(b => b.ResponsibleUserId.HasValue)
                             .Select(b => b.ResponsibleUserId!.Value))
                         .Distinct()
@@ -155,6 +167,28 @@ public class ProductionTimerWorker : BackgroundService
                         }
                     }
 
+                    foreach (var batch in activeMeatBatches)
+                    {
+                        usersMap.TryGetValue(batch.ResponsibleUserId ?? Guid.Empty, out var userInfo);
+
+                        var nextStage = await ProcessTimerTickAsync(
+                            displayName: batch.BatchNumber,
+                            startedAtUtc: batch.StartedAt,
+                            targetDurationMinutes: batch.TargetDurationMinutes,
+                            currentStage: batch.NotificationStage,
+                            responsibleUserId: batch.ResponsibleUserId,
+                            userInfo: userInfo,
+                            nowUtc: now,
+                            getCompletedBody: lang => TelegramTemplates.GetMeatBatchCompleted(batch.BatchNumber, batch.TargetDurationMinutes, lang),
+                            ct: stoppingToken);
+
+                        if (nextStage.HasValue)
+                        {
+                            batch.AdvanceNotificationStage(nextStage.Value);
+                            hasChanges = true;
+                        }
+                    }
+
                     if (hasChanges)
                     {
                         await dbContext.SaveChangesAsync(stoppingToken);
@@ -163,7 +197,7 @@ public class ProductionTimerWorker : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "PRODUCTION_TIMER_WORKER_ERROR");
+                _logger.LogError(ex, LOG_ERROR_KEY);
             }
 
             await Task.Delay(TimeSpan.FromMinutes(POLLING_INTERVAL_MINUTES), stoppingToken);

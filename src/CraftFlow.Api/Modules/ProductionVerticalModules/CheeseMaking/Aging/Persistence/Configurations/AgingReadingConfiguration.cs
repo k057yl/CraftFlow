@@ -11,7 +11,7 @@ public sealed class AgingReadingConfiguration : IEntityTypeConfiguration<AgingRe
 
     public void Configure(EntityTypeBuilder<AgingReading> builder)
     {
-        builder.ToTable(DbTables.AGING_READINGS, DbSchemas.CHEESE_MAKING);
+        builder.ToTable(DbTables.CHEESE_AGING_LOT_ITEMS, DbSchemas.CHEESE_MAKING);
 
         builder.HasKey(x => x.Id);
 
@@ -25,7 +25,6 @@ public sealed class AgingReadingConfiguration : IEntityTypeConfiguration<AgingRe
         builder.Property(x => x.WashedOrBrushed).IsRequired();
         builder.Property(x => x.SensoryNotes).HasMaxLength(NOTES_MAX_LENGTH);
 
-        builder.HasIndex(x => new { x.AgingLotId, x.RecordedAt })
-            .HasDatabaseName(DbIndexes.Aging.IX_AGING_READINGS_LOT_RECORDED_AT);
+        builder.HasIndex(i => i.AgingLotId).HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_AGING_LOT_ITEMS_LOT);
     }
 }

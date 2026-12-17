@@ -40,19 +40,19 @@ public static class AgingEndpoints
             .RequireAuthorization();
 
         // --- COMMANDS ---
-        group.MapPost(ApiEndpoints.Aging.LOTS_TRANSFER, async (TransferToAgingCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.CheeseMaking.AGING_LOTS_TRANSFER, async (TransferToAgingCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(ApiEndpoints.Aging.LOTS_RELEASE, async (ReleaseFromAgingCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.CheeseMaking.AGING_LOTS_RELEASE, async (ReleaseFromAgingCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{SEGMENT_DISCARD}", async (DiscardAgingLotCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{SEGMENT_DISCARD}", async (DiscardAgingLotCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(ApiEndpoints.Aging.LOTS_DISCARD_ITEMS, async (DiscardSpecificAgingItemsCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.CheeseMaking.AGING_LOTS_DISCARD_ITEMS, async (DiscardSpecificAgingItemsCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_READINGS}",
+        group.MapPost($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_READINGS}",
             async (Guid id, AddAgingReadingRequest request, ISender sender, CancellationToken ct) =>
             {
                 var command = new AddAgingReadingCommand(
@@ -68,26 +68,26 @@ public static class AgingEndpoints
             });
 
         // --- AGING CHAMBERS ---
-        group.MapGet(ApiEndpoints.Aging.CHAMBERS, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.CheeseMaking.AGING_CHAMBERS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetAgingChambersQuery(), ct)).ToHttpResult());
 
-        group.MapPost(ApiEndpoints.Aging.CHAMBERS, async (CreateChamberCommand command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.CheeseMaking.AGING_CHAMBERS, async (CreateChamberCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapDelete($"{ApiEndpoints.Aging.CHAMBERS}/{ROUTE_ID_PARAM}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapDelete($"{ApiEndpoints.CheeseMaking.AGING_CHAMBERS}/{ROUTE_ID_PARAM}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeleteChamberCommand(id), ct)).ToHttpResult());
 
         // --- AGING LOTS (QUERIES VIA MEDIATR) ---
-        group.MapGet(ApiEndpoints.Aging.LOTS_ACTIVE, async (ISender sender, CancellationToken ct) =>
+        group.MapGet(ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetActiveAgingLotsQuery(), ct)).ToHttpResult());
 
-        group.MapGet($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapGet($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{ROUTE_ID_PARAM}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetAgingLotDetailsQuery(id), ct)).ToHttpResult(notFoundOnError: true));
 
-        group.MapGet($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_ITEMS}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapGet($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_ITEMS}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetAgingLotItemsQuery(id), ct)).ToHttpResult(notFoundOnError: true));
 
-        group.MapGet($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_READINGS}", async (Guid id, ISender sender, CancellationToken ct) =>
+        group.MapGet($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{ROUTE_ID_PARAM}/{SEGMENT_READINGS}", async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetAgingLotReadingsQuery(id), ct)).ToHttpResult());
     }
 }

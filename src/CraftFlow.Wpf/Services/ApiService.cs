@@ -497,10 +497,10 @@ public class ApiService
 
     // --- Aging ---
     public Task<(bool IsSuccess, string ContentOrError)> TransferToAgingAsync(TransferToAgingRequest request) =>
-        PostAndReadAsync(ApiEndpoints.Aging.LOTS_TRANSFER, request);
+        PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_TRANSFER, request);
 
     public Task<(bool IsSuccess, string ContentOrError)> ReleaseFromAgingAsync(ReleaseFromAgingRequest request) =>
-        PostAndReadAsync(ApiEndpoints.Aging.LOTS_RELEASE, request);
+        PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_RELEASE, request);
 
     // --- MRP ---
     public async Task<Result<MrpReportDto>> GetMrpRequirementsAsync(List<Guid>? batchIds = null)

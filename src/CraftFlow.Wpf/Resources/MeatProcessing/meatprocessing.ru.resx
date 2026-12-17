@@ -1,0 +1,137 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Заголовки и вкладки -->
+	<data name="MEAT_TITLE_PAGE" xml:space="preserve"><value>Мясопереработка и вяление</value></data>
+	<data name="MEAT_PAGE_HEADER" xml:space="preserve"><value>Мясной цех — посол, копчение и выдержка</value></data>
+	<data name="MEAT_TAB_LOG" xml:space="preserve"><value>Закладка и журнал партий</value></data>
+	<data name="MEAT_TAB_AGING" xml:space="preserve"><value>Камера аффинажа</value></data>
+	<data name="MEAT_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
+	<data name="MEAT_BTN_GO_EQUIPMENT" xml:space="preserve"><value>Мойка</value></data>
+	<data name="MEAT_BTN_GO_CREATE_EQUIPMENT" xml:space="preserve"><value>Новая</value></data>
+
+	<!-- Стадии -->
+	<data name="MEAT_STAGE_CURING" xml:space="preserve"><value>Посол / маринад</value></data>
+	<data name="MEAT_STAGE_DRYING" xml:space="preserve"><value>Сушка / копчение</value></data>
+	<data name="MEAT_STAGE_AGING" xml:space="preserve"><value>Вяление / выдержка</value></data>
+	<data name="MEAT_STAGE_COMPLETED" xml:space="preserve"><value>Завершена</value></data>
+	<data name="MEAT_STAGE_DISCARDED" xml:space="preserve"><value>Списана</value></data>
+
+	<!-- Закладка новой партии -->
+	<data name="MEAT_GROUP_NEW_BATCH" xml:space="preserve"><value>Закладка новой мясной партии</value></data>
+	<data name="MEAT_LABEL_BATCH_NAME" xml:space="preserve"><value>Наименование партии</value></data>
+	<data name="MEAT_LABEL_RECIPE" xml:space="preserve"><value>Рецептура</value></data>
+	<data name="MEAT_LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списания сырья</value></data>
+	<data name="MEAT_LABEL_WORKSHOP" xml:space="preserve"><value>Мясной цех</value></data>
+	<data name="MEAT_LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад продукции</value></data>
+	<data name="MEAT_LABEL_CHAMBER" xml:space="preserve"><value>Камера / рама / крюк</value></data>
+	<data name="MEAT_LABEL_RAW_WEIGHT_KG" xml:space="preserve"><value>Вес сырья (кг)</value></data>
+	<data name="MEAT_BTN_CALC_MAX" xml:space="preserve"><value>Макс.</value></data>
+	<data name="MEAT_LABEL_SALT_PERCENT" xml:space="preserve"><value>Соль повар. (%)</value></data>
+	<data name="MEAT_LABEL_NITRITE_SALT_PERCENT" xml:space="preserve"><value>Нитритная соль (%)</value></data>
+	<data name="MEAT_LABEL_TARGET_TEMP" xml:space="preserve"><value>Темп. (°C)</value></data>
+	<data name="MEAT_LABEL_TARGET_HUMIDITY" xml:space="preserve"><value>Влажн. (%)</value></data>
+	<data name="MEAT_LABEL_DURATION_DAYS" xml:space="preserve"><value>Срок (дн.)</value></data>
+	<data name="MEAT_LABEL_SALT_GRAMS_FMT" xml:space="preserve"><value>Всего соли по расчёту: {0:0.#} г</value></data>
+	<data name="MEAT_LABEL_RAW_COST_FMT" xml:space="preserve"><value>Сырьё: ${0:F2}</value></data>
+	<data name="MEAT_LABEL_RAW_REQUIREMENTS" xml:space="preserve"><value>Потребность в сырье</value></data>
+	<data name="MEAT_BTN_CREATE_BATCH" xml:space="preserve"><value>Заложить партию</value></data>
+
+	<!-- Таблица активных партий -->
+	<data name="MEAT_GROUP_ACTIVE_LOTS" xml:space="preserve"><value>Активные партии в цехе</value></data>
+	<data name="MEAT_COL_BATCH" xml:space="preserve"><value>Партия</value></data>
+	<data name="MEAT_COL_PRODUCT" xml:space="preserve"><value>Продукт / Рецепт</value></data>
+	<data name="MEAT_COL_STAGE" xml:space="preserve"><value>Стадия</value></data>
+	<data name="MEAT_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
+	<data name="MEAT_COL_WEIGHT" xml:space="preserve"><value>Вес (кг)</value></data>
+	<data name="MEAT_COL_SHRINKAGE" xml:space="preserve"><value>Усушка</value></data>
+	<data name="MEAT_COL_CHAMBER" xml:space="preserve"><value>Камера / место</value></data>
+	<data name="MEAT_BTN_MOVE_DRYING" xml:space="preserve"><value>На сушку / копчение</value></data>
+	<data name="MEAT_BTN_MOVE_AGING" xml:space="preserve"><value>На вяление / выдержку</value></data>
+
+	<!-- Аффинаж / Камера выдержки -->
+	<data name="MEAT_AGING_GROUP_CONTROLS" xml:space="preserve"><value>Управление камерой аффинажа</value></data>
+	<data name="MEAT_AGING_GROUP_LOTS" xml:space="preserve"><value>Лоты на выдержке</value></data>
+	<data name="MEAT_AGING_GROUP_TRANSFER" xml:space="preserve"><value>Перенос партии в камеру выдержки</value></data>
+	<data name="MEAT_AGING_LABEL_CHAMBER" xml:space="preserve"><value>Камера</value></data>
+	<data name="MEAT_AGING_LABEL_BATCH" xml:space="preserve"><value>Партия с посола</value></data>
+	<data name="MEAT_AGING_LABEL_UNITS_COUNT" xml:space="preserve"><value>Единиц / батонов</value></data>
+	<data name="MEAT_AGING_COL_UNITS" xml:space="preserve"><value>Шт.</value></data>
+	<data name="MEAT_AGING_COL_INITIAL_WEIGHT" xml:space="preserve"><value>Нач. вес</value></data>
+	<data name="MEAT_AGING_COL_RELEASE_DATE" xml:space="preserve"><value>План выпуска</value></data>
+	<data name="MEAT_AGING_CHECK_TURNED" xml:space="preserve"><value>Переворот</value></data>
+	<data name="MEAT_AGING_CHECK_SMOKED" xml:space="preserve"><value>Копчение</value></data>
+	<data name="MEAT_AGING_BTN_TRANSFER" xml:space="preserve"><value>Отправить в камеру</value></data>
+	<data name="MEAT_AGING_BTN_RELEASE" xml:space="preserve"><value>Выпустить лот</value></data>
+	<data name="MEAT_AGING_BTN_DISCARD" xml:space="preserve"><value>Списать лот</value></data>
+	<data name="MEAT_AGING_MSG_RELEASED" xml:space="preserve"><value>Лот выпущен из камеры.</value></data>
+	<data name="MEAT_AGING_MSG_DISCARDED" xml:space="preserve"><value>Лот списан в брак.</value></data>
+
+	<!-- Завершение и фасовка -->
+	<data name="MEAT_GROUP_COMPLETE" xml:space="preserve"><value>Завершение и фасовка</value></data>
+	<data name="MEAT_LABEL_ACTIVE_BATCH" xml:space="preserve"><value>Активная партия</value></data>
+	<data name="MEAT_BTN_OPEN_COMPLETE_WINDOW" xml:space="preserve"><value>Завершить и фасовать</value></data>
+	<data name="MEAT_LABEL_COMPLETE_BATCH_NAME" xml:space="preserve"><value>Маркировка готовой партии</value></data>
+	<data name="MEAT_LABEL_FINISHED_PRODUCTS" xml:space="preserve"><value>Готовая продукция</value></data>
+	<data name="MEAT_LABEL_UNITS_COUNT" xml:space="preserve"><value>Единиц / батонов</value></data>
+	<data name="MEAT_LABEL_TOTAL_OUTPUT_WEIGHT" xml:space="preserve"><value>Общий вес (кг)</value></data>
+	<data name="MEAT_LABEL_UNIT_WEIGHT_HEADER" xml:space="preserve"><value>Вес каждой единицы (кг):</value></data>
+	<data name="MEAT_BTN_DISTRIBUTE_EVENLY" xml:space="preserve"><value>Раскидать поровну</value></data>
+	<data name="MEAT_UNIT_ROW_LABEL_FMT" xml:space="preserve"><value>Кусок / Батон #{0:D2}</value></data>
+	<data name="MEAT_CHECK_OVERHEAD" xml:space="preserve"><value>Накладные (%)</value></data>
+	<data name="MEAT_LABEL_COST_PREFIX" xml:space="preserve"><value>Себестоимость: </value></data>
+	<data name="MEAT_BTN_COMPLETE" xml:space="preserve"><value>Завершить и оприходовать</value></data>
+
+	<!-- Замеры и история -->
+	<data name="MEAT_GROUP_ADD_READING" xml:space="preserve"><value>Новый контрольный замер</value></data>
+	<data name="MEAT_LABEL_CURRENT_WEIGHT" xml:space="preserve"><value>Тек. вес (кг)</value></data>
+	<data name="MEAT_LABEL_TEMP" xml:space="preserve"><value>Темп. (°C)</value></data>
+	<data name="MEAT_LABEL_HUMIDITY" xml:space="preserve"><value>Влажн. (%)</value></data>
+	<data name="MEAT_CHECK_TURNED_SMOKED" xml:space="preserve"><value>Переворот / копчение</value></data>
+	<data name="MEAT_LABEL_NOTES" xml:space="preserve"><value>Органолептика / заметки</value></data>
+	<data name="MEAT_BTN_ADD_READING" xml:space="preserve"><value>Записать замер</value></data>
+	<data name="MEAT_GROUP_HISTORY" xml:space="preserve"><value>История замеров и операций</value></data>
+
+	<!-- Сообщения -->
+	<data name="MEAT_MSG_BATCH_CREATED" xml:space="preserve"><value>Партия успешно заложена.</value></data>
+	<data name="MEAT_MSG_READING_ADDED" xml:space="preserve"><value>Контрольный замер добавлен в журнал.</value></data>
+	<data name="MEAT_MSG_STAGE_CHANGED" xml:space="preserve"><value>Стадия партии обновлена.</value></data>
+	<data name="MEAT_MSG_COMPLETED" xml:space="preserve"><value>Партия завершена.</value></data>
+	<data name="MEAT_MSG_MAX_CALCULATED_FMT" xml:space="preserve"><value>Максимальная закладка по остаткам: {0:0.##} кг</value></data>
+	<data name="MEAT_ERR_INSUFFICIENT_RAW_MATERIAL" xml:space="preserve"><value>Недостаточно сырья на складе.</value></data>
+	<data name="MEAT_ERR_CALC_FMT" xml:space="preserve"><value>Ошибка расчёта: {0}</value></data>
+	<data name="MEAT_ERR_INVALID_UNIT_WEIGHT_FMT" xml:space="preserve"><value>Укажите корректный вес для {0}.</value></data>
+
+	<!-- Модалки -->
+	<data name="MEAT_START_WIN_TITLE" xml:space="preserve"><value>Закладка мясной партии</value></data>
+	<data name="MEAT_START_WIN_BADGE" xml:space="preserve"><value>МЯСНОЙ ЦЕХ</value></data>
+	<data name="MEAT_START_WIN_FOOTER_NOTE" xml:space="preserve"><value>Партия будет создана и закреплена за выбранной камерой или рамой</value></data>
+
+	<data name="MEAT_TRANSFER_WIN_TITLE" xml:space="preserve"><value>Перенос в камеру выдержки</value></data>
+	<data name="MEAT_TRANSFER_WIN_BADGE" xml:space="preserve"><value>АФФИНАЖ</value></data>
+	<data name="MEAT_TRANSFER_WIN_FOOTER_NOTE" xml:space="preserve"><value>Срок выдержки будет подставлен автоматически из рецептуры партии</value></data>
+
+	<data name="MEAT_COMPLETE_WIN_TITLE" xml:space="preserve"><value>Завершение и фасовка мясной партии</value></data>
+	<data name="MEAT_COMPLETE_WIN_BADGE" xml:space="preserve"><value>ВЫХОД И ПРИХОД</value></data>
+	<data name="MEAT_COMPLETE_WIN_COST_TITLE" xml:space="preserve"><value>Калькуляция себестоимости</value></data>
+	<data name="MEAT_COMPLETE_WIN_FOOTER_NOTE" xml:space="preserve"><value>Итоговый вес и усушка будут зафиксированы при закрытии партии</value></data>
+
+	<!-- Списание / Брак -->
+	<data name="MEAT_DISCARD_GROUP_BATCH" xml:space="preserve"><value>Списание партии в брак</value></data>
+	<data name="MEAT_DISCARD_LABEL_SELECT_BATCH" xml:space="preserve"><value>Выберите активную партию</value></data>
+	<data name="MEAT_DISCARD_LABEL_REASON" xml:space="preserve"><value>Причина брака / списания</value></data>
+	<data name="MEAT_DISCARD_BTN_SUBMIT" xml:space="preserve"><value>Списать партию</value></data>
+	<data name="MEAT_DISCARD_MSG_SUCCESS" xml:space="preserve"><value>Партия списана в брак.</value></data>
+</root>

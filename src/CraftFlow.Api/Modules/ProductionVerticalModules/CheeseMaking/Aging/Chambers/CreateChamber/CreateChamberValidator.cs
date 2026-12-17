@@ -12,7 +12,7 @@ public class CreateChamberValidator : AbstractValidator<CreateChamberCommand>
     {
         RuleFor(x => x.Name)
             .NotEmpty()
-            .WithErrorCode(ErrorCodes.Aging.CHAMBER_NAME_REQUIRED)
+            .WithErrorCode(ErrorCodes.CheeseMaking.AGING_CHAMBER_NAME_REQUIRED)
             .MustAsync(async (name, ct) =>
             {
                 return !await dbContext.AgingChambers.AnyAsync(c => c.Name == name && c.TenantId == tenantContext.TenantId, ct);

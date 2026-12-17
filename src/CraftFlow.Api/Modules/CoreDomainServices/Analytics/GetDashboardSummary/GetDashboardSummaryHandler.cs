@@ -6,6 +6,7 @@ using CraftFlow.SharedKernel.Enums.Analytics;
 using CraftFlow.SharedKernel.Enums.Brewery;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
+using CraftFlow.SharedKernel.Enums.MeatProcessing;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -71,6 +72,11 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .CountAsync(b => b.Stage == BrewStage.BREWING_AND_PRIMARY
                           || b.Stage == BrewStage.CONDITIONING_COLD, cancellationToken);
 
+        var activeMeatBatches = await _dbContext.MeatBatches
+            .AsNoTracking()
+            .CountAsync(b => b.Stage == MeatBatchStage.CURING_SALTING
+                          || b.Stage == MeatBatchStage.IN_AGING, cancellationToken);
+
         var activeAgingLots = await _dbContext.AgingLots
             .AsNoTracking()
             .CountAsync(l => l.State == AgingState.IN_CHAMBER
@@ -97,6 +103,13 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
                           && b.CompletedAt.Value >= fromUtc
                           && b.CompletedAt.Value <= toUtc, cancellationToken);
 
+        var completedMeatInPeriod = await _dbContext.MeatBatches
+            .AsNoTracking()
+            .CountAsync(b => b.Stage == MeatBatchStage.COMPLETED
+                          && b.CompletedAt.HasValue
+                          && b.CompletedAt.Value >= fromUtc
+                          && b.CompletedAt.Value <= toUtc, cancellationToken);
+
         var discardedCheeseInPeriod = await _dbContext.CheeseBatches
             .AsNoTracking()
             .CountAsync(b => b.State == BatchState.DISCARDED
@@ -114,6 +127,13 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
         var discardedBrewInPeriod = await _dbContext.BrewBatches
             .AsNoTracking()
             .CountAsync(b => b.Stage == BrewStage.DISCARDED
+                          && b.DiscardedAt.HasValue
+                          && b.DiscardedAt.Value >= fromUtc
+                          && b.DiscardedAt.Value <= toUtc, cancellationToken);
+
+        var discardedMeatInPeriod = await _dbContext.MeatBatches
+            .AsNoTracking()
+            .CountAsync(b => b.Stage == MeatBatchStage.DISCARDED
                           && b.DiscardedAt.HasValue
                           && b.DiscardedAt.Value >= fromUtc
                           && b.DiscardedAt.Value <= toUtc, cancellationToken);
@@ -282,9 +302,10 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             ActiveCheeseBatchesCount: activeCheeseBatches,
             ActiveFermentationBatchesCount: activeFermentationBatches,
             ActiveBrewBatchesCount: activeBrewBatches,
+            ActiveMeatBatchesCount: activeMeatBatches,
             ActiveAgingLotsCount: activeAgingLots,
-            CompletedBatchesInPeriodCount: completedCheeseInPeriod + completedFermInPeriod + completedBrewInPeriod,
-            DiscardedBatchesInPeriodCount: discardedCheeseInPeriod + discardedFermInPeriod + discardedBrewInPeriod,
+            CompletedBatchesInPeriodCount: completedCheeseInPeriod + completedFermInPeriod + completedBrewInPeriod + completedMeatInPeriod,
+            DiscardedBatchesInPeriodCount: discardedCheeseInPeriod + discardedFermInPeriod + discardedBrewInPeriod + discardedMeatInPeriod,
             RawMaterialLotsCount: rawLotsCount,
             FinishedProductLotsCount: finishedLotsCount,
             TotalSalesRevenue: totalRevenue,

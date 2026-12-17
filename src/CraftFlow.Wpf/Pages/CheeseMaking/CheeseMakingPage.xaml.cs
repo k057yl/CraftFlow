@@ -108,7 +108,7 @@ public partial class CheeseMakingPage : Page
             CompletedBatches.Clear();
             readyBatches?.ForEach(CompletedBatches.Add);
 
-            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Aging.CHAMBERS);
+            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.CheeseMaking.AGING_CHAMBERS);
             AgingChambers.Clear();
             chambers?.ForEach(c => AgingChambers.Add(new LookupItem(c.Id, c.Name)));
 
@@ -117,7 +117,7 @@ public partial class CheeseMakingPage : Page
 
             try
             {
-                var activeSummary = await ApiService.Instance.GetAsync<List<AgingLotSummaryDto>>(ApiEndpoints.Aging.LOTS_ACTIVE);
+                var activeSummary = await ApiService.Instance.GetAsync<List<AgingLotSummaryDto>>(ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE);
                 if (activeSummary != null && activeSummary.Count > 0)
                 {
                     foreach (var lot in activeSummary)

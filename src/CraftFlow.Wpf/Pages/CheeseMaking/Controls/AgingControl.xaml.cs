@@ -124,7 +124,7 @@ public partial class AgingControl : UserControl
     {
         try
         {
-            var url = $"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}/{SEGMENT_READINGS}";
+            var url = $"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_READINGS}";
             var readings = await ApiService.Instance.GetAsync<List<AgingReadingDto>>(url) ?? [];
 
             SelectedLotReadings.Clear();
@@ -203,7 +203,7 @@ public partial class AgingControl : UserControl
             sampleWeight = parsedWeight;
         }
 
-        var url = $"{ApiEndpoints.Aging.LOTS_ACTIVE}/{selectedLot.LotId}/{SEGMENT_READINGS}";
+        var url = $"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{selectedLot.LotId}/{SEGMENT_READINGS}";
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new
         {
             Temperature = temperature,
@@ -240,10 +240,10 @@ public partial class AgingControl : UserControl
             return;
         }
 
-        var details = await ApiService.Instance.GetAsync<GetAgingLotDetailsDto>($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}");
+        var details = await ApiService.Instance.GetAsync<GetAgingLotDetailsDto>($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{lotId}");
         if (details == null) return;
 
-        var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
+        var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
 
         var selectedLotName = (ActiveAgingLotsComboBox.SelectedItem as LookupItem)?.Name ?? string.Empty;
         var selectedChamberName = AgingLotsSummary.FirstOrDefault(l => l.LotId == lotId)?.ChamberName ?? string.Empty;
@@ -262,7 +262,7 @@ public partial class AgingControl : UserControl
 
         if (weighWindow.ShowDialog() == true)
         {
-            var response = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.LOTS_RELEASE, new
+            var response = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_RELEASE, new
             {
                 AgingLotId = lotId,
                 TargetWarehouseId = weighWindow.TargetWarehouseId,

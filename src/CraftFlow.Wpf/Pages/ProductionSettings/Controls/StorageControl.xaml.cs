@@ -226,7 +226,7 @@ public partial class StorageControl : UserControl
                 Warehouses.Add(BuildFacilityItem(w.Id, w.Name, st, now));
             });
 
-            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Aging.CHAMBERS);
+            var chambers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.CheeseMaking.AGING_CHAMBERS);
             Chambers.Clear();
             chambers?.ForEach(c =>
             {
@@ -669,7 +669,7 @@ public partial class StorageControl : UserControl
         var owner = Window.GetWindow(this);
         if (!ConfirmWindow.Show(owner, "SETTINGS_STORAGE_CONFIRM_DELETE_CHAMBER")) return;
 
-        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{ApiEndpoints.Aging.CHAMBERS}/{id}");
+        var (isSuccess, error) = await ApiService.Instance.DeleteAndReadAsync($"{ApiEndpoints.CheeseMaking.AGING_CHAMBERS}/{id}");
         if (isSuccess)
         {
             SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));

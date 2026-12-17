@@ -39,7 +39,7 @@ public partial class CreateStorageLocationWindow : Window
                 WarehouseComboBox.SelectedValue = _defaultWarehouseId.Value;
             }
 
-            var chambers = await ApiService.Instance.GetAsync<List<AgingChamberDto>>(ApiEndpoints.Aging.CHAMBERS) ?? [];
+            var chambers = await ApiService.Instance.GetAsync<List<AgingChamberDto>>(ApiEndpoints.CheeseMaking.AGING_CHAMBERS) ?? [];
             ChamberComboBox.ItemsSource = chambers;
         }
         catch (Exception ex)

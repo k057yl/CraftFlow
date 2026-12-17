@@ -100,7 +100,7 @@ public partial class DiscardActsControl : UserControl
 
             try
             {
-                var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
+                var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_ITEMS}");
                 var dialog = new WriteOffDialog(lot.BatchNumber, lot.ChamberName, lot.InitialQuantity, items)
                 {
                     Owner = Window.GetWindow(this)
@@ -113,7 +113,7 @@ public partial class DiscardActsControl : UserControl
 
                     if (dialog.SelectedItemIds.Count > 0)
                     {
-                        var res = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Aging.LOTS_DISCARD_ITEMS, new
+                        var res = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_DISCARD_ITEMS, new
                         {
                             AgingLotId = lotId,
                             ItemIds = dialog.SelectedItemIds
@@ -124,7 +124,7 @@ public partial class DiscardActsControl : UserControl
                     }
                     else
                     {
-                        var res = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Aging.LOTS_ACTIVE}/{SEGMENT_DISCARD}", new
+                        var res = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{SEGMENT_DISCARD}", new
                         {
                             AgingLotId = lotId,
                             Quantity = dialog.QuantityToWriteOff,

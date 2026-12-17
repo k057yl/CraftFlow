@@ -37,7 +37,7 @@ public sealed class ReleaseFromAgingCommandHandler : IRequestHandler<ReleaseFrom
 
         if (finalBatchNumber.Length > MaxBatchNumberLength)
         {
-            return Result.Failure(Error.Validation(ErrorCodes.Aging.BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
+            return Result.Failure(Error.Validation(ErrorCodes.CheeseMaking.AGING_BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
         }
 
         var lot = await _dbContext.AgingLots
@@ -54,7 +54,7 @@ public sealed class ReleaseFromAgingCommandHandler : IRequestHandler<ReleaseFrom
             finalBatchNumber = lot.BatchNumber.Trim();
             if (finalBatchNumber.Length > MaxBatchNumberLength)
             {
-                return Result.Failure(Error.Validation(ErrorCodes.Aging.BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
+                return Result.Failure(Error.Validation(ErrorCodes.CheeseMaking.AGING_BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
             }
         }
 
@@ -70,7 +70,7 @@ public sealed class ReleaseFromAgingCommandHandler : IRequestHandler<ReleaseFrom
 
         if (request.DiscardedItemIds != null && request.DiscardedItemIds.Count > 0)
         {
-            lot.DiscardSpecificItems(request.DiscardedItemIds, ErrorCodes.Aging.DISCARD_REASON_MANUAL_DISCARD);
+            lot.DiscardSpecificItems(request.DiscardedItemIds, ErrorCodes.CheeseMaking.AGING_DISCARD_REASON_MANUAL_DISCARD);
         }
 
         if (request.HeadWeights != null && request.HeadWeights.Count > 0)

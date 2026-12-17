@@ -34,7 +34,7 @@ public class AgingLotItem : Entity
     public void RegisterWeightLoss(decimal lossQuantity)
     {
         if (State != AgingItemState.IN_CHAMBER)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         if (lossQuantity <= 0)
             throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
@@ -45,7 +45,7 @@ public class AgingLotItem : Entity
     public void Release()
     {
         if (State != AgingItemState.IN_CHAMBER)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         State = AgingItemState.RELEASED;
     }
@@ -63,7 +63,7 @@ public class AgingLotItem : Entity
     public void SetFinalWeight(decimal weight)
     {
         if (State != AgingItemState.IN_CHAMBER)
-            throw new InvalidOperationException(ErrorCodes.Aging.INVALID_LOT_STATE);
+            throw new InvalidOperationException(ErrorCodes.CheeseMaking.AGING_INVALID_LOT_STATE);
 
         if (weight <= 0)
             throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);

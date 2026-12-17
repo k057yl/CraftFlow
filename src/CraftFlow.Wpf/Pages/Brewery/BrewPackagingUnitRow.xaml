@@ -1,0 +1,213 @@
+﻿<Page x:Class="CraftFlow.Wpf.Pages.Brewery.BreweryPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
+      xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.Brewery.Controls"
+      Foreground="{DynamicResource AppForegroundBrush}"
+      Title="{loc:Loc Key=BREW_TITLE_PAGE}">
+
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Text="{loc:Loc Key=BREW_PAGE_HEADER}"
+                       Style="{StaticResource PageTitleTextStyle}"/>
+
+            <TabControl Grid.Row="1" x:Name="BreweryTabControl">
+
+                <!-- Вкладка 1: Варки, ЦКТ и розлив -->
+                <TabItem Header="{loc:Loc Key=BREW_TAB_LOG}">
+                    <Border Padding="0,8,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <GroupBox Grid.Column="0" Header="{loc:Loc Key=BREW_GROUP_NEW_BATCH}">
+                                    <StackPanel VerticalAlignment="Bottom">
+                                        <TextBlock Text="{loc:Loc Key=BREW_START_WIN_FOOTER_NOTE}"
+                                                   Style="{StaticResource InputCaptionTextStyle}"
+                                                   Opacity="0.75"/>
+                                        <Button Content="{loc:Loc Key=BREW_BTN_CREATE_BATCH}"
+                                                Click="OpenStartBrewWindow_Click"
+                                                Height="{StaticResource ButtonHeight}"
+                                                HorizontalAlignment="Left"
+                                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                    </StackPanel>
+                                </GroupBox>
+
+                                <GroupBox Grid.Column="2" Header="{loc:Loc Key=BREW_GROUP_COMPLETE}">
+                                    <Grid VerticalAlignment="Bottom">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{loc:Loc Key=BREW_LABEL_ACTIVE_BATCH}"
+                                                       Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <ComboBox x:Name="ActiveBrewComboBox"
+                                                      DisplayMemberPath="Name"
+                                                      SelectedValuePath="Id"
+                                                      Height="{StaticResource ControlHeight}"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="2"
+                                                Content="{loc:Loc Key=BREW_BTN_OPEN_COMPLETE_WINDOW}"
+                                                Click="OpenCompleteBrewWindow_Click"
+                                                Height="{StaticResource ButtonHeight}"
+                                                VerticalAlignment="Bottom"
+                                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                    </Grid>
+                                </GroupBox>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
+                                </Grid.ColumnDefinitions>
+
+                                <GroupBox Grid.Column="0" Header="{loc:Loc Key=BREW_GROUP_ACTIVE_LOTS}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DataGrid Grid.Row="0"
+                                                  x:Name="BrewBatchesDataGrid"
+                                                  AutoGenerateColumns="False"
+                                                  IsReadOnly="True"
+                                                  CanUserAddRows="False"
+                                                  SelectionMode="Single"
+                                                  Background="Transparent"
+                                                  GridLinesVisibility="Horizontal"
+                                                  SelectionChanged="BrewBatchesDataGrid_SelectionChanged">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.1*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_PRODUCT}" Binding="{Binding RecipeName}" Width="1.25*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_STAGE}" Binding="{Binding StageDisplay}" Width="1.05*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_DAYS}" Binding="{Binding DaysElapsed}" Width="0.5*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_GRAVITY}" Binding="{Binding GravityDisplay}" Width="1.0*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_ABV}" Binding="{Binding AbvDisplay}" Width="0.65*"/>
+                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_FERMENTER}" Binding="{Binding FermenterInfo}" Width="0.9*"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                            <Button Content="{loc:Loc Key=BREW_BTN_MOVE_CONDITIONING}"
+                                                    Click="MoveToConditioning_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </GroupBox>
+
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <GroupBox Grid.Row="0" Header="{loc:Loc Key=BREW_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
+                                        <StackPanel>
+                                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{loc:Loc Key=BREW_LABEL_GRAVITY_PLATO}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                    <TextBox x:Name="ReadingGravityTextBox" Height="{StaticResource ControlHeight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{loc:Loc Key=BREW_LABEL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                    <TextBox x:Name="ReadingPhTextBox" Height="{StaticResource ControlHeight}"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{loc:Loc Key=BREW_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                    <TextBox x:Name="ReadingTempTextBox" Height="{StaticResource ControlHeight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{loc:Loc Key=BREW_LABEL_PRESSURE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                    <TextBox x:Name="ReadingPressureTextBox" Height="{StaticResource ControlHeight}"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <CheckBox x:Name="DryHopCheckBox"
+                                                      Content="{loc:Loc Key=BREW_CHECK_DRY_HOP}"
+                                                      FontSize="11"
+                                                      Foreground="{DynamicResource AppForegroundBrush}"
+                                                      Margin="0,0,0,8"/>
+
+                                            <TextBlock Text="{loc:Loc Key=BREW_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBox x:Name="SensoryNotesTextBox"
+                                                     Height="{StaticResource ControlHeight}"
+                                                     Margin="0,0,0,12"/>
+
+                                            <Button Content="{loc:Loc Key=BREW_BTN_ADD_READING}"
+                                                    Click="AddReading_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    HorizontalAlignment="Left"
+                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                                        </StackPanel>
+                                    </GroupBox>
+
+                                    <GroupBox Grid.Row="1" Header="{loc:Loc Key=BREW_GROUP_HISTORY}">
+                                        <ListBox x:Name="ReadingsHistoryListBox"
+                                                 DisplayMemberPath="Summary"
+                                                 Background="Transparent"
+                                                 BorderThickness="1"
+                                                 BorderBrush="{DynamicResource BorderBrush}"/>
+                                    </GroupBox>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+                <!-- Вкладка 2: Брак и списание -->
+                <TabItem Header="{loc:Loc Key=BREW_TAB_DISCARD_ACTS}">
+                    <controls:BreweryDiscardControl x:Name="BreweryDiscardView"/>
+                </TabItem>
+
+            </TabControl>
+
+            <TextBlock x:Name="StatusTextBlock"
+                       Grid.Row="2"
+                       Text="{loc:Loc Key=UI_STATUS_READY}"
+                       Foreground="{DynamicResource AccentBrush}"
+                       FontWeight="SemiBold"
+                       Margin="0,14,0,0"/>
+        </Grid>
+    </Border>
+</Page>

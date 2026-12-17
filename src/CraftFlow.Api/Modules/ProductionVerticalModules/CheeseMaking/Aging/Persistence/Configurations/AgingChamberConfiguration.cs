@@ -9,7 +9,7 @@ public sealed class AgingChamberConfiguration : IEntityTypeConfiguration<AgingCh
 {
     public void Configure(EntityTypeBuilder<AgingChamber> builder)
     {
-        builder.ToTable(DbTables.AGING_CHAMBERS, DbSchemas.CHEESE_MAKING);
+        builder.ToTable(DbTables.CHEESE_AGING_CHAMBERS, DbSchemas.CHEESE_MAKING);
 
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Name).HasMaxLength(200).IsRequired();
@@ -18,6 +18,6 @@ public sealed class AgingChamberConfiguration : IEntityTypeConfiguration<AgingCh
 
         builder.HasIndex(c => new { c.TenantId, c.Name })
             .IsUnique()
-            .HasDatabaseName(DbIndexes.Aging.IX_AGING_CHAMBERS_TENANT_NAME);
+            .HasDatabaseName(DbIndexes.CheeseMaking.IX_CHEESE_AGING_CHAMBERS_TENANT_NAME);
     }
 }

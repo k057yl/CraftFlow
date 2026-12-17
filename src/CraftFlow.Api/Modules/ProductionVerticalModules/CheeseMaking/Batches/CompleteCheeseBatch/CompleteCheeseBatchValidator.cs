@@ -24,6 +24,6 @@ public class CompleteCheeseBatchValidator : AbstractValidator<CompleteCheeseBatc
                 if (!chamberId.HasValue) return true;
                 return await dbContext.AgingChambers.AnyAsync(c => c.Id == chamberId.Value, ct);
             })
-            .WithErrorCode(ErrorCodes.Aging.CHAMBER_NOT_FOUND);
+            .WithErrorCode(ErrorCodes.CheeseMaking.AGING_CHAMBER_NOT_FOUND);
     }
 }

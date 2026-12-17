@@ -31,8 +31,8 @@ public sealed class GetAgingLotReadingsQueryHandler : IRequestHandler<GetAgingLo
                 ar."Flipped",
                 ar."WashedOrBrushed",
                 ar."SensoryNotes"
-            FROM {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_READINGS} ar
-            JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.AGING_LOTS} al ON al."Id" = ar."AgingLotId"
+            FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_AGING_READINGS} ar
+            JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_AGING_LOTS} al ON al."Id" = ar."AgingLotId"
             WHERE ar."AgingLotId" = @LotId
               AND al."TenantId" = @TenantId
             ORDER BY ar."RecordedAt" DESC;

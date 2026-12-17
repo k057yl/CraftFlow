@@ -23,16 +23,6 @@ public static class DbIndexes
         public const string IX_STORAGE_LOCATIONS_TENANT_WAREHOUSE = "IX_STORAGE_LOCATIONS_TENANT_WAREHOUSE";
     }
 
-    public static class Aging
-    {
-        public const string IX_AGING_CHAMBERS_TENANT_NAME = "IX_AGING_CHAMBERS_TENANT_NAME";
-        public const string IX_AGING_LOTS_CHAMBER = "IX_AGING_LOTS_CHAMBER";
-        public const string IX_AGING_LOTS_BATCH = "IX_AGING_LOTS_BATCH";
-        public const string IX_AGING_LOT_ITEMS_LOT = "IX_AGING_LOT_ITEMS_LOT";
-        public const string IX_AGING_LOTS_TENANT_STATE = "IX_AGING_LOTS_TENANT_STATE";
-        public const string IX_AGING_READINGS_LOT_RECORDED_AT = "IX_AGING_READINGS_LOT_RECORDED_AT";
-    }
-
     public static class Procurement
     {
         public const string IX_SUPPLIERS_TENANT_NAME = "IX_SUPPLIERS_TENANT_NAME";
@@ -80,6 +70,12 @@ public static class DbIndexes
     {
         public const string IX_CHEESE_BATCHES_TIMER_MONITORING = "IX_CHEESE_BATCHES_TIMER_MONITORING";
         public const string IX_CHEESE_CONSUMED_INGREDIENTS_BATCH = "IX_CHEESE_CONSUMED_INGREDIENTS_BATCH";
+        public const string IX_CHEESE_AGING_CHAMBERS_TENANT_NAME = "IX_CHEESE_AGING_CHAMBERS_TENANT_NAME";
+        public const string IX_CHEESE_AGING_LOTS_CHAMBER = "IX_CHEESE_AGING_LOTS_CHAMBER";
+        public const string IX_CHEESE_AGING_LOTS_BATCH = "IX_CHEESE_AGING_LOTS_BATCH";
+        public const string IX_CHEESE_AGING_LOT_ITEMS_LOT = "IX_CHEESE_AGING_LOT_ITEMS_LOT";
+        public const string IX_CHEESE_AGING_LOTS_TENANT_STATE = "IX_CHEESE_AGING_LOTS_TENANT_STATE";
+        public const string IX_CHEESE_AGING_READINGS_LOT_RECORDED_AT = "IX_CHEESE_AGING_READINGS_LOT_RECORDED_AT";
     }
 
     public static class Brewery
@@ -88,6 +84,12 @@ public static class DbIndexes
         public const string IX_BREW_CONSUMED_INGREDIENTS_TENANT = "IX_BREW_CONSUMED_INGREDIENTS_TENANT";
         public const string IX_BREW_CONSUMED_INGREDIENTS_BATCH = "IX_BREW_CONSUMED_INGREDIENTS_BATCH";
         public const string IX_BREW_READINGS_BATCH_RECORDED_AT = "IX_BREW_READINGS_BATCH_RECORDED_AT";
+        public const string IX_BREW_AGING_CHAMBERS_TENANT_NAME = "IX_BREW_AGING_CHAMBERS_TENANT_NAME";
+        public const string IX_BREW_AGING_LOTS_CHAMBER = "IX_BREW_AGING_LOTS_CHAMBER";
+        public const string IX_BREW_AGING_LOTS_BATCH = "IX_BREW_AGING_LOTS_BATCH";
+        public const string IX_BREW_AGING_LOT_ITEMS_LOT = "IX_BREW_AGING_LOT_ITEMS_LOT";
+        public const string IX_BREW_AGING_LOTS_TENANT_STATE = "IX_BREW_AGING_LOTS_TENANT_STATE";
+        public const string IX_BREW_AGING_READINGS_LOT_RECORDED_AT = "IX_BREW_AGING_READINGS_LOT_RECORDED_AT";
     }
 
     public static class MeatProcessing

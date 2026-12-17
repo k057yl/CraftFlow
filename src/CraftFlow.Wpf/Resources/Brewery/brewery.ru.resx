@@ -1,0 +1,137 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<!-- Пивоварня: Заголовки и вкладки -->
+	<data name="BREW_TITLE_PAGE" xml:space="preserve"><value>Пивоварня</value></data>
+	<data name="BREW_PAGE_HEADER" xml:space="preserve"><value>Пивоварня — журнал варок, ЦКТ и розлив</value></data>
+	<data name="BREW_TAB_LOG" xml:space="preserve"><value>Варки и журнал ЦКТ</value></data>
+	<data name="BREW_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
+	<data name="BREW_BTN_GO_EQUIPMENT" xml:space="preserve"><value>Мойка</value></data>
+	<data name="BREW_BTN_GO_CREATE_EQUIPMENT" xml:space="preserve"><value>Новая</value></data>
+
+	<!-- Стадии -->
+	<data name="BREW_STAGE_PRIMARY" xml:space="preserve"><value>Основное брожение</value></data>
+	<data name="BREW_STAGE_CONDITIONING" xml:space="preserve"><value>Дображивание / холод</value></data>
+	<data name="BREW_STAGE_COMPLETED" xml:space="preserve"><value>Завершена</value></data>
+	<data name="BREW_STAGE_DISCARDED" xml:space="preserve"><value>Списана</value></data>
+
+	<!-- Новая варка -->
+	<data name="BREW_GROUP_NEW_BATCH" xml:space="preserve"><value>Запуск новой варки</value></data>
+	<data name="BREW_LABEL_BATCH_NAME" xml:space="preserve"><value>Наименование партии</value></data>
+	<data name="BREW_LABEL_RECIPE" xml:space="preserve"><value>Рецептура / сорт</value></data>
+	<data name="BREW_LABEL_RAW_WAREHOUSE" xml:space="preserve"><value>Склад списания сырья</value></data>
+	<data name="BREW_LABEL_WORKSHOP" xml:space="preserve"><value>Варочный / бродильный цех</value></data>
+	<data name="BREW_LABEL_DEST_WAREHOUSE" xml:space="preserve"><value>Склад готовой продукции</value></data>
+	<data name="BREW_LABEL_FERMENTER" xml:space="preserve"><value>ЦКТ / Ферментер</value></data>
+	<data name="BREW_LABEL_VOLUME_LITERS" xml:space="preserve"><value>Плановый объём (л)</value></data>
+	<data name="BREW_BTN_CALC_MAX" xml:space="preserve"><value>Макс.</value></data>
+	<data name="BREW_LABEL_TARGET_TEMP" xml:space="preserve"><value>Темп. (°C)</value></data>
+	<data name="BREW_LABEL_ORIGINAL_GRAVITY" xml:space="preserve"><value>НП / OG (°P)</value></data>
+	<data name="BREW_LABEL_INITIAL_PH" xml:space="preserve"><value>Нач. pH</value></data>
+	<data name="BREW_LABEL_RAW_COST_FMT" xml:space="preserve"><value>Сырьё: ${0:F2}</value></data>
+	<data name="BREW_LABEL_RAW_REQUIREMENTS" xml:space="preserve"><value>Потребность в сырье</value></data>
+	<data name="BREW_BTN_CREATE_BATCH" xml:space="preserve"><value>Запустить варку</value></data>
+
+	<!-- Активные партии -->
+	<data name="BREW_GROUP_ACTIVE_LOTS" xml:space="preserve"><value>Активные варки в ЦКТ</value></data>
+	<data name="BREW_COL_BATCH" xml:space="preserve"><value>Партия</value></data>
+	<data name="BREW_COL_PRODUCT" xml:space="preserve"><value>Сорт / Рецепт</value></data>
+	<data name="BREW_COL_STAGE" xml:space="preserve"><value>Стадия</value></data>
+	<data name="BREW_COL_DAYS" xml:space="preserve"><value>Дней</value></data>
+	<data name="BREW_COL_GRAVITY" xml:space="preserve"><value>Плотность (°P)</value></data>
+	<data name="BREW_COL_ABV" xml:space="preserve"><value>ABV</value></data>
+	<data name="BREW_COL_FERMENTER" xml:space="preserve"><value>ЦКТ</value></data>
+	<data name="BREW_BTN_MOVE_CONDITIONING" xml:space="preserve"><value>На дображивание / колд-краш</value></data>
+
+	<!-- Завершение и розлив -->
+	<data name="BREW_GROUP_COMPLETE" xml:space="preserve"><value>Розлив и оприходование</value></data>
+	<data name="BREW_LABEL_ACTIVE_BATCH" xml:space="preserve"><value>Активная варка</value></data>
+	<data name="BREW_BTN_OPEN_COMPLETE_WINDOW" xml:space="preserve"><value>Разлить и оприходовать</value></data>
+	<data name="BREW_LABEL_COMPLETE_BATCH_NAME" xml:space="preserve"><value>Маркировка готовой партии</value></data>
+	<data name="BREW_LABEL_FINISHED_PRODUCTS" xml:space="preserve"><value>Готовое пиво</value></data>
+	<data name="BREW_LABEL_UNITS_COUNT" xml:space="preserve"><value>Кег / тар</value></data>
+	<data name="BREW_LABEL_TOTAL_OUTPUT_VOLUME" xml:space="preserve"><value>Общий объём (л)</value></data>
+	<data name="BREW_LABEL_UNIT_VOLUME_HEADER" xml:space="preserve"><value>Объём каждой кеги / тары (л):</value></data>
+	<data name="BREW_BTN_DISTRIBUTE_EVENLY" xml:space="preserve"><value>Раскидать поровну</value></data>
+	<data name="BREW_UNIT_ROW_LABEL_FMT" xml:space="preserve"><value>Кега / тара #{0:D2}</value></data>
+	<data name="BREW_CHECK_OVERHEAD" xml:space="preserve"><value>Накладные (%)</value></data>
+	<data name="BREW_LABEL_COST_PREFIX" xml:space="preserve"><value>Себестоимость:</value></data>
+	<data name="BREW_BTN_COMPLETE" xml:space="preserve"><value>Завершить варку и оприходовать</value></data>
+
+	<!-- Замеры и история -->
+	<data name="BREW_GROUP_ADD_READING" xml:space="preserve"><value>Новый контрольный замер</value></data>
+	<data name="BREW_LABEL_GRAVITY_PLATO" xml:space="preserve"><value>Плотность (°P)</value></data>
+	<data name="BREW_LABEL_PH" xml:space="preserve"><value>Текущий pH</value></data>
+	<data name="BREW_LABEL_TEMP" xml:space="preserve"><value>Темп. (°C)</value></data>
+	<data name="BREW_LABEL_PRESSURE" xml:space="preserve"><value>Давление (бар)</value></data>
+	<data name="BREW_CHECK_DRY_HOP" xml:space="preserve"><value>Сухое охмеление / перелив</value></data>
+	<data name="BREW_TAG_DRY_HOP" xml:space="preserve"><value>Dry Hop / Перелив</value></data>
+	<data name="BREW_LABEL_NOTES" xml:space="preserve"><value>Органолептика / заметки</value></data>
+	<data name="BREW_BTN_ADD_READING" xml:space="preserve"><value>Записать замер</value></data>
+	<data name="BREW_GROUP_HISTORY" xml:space="preserve"><value>История замеров и операций</value></data>
+
+	<!-- Сообщения и ошибки -->
+	<data name="BREW_MSG_BATCH_CREATED" xml:space="preserve"><value>Варка успешно запущена, ЦКТ занят.</value></data>
+	<data name="BREW_MSG_READING_ADDED" xml:space="preserve"><value>Контрольный замер записан в журнал.</value></data>
+	<data name="BREW_MSG_MOVED_CONDITIONING" xml:space="preserve"><value>Партия переведена на дображивание / колд-краш.</value></data>
+	<data name="BREW_MSG_COMPLETED" xml:space="preserve"><value>Варка завершена, пиво оприходовано на склад.</value></data>
+	<data name="BREW_MSG_MAX_CALCULATED_FMT" xml:space="preserve"><value>Максимальный объём по остаткам сырья: {0:0.##} л</value></data>
+	<data name="BREW_ERR_INSUFFICIENT_RAW_MATERIAL" xml:space="preserve"><value>Недостаточно сырья на складе для запуска варки.</value></data>
+	<data name="BREW_ERR_CALC_FMT" xml:space="preserve"><value>Ошибка расчёта: {0}</value></data>
+	<data name="BREW_ERR_INVALID_UNIT_VOLUME_FMT" xml:space="preserve"><value>Укажите корректный объём для {0}.</value></data>
+
+	<!-- Модалки -->
+	<data name="BREW_START_WIN_TITLE" xml:space="preserve"><value>Запуск новой варки</value></data>
+	<data name="BREW_START_WIN_BADGE" xml:space="preserve"><value>ПИВОВАРНЯ</value></data>
+	<data name="BREW_START_WIN_FOOTER_NOTE" xml:space="preserve"><value>Сырьё будет списано со склада, а ЦКТ занят партией</value></data>
+	<data name="BREW_COMPLETE_WIN_TITLE" xml:space="preserve"><value>Розлив и приход готового пива</value></data>
+	<data name="BREW_COMPLETE_WIN_BADGE" xml:space="preserve"><value>РОЗЛИВ И ПРИХОД</value></data>
+	<data name="BREW_COMPLETE_WIN_COST_TITLE" xml:space="preserve"><value>Калькуляция себестоимости</value></data>
+	<data name="BREW_COMPLETE_WIN_FOOTER_NOTE" xml:space="preserve"><value>Готовое пиво будет оприходовано на склад, а ЦКТ освобождён</value></data>
+
+	<!-- Списание / Брак -->
+	<data name="BREW_DISCARD_GROUP_BATCH" xml:space="preserve"><value>Списание партии в брак</value></data>
+	<data name="BREW_DISCARD_LABEL_SELECT_BATCH" xml:space="preserve"><value>Выберите активную варку</value></data>
+	<data name="BREW_DISCARD_LABEL_REASON" xml:space="preserve"><value>Причина брака / списания</value></data>
+	<data name="BREW_DISCARD_BTN_SUBMIT" xml:space="preserve"><value>Списать партию</value></data>
+	<data name="BREW_DISCARD_MSG_SUCCESS" xml:space="preserve"><value>Партия списана в брак, ЦКТ освобождён.</value></data>
+</root>

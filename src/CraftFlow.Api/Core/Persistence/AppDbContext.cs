@@ -11,6 +11,7 @@ using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Domain;
 using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Domain;
@@ -108,6 +109,10 @@ public class AppDbContext : DbContext
     public DbSet<MeatBatch> MeatBatches => Set<MeatBatch>();
     public DbSet<MeatReading> MeatReadings => Set<MeatReading>();
     public DbSet<MeatConsumedIngredient> MeatConsumedIngredients => Set<MeatConsumedIngredient>();
+    public DbSet<MeatAgingChamber> MeatAgingChambers => Set<MeatAgingChamber>();
+    public DbSet<MeatAgingLot> MeatAgingLots => Set<MeatAgingLot>();
+    public DbSet<MeatAgingLotItem> MeatAgingLotItems => Set<MeatAgingLotItem>();
+    public DbSet<MeatAgingReading> MeatAgingReadings => Set<MeatAgingReading>();
 
     #endregion
 
@@ -276,6 +281,8 @@ public class AppDbContext : DbContext
         nameof(BrewReading),
         nameof(MeatConsumedIngredient),
         nameof(MeatReading),
+        nameof(MeatAgingLotItem),
+        nameof(MeatAgingReading),
         nameof(PurchaseOrderItem),
         nameof(RecipeIngredient),
         nameof(StorageLocation),
