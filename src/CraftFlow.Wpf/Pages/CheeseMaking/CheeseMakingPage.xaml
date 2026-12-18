@@ -14,9 +14,16 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0"
-                       Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}"
-                       Style="{StaticResource PageTitleTextStyle}"/>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12">
+                <Rectangle Width="4"
+                           RadiusX="2"
+                           RadiusY="2"
+                           Fill="{DynamicResource ModuleCheeseAccentBrush}"
+                           Margin="0,2,10,2"/>
+                <TextBlock Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}"
+                           Style="{StaticResource PageTitleTextStyle}"
+                           Margin="0"/>
+            </StackPanel>
 
             <TabControl Grid.Row="1" x:Name="CheeseMakingTabControl">
                 <TabItem Header="{loc:Loc Key=CHEESE_TAB_BREWHOUSE}">

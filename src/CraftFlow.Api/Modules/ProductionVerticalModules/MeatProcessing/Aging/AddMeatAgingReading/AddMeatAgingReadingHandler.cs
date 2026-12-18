@@ -24,7 +24,7 @@ public sealed class AddMeatAgingReadingHandler : IRequestHandler<AddMeatAgingRea
             .FirstOrDefaultAsync(l => l.Id == command.MeatAgingLotId, cancellationToken);
 
         if (lot is null)
-            return Result.Failure<Guid>(ErrorCodes.CheeseMaking.AGING_LOT_NOT_FOUND);
+            return Result.Failure<Guid>(ErrorCodes.MeatProcessing.AGING_LOT_NOT_FOUND);
 
         try
         {

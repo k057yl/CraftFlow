@@ -50,4 +50,17 @@
     <SolidColorBrush x:Key="BadgeNeutralForegroundBrush" Color="#52525B"/>
     <SolidColorBrush x:Key="BadgeNeutralBackgroundBrush" Color="#1452525B"/>
     <SolidColorBrush x:Key="BadgeNeutralBorderBrush" Color="#4452525B"/>
+
+    <!-- Акценты модулей (цехов) -->
+    <SolidColorBrush x:Key="ModuleCheeseAccentBrush" Color="#A68238"/>
+    <SolidColorBrush x:Key="ModuleCheeseTintBrush" Color="#14A68238"/>
+
+    <SolidColorBrush x:Key="ModuleBreweryAccentBrush" Color="#9E6240"/>
+    <SolidColorBrush x:Key="ModuleBreweryTintBrush" Color="#149E6240"/>
+
+    <SolidColorBrush x:Key="ModuleMeatAccentBrush" Color="#8C4A47"/>
+    <SolidColorBrush x:Key="ModuleMeatTintBrush" Color="#148C4A47"/>
+
+    <SolidColorBrush x:Key="ModuleFermentationAccentBrush" Color="#4F7A65"/>
+    <SolidColorBrush x:Key="ModuleFermentationTintBrush" Color="#144F7A65"/>
 </ResourceDictionary>

@@ -280,8 +280,7 @@ public partial class StartBrewWindow : Window
             RawWarehouseComboBox.SelectedValue is not Guid rawWarehouseId || rawWarehouseId == Guid.Empty ||
             DestinationWarehouseComboBox.SelectedValue is not Guid destWarehouseId || destWarehouseId == Guid.Empty ||
             EquipmentLocationComboBox.SelectedValue is not Guid equipmentLocationId || equipmentLocationId == Guid.Empty ||
-            !TryParseDecimal(VolumeLitersTextBox.Text, out var volumeLiters) || volumeLiters <= 0 ||
-            !TryParseDecimal(TargetTempTextBox.Text, out var targetTemp))
+            !TryParseDecimal(VolumeLitersTextBox.Text, out var volumeLiters) || volumeLiters <= 0)
         {
             SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
             return;
@@ -327,7 +326,6 @@ public partial class StartBrewWindow : Window
                 DestinationWarehouseId = destWarehouseId,
                 EquipmentLocationId = equipmentLocationId,
                 PlannedVolumeLiters = volumeLiters,
-                TargetTemperature = targetTemp,
                 OriginalGravityPlato = originalGravity,
                 InitialPh = initialPh,
                 BatchName = string.IsNullOrWhiteSpace(customName) ? null : customName

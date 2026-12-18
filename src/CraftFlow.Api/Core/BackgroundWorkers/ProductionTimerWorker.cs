@@ -61,7 +61,7 @@ public class ProductionTimerWorker : BackgroundService
 
                 var activeBrewBatches = await dbContext.Set<BrewBatch>()
                     .IgnoreQueryFilters()
-                    .Where(b => (b.Stage == BrewStage.BREWING_AND_PRIMARY || b.Stage == BrewStage.CONDITIONING_COLD)
+                    .Where(b => (b.Stage == BrewStage.BREWING_AND_PRIMARY || b.Stage == BrewStage.IN_AGING)
                              && b.NotificationStage != BatchNotificationStage.OVERDUE_ESCALATED)
                     .ToListAsync(stoppingToken);
 

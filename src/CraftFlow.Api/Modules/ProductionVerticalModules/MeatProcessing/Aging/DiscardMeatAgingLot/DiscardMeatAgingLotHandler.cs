@@ -25,7 +25,7 @@ public sealed class DiscardMeatAgingLotHandler : IRequestHandler<DiscardMeatAgin
             .FirstOrDefaultAsync(l => l.Id == command.MeatAgingLotId, cancellationToken);
 
         if (lot is null)
-            return Result.Failure(ErrorCodes.CheeseMaking.AGING_LOT_NOT_FOUND);
+            return Result.Failure(ErrorCodes.MeatProcessing.AGING_LOT_NOT_FOUND);
 
         if (string.IsNullOrWhiteSpace(command.Request.Reason))
             return Result.Failure(ErrorCodes.General.VALUE_REQUIRED);

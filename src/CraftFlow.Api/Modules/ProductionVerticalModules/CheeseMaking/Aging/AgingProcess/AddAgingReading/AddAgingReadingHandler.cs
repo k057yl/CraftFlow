@@ -18,7 +18,7 @@ public sealed class AddAgingReadingHandler : IRequestHandler<AddAgingReadingComm
 
     public async Task<Result<AgingReadingDto>> Handle(AddAgingReadingCommand request, CancellationToken cancellationToken)
     {
-        var lot = await _dbContext.AgingLots
+        var lot = await _dbContext.CheeseAgingLots
             .FirstOrDefaultAsync(l => l.Id == request.AgingLotId, cancellationToken);
 
         if (lot is null)
@@ -36,7 +36,7 @@ public sealed class AddAgingReadingHandler : IRequestHandler<AddAgingReadingComm
                 request.WashedOrBrushed,
                 request.SensoryNotes);
 
-            _dbContext.AgingReadings.Add(reading);
+            _dbContext.CheeseAgingReadings.Add(reading);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Result.Success(new AgingReadingDto(

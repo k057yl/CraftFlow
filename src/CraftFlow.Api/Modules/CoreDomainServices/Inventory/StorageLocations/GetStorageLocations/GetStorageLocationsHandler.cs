@@ -33,7 +33,7 @@ public class GetStorageLocationsHandler : IRequestHandler<GetStorageLocationsQue
         var rawLocations = await (from l in query
                                   join w in _dbContext.Warehouses.AsNoTracking() on l.WarehouseId equals w.Id into warehouses
                                   from w in warehouses.DefaultIfEmpty()
-                                  join c in _dbContext.AgingChambers.AsNoTracking() on l.ChamberId equals c.Id into chambers
+                                  join c in _dbContext.CheeseAgingChambers.AsNoTracking() on l.ChamberId equals c.Id into chambers
                                   from c in chambers.DefaultIfEmpty()
                                   select new
                                   {

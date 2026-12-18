@@ -65,7 +65,7 @@ public sealed class SubscriptionQuotaBehavior<TRequest, TResponse> : IPipelineBe
                 await _entitlementService.GetMaxMonthlyBatchesAsync(targetModule, cancellationToken),
                 cancellationToken),
 
-            QuotaType.CHAMBER_COUNT => await CheckCountQuotaAsync<AgingChamber>(
+            QuotaType.CHAMBER_COUNT => await CheckCountQuotaAsync<CheeseAgingChamber>(
                 tenantId,
                 await _entitlementService.GetMaxChambersAsync(targetModule, cancellationToken),
                 cancellationToken),

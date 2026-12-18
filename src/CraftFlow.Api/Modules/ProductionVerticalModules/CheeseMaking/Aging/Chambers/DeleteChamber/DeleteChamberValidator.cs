@@ -12,7 +12,7 @@ public class DeleteChamberValidator : AbstractValidator<DeleteChamberCommand>
         RuleFor(x => x.Id)
             .MustAsync(async (id, ct) =>
             {
-                var hasActiveLots = await dbContext.AgingLots
+                var hasActiveLots = await dbContext.CheeseAgingLots
                     .AnyAsync(l => l.AgingChamberId == id && l.State == AgingState.IN_CHAMBER, ct);
                 return !hasActiveLots;
             })

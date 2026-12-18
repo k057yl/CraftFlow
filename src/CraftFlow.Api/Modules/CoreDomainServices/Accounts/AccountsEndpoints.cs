@@ -35,7 +35,7 @@ public static class AccountsEndpoints
         group.MapPost(ApiEndpoints.Accounts.VERIFY_OTP, async (VerifyOtpCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
-        group.MapPost(ApiEndpoints.Accounts.RESEND_OTP, async (Auth.ResendOtp.ResendOtp command, ISender sender, CancellationToken ct) =>
+        group.MapPost(ApiEndpoints.Accounts.RESEND_OTP, async (Auth.ResendOtp.ResendOtpCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
 
         // --- AUTHORIZED ENDPOINTS ---

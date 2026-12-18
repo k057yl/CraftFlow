@@ -134,4 +134,25 @@
 	<data name="BREW_DISCARD_LABEL_REASON" xml:space="preserve"><value>Причина брака / списания</value></data>
 	<data name="BREW_DISCARD_BTN_SUBMIT" xml:space="preserve"><value>Списать партию</value></data>
 	<data name="BREW_DISCARD_MSG_SUCCESS" xml:space="preserve"><value>Партия списана в брак, ЦКТ освобождён.</value></data>
+
+	<!-- Выдержка и дображивание -->
+	<data name="BREW_TAB_AGING" xml:space="preserve"><value>Выдержка / Дображивание</value></data>
+	<data name="BREW_AGING_GROUP_CONTROLS" xml:space="preserve"><value>Управление камерой выдержки</value></data>
+	<data name="BREW_AGING_GROUP_LOTS" xml:space="preserve"><value>Партии на выдержке</value></data>
+	<data name="BREW_AGING_GROUP_TRANSFER" xml:space="preserve"><value>Перенос партии на выдержку</value></data>
+	<data name="BREW_AGING_LABEL_BATCH" xml:space="preserve"><value>Активная варка</value></data>
+	<data name="BREW_AGING_LABEL_CHAMBER" xml:space="preserve"><value>Камера / колд-рум</value></data>
+	<data name="BREW_AGING_LABEL_UNITS_COUNT" xml:space="preserve"><value>Количество кег / тар</value></data>
+	<data name="BREW_AGING_BTN_TRANSFER" xml:space="preserve"><value>На выдержку</value></data>
+	<data name="BREW_AGING_BTN_RELEASE" xml:space="preserve"><value>Выпустить на склад</value></data>
+	<data name="BREW_AGING_BTN_DISCARD" xml:space="preserve"><value>Списать лот</value></data>
+	<data name="BREW_AGING_COL_UNITS" xml:space="preserve"><value>Кег/тар</value></data>
+	<data name="BREW_AGING_COL_INITIAL_VOLUME" xml:space="preserve"><value>Нач. объём</value></data>
+	<data name="BREW_AGING_COL_CURRENT_VOLUME" xml:space="preserve"><value>Тек. объём</value></data>
+	<data name="BREW_AGING_COL_RELEASE_DATE" xml:space="preserve"><value>Плановый выпуск</value></data>
+	<data name="BREW_AGING_MSG_RELEASED" xml:space="preserve"><value>Лот выпущен с выдержки и оприходован на склад.</value></data>
+	<data name="BREW_AGING_MSG_DISCARDED" xml:space="preserve"><value>Лот на выдержке списан в брак.</value></data>
+	<data name="BREW_TRANSFER_WIN_TITLE" xml:space="preserve"><value>Перенос на выдержку / дображивание</value></data>
+	<data name="BREW_TRANSFER_WIN_BADGE" xml:space="preserve"><value>ВЫДЕРЖКА</value></data>
+	<data name="BREW_TRANSFER_WIN_FOOTER_NOTE" xml:space="preserve"><value>Партия перейдёт на выдержку, а ЦКТ будет освобождён</value></data>
 </root>

@@ -27,7 +27,7 @@ public sealed class BrewBatchUiModel
     public string StageDisplay => Stage switch
     {
         BrewStage.BREWING_AND_PRIMARY => Services.LocalizationService.Get(STAGE_PRIMARY_KEY),
-        BrewStage.CONDITIONING_COLD => Services.LocalizationService.Get(STAGE_CONDITIONING_KEY),
+        BrewStage.IN_AGING => Services.LocalizationService.Get(STAGE_CONDITIONING_KEY),
         BrewStage.COMPLETED => Services.LocalizationService.Get(STAGE_COMPLETED_KEY),
         BrewStage.DISCARDED => Services.LocalizationService.Get(STAGE_DISCARDED_KEY),
         _ => Stage.ToString()
@@ -39,5 +39,5 @@ public sealed class BrewBatchUiModel
 
     public string AbvDisplay => CalculatedAbv.HasValue ? $"{CalculatedAbv.Value:0.0}%" : EMPTY_VALUE;
     public string PhDisplay => CurrentPh.HasValue ? $"{CurrentPh.Value:0.00}" : EMPTY_VALUE;
-    public bool IsConditioning => Stage == BrewStage.CONDITIONING_COLD;
+    public bool IsConditioning => Stage == BrewStage.IN_AGING;
 }

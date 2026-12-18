@@ -70,17 +70,24 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
         var activeBrewBatches = await _dbContext.BrewBatches
             .AsNoTracking()
             .CountAsync(b => b.Stage == BrewStage.BREWING_AND_PRIMARY
-                          || b.Stage == BrewStage.CONDITIONING_COLD, cancellationToken);
+                          || b.Stage == BrewStage.IN_AGING, cancellationToken);
 
         var activeMeatBatches = await _dbContext.MeatBatches
             .AsNoTracking()
             .CountAsync(b => b.Stage == MeatBatchStage.CURING_SALTING
                           || b.Stage == MeatBatchStage.IN_AGING, cancellationToken);
 
-        var activeAgingLots = await _dbContext.AgingLots
+        var activeCheeseAgingLots = await _dbContext.CheeseAgingLots
             .AsNoTracking()
             .CountAsync(l => l.State == AgingState.IN_CHAMBER
                           || l.State == AgingState.READY_FOR_RELEASE, cancellationToken);
+
+        var activeBrewAgingLots = await _dbContext.BrewAgingLots
+            .AsNoTracking()
+            .CountAsync(l => l.State == BrewAgingState.IN_CHAMBER
+                          || l.State == BrewAgingState.READY_FOR_RELEASE, cancellationToken);
+
+        var activeAgingLots = activeCheeseAgingLots + activeBrewAgingLots;
 
         var completedCheeseInPeriod = await _dbContext.CheeseBatches
             .AsNoTracking()
@@ -191,12 +198,23 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .AsNoTracking()
             .CountAsync(l => l.NextWashDueDate.HasValue && l.NextWashDueDate.Value < nowUtc, cancellationToken);
 
-        var readyForReleaseLots = await _dbContext.AgingLots
+        var readyForReleaseCheeseLots = await _dbContext.CheeseAgingLots
             .AsNoTracking()
             .Where(l => (l.State == AgingState.IN_CHAMBER || l.State == AgingState.READY_FOR_RELEASE)
                      && l.TargetReleaseDate <= nowUtc)
             .Select(l => new { l.Id, l.BatchNumber, l.ProductId, l.TargetReleaseDate })
             .ToListAsync(cancellationToken);
+
+        var readyForReleaseBrewLots = await _dbContext.BrewAgingLots
+            .AsNoTracking()
+            .Where(l => (l.State == BrewAgingState.IN_CHAMBER || l.State == BrewAgingState.READY_FOR_RELEASE)
+                     && l.TargetReleaseDate <= nowUtc)
+            .Select(l => new { l.Id, l.BatchNumber, l.ProductId, l.TargetReleaseDate })
+            .ToListAsync(cancellationToken);
+
+        var readyForReleaseLots = readyForReleaseCheeseLots
+            .Concat(readyForReleaseBrewLots)
+            .ToList();
 
         var pendingProcurementsCount = await _dbContext.PurchaseOrders
             .AsNoTracking()

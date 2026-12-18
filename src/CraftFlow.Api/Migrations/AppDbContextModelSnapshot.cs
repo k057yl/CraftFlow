@@ -1329,6 +1329,181 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("tenant_subscriptions", "saas");
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingChamber", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MaxCapacityLiters")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("TargetTemperature")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Name")
+                        .HasDatabaseName("IX_BREW_AGING_CHAMBERS_TENANT_NAME");
+
+                    b.ToTable("brew_aging_chambers", "brewery");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingLot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ActualReleaseDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AgingChamberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("InitialQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("PlacedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductionBatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("StorageLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("TargetReleaseDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgingChamberId")
+                        .HasDatabaseName("IX_BREW_AGING_LOTS_CHAMBER");
+
+                    b.HasIndex("ProductionBatchId")
+                        .HasDatabaseName("IX_BREW_AGING_LOTS_BATCH");
+
+                    b.HasIndex("TenantId", "State")
+                        .HasDatabaseName("IX_BREW_AGING_LOTS_TENANT_STATE");
+
+                    b.ToTable("brew_aging_lots", "brewery");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingLotItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BrewAgingLotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("CurrentVolume")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("DiscardReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal>("InitialVolume")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ItemNumber")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BrewAgingLotId")
+                        .HasDatabaseName("IX_BREW_AGING_LOT_ITEMS_LOT");
+
+                    b.ToTable("brew_aging_lot_items", "brewery");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingReading", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BrewAgingLotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("GravityPlato")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("Ph")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)");
+
+                    b.Property<decimal?>("PressureBar")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SensoryNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal?>("Temperature")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BrewAgingLotId", "RecordedAt")
+                        .HasDatabaseName("IX_BREW_AGING_READINGS_LOT_RECORDED_AT");
+
+                    b.ToTable("brew_aging_readings", "brewery");
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain.BrewBatch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1337,6 +1512,9 @@ namespace CraftFlow.Api.Migrations
                     b.Property<decimal>("ActualOutputQuantity")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("AgingStartedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("BatchNumber")
                         .IsRequired()
@@ -1374,9 +1552,6 @@ namespace CraftFlow.Api.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("MovedToConditioningAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("NotificationStage")
                         .HasColumnType("integer");
@@ -1417,10 +1592,6 @@ namespace CraftFlow.Api.Migrations
 
                     b.Property<Guid>("TargetProductId")
                         .HasColumnType("uuid");
-
-                    b.Property<decimal>("TargetTemperature")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("numeric(5,2)");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
@@ -1519,7 +1690,7 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("brew_readings", "brewery");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingChamber", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingChamber", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1553,7 +1724,7 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("cheese_aging_chambers", "cheese_making");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingLot", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingLot", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1612,7 +1783,7 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("cheese_aging_lots", "cheese_making");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingLotItem", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingLotItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1652,7 +1823,7 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("cheese_aging_readings", "cheese_making");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingReading", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingReading", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -2500,6 +2671,24 @@ namespace CraftFlow.Api.Migrations
                     b.Navigation("Plan");
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingLotItem", b =>
+                {
+                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingLot", null)
+                        .WithMany("Items")
+                        .HasForeignKey("BrewAgingLotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingReading", b =>
+                {
+                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingLot", null)
+                        .WithMany("Readings")
+                        .HasForeignKey("BrewAgingLotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain.BrewConsumedIngredient", b =>
                 {
                     b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain.BrewBatch", null)
@@ -2518,18 +2707,18 @@ namespace CraftFlow.Api.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingLotItem", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingLotItem", b =>
                 {
-                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingLot", null)
+                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingLot", null)
                         .WithMany("Items")
                         .HasForeignKey("AgingLotId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingReading", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingReading", b =>
                 {
-                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingLot", null)
+                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingLot", null)
                         .WithMany("Readings")
                         .HasForeignKey("AgingLotId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2615,6 +2804,13 @@ namespace CraftFlow.Api.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain.BrewAgingLot", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("Readings");
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain.BrewBatch", b =>
                 {
                     b.Navigation("ConsumedIngredients");
@@ -2622,7 +2818,7 @@ namespace CraftFlow.Api.Migrations
                     b.Navigation("Readings");
                 });
 
-            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.AgingLot", b =>
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain.CheeseAgingLot", b =>
                 {
                     b.Navigation("Items");
 

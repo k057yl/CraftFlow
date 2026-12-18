@@ -7,6 +7,7 @@ using CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Sanitation.Domain;
 using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Domain;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
@@ -90,10 +91,10 @@ public class AppDbContext : DbContext
     // CheeseMaking & Aging
     public DbSet<CheeseBatch> CheeseBatches => Set<CheeseBatch>();
     public DbSet<CheeseConsumedIngredient> CheeseConsumedIngredients => Set<CheeseConsumedIngredient>();
-    public DbSet<AgingChamber> AgingChambers => Set<AgingChamber>();
-    public DbSet<AgingLot> AgingLots => Set<AgingLot>();
-    public DbSet<AgingLotItem> AgingLotItems => Set<AgingLotItem>();
-    public DbSet<AgingReading> AgingReadings => Set<AgingReading>();
+    public DbSet<CheeseAgingChamber> CheeseAgingChambers => Set<CheeseAgingChamber>();
+    public DbSet<CheeseAgingLot> CheeseAgingLots => Set<CheeseAgingLot>();
+    public DbSet<CheeseAgingLotItem> CheeseAgingLotItems => Set<CheeseAgingLotItem>();
+    public DbSet<CheeseAgingReading> CheeseAgingReadings => Set<CheeseAgingReading>();
 
     // Fermentation
     public DbSet<FermentationBatch> FermentationBatches => Set<FermentationBatch>();
@@ -104,6 +105,10 @@ public class AppDbContext : DbContext
     public DbSet<BrewBatch> BrewBatches => Set<BrewBatch>();
     public DbSet<BrewReading> BrewReadings => Set<BrewReading>();
     public DbSet<BrewConsumedIngredient> BrewConsumedIngredients => Set<BrewConsumedIngredient>();
+    public DbSet<BrewAgingChamber> BrewAgingChambers => Set<BrewAgingChamber>();
+    public DbSet<BrewAgingLot> BrewAgingLots => Set<BrewAgingLot>();
+    public DbSet<BrewAgingLotItem> BrewAgingLotItems => Set<BrewAgingLotItem>();
+    public DbSet<BrewAgingReading> BrewAgingReadings => Set<BrewAgingReading>();
 
     // MeatProcessing
     public DbSet<MeatBatch> MeatBatches => Set<MeatBatch>();
@@ -273,12 +278,14 @@ public class AppDbContext : DbContext
     {
         nameof(AuditLog),
         nameof(StockLotItem),
-        nameof(AgingLotItem),
+        nameof(CheeseAgingLotItem),
         nameof(CheeseConsumedIngredient),
         nameof(FermentationConsumedIngredient),
         nameof(FermentationReading),
         nameof(BrewConsumedIngredient),
         nameof(BrewReading),
+        nameof(BrewAgingLotItem),
+        nameof(BrewAgingReading),
         nameof(MeatConsumedIngredient),
         nameof(MeatReading),
         nameof(MeatAgingLotItem),
@@ -291,7 +298,7 @@ public class AppDbContext : DbContext
         nameof(SubscriptionPlan),
         nameof(SubscriptionPayment),
         nameof(SubscriptionInvoice),
-        nameof(AgingReading),
+        nameof(CheeseAgingReading),
     };
 
     private static readonly string[] ReadableIdentifierProperties =

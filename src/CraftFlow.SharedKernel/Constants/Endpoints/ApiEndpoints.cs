@@ -215,23 +215,24 @@ public static class ApiEndpoints
         public const string BASE = "api/brewery";
         public const string BATCHES = "api/brewery/batches";
         public const string READINGS = "readings";
-        public const string MOVE_TO_CONDITIONING = "move-to-conditioning";
         public const string COMPLETE = "complete";
         public const string DISCARD = "discard";
 
         public const string BATCH_READINGS = "api/brewery/batches/{id:guid}/readings";
-        public const string BATCH_MOVE_TO_CONDITIONING = "api/brewery/batches/{id:guid}/move-to-conditioning";
         public const string BATCH_COMPLETE = "api/brewery/batches/{id:guid}/complete";
         public const string BATCH_DISCARD = "api/brewery/batches/{id:guid}/discard";
+        public const string BATCH_TRANSFER_TO_AGING = "api/brewery/batches/{id:guid}/transfer-to-aging";
 
         public const string AGING_CHAMBERS = "api/brewery/aging/chambers";
-        public const string AGING_LOTS_ACTIVE = "api/brewery/aging/lots/active";
-        public const string AGING_LOTS_TRANSFER = "api/brewery/aging/lots/transfer";
-        public const string AGING_LOTS_RELEASE = "api/brewery/aging/lots/release";
-        public const string AGING_LOTS_ACTIVE_SUMMARY = "api/brewery/aging/lots/active-summary";
-        public const string AGING_LOTS_DISCARD_ITEMS = "api/brewery/aging/lots/active/discard-items";
+        public const string AGING_LOTS = "api/brewery/aging/lots";
+        public const string AGING_LOTS_ACTIVE = "api/brewery/aging/lots?includeClosed=false";
+        public const string AGING_LOT_RELEASE = "api/brewery/aging/lots/{id:guid}/release";
+        public const string AGING_LOT_DISCARD = "api/brewery/aging/lots/{id:guid}/discard";
         public const string AGING_LOT_READINGS = "api/brewery/aging/lots/{id:guid}/readings";
 
+        public static string TransferToAging(Guid batchId) => $"api/brewery/batches/{batchId}/transfer-to-aging";
+        public static string ReleaseAgingLot(Guid lotId) => $"api/brewery/aging/lots/{lotId}/release";
+        public static string DiscardAgingLot(Guid lotId) => $"api/brewery/aging/lots/{lotId}/discard";
         public static string AddAgingReading(Guid lotId) => $"api/brewery/aging/lots/{lotId}/readings";
     }
 
@@ -248,5 +249,18 @@ public static class ApiEndpoints
         public const string BATCH_ADVANCE_STAGE = "api/meat-processing/batches/{id:guid}/advance-stage";
         public const string BATCH_COMPLETE = "api/meat-processing/batches/{id:guid}/complete";
         public const string BATCH_DISCARD = "api/meat-processing/batches/{id:guid}/discard";
+        public const string BATCH_TRANSFER_TO_AGING = "api/meat-processing/batches/{id:guid}/transfer-to-aging";
+
+        public const string AGING_CHAMBERS = "api/meat-processing/aging/chambers";
+        public const string AGING_LOTS = "api/meat-processing/aging/lots";
+        public const string AGING_LOTS_ACTIVE = "api/meat-processing/aging/lots?includeClosed=false";
+        public const string AGING_LOT_RELEASE = "api/meat-processing/aging/lots/{id:guid}/release";
+        public const string AGING_LOT_DISCARD = "api/meat-processing/aging/lots/{id:guid}/discard";
+        public const string AGING_LOT_READINGS = "api/meat-processing/aging/lots/{id:guid}/readings";
+
+        public static string TransferToAging(Guid batchId) => $"api/meat-processing/batches/{batchId}/transfer-to-aging";
+        public static string ReleaseAgingLot(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/release";
+        public static string DiscardAgingLot(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/discard";
+        public static string AddAgingReading(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/readings";
     }
 }

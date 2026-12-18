@@ -73,7 +73,7 @@ public class CompleteCheeseBatchHandler : IRequestHandler<CompleteCheeseBatchCom
             batch.MarkReadyForAging(actualOutput, unitsCount, validWeights);
             batch.MarkAsTransferredToAging();
 
-            var agingLot = AgingLot.Create(
+            var agingLot = CheeseAgingLot.Create(
                 productionBatchId: batch.Id,
                 productId: batch.TargetProductId,
                 agingChamberId: request.AgingChamberId.Value,
@@ -85,7 +85,7 @@ public class CompleteCheeseBatchHandler : IRequestHandler<CompleteCheeseBatchCom
                 headWeights: validWeights
             );
 
-            await _dbContext.Set<AgingLot>().AddAsync(agingLot, cancellationToken);
+            await _dbContext.Set<CheeseAgingLot>().AddAsync(agingLot, cancellationToken);
         }
         else
         {

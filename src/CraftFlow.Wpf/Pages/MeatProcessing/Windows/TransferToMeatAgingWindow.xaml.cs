@@ -10,7 +10,6 @@ namespace CraftFlow.Wpf.Pages.MeatProcessing.Windows;
 
 public partial class TransferToMeatAgingWindow : Window
 {
-    private const string TRANSFER_ROUTE_SUFFIX = "transfer-to-aging";
     private const string KEY_ERR_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
 
     public TransferToMeatAgingWindow(
@@ -45,7 +44,7 @@ public partial class TransferToMeatAgingWindow : Window
             return;
         }
 
-        var url = $"{ApiEndpoints.MeatProcessing.BATCHES}/{batchId}/{TRANSFER_ROUTE_SUFFIX}";
+        var url = ApiEndpoints.MeatProcessing.TransferToAging(batchId);
 
         TransferButton.IsEnabled = false;
         try

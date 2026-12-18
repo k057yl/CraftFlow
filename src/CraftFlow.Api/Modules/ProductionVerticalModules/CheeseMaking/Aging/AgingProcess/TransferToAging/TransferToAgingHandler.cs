@@ -59,7 +59,7 @@ public sealed class TransferToAgingHandler : IRequestHandler<TransferToAgingComm
             unitsCount = (int)Math.Max(1, Math.Round(initialQuantity));
         }
 
-        var agingLot = AgingLot.Create(
+        var agingLot = CheeseAgingLot.Create(
             batch.Id,
             batch.TargetProductId,
             request.AgingChamberId,
@@ -73,7 +73,7 @@ public sealed class TransferToAgingHandler : IRequestHandler<TransferToAgingComm
 
         batch.MarkAsTransferredToAging();
 
-        await _dbContext.Set<AgingLot>().AddAsync(agingLot, cancellationToken);
+        await _dbContext.Set<CheeseAgingLot>().AddAsync(agingLot, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(agingLot.Id);

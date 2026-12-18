@@ -24,7 +24,7 @@ public sealed class CreateMeatAgingChamberHandler : IRequestHandler<CreateMeatAg
     {
         var req = command.Request;
         if (string.IsNullOrWhiteSpace(req.Name))
-            return Result.Failure<Guid>(ErrorCodes.CheeseMaking.AGING_CHAMBER_NAME_REQUIRED);
+            return Result.Failure<Guid>(ErrorCodes.MeatProcessing.AGING_CHAMBER_NAME_REQUIRED);
 
         var chamber = MeatAgingChamber.Create(
             _tenantContext.TenantId,

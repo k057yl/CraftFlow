@@ -78,11 +78,11 @@ public class DeleteAccountHandler : IRequestHandler<DeleteAccountCommand, Result
         await dbContext.TenantSubscriptions.IgnoreQueryFilters().Where(s => s.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
 
         await dbContext.StockLots.IgnoreQueryFilters().Where(s => s.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.AgingLotItems.IgnoreQueryFilters()
-            .Where(i => dbContext.AgingLots.IgnoreQueryFilters().Any(l => l.Id == i.AgingLotId && l.TenantId == tenantId))
+        await dbContext.CheeseAgingLotItems.IgnoreQueryFilters()
+            .Where(i => dbContext.CheeseAgingLots.IgnoreQueryFilters().Any(l => l.Id == i.AgingLotId && l.TenantId == tenantId))
             .ExecuteDeleteAsync(cancellationToken);
-        await dbContext.AgingLots.IgnoreQueryFilters().Where(a => a.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.AgingChambers.IgnoreQueryFilters().Where(a => a.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.CheeseAgingLots.IgnoreQueryFilters().Where(a => a.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.CheeseAgingChambers.IgnoreQueryFilters().Where(a => a.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
 
         await dbContext.CheeseBatches.IgnoreQueryFilters().Where(b => b.TenantId == tenantId).ExecuteDeleteAsync(cancellationToken);
         await dbContext.PurchaseOrderItems.IgnoreQueryFilters()

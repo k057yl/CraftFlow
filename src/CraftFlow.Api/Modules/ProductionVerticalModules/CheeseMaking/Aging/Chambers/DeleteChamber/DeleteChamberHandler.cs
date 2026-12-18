@@ -17,7 +17,7 @@ public class DeleteChamberHandler : IRequestHandler<DeleteChamberCommand, Result
 
     public async Task<Result<bool>> Handle(DeleteChamberCommand request, CancellationToken cancellationToken)
     {
-        var rowsAffected = await _dbContext.AgingChambers
+        var rowsAffected = await _dbContext.CheeseAgingChambers
             .Where(c => c.Id == request.Id)
             .ExecuteDeleteAsync(cancellationToken);
 

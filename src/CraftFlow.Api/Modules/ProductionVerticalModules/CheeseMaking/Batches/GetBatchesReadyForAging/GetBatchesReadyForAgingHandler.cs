@@ -19,7 +19,7 @@ public class GetBatchesReadyForAgingHandler : IRequestHandler<GetBatchesReadyFor
 
     public async Task<Result<List<BatchReadyForAgingDto>>> Handle(GetBatchesReadyForAgingQuery request, CancellationToken cancellationToken)
     {
-        var existingAgingBatchIds = await _dbContext.AgingLots
+        var existingAgingBatchIds = await _dbContext.CheeseAgingLots
             .AsNoTracking()
             .Select(l => l.ProductionBatchId)
             .ToListAsync(cancellationToken);

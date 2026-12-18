@@ -21,7 +21,7 @@ public class DiscardSpecificAgingItemsHandler : IRequestHandler<DiscardSpecificA
             return Result.Failure(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
         }
 
-        var lot = await _dbContext.AgingLots
+        var lot = await _dbContext.CheeseAgingLots
             .Include(l => l.Items)
             .FirstOrDefaultAsync(l => l.Id == request.AgingLotId, cancellationToken);
 

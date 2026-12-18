@@ -145,21 +145,14 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:Loc Key=BREW_LABEL_TARGET_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="TargetTempTextBox" Text="18"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2">
                                     <TextBlock Text="{loc:Loc Key=BREW_LABEL_ORIGINAL_GRAVITY}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="OriginalGravityTextBox"/>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="4">
+                                <StackPanel Grid.Column="2">
                                     <TextBlock Text="{loc:Loc Key=BREW_LABEL_INITIAL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="InitialPhTextBox"/>
                                 </StackPanel>

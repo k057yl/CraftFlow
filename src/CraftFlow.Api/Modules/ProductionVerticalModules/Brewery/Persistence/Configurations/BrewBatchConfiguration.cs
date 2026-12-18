@@ -21,7 +21,6 @@ public sealed class BrewBatchConfiguration : IEntityTypeConfiguration<BrewBatch>
         builder.Property(x => x.OriginalGravityPlato).HasPrecision(5, 2);
         builder.Property(x => x.CurrentGravityPlato).HasPrecision(5, 2);
         builder.Property(x => x.CurrentPh).HasPrecision(4, 2);
-        builder.Property(x => x.TargetTemperature).HasPrecision(5, 2);
         builder.Property(x => x.FermenterInfo).HasMaxLength(200);
         builder.Property(x => x.TargetDurationMinutes).IsRequired();
         builder.Property(x => x.Stage).HasConversion<string>().HasMaxLength(40).IsRequired();

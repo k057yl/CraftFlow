@@ -16,7 +16,7 @@ public class GetAgingChambersHandler : IRequestHandler<GetAgingChambersQuery, Re
 
     public async Task<Result<List<AgingChamberDto>>> Handle(GetAgingChambersQuery request, CancellationToken cancellationToken)
     {
-        var chambers = await _dbContext.AgingChambers
+        var chambers = await _dbContext.CheeseAgingChambers
             .AsNoTracking()
             .Select(c => new AgingChamberDto(c.Id, c.Name))
             .ToListAsync(cancellationToken);

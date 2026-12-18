@@ -39,7 +39,7 @@ public sealed class GetSanitationDetailsQueryHandler : IRequestHandler<GetSanita
         }
         else if (request.TargetType == SanitationTargetType.AGING_CHAMBER)
         {
-            var ch = await _context.AgingChambers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == request.TargetId, cancellationToken);
+            var ch = await _context.CheeseAgingChambers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == request.TargetId, cancellationToken);
             if (ch == null) return Result.Failure<SanitationDetailsDto>(Error.NotFound(ErrorCodes.General.NOT_FOUND));
             targetName = ch.Name;
         }

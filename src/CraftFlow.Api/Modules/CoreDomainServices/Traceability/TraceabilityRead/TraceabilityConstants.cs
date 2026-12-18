@@ -180,15 +180,22 @@ public static class TraceabilityConstants
                 FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOT_ITEMS} sli
                 WHERE sli."StockLotId" = tl."Id"
             ), 0) AS InitialReceivedWeight,
-            COALESCE(EXTRACT(DAY FROM (COALESCE(al."ActualReleaseDate", NOW()) - al."PlacedAt"))::integer, 0) AS AgingDays,
-            ach."Name" AS ChamberName,
-            sloc."Name" AS LocationName
+            COALESCE(
+                EXTRACT(DAY FROM (COALESCE(al."ActualReleaseDate", NOW()) - al."PlacedAt"))::integer,
+                EXTRACT(DAY FROM (COALESCE(bal."ActualReleaseDate", NOW()) - bal."PlacedAt"))::integer,
+                0
+            ) AS AgingDays,
+            COALESCE(ach."Name", bach."Name") AS ChamberName,
+            COALESCE(sloc."Name", bsloc."Name") AS LocationName
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} tl
         JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = tl."ItemId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = tl."UnitOfMeasureId"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_AGING_LOTS} al ON al."ProductionBatchId" = tl."ProductionBatchId"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_AGING_CHAMBERS} ach ON ach."Id" = al."AgingChamberId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = al."StorageLocationId"
+        LEFT JOIN {DbSchemas.BREWERY}.{DbTables.BREW_AGING_LOTS} bal ON bal."ProductionBatchId" = tl."ProductionBatchId"
+        LEFT JOIN {DbSchemas.BREWERY}.{DbTables.BREW_AGING_CHAMBERS} bach ON bach."Id" = bal."AgingChamberId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} bsloc ON bsloc."Id" = bal."StorageLocationId"
         WHERE tl."ProductionBatchId" = @BatchId AND tl."TenantId" = @TenantId;
         """;
 
@@ -279,14 +286,18 @@ public static class TraceabilityConstants
                   AND slog."IsPassed" = TRUE
                   AND slog."CompletedAt" <= COALESCE(pb."StartedAt", fb."StartedAt", bb."StartedAt", mb."StartedAt")
             ) AS BatchLastSanitationAt,
-            COALESCE(EXTRACT(DAY FROM (COALESCE(al."ActualReleaseDate", NOW()) - al."PlacedAt"))::integer, 0) AS AgingDays,
-            ach."Name" AS ChamberName,
-            sloc."Name" AS LocationName,
+            COALESCE(
+                EXTRACT(DAY FROM (COALESCE(al."ActualReleaseDate", NOW()) - al."PlacedAt"))::integer,
+                EXTRACT(DAY FROM (COALESCE(bal."ActualReleaseDate", NOW()) - bal."PlacedAt"))::integer,
+                0
+            ) AS AgingDays,
+            COALESCE(ach."Name", bach."Name") AS ChamberName,
+            COALESCE(sloc."Name", bsloc."Name") AS LocationName,
             (
                 SELECT MAX(slog."CompletedAt")
                 FROM {DbSchemas.SANITATION}.{DbTables.SANITATION_LOGS} slog
                 WHERE slog."TenantId" = @TenantId
-                  AND slog."TargetId" = al."AgingChamberId"
+                  AND slog."TargetId" = COALESCE(al."AgingChamberId", bal."AgingChamberId")
                   AND slog."IsPassed" = TRUE
             ) AS ChamberLastSanitationAt,
             ls.FirstSalesOrderId AS SalesOrderId,
@@ -309,7 +320,10 @@ public static class TraceabilityConstants
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_AGING_LOTS} al ON al."ProductionBatchId" = pb."Id"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_AGING_CHAMBERS} ach ON ach."Id" = al."AgingChamberId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = al."StorageLocationId"
-        ORDER BY al."PlacedAt" DESC NULLS LAST
+        LEFT JOIN {DbSchemas.BREWERY}.{DbTables.BREW_AGING_LOTS} bal ON bal."ProductionBatchId" = bb."Id"
+        LEFT JOIN {DbSchemas.BREWERY}.{DbTables.BREW_AGING_CHAMBERS} bach ON bach."Id" = bal."AgingChamberId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} bsloc ON bsloc."Id" = bal."StorageLocationId"
+        ORDER BY COALESCE(al."PlacedAt", bal."PlacedAt") DESC NULLS LAST
         LIMIT 1;
         """;
 

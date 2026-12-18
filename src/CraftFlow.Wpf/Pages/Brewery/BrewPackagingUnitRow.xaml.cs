@@ -74,6 +74,9 @@ public partial class BreweryPage : Page
         BrewBatchesDataGrid.ItemsSource = BrewBatches;
         ReadingsHistoryListBox.ItemsSource = SelectedBatchReadings;
 
+        BreweryAgingView.StatusTextBlock = StatusTextBlock;
+        BreweryAgingView.OnDataChangedAsync = LoadDataAsync;
+
         BreweryDiscardView.StatusTextBlock = StatusTextBlock;
         BreweryDiscardView.ActiveBatches = ActiveProductionBatches;
         BreweryDiscardView.OnDataChangedAsync = LoadDataAsync;
@@ -186,6 +189,38 @@ public partial class BreweryPage : Page
         }
     }
 
+    private async void OpenTransferToAgingWindow_Click(object sender, RoutedEventArgs e)
+    {
+        if (ActiveProductionBatches.Count == 0)
+        {
+            SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
+            return;
+        }
+
+        if (BreweryAgingView.Chambers.Count == 0)
+            await BreweryAgingView.LoadAgingDataAsync();
+
+        var preselectedBatchId = ActiveBrewComboBox.SelectedValue is Guid batchId && batchId != Guid.Empty
+            ? batchId
+            : (Guid?)null;
+
+        var dialog = new TransferToBrewAgingWindow(
+            ActiveProductionBatches,
+            BreweryAgingView.Chambers,
+            preselectedBatchId)
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadDataAsync();
+            await BreweryAgingView.LoadAgingDataAsync();
+            BreweryTabControl.SelectedItem = BrewAgingTabItem;
+            SetStatus(KEY_MSG_MOVED_CONDITIONING, Brushes.Green);
+        }
+    }
+
     private async void OpenCompleteBrewWindow_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveBrewComboBox.SelectedValue is not Guid batchId || batchId == Guid.Empty)
@@ -218,6 +253,8 @@ public partial class BreweryPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
+            await BreweryAgingView.LoadAgingDataAsync();
+            BreweryTabControl.SelectedItem = BrewAgingTabItem;
             SetStatus(KEY_MSG_COMPLETED, Brushes.Green);
         }
     }
@@ -340,24 +377,6 @@ public partial class BreweryPage : Page
 
             await LoadDataAsync();
             SetStatus(KEY_MSG_READING_ADDED, Brushes.Green);
-        }
-        else
-        {
-            SetStatusRaw(error, Brushes.Red);
-        }
-    }
-
-    private async void MoveToConditioning_Click(object sender, RoutedEventArgs e)
-    {
-        if (BrewBatchesDataGrid.SelectedItem is not BrewBatchUiModel selected) return;
-
-        var url = $"{ApiEndpoints.Brewery.BATCHES}/{selected.Id}/{ApiEndpoints.Brewery.MOVE_TO_CONDITIONING}";
-        var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new { });
-
-        if (isSuccess)
-        {
-            await LoadDataAsync();
-            SetStatus(KEY_MSG_MOVED_CONDITIONING, Brushes.Green);
         }
         else
         {

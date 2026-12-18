@@ -55,6 +55,8 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
                                         <StackPanel Grid.Column="0">
@@ -67,6 +69,13 @@
                                         </StackPanel>
 
                                         <Button Grid.Column="2"
+                                                Content="{loc:Loc Key=BREW_AGING_BTN_TRANSFER}"
+                                                Click="OpenTransferToAgingWindow_Click"
+                                                Height="{StaticResource ButtonHeight}"
+                                                VerticalAlignment="Bottom"
+                                                Style="{StaticResource SecondaryButtonStyle}"/>
+
+                                        <Button Grid.Column="4"
                                                 Content="{loc:Loc Key=BREW_BTN_OPEN_COMPLETE_WINDOW}"
                                                 Click="OpenCompleteBrewWindow_Click"
                                                 Height="{StaticResource ButtonHeight}"
@@ -84,39 +93,24 @@
                                 </Grid.ColumnDefinitions>
 
                                 <GroupBox Grid.Column="0" Header="{loc:Loc Key=BREW_GROUP_ACTIVE_LOTS}">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="*"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <DataGrid Grid.Row="0"
-                                                  x:Name="BrewBatchesDataGrid"
-                                                  AutoGenerateColumns="False"
-                                                  IsReadOnly="True"
-                                                  CanUserAddRows="False"
-                                                  SelectionMode="Single"
-                                                  Background="Transparent"
-                                                  GridLinesVisibility="Horizontal"
-                                                  SelectionChanged="BrewBatchesDataGrid_SelectionChanged">
-                                            <DataGrid.Columns>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.1*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_PRODUCT}" Binding="{Binding RecipeName}" Width="1.25*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_STAGE}" Binding="{Binding StageDisplay}" Width="1.05*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_DAYS}" Binding="{Binding DaysElapsed}" Width="0.5*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_GRAVITY}" Binding="{Binding GravityDisplay}" Width="1.0*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_ABV}" Binding="{Binding AbvDisplay}" Width="0.65*"/>
-                                                <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_FERMENTER}" Binding="{Binding FermenterInfo}" Width="0.9*"/>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
-
-                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
-                                            <Button Content="{loc:Loc Key=BREW_BTN_MOVE_CONDITIONING}"
-                                                    Click="MoveToConditioning_Click"
-                                                    Height="{StaticResource ButtonHeight}"
-                                                    Style="{StaticResource SecondaryButtonStyle}"/>
-                                        </StackPanel>
-                                    </Grid>
+                                    <DataGrid x:Name="BrewBatchesDataGrid"
+                                              AutoGenerateColumns="False"
+                                              IsReadOnly="True"
+                                              CanUserAddRows="False"
+                                              SelectionMode="Single"
+                                              Background="Transparent"
+                                              GridLinesVisibility="Horizontal"
+                                              SelectionChanged="BrewBatchesDataGrid_SelectionChanged">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.1*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_PRODUCT}" Binding="{Binding RecipeName}" Width="1.25*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_STAGE}" Binding="{Binding StageDisplay}" Width="1.05*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_DAYS}" Binding="{Binding DaysElapsed}" Width="0.5*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_GRAVITY}" Binding="{Binding GravityDisplay}" Width="1.0*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_ABV}" Binding="{Binding AbvDisplay}" Width="0.65*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_FERMENTER}" Binding="{Binding FermenterInfo}" Width="0.9*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
                                 </GroupBox>
 
                                 <Grid Grid.Column="2">
@@ -195,7 +189,12 @@
                     </Border>
                 </TabItem>
 
-                <!-- Вкладка 2: Брак и списание -->
+                <!-- Вкладка 2: Выдержка и дображивание -->
+                <TabItem x:Name="BrewAgingTabItem" Header="{loc:Loc Key=BREW_TAB_AGING}">
+                    <controls:BreweryAgingControl x:Name="BreweryAgingView"/>
+                </TabItem>
+
+                <!-- Вкладка 3: Брак и списание -->
                 <TabItem Header="{loc:Loc Key=BREW_TAB_DISCARD_ACTS}">
                     <controls:BreweryDiscardControl x:Name="BreweryDiscardView"/>
                 </TabItem>

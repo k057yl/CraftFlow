@@ -26,17 +26,17 @@ public class CreateChamberHandler : IRequestHandler<CreateChamberCommand, Result
 
     public async Task<Result<Guid>> Handle(CreateChamberCommand request, CancellationToken cancellationToken)
     {
-        var chamber = AgingChamber.Create(
+        var chamber = CheeseAgingChamber.Create(
             _tenantContext.TenantId,
             request.Name,
             request.TargetTemperature,
             request.TargetHumidity
         );
 
-        _dbContext.AgingChambers.Add(chamber);
+        _dbContext.CheeseAgingChambers.Add(chamber);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        _cache.Remove(CacheKeys.QuotaCount<AgingChamber>(_tenantContext.TenantId));
+        _cache.Remove(CacheKeys.QuotaCount<CheeseAgingChamber>(_tenantContext.TenantId));
 
         return Result.Success(chamber.Id);
     }

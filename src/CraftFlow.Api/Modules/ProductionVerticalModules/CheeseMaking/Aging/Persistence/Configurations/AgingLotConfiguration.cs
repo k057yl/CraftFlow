@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Persistence.Configurations;
 
-public sealed class AgingLotConfiguration : IEntityTypeConfiguration<AgingLot>
+public sealed class AgingLotConfiguration : IEntityTypeConfiguration<CheeseAgingLot>
 {
-    public void Configure(EntityTypeBuilder<AgingLot> builder)
+    public void Configure(EntityTypeBuilder<CheeseAgingLot> builder)
     {
         builder.ToTable(DbTables.CHEESE_AGING_LOTS, DbSchemas.CHEESE_MAKING);
 

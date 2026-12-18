@@ -17,7 +17,7 @@ public class GetAgingLotItemsHandler : IRequestHandler<GetAgingLotItemsQuery, Re
 
     public async Task<Result<List<GetAgingLotItemDto>>> Handle(GetAgingLotItemsQuery request, CancellationToken cancellationToken)
     {
-        var lot = await _dbContext.AgingLots
+        var lot = await _dbContext.CheeseAgingLots
             .Include(l => l.Items)
             .FirstOrDefaultAsync(l => l.Id == request.AgingLotId, cancellationToken);
 

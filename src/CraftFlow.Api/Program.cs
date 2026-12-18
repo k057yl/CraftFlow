@@ -13,6 +13,7 @@ using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions;
 using CraftFlow.Api.Modules.CoreDomainServices.Telegram;
 using CraftFlow.Api.Modules.CoreDomainServices.Traceability;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation;
@@ -64,6 +65,7 @@ app.MapSubscriptionsEndpoints();
 app.MapSanitationEndpoints();
 app.MapFermentationEndpoints();
 app.MapBreweryEndpoints();
+app.MapBreweryAgingEndpoints();
 app.MapMeatProcessingEndpoints();
 app.MapMeatAgingProcessingEndpoints();
 

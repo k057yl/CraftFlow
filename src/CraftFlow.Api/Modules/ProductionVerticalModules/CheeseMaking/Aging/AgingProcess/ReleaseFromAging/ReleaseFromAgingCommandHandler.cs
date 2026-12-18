@@ -40,7 +40,7 @@ public sealed class ReleaseFromAgingCommandHandler : IRequestHandler<ReleaseFrom
             return Result.Failure(Error.Validation(ErrorCodes.CheeseMaking.AGING_BATCH_NUMBER_MAX_LENGTH_EXCEEDED));
         }
 
-        var lot = await _dbContext.AgingLots
+        var lot = await _dbContext.CheeseAgingLots
             .Include(l => l.Items)
             .FirstOrDefaultAsync(l => l.Id == request.AgingLotId, cancellationToken);
 

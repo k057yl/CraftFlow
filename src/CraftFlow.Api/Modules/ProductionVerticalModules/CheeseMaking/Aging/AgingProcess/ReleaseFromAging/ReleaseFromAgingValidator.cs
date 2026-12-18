@@ -12,7 +12,7 @@ public class ReleaseFromAgingValidator : AbstractValidator<ReleaseFromAgingComma
         RuleFor(x => x.AgingLotId)
             .NotEmpty()
             .MustAsync(async (lotId, ct) =>
-                await dbContext.AgingLots.AnyAsync(l => l.Id == lotId, ct))
+                await dbContext.CheeseAgingLots.AnyAsync(l => l.Id == lotId, ct))
             .WithErrorCode(ErrorCodes.General.NOT_FOUND);
 
         RuleFor(x => x.TargetWarehouseId)

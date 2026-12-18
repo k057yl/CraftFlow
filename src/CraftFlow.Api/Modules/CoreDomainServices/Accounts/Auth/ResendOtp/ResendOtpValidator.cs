@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Accounts.Auth.ResendOtp;
 
-public class ResendOtpValidator : AbstractValidator<ResendOtp>
+public class ResendOtpValidator : AbstractValidator<ResendOtpCommand>
 {
     public ResendOtpValidator(AppDbContext dbContext)
     {

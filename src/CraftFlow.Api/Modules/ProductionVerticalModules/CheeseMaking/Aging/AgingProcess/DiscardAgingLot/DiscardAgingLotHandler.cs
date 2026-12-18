@@ -17,7 +17,7 @@ public class DiscardAgingLotHandler : IRequestHandler<DiscardAgingLotCommand, Re
 
     public async Task<Result> Handle(DiscardAgingLotCommand request, CancellationToken cancellationToken)
     {
-        var lot = await _dbContext.AgingLots
+        var lot = await _dbContext.CheeseAgingLots
             .IgnoreQueryFilters()
             .Where(l => l.Id == request.AgingLotId)
             .Include(l => l.Items)

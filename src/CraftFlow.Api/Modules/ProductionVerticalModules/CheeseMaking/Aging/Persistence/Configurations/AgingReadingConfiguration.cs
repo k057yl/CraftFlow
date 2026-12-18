@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Aging.Persistence.Configurations;
 
-public sealed class AgingReadingConfiguration : IEntityTypeConfiguration<AgingReading>
+public sealed class AgingReadingConfiguration : IEntityTypeConfiguration<CheeseAgingReading>
 {
     private const int NOTES_MAX_LENGTH = 500;
 
-    public void Configure(EntityTypeBuilder<AgingReading> builder)
+    public void Configure(EntityTypeBuilder<CheeseAgingReading> builder)
     {
         builder.ToTable(DbTables.CHEESE_AGING_LOT_ITEMS, DbSchemas.CHEESE_MAKING);
 

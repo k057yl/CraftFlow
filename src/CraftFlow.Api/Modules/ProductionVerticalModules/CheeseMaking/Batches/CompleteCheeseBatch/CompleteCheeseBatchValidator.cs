@@ -22,7 +22,7 @@ public class CompleteCheeseBatchValidator : AbstractValidator<CompleteCheeseBatc
             .MustAsync(async (chamberId, ct) =>
             {
                 if (!chamberId.HasValue) return true;
-                return await dbContext.AgingChambers.AnyAsync(c => c.Id == chamberId.Value, ct);
+                return await dbContext.CheeseAgingChambers.AnyAsync(c => c.Id == chamberId.Value, ct);
             })
             .WithErrorCode(ErrorCodes.CheeseMaking.AGING_CHAMBER_NOT_FOUND);
     }

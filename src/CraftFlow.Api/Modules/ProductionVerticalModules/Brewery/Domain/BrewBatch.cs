@@ -10,7 +10,6 @@ public sealed class BrewBatch : AggregateRoot, ITenantEntity
     private readonly List<BrewReading> _readings = [];
     private readonly List<BrewConsumedIngredient> _consumedIngredients = [];
 
-    private const int DEFAULT_DURATION_MINUTES = 10080; // 7 суток
     private const decimal ABV_PLATO_COEFFICIENT = 0.52m;
 
     public Guid TenantId { get; private set; }
@@ -28,7 +27,6 @@ public sealed class BrewBatch : AggregateRoot, ITenantEntity
     public decimal? OriginalGravityPlato { get; private set; }
     public decimal? CurrentGravityPlato { get; private set; }
     public decimal? CurrentPh { get; private set; }
-    public decimal TargetTemperature { get; private set; }
     public string FermenterInfo { get; private set; } = string.Empty;
 
     public decimal? CalculatedAbv => OriginalGravityPlato.HasValue && CurrentGravityPlato.HasValue
@@ -44,7 +42,7 @@ public sealed class BrewBatch : AggregateRoot, ITenantEntity
     public BatchNotificationStage NotificationStage { get; private set; }
     public int TargetDurationMinutes { get; private set; }
     public DateTime StartedAt { get; private set; }
-    public DateTime? MovedToConditioningAt { get; private set; }
+    public DateTime? AgingStartedAt { get; private set; }
     public DateTime? CompletedAt { get; private set; }
     public DateTime? DiscardedAt { get; private set; }
 
@@ -63,14 +61,13 @@ public sealed class BrewBatch : AggregateRoot, ITenantEntity
         string batchNumber,
         string recipeName,
         decimal plannedVolumeLiters,
-        decimal targetTemperature,
         string fermenterInfo,
         int targetDurationMinutes,
         decimal? originalGravityPlato = null,
         decimal? initialPh = null,
         Guid? responsibleUserId = null)
     {
-        if (plannedVolumeLiters <= 0)
+        if (plannedVolumeLiters <= 0 || targetDurationMinutes <= 0)
             throw new ArgumentException(ErrorCodes.General.VALUE_REQUIRED);
 
         return new BrewBatch
@@ -89,9 +86,8 @@ public sealed class BrewBatch : AggregateRoot, ITenantEntity
             OriginalGravityPlato = originalGravityPlato,
             CurrentGravityPlato = originalGravityPlato,
             CurrentPh = initialPh,
-            TargetTemperature = targetTemperature,
             FermenterInfo = fermenterInfo,
-            TargetDurationMinutes = targetDurationMinutes > 0 ? targetDurationMinutes : DEFAULT_DURATION_MINUTES,
+            TargetDurationMinutes = targetDurationMinutes,
             Stage = BrewStage.BREWING_AND_PRIMARY,
             NotificationStage = BatchNotificationStage.NONE,
             StartedAt = DateTime.UtcNow
@@ -125,13 +121,23 @@ public sealed class BrewBatch : AggregateRoot, ITenantEntity
         return reading;
     }
 
-    public void MoveToConditioning()
+    public void MarkAsTransferredToAging()
     {
         if (Stage != BrewStage.BREWING_AND_PRIMARY)
             throw new InvalidOperationException(ErrorCodes.Brewery.INVALID_STAGE_FOR_CONDITIONING);
 
-        Stage = BrewStage.CONDITIONING_COLD;
-        MovedToConditioningAt = DateTime.UtcNow;
+        Stage = BrewStage.IN_AGING;
+        AgingStartedAt = DateTime.UtcNow;
+    }
+
+    public void ReleaseFromAging(decimal finalQuantity)
+    {
+        if (Stage != BrewStage.IN_AGING)
+            throw new InvalidOperationException(ErrorCodes.Brewery.AGING_INVALID_LOT_STATE);
+
+        ActualOutputQuantity = finalQuantity;
+        Stage = BrewStage.COMPLETED;
+        CompletedAt = DateTime.UtcNow;
     }
 
     public void Complete(decimal actualOutputQuantity, int unitsCount, decimal? overheadPercentage, string? batchNumber)

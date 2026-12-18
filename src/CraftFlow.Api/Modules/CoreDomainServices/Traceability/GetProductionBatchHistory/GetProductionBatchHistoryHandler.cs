@@ -114,8 +114,8 @@ public sealed class GetProductionBatchHistoryHandler
             if (request.Outcome != ProductionBatchOutcome.COMPLETED)
             {
                 var discardedAgingItems = await (
-                    from item in _dbContext.AgingLotItems.AsNoTracking()
-                    join lot in _dbContext.AgingLots.AsNoTracking() on item.AgingLotId equals lot.Id
+                    from item in _dbContext.CheeseAgingLotItems.AsNoTracking()
+                    join lot in _dbContext.CheeseAgingLots.AsNoTracking() on item.AgingLotId equals lot.Id
                     where item.State == AgingItemState.DISCARDED
                           && (lot.ActualReleaseDate ?? lot.PlacedAt) >= fromUtc
                           && (lot.ActualReleaseDate ?? lot.PlacedAt) <= toUtc
