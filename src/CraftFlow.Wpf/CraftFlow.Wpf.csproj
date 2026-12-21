@@ -16,7 +16,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Assets\BeerBG.png" />
+    <None Remove="Assets\CheeseBG.png" />
+    <None Remove="Assets\FermenBG.png" />
     <None Remove="Assets\LogoKaraFlow.png" />
+    <None Remove="Assets\MeatBG.png" />
+    <None Remove="Assets\V1\BeerBG.png" />
+    <None Remove="Assets\V1\CheeseBG.png" />
+    <None Remove="Assets\V1\FermenBG.png" />
+    <None Remove="Assets\V1\MeatBG.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -191,7 +199,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\BeerBG.png" />
+    <Resource Include="Assets\CheeseBG.png" />
+    <Resource Include="Assets\FermenBG.png" />
     <Resource Include="Assets\LogoKaraFlow.png" />
+    <Resource Include="Assets\MeatBG.png" />
+    <Resource Include="Assets\V1\BeerBG.png" />
+    <Resource Include="Assets\V1\CheeseBG.png" />
+    <Resource Include="Assets\V1\FermenBG.png" />
+    <Resource Include="Assets\V1\MeatBG.png" />
   </ItemGroup>
 
 </Project>

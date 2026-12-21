@@ -3,7 +3,12 @@
 
     <!-- Контейнеры и карточки -->
     <Style x:Key="PageRootBorderStyle" TargetType="Border">
-        <Setter Property="Padding" Value="{StaticResource PagePadding}"/>
+        <Setter Property="Margin" Value="{StaticResource PagePadding}"/>
+        <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
     <Style x:Key="CardBorderStyle" TargetType="Border">

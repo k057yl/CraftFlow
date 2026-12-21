@@ -69,6 +69,7 @@ public static class DbIndexes
     public static class CheeseMaking
     {
         public const string IX_CHEESE_BATCHES_TIMER_MONITORING = "IX_CHEESE_BATCHES_TIMER_MONITORING";
+        public const string IX_CHEESE_READINGS_BATCH_RECORDED_AT = "IX_CHEESE_READINGS_BATCH_RECORDED_AT";
         public const string IX_CHEESE_CONSUMED_INGREDIENTS_BATCH = "IX_CHEESE_CONSUMED_INGREDIENTS_BATCH";
         public const string IX_CHEESE_AGING_CHAMBERS_TENANT_NAME = "IX_CHEESE_AGING_CHAMBERS_TENANT_NAME";
         public const string IX_CHEESE_AGING_LOTS_CHAMBER = "IX_CHEESE_AGING_LOTS_CHAMBER";

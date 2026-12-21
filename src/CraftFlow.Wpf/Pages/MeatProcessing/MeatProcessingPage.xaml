@@ -18,14 +18,39 @@
                        Text="{loc:Loc Key=MEAT_PAGE_HEADER}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
+            <Grid Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="2"
+                        Height="{StaticResource HeaderModuleArtHeight}"
+                        CornerRadius="{StaticResource CardCornerRadius}"
+                        ClipToBounds="True"
+                        Background="{DynamicResource CardBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1">
+                    <Rectangle Fill="{DynamicResource MeatArtBrush}" Opacity="0.50">
+                        <Rectangle.OpacityMask>
+                            <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/MeatBG.png" Stretch="UniformToFill"
+                                        TileMode="Tile"
+                                        Viewport="-40,0,400,400"
+                                        ViewportUnits="Absolute"/>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                </Border>
+            </Grid>
+
             <TabControl Grid.Row="1" x:Name="MeatProcessingTabControl">
 
                 <!-- Вкладка 1: Закладка, журнал и выпуск -->
                 <TabItem Header="{loc:Loc Key=MEAT_TAB_LOG}">
-                    <Border Padding="0,8,0,0">
+                    <Border Style="{StaticResource TabContentBorderStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="{StaticResource TopActionRowHeight}"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
@@ -40,8 +65,7 @@
                                 <GroupBox Grid.Column="0" Header="{loc:Loc Key=MEAT_GROUP_NEW_BATCH}">
                                     <StackPanel VerticalAlignment="Bottom">
                                         <TextBlock Text="{loc:Loc Key=MEAT_START_WIN_FOOTER_NOTE}"
-                                                   Style="{StaticResource InputCaptionTextStyle}"
-                                                   Opacity="0.75"/>
+                                                   Style="{StaticResource MutedCaptionTextStyle}"/>
                                         <Button Content="{loc:Loc Key=MEAT_BTN_CREATE_BATCH}"
                                                 Click="OpenStartMeatWindow_Click"
                                                 Height="{StaticResource ButtonHeight}"
@@ -115,16 +139,23 @@
                                     </DataGrid>
                                 </GroupBox>
 
-                                <!-- Правая панель: Замер и история -->
+                                <!-- Правая панель: Замер (фиксированная высота) и история (на весь остаток) -->
                                 <Grid Grid.Column="2">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="{StaticResource ReadingCardRowHeight}"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
 
                                     <GroupBox Grid.Row="0" Header="{loc:Loc Key=MEAT_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
-                                        <StackPanel>
-                                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
@@ -142,7 +173,7 @@
                                                 </StackPanel>
                                             </Grid>
 
-                                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                            <Grid Grid.Row="1" Margin="{StaticResource FieldRowMargin}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
@@ -163,17 +194,19 @@
                                                           Margin="0,0,0,6"/>
                                             </Grid>
 
-                                            <TextBlock Text="{loc:Loc Key=MEAT_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                            <TextBox x:Name="SensoryNotesTextBox"
-                                                     Height="{StaticResource ControlHeight}"
-                                                     Margin="0,0,0,12"/>
+                                            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                                                <TextBlock Text="{loc:Loc Key=MEAT_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                <TextBox x:Name="SensoryNotesTextBox" Height="{StaticResource ControlHeight}"/>
+                                            </StackPanel>
 
-                                            <Button Content="{loc:Loc Key=MEAT_BTN_ADD_READING}"
+                                            <Button Grid.Row="3"
+                                                    Content="{loc:Loc Key=MEAT_BTN_ADD_READING}"
                                                     Click="AddReading_Click"
                                                     Height="{StaticResource ButtonHeight}"
                                                     HorizontalAlignment="Left"
+                                                    VerticalAlignment="Bottom"
                                                     Style="{StaticResource PrimaryButtonStyle}"/>
-                                        </StackPanel>
+                                        </Grid>
                                     </GroupBox>
 
                                     <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_GROUP_HISTORY}">

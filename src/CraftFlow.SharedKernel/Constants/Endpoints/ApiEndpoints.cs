@@ -175,6 +175,7 @@ public static class ApiEndpoints
         public const string BATCHES_CONSUME = "api/cheese-making/batches/consume-ingredient";
         public const string BATCHES_DISCARD = "api/cheese-making/batches/discard";
         public const string BATCHES_READY_AGING = "api/cheese-making/batches/ready-for-aging";
+        public const string BATCH_READINGS = "api/cheese-making/batches/{id:guid}/readings";
 
         public const string AGING_CHAMBERS = "api/cheese-making/aging/chambers";
         public const string AGING_LOTS_ACTIVE = "api/cheese-making/aging/lots/active";
@@ -187,6 +188,7 @@ public static class ApiEndpoints
 
         public static string DeleteDraftBatch(Guid id) => $"api/cheese-making/batches/{id}";
         public static string StartDraftBatch(Guid id) => $"api/cheese-making/batches/{id}/start";
+        public static string BatchReadings(Guid batchId) => $"api/cheese-making/batches/{batchId}/readings";
         public static string AddAgingReading(Guid lotId) => $"api/cheese-making/aging/lots/{lotId}/readings";
     }
 

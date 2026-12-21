@@ -9,6 +9,7 @@ namespace CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain;
 public sealed class CheeseBatch : AggregateRoot, ITenantEntity
 {
     private StateMachine<BatchState, BatchTrigger>? _stateMachine;
+    private readonly List<CheeseReading> _readings = [];
 
     public Guid TenantId { get; private set; }
     public string Name { get; private set; } = string.Empty;
@@ -34,6 +35,7 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
     public string? DiscardReason { get; private set; }
     public int UnitsCount { get; private set; } = 1;
     public string? HeadWeightsSerialized { get; private set; }
+    public IReadOnlyCollection<CheeseReading> Readings => _readings.AsReadOnly();
 
     private CheeseBatch() { }
 
@@ -119,6 +121,28 @@ public sealed class CheeseBatch : AggregateRoot, ITenantEntity
         BrewingCompletedAt = DateTime.UtcNow;
         CompletedAt = DateTime.UtcNow;
         _stateMachine!.Fire(BatchTrigger.COMPLETE);
+    }
+
+    public CheeseReading AddReading(
+        decimal? temperature,
+        decimal? ph,
+        decimal? acidityTurner,
+        bool rennetAddedOrCurdCut,
+        string? sensoryNotes)
+    {
+        if (State is BatchState.COMPLETED or BatchState.DISCARDED)
+            throw new InvalidOperationException(ErrorCodes.General.VALIDATION_ERROR);
+
+        var reading = CheeseReading.Create(
+            Id,
+            temperature,
+            ph,
+            acidityTurner,
+            rennetAddedOrCurdCut,
+            sensoryNotes);
+
+        _readings.Add(reading);
+        return reading;
     }
 
     public void SetOverheadPercentage(decimal? percentage)

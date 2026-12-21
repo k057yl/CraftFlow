@@ -90,6 +90,7 @@ public class AppDbContext : DbContext
 
     // CheeseMaking & Aging
     public DbSet<CheeseBatch> CheeseBatches => Set<CheeseBatch>();
+    public DbSet<CheeseReading> CheeseReadings => Set<CheeseReading>();
     public DbSet<CheeseConsumedIngredient> CheeseConsumedIngredients => Set<CheeseConsumedIngredient>();
     public DbSet<CheeseAgingChamber> CheeseAgingChambers => Set<CheeseAgingChamber>();
     public DbSet<CheeseAgingLot> CheeseAgingLots => Set<CheeseAgingLot>();
@@ -278,8 +279,10 @@ public class AppDbContext : DbContext
     {
         nameof(AuditLog),
         nameof(StockLotItem),
-        nameof(CheeseAgingLotItem),
+        nameof(CheeseReading),
         nameof(CheeseConsumedIngredient),
+        nameof(CheeseAgingLotItem),
+        nameof(CheeseAgingReading),
         nameof(FermentationConsumedIngredient),
         nameof(FermentationReading),
         nameof(BrewConsumedIngredient),
@@ -298,7 +301,6 @@ public class AppDbContext : DbContext
         nameof(SubscriptionPlan),
         nameof(SubscriptionPayment),
         nameof(SubscriptionInvoice),
-        nameof(CheeseAgingReading),
     };
 
     private static readonly string[] ReadableIdentifierProperties =

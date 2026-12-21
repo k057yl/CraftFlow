@@ -6,7 +6,7 @@
         Background="{DynamicResource AppBackgroundBrush}"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized">
-    <Grid>
+    <Grid x:Name="RootGrid">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
@@ -17,19 +17,22 @@
                 Grid.Column="0"
                 Background="{DynamicResource CardBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="0,0,3,0"
-                Padding="0,15,0,15">
+                BorderThickness="0,0,1,0"
+                Padding="15">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SidebarScrollViewer"
+                              Grid.Row="0"
+                              VerticalScrollBarVisibility="Auto"
+                              ScrollChanged="SidebarScrollViewer_ScrollChanged">
                     <StackPanel>
                         <!-- Блок логотипа с круговой печатью и микро-маячками -->
                         <StackPanel x:Name="BrandStampPanel"
-                                    Margin="15,4,15,18"
+                                    Margin="0,4,0,18"
                                     HorizontalAlignment="Center">
                             <Grid x:Name="OrbitContainer"
                                   Width="108"
@@ -125,15 +128,15 @@
 
                         <!-- Основное меню по цепочке процесса -->
                         <StackPanel x:Name="MainMenuPanel" Visibility="Collapsed">
-                            <Button x:Name="NavDashboardButton" Content="{loc:Loc Key=NAV_DASHBOARD}" Click="NavDashboard_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                            <Button x:Name="NavProductionSettingsButton" Content="{loc:Loc Key=NAV_PRODUCTION_SETTINGS}" Click="NavProductionSettings_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                            <Button x:Name="NavWarehouseAndSuppliersButton" Content="{loc:Loc Key=NAV_WAREHOUSE_AND_SUPPLIERS}" Click="NavWarehouseAndSuppliers_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                            <Button x:Name="NavMrpButton" Content="{loc:Loc Key=NAV_MRP}" Click="NavMrp_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
+                            <Button x:Name="NavDashboardButton" Content="{loc:Loc Key=NAV_DASHBOARD}" Click="NavDashboard_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavProductionSettingsButton" Content="{loc:Loc Key=NAV_PRODUCTION_SETTINGS}" Click="NavProductionSettings_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavWarehouseAndSuppliersButton" Content="{loc:Loc Key=NAV_WAREHOUSE_AND_SUPPLIERS}" Click="NavWarehouseAndSuppliers_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavMrpButton" Content="{loc:Loc Key=NAV_MRP}" Click="NavMrp_Click" Style="{StaticResource NavButtonStyle}"/>
 
-                            <Separator Margin="15,6,15,6"/>
+                            <Separator Margin="0,6"/>
 
                             <!-- Заголовок секции цехов + настройка видимости -->
-                            <Grid x:Name="ModulesHeaderGrid" Margin="21,2,17,4">
+                            <Grid x:Name="ModulesHeaderGrid" Margin="6,2,2,4">
                                 <TextBlock Text="ЦЕХА"
                                            FontSize="10"
                                            FontWeight="Bold"
@@ -160,7 +163,7 @@
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Padding="8,6"
-                                    Margin="15,0,15,6">
+                                    Margin="0,0,0,6">
                                 <StackPanel>
                                     <CheckBox x:Name="ChkModuleCheese" Content="{loc:Loc Key=NAV_CHEESE_MAKING}" IsChecked="True" Checked="ModuleVisibilityCheckBox_Changed" Unchecked="ModuleVisibilityCheckBox_Changed" Margin="0,2"/>
                                     <CheckBox x:Name="ChkModuleBrewery" Content="{loc:Loc Key=NAV_BREWERY}" IsChecked="True" Checked="ModuleVisibilityCheckBox_Changed" Unchecked="ModuleVisibilityCheckBox_Changed" Margin="0,2"/>
@@ -170,44 +173,36 @@
                             </Border>
 
                             <!-- Цеха -->
-                            <Grid x:Name="NavCheeseRow">
-                                <Border x:Name="NavCheeseBg" CornerRadius="4" Background="Transparent" Margin="15,0,15,0"/>
-                                <Button x:Name="NavCheeseMakingButton" Content="{loc:Loc Key=NAV_CHEESE_MAKING}" Click="NavCheeseMaking_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                                <Rectangle x:Name="NavCheeseIndicator" Width="15" Height="3" HorizontalAlignment="Right" VerticalAlignment="Center" Fill="{DynamicResource ModuleCheeseAccentBrush}" Visibility="Collapsed"/>
-                            </Grid>
-                            <Grid x:Name="NavBreweryRow">
-                                <Border x:Name="NavBreweryBg" CornerRadius="4" Background="Transparent" Margin="15,0,15,0"/>
-                                <Button x:Name="NavBreweryButton" Content="{loc:Loc Key=NAV_BREWERY}" Click="NavBrewery_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                                <Rectangle x:Name="NavBreweryIndicator" Width="15" Height="3" HorizontalAlignment="Right" VerticalAlignment="Center" Fill="{DynamicResource ModuleBreweryAccentBrush}" Visibility="Collapsed"/>
-                            </Grid>
-                            <Grid x:Name="NavMeatRow">
-                                <Border x:Name="NavMeatBg" CornerRadius="4" Background="Transparent" Margin="15,0,15,0"/>
-                                <Button x:Name="NavMeatProcessingButton" Content="{loc:Loc Key=NAV_MEAT_PROCESSING}" Click="NavMeatProcessing_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                                <Rectangle x:Name="NavMeatIndicator" Width="15" Height="3" HorizontalAlignment="Right" VerticalAlignment="Center" Fill="{DynamicResource ModuleMeatAccentBrush}" Visibility="Collapsed"/>
-                            </Grid>
-                            <Grid x:Name="NavFermentationRow">
-                                <Border x:Name="NavFermentationBg" CornerRadius="4" Background="Transparent" Margin="15,0,15,0"/>
-                                <Button x:Name="NavFermentationButton" Content="{loc:Loc Key=NAV_FERMENTATION}" Click="NavFermentation_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                                <Rectangle x:Name="NavFermentationIndicator" Width="15" Height="3" HorizontalAlignment="Right" VerticalAlignment="Center" Fill="{DynamicResource ModuleFermentationAccentBrush}" Visibility="Collapsed"/>
-                            </Grid>
+                            <Border x:Name="NavCheeseBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavCheeseMakingButton" Content="{loc:Loc Key=NAV_CHEESE_MAKING}" Click="NavCheeseMaking_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavBreweryBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavBreweryButton" Content="{loc:Loc Key=NAV_BREWERY}" Click="NavBrewery_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavMeatBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavMeatProcessingButton" Content="{loc:Loc Key=NAV_MEAT_PROCESSING}" Click="NavMeatProcessing_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavFermentationBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavFermentationButton" Content="{loc:Loc Key=NAV_FERMENTATION}" Click="NavFermentation_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
 
-                            <Separator Margin="15,6,15,6"/>
+                            <Separator Margin="0,6"/>
 
-                            <Button x:Name="NavSalesButton" Content="{loc:Loc Key=NAV_SALES}" Click="NavSales_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                            <Button x:Name="NavTraceabilityButton" Content="{loc:Loc Key=NAV_TRACEABILITY}" Click="NavTraceability_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
-                            <Button x:Name="NavAuditButton" Content="{loc:Loc Key=NAV_AUDIT}" Click="NavAudit_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>
+                            <Button x:Name="NavSalesButton" Content="{loc:Loc Key=NAV_SALES}" Click="NavSales_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavTraceabilityButton" Content="{loc:Loc Key=NAV_TRACEABILITY}" Click="NavTraceability_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Button x:Name="NavAuditButton" Content="{loc:Loc Key=NAV_AUDIT}" Click="NavAudit_Click" Style="{StaticResource NavButtonStyle}"/>
                         </StackPanel>
 
-                        <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="15,10,15,4"/>
-                        <Button x:Name="NavAuthButton" Content="{loc:Loc Key=NAV_AUTH}" Click="NavAuth_Click" Style="{StaticResource NavButtonStyle}" Visibility="Visible" Margin="15,0,15,0"/>
-                        <Button x:Name="NavProfileButton" Content="{loc:Loc Key=NAV_PROFILE}" Click="NavProfile_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="15,0,15,0"/>
+                        <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="0,10,0,4"/>
+                        <Button x:Name="NavAuthButton" Content="{loc:Loc Key=NAV_AUTH}" Click="NavAuth_Click" Style="{StaticResource NavButtonStyle}" Visibility="Visible"/>
+                        <Button x:Name="NavProfileButton" Content="{loc:Loc Key=NAV_PROFILE}" Click="NavProfile_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed"/>
                         <!-- TEST_LOGO_SHOWCASE: удалить после проверки 
-                        <Button x:Name="NavLogoTestButton" Content="TEST: Лого и эффекты" Click="NavLogoTest_Click" Style="{StaticResource NavButtonStyle}" Margin="15,0,15,0"/>-->
+                        <Button x:Name="NavLogoTestButton" Content="TEST: Лого и эффекты" Click="NavLogoTest_Click" Style="{StaticResource NavButtonStyle}"/>-->
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- Плашка тарифа + Профиль пользователя -->
-                <StackPanel Grid.Row="1" Margin="15,8,15,0">
+                <StackPanel Grid.Row="1" Margin="0,8,0,0">
                     <Border x:Name="SidebarPlanBorder"
                             Visibility="Collapsed"
                             Style="{StaticResource SubCardBorderStyle}"
@@ -262,5 +257,13 @@
 
         <!-- Рабочая область -->
         <Frame Grid.Column="1" x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
+
+        <!-- Горизонтальный мостик от активного цеха к рамке рабочей зоны -->
+        <Canvas Grid.Column="0" Grid.ColumnSpan="2" IsHitTestVisible="False">
+            <Border x:Name="ModuleConnectorLine"
+                    Height="1"
+                    Background="{DynamicResource WorkspaceFrameBorderBrush}"
+                    Visibility="Collapsed"/>
+        </Canvas>
     </Grid>
 </Window>

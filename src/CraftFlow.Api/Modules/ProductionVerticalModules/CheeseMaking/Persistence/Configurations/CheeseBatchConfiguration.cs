@@ -34,6 +34,13 @@ public sealed class CheeseBatchConfiguration : IEntityTypeConfiguration<CheeseBa
             .HasConversion<int>()
             .IsRequired();
 
+        builder.HasMany(p => p.Readings)
+            .WithOne()
+            .HasForeignKey(r => r.CheeseBatchId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(p => p.Readings).UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasQueryFilter(p => p.TenantId == EF.Property<Guid>(p, "TenantId"));
 
         builder.HasIndex(b => new { b.TenantId, b.State, b.NotificationStage, b.StartedAt })

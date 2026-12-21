@@ -5,10 +5,11 @@
     <Border Style="{StaticResource TabContentBorderStyle}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="{StaticResource TopActionRowHeight}"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
+            <!-- Верхняя панель: Запуск + Завершение (50/50) -->
             <Grid Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -22,6 +23,7 @@
                                    Style="{StaticResource MutedCaptionTextStyle}"/>
                         <Button Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
                                 Click="OpenStartBatchWindow_Click"
+                                Height="{StaticResource ButtonHeight}"
                                 HorizontalAlignment="Left"
                                 Style="{StaticResource PrimaryButtonStyle}"/>
                     </StackPanel>
@@ -40,54 +42,143 @@
                                        Style="{StaticResource InputCaptionTextStyle}"/>
                             <ComboBox x:Name="ActiveBatchComboBox"
                                       DisplayMemberPath="Name"
-                                      SelectedValuePath="Id"/>
+                                      SelectedValuePath="Id"
+                                      Height="{StaticResource ControlHeight}"/>
                         </StackPanel>
 
                         <Button Grid.Column="2"
                                 x:Name="CompleteBatchButton"
                                 Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
                                 Click="CompleteBatch_Click"
+                                Height="{StaticResource ButtonHeight}"
                                 VerticalAlignment="Bottom"
                                 Style="{StaticResource PrimaryButtonStyle}"/>
                     </Grid>
                 </GroupBox>
             </Grid>
 
-            <GroupBox Grid.Row="1" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES}">
-                <DataGrid x:Name="ActiveBatchesDataGrid"
-                          ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          Background="Transparent"
-                          SelectionMode="Single"
-                          SelectionChanged="ActiveBatchesDataGrid_SelectionChanged">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_BATCH_NAME}" Binding="{Binding BatchName}" Width="1.2*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_RECIPE}" Binding="{Binding RecipeName}" Width="1.5*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_PLANNED_QTY}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F2}}" Width="0.9*"/>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_STARTED_AT}" Binding="{Binding StartedAt, StringFormat={}{0:HH:mm}}" Width="0.8*"/>
-                        <DataGridTemplateColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_ELAPSED}" Width="1*">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding FormattedElapsed}" FontWeight="Bold" HorizontalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsOverdueStatus}" Value="True">
-                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_TARGET_DURATION}" Binding="{Binding TargetDurationMinutes}" Width="0.9*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </GroupBox>
+            <!-- Основная рабочая область: Таблица варок + Замеры и история -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
+                </Grid.ColumnDefinitions>
+
+                <GroupBox Grid.Column="0" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES}">
+                    <DataGrid x:Name="ActiveBatchesDataGrid"
+                              ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Background="Transparent"
+                              SelectionMode="Single"
+                              SelectionChanged="ActiveBatchesDataGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_BATCH_NAME}" Binding="{Binding BatchName}" Width="1.2*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_RECIPE}" Binding="{Binding RecipeName}" Width="1.5*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_PLANNED_QTY}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F2}}" Width="0.9*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_STARTED_AT}" Binding="{Binding StartedAt, StringFormat={}{0:HH:mm}}" Width="0.8*"/>
+                            <DataGridTemplateColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_ELAPSED}" Width="1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FormattedElapsed}" FontWeight="Bold" HorizontalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOverdueStatus}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{loc:Loc Key=CHEESE_BREWHOUSE_COL_TARGET_DURATION}" Binding="{Binding TargetDurationMinutes}" Width="0.9*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <!-- Правая панель: Замер (фиксированная высота) и история (на весь остаток) -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="{StaticResource ReadingCardRowHeight}"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Grid.Row="0" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="ReadingTempTextBox" Height="{StaticResource ControlHeight}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="ReadingPhTextBox" Height="{StaticResource ControlHeight}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="1" Margin="{StaticResource FieldRowMargin}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Кислотность (°Т)" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="ReadingAcidityTextBox" Height="{StaticResource ControlHeight}"/>
+                                </StackPanel>
+
+                                <CheckBox Grid.Column="2"
+                                          x:Name="RennetOrCutCheckBox"
+                                          Content="Фермент / разрезка"
+                                          FontSize="11"
+                                          VerticalAlignment="Bottom"
+                                          Foreground="{DynamicResource AppForegroundBrush}"
+                                          Margin="0,0,0,6"/>
+                            </Grid>
+
+                            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                                <TextBlock Text="{loc:Loc Key=FERM_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="SensoryNotesTextBox" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
+
+                            <Button Grid.Row="3"
+                                    Content="{loc:Loc Key=FERM_BTN_ADD_READING}"
+                                    Height="{StaticResource ButtonHeight}"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Grid.Row="1" Header="{loc:Loc Key=FERM_GROUP_HISTORY}">
+                        <ListBox x:Name="ReadingsHistoryListBox"
+                                 DisplayMemberPath="Summary"
+                                 Background="Transparent"
+                                 BorderThickness="1"
+                                 BorderBrush="{DynamicResource BorderBrush}"/>
+                    </GroupBox>
+                </Grid>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

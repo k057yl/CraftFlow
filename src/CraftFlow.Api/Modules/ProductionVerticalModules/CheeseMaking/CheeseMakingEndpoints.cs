@@ -1,9 +1,11 @@
 ﻿using CraftFlow.Api.Core.Extensions;
+using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.AddCheeseReading;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.CompleteCheeseBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.DeleteDraftBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.DiscardBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.GetActiveBatchesSummary;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.GetBatchesReadyForAging;
+using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.GetCheeseBatchReadings;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.StartDraftBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Batches.StartProductionBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.ConsumeIngredient;
@@ -49,5 +51,11 @@ public static class CheeseMakingEndpoints
 
         group.MapPost(ApiEndpoints.CheeseMaking.BATCH_START_DRAFT, async (Guid id, ISender sender, CancellationToken ct) =>
             (await sender.Send(new StartDraftBatchCommand(id), ct)).ToHttpResult());
+
+        group.MapGet(ApiEndpoints.CheeseMaking.BATCH_READINGS, async (Guid id, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetCheeseBatchReadingsQuery(id), ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.CheeseMaking.BATCH_READINGS, async (Guid id, AddCheeseReadingCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command with { CheeseBatchId = id }, ct)).ToHttpResult());
     }
 }

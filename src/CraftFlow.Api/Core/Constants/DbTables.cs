@@ -47,6 +47,7 @@ public static class DbTables
 
     // --- VERTICAL MODULE: CHEESE MAKING (schema: cheese_making) ---
     public const string CHEESE_BATCHES = "cheese_batches";
+    public const string CHEESE_READINGS = "cheese_readings";
     public const string CHEESE_CONSUMED_INGREDIENTS = "cheese_consumed_ingredients";
     public const string CHEESE_AGING_CHAMBERS = "cheese_aging_chambers";
     public const string CHEESE_AGING_LOTS = "cheese_aging_lots";

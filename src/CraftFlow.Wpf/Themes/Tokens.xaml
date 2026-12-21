@@ -19,10 +19,13 @@
 
     <sys:Double x:Key="ControlHeight">28</sys:Double>
     <sys:Double x:Key="ButtonHeight">32</sys:Double>
+    <sys:Double x:Key="HeaderModuleArtHeight">76</sys:Double>
 
     <GridLength x:Key="ColumnGap">20</GridLength>
     <GridLength x:Key="HalfColumnGap">10</GridLength>
     <GridLength x:Key="SidePanelWidth">380</GridLength>
+    <GridLength x:Key="TopActionRowHeight">164</GridLength>
+    <GridLength x:Key="ReadingCardRowHeight">368</GridLength>
 
     <Style x:Key="AlarmCardBorderStyle" TargetType="Border">
         <Setter Property="BorderThickness" Value="{StaticResource AlarmCardBorderThickness}"/>

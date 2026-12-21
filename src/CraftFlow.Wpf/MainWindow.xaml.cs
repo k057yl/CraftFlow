@@ -55,16 +55,9 @@ public partial class MainWindow : Window
 
     private const string DATE_FORMAT_SHORT = "dd.MM.yyyy";
 
-    private const string RES_DEFAULT_BORDER = "BorderBrush";
-    private const string RES_MODULE_CHEESE_ACCENT = "ModuleCheeseAccentBrush";
-    private const string RES_MODULE_BREWERY_ACCENT = "ModuleBreweryAccentBrush";
-    private const string RES_MODULE_MEAT_ACCENT = "ModuleMeatAccentBrush";
-    private const string RES_MODULE_FERMENTATION_ACCENT = "ModuleFermentationAccentBrush";
-
-    private const string RES_MODULE_CHEESE_TINT = "ModuleCheeseTintBrush";
-    private const string RES_MODULE_BREWERY_TINT = "ModuleBreweryTintBrush";
-    private const string RES_MODULE_MEAT_TINT = "ModuleMeatTintBrush";
-    private const string RES_MODULE_FERMENTATION_TINT = "ModuleFermentationTintBrush";
+    private const string RES_NAV_ACTIVE_BG = "NavActiveBackgroundBrush";
+    private const string RES_NAV_ACTIVE_BORDER = "NavActiveBorderBrush";
+    private const double WORKSPACE_LEFT_OFFSET = 264.0;
 
     private static readonly string HiddenModulesFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -78,6 +71,7 @@ public partial class MainWindow : Window
     private bool _isInitializing = true;
     private bool _isUpdatingModuleCheckboxes;
     private HashSet<AppModule> _hiddenModules = new();
+    private AppModule? _activeModule;
 
     public MainWindow() : this(null) { }
 
@@ -90,6 +84,7 @@ public partial class MainWindow : Window
         LoadHiddenModules();
 
         LocalizationService.LanguageChanged += OnLanguageChanged;
+        SizeChanged += (_, _) => UpdateModuleConnectorPosition();
 
         ApiService.Instance.OnAuthStateChanged += () =>
         {
@@ -185,6 +180,7 @@ public partial class MainWindow : Window
             SidebarPlanBorder.Visibility = Visibility.Collapsed;
             UserProfilePanel.Visibility = Visibility.Collapsed;
             GuestPanel.Visibility = Visibility.Visible;
+            SetActiveModuleIndicator(null);
             return;
         }
 
@@ -230,10 +226,10 @@ public partial class MainWindow : Window
             ModulesConfigPanel.Visibility = Visibility.Collapsed;
         }
 
-        ConfigureModuleRow(NavCheeseRow, NavCheeseMakingButton, canViewProduction && !_hiddenModules.Contains(AppModule.CHEESE_MAKING));
-        ConfigureModuleRow(NavBreweryRow, NavBreweryButton, canViewProduction && !_hiddenModules.Contains(AppModule.BREWERY));
-        ConfigureModuleRow(NavMeatRow, NavMeatProcessingButton, canViewProduction && !_hiddenModules.Contains(AppModule.MEAT_PROCESSING));
-        ConfigureModuleRow(NavFermentationRow, NavFermentationButton, canViewProduction && !_hiddenModules.Contains(AppModule.FERMENTATION));
+        ConfigureModuleRow(NavCheeseBorder, NavCheeseMakingButton, canViewProduction && !_hiddenModules.Contains(AppModule.CHEESE_MAKING));
+        ConfigureModuleRow(NavBreweryBorder, NavBreweryButton, canViewProduction && !_hiddenModules.Contains(AppModule.BREWERY));
+        ConfigureModuleRow(NavMeatBorder, NavMeatProcessingButton, canViewProduction && !_hiddenModules.Contains(AppModule.MEAT_PROCESSING));
+        ConfigureModuleRow(NavFermentationBorder, NavFermentationButton, canViewProduction && !_hiddenModules.Contains(AppModule.FERMENTATION));
 
         SetButtonVisibility(NavSalesButton, ps.HasPermission(AppPermission.SALES_VIEW) || ps.HasPermission(AppPermission.SALES_MANAGE));
         SetButtonVisibility(NavTraceabilityButton, ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PROCUREMENT_VIEW));
@@ -241,6 +237,8 @@ public partial class MainWindow : Window
 
         SetButtonVisibility(NavProfileButton, ps.IsOwner || ps.IsSuperAdmin);
         SetButtonVisibility(NavAdminButton, ps.IsSuperAdmin);
+
+        UpdateModuleConnectorPosition();
     }
 
     public void NavigateToDefaultAvailablePage()
@@ -323,6 +321,8 @@ public partial class MainWindow : Window
         ModulesConfigPanel.Visibility = ModulesConfigPanel.Visibility == Visibility.Visible
             ? Visibility.Collapsed
             : Visibility.Visible;
+
+        UpdateModuleConnectorPosition();
     }
 
     private void ModuleVisibilityCheckBox_Changed(object sender, RoutedEventArgs e)
@@ -408,34 +408,95 @@ public partial class MainWindow : Window
 
     private void SetActiveModuleIndicator(AppModule? module)
     {
-        ApplyModuleIndicator(NavCheeseIndicator, NavCheeseBg, module == AppModule.CHEESE_MAKING, RES_MODULE_CHEESE_TINT);
-        ApplyModuleIndicator(NavBreweryIndicator, NavBreweryBg, module == AppModule.BREWERY, RES_MODULE_BREWERY_TINT);
-        ApplyModuleIndicator(NavMeatIndicator, NavMeatBg, module == AppModule.MEAT_PROCESSING, RES_MODULE_MEAT_TINT);
-        ApplyModuleIndicator(NavFermentationIndicator, NavFermentationBg, module == AppModule.FERMENTATION, RES_MODULE_FERMENTATION_TINT);
+        _activeModule = module;
 
-        var borderKey = module switch
-        {
-            AppModule.CHEESE_MAKING => RES_MODULE_CHEESE_ACCENT,
-            AppModule.BREWERY => RES_MODULE_BREWERY_ACCENT,
-            AppModule.MEAT_PROCESSING => RES_MODULE_MEAT_ACCENT,
-            AppModule.FERMENTATION => RES_MODULE_FERMENTATION_ACCENT,
-            _ => RES_DEFAULT_BORDER
-        };
+        ApplyModuleFrame(NavCheeseBorder, module == AppModule.CHEESE_MAKING);
+        ApplyModuleFrame(NavBreweryBorder, module == AppModule.BREWERY);
+        ApplyModuleFrame(NavMeatBorder, module == AppModule.MEAT_PROCESSING);
+        ApplyModuleFrame(NavFermentationBorder, module == AppModule.FERMENTATION);
 
-        SidebarBorder.SetResourceReference(Border.BorderBrushProperty, borderKey);
+        UpdateModuleConnectorPosition();
     }
 
-    private static void ApplyModuleIndicator(UIElement indicator, Border backgroundBorder, bool isActive, string tintResourceKey)
+    private static void ApplyModuleFrame(Border containerBorder, bool isActive)
     {
-        indicator.Visibility = isActive ? Visibility.Visible : Visibility.Collapsed;
         if (isActive)
         {
-            backgroundBorder.SetResourceReference(Border.BackgroundProperty, tintResourceKey);
+            containerBorder.SetResourceReference(Border.BackgroundProperty, RES_NAV_ACTIVE_BG);
+            containerBorder.SetResourceReference(Border.BorderBrushProperty, RES_NAV_ACTIVE_BORDER);
         }
         else
         {
-            backgroundBorder.Background = Brushes.Transparent;
+            containerBorder.Background = Brushes.Transparent;
+            containerBorder.BorderBrush = Brushes.Transparent;
         }
+    }
+
+    private void SidebarScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        UpdateModuleConnectorPosition();
+    }
+
+    private void UpdateModuleConnectorPosition()
+    {
+        if (ModuleConnectorLine == null || RootGrid == null || SidebarScrollViewer == null) return;
+
+        if (_activeModule == null)
+        {
+            ModuleConnectorLine.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var activeBorder = _activeModule switch
+        {
+            AppModule.CHEESE_MAKING => NavCheeseBorder,
+            AppModule.BREWERY => NavBreweryBorder,
+            AppModule.MEAT_PROCESSING => NavMeatBorder,
+            AppModule.FERMENTATION => NavFermentationBorder,
+            _ => null
+        };
+
+        if (activeBorder == null || activeBorder.Visibility != Visibility.Visible)
+        {
+            ModuleConnectorLine.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (_activeModule == null || activeBorder.Visibility != Visibility.Visible || activeBorder.ActualHeight <= 0)
+            {
+                ModuleConnectorLine.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var itemTopLeft = activeBorder.TransformToAncestor(RootGrid).Transform(new Point(0, 0));
+            var scrollTopLeft = SidebarScrollViewer.TransformToAncestor(RootGrid).Transform(new Point(0, 0));
+
+            double centerY = itemTopLeft.Y + (activeBorder.ActualHeight / 2.0);
+            double minVisibleY = scrollTopLeft.Y;
+            double maxVisibleY = scrollTopLeft.Y + SidebarScrollViewer.ViewportHeight;
+
+            if (centerY < minVisibleY || centerY > maxVisibleY)
+            {
+                ModuleConnectorLine.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            double startX = itemTopLeft.X + activeBorder.ActualWidth;
+            double lineWidth = WORKSPACE_LEFT_OFFSET - startX;
+
+            if (lineWidth <= 0)
+            {
+                ModuleConnectorLine.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            Canvas.SetLeft(ModuleConnectorLine, startX);
+            Canvas.SetTop(ModuleConnectorLine, Math.Round(centerY));
+            ModuleConnectorLine.Width = lineWidth;
+            ModuleConnectorLine.Visibility = Visibility.Visible;
+        });
     }
 
     private bool HasFeatureAccess(PlanFeatures feature) =>

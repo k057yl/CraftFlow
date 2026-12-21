@@ -1983,6 +1983,47 @@ namespace CraftFlow.Api.Migrations
                     b.ToTable("cheese_consumed_ingredients", "cheese_making");
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain.CheeseReading", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("AcidityTurner")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("CheeseBatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("Ph")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("RennetAddedOrCurdCut")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SensoryNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal?>("Temperature")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CheeseBatchId", "RecordedAt")
+                        .HasDatabaseName("IX_CHEESE_READINGS_BATCH_RECORDED_AT");
+
+                    b.ToTable("cheese_readings", "cheese_making");
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain.FermentationBatch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2725,6 +2766,15 @@ namespace CraftFlow.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain.CheeseReading", b =>
+                {
+                    b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain.CheeseBatch", null)
+                        .WithMany("Readings")
+                        .HasForeignKey("CheeseBatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain.FermentationConsumedIngredient", b =>
                 {
                     b.HasOne("CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.Domain.FermentationBatch", null)
@@ -2822,6 +2872,11 @@ namespace CraftFlow.Api.Migrations
                 {
                     b.Navigation("Items");
 
+                    b.Navigation("Readings");
+                });
+
+            modelBuilder.Entity("CraftFlow.Api.Modules.ProductionVerticalModules.CheeseMaking.Domain.CheeseBatch", b =>
+                {
                     b.Navigation("Readings");
                 });
 

@@ -51,16 +51,19 @@
     <SolidColorBrush x:Key="BadgeNeutralBackgroundBrush" Color="#1452525B"/>
     <SolidColorBrush x:Key="BadgeNeutralBorderBrush" Color="#4452525B"/>
 
-    <!-- Акценты модулей (цехов) -->
-    <SolidColorBrush x:Key="ModuleCheeseAccentBrush" Color="#A68238"/>
-    <SolidColorBrush x:Key="ModuleCheeseTintBrush" Color="#14A68238"/>
+    <!-- Индикаторы модулей (фон карточки «История замеров и операций») -->
+    <SolidColorBrush x:Key="ModuleCheeseHistoryBrush" Color="#F7F2E4"/>
+    <SolidColorBrush x:Key="ModuleBreweryHistoryBrush" Color="#F8F0DC"/>
+    <SolidColorBrush x:Key="ModuleMeatHistoryBrush" Color="#F7E8EA"/>
+    <SolidColorBrush x:Key="ModuleFermentationHistoryBrush" Color="#EAEFF4"/>
 
-    <SolidColorBrush x:Key="ModuleBreweryAccentBrush" Color="#9E6240"/>
-    <SolidColorBrush x:Key="ModuleBreweryTintBrush" Color="#149E6240"/>
+    <!-- Навигация и рамка активного модуля -->
+    <SolidColorBrush x:Key="NavActiveBackgroundBrush" Color="#E6E8EC"/>
+    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#B8BCC4"/>
+    <SolidColorBrush x:Key="WorkspaceFrameBorderBrush" Color="#B8BCC4"/>
 
-    <SolidColorBrush x:Key="ModuleMeatAccentBrush" Color="#8C4A47"/>
-    <SolidColorBrush x:Key="ModuleMeatTintBrush" Color="#148C4A47"/>
-
-    <SolidColorBrush x:Key="ModuleFermentationAccentBrush" Color="#4F7A65"/>
-    <SolidColorBrush x:Key="ModuleFermentationTintBrush" Color="#144F7A65"/>
+    <SolidColorBrush x:Key="CheeseArtBrush" Color="#D97706"/>
+    <SolidColorBrush x:Key="BrewArtBrush" Color="#B45309"/>
+    <SolidColorBrush x:Key="MeatArtBrush" Color="#BE123C"/>
+    <SolidColorBrush x:Key="FermArtBrush" Color="#0D9488"/>
 </ResourceDictionary>
