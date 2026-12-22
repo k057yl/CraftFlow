@@ -14,55 +14,134 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
+            <!-- 1. Верхний див: заголовок -->
             <TextBlock Grid.Row="0"
                        Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
-            <Grid Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Top">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- 2. Основной див -->
+            <Grid Grid.Row="1">
+                <!-- Фото в правой колонке -->
+                <Grid Panel.ZIndex="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="2"
-                        Height="{StaticResource HeaderModuleArtHeight}"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        ClipToBounds="True"
-                        Background="{DynamicResource CardBackgroundBrush}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1">
-                    <Rectangle Fill="{DynamicResource CheeseArtBrush}" Opacity="0.50">
-                        <Rectangle.OpacityMask>
-                            <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png" Stretch="UniformToFill"
-                                        TileMode="Tile"
-                                        Viewport="0,-60,400,400"
-                                        ViewportUnits="Absolute"/>
-                        </Rectangle.OpacityMask>
-                    </Rectangle>
-                </Border>
+                    <Border Grid.Column="2"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            ClipToBounds="True"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="VerticalAlignment" Value="Top"/>
+                                <Setter Property="Height" Value="{StaticResource HeaderModuleArtHeight}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseBrewhouseTabItem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseAgingTabItem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseDiscardTabItem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Setter Property="VerticalAlignment" Value="Stretch"/>
+                                        <Setter Property="Height" Value="NaN"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <Rectangle Fill="{DynamicResource CheeseArtBrush}" Opacity="0.28">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="OpacityMask">
+                                        <Setter.Value>
+                                            <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
+                                                        Stretch="UniformToFill"
+                                                        AlignmentX="Center"
+                                                        AlignmentY="Center"/>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseAgingTabItem}" Value="True">
+                                            <Setter Property="OpacityMask">
+                                                <Setter.Value>
+                                                    <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
+                                                                Stretch="UniformToFill"
+                                                                AlignmentX="Center"
+                                                                AlignmentY="Center"/>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseDiscardTabItem}" Value="True">
+                                            <Setter Property="OpacityMask">
+                                                <Setter.Value>
+                                                    <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
+                                                                Stretch="UniformToFill"
+                                                                AlignmentX="Center"
+                                                                AlignmentY="Center"/>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Border>
+                </Grid>
+
+                <TabControl x:Name="CheeseMakingTabControl">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <Grid KeyboardNavigation.TabNavigation="Local">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0"
+                                        Width="{StaticResource TabBarCardWidth}"
+                                        HorizontalAlignment="Left"
+                                        Height="{StaticResource TabBarCardHeight}"
+                                        Margin="{StaticResource CardMarginBottom}"
+                                        Padding="{StaticResource TabBarCardPadding}"
+                                        CornerRadius="{StaticResource CardCornerRadius}"
+                                        Background="{DynamicResource CardBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1">
+                                    <UniformGrid Rows="1" IsItemsHost="True"/>
+                                </Border>
+                                <ContentPresenter Grid.Row="1"
+                                                  ContentSource="SelectedContent"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
+
+                    <TabItem x:Name="CheeseBrewhouseTabItem" Header="{loc:Loc Key=CHEESE_TAB_BREWHOUSE}">
+                        <controls:BrewhouseControl x:Name="BrewhouseView"/>
+                    </TabItem>
+
+                    <TabItem x:Name="CheeseAgingTabItem" Header="{loc:Loc Key=CHEESE_TAB_AGING}">
+                        <controls:AgingControl x:Name="AgingView"/>
+                    </TabItem>
+
+                    <TabItem x:Name="CheeseDiscardTabItem" Header="{loc:Loc Key=CHEESE_TAB_DISCARD_ACTS}">
+                        <controls:DiscardActsControl x:Name="DiscardView"/>
+                    </TabItem>
+                </TabControl>
             </Grid>
 
-            <TabControl Grid.Row="1" x:Name="CheeseMakingTabControl">
-                <TabItem Header="{loc:Loc Key=CHEESE_TAB_BREWHOUSE}">
-                    <controls:BrewhouseControl x:Name="BrewhouseView"/>
-                </TabItem>
-
-                <TabItem Header="{loc:Loc Key=CHEESE_TAB_AGING}">
-                    <controls:AgingControl x:Name="AgingView"/>
-                </TabItem>
-
-                <TabItem Header="{loc:Loc Key=CHEESE_TAB_DISCARD_ACTS}">
-                    <controls:DiscardActsControl x:Name="DiscardView"/>
-                </TabItem>
-            </TabControl>
-
+            <!-- 3. Нижний див: футер -->
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="2"
                        Text="{loc:Loc Key=UI_MSG_STATUS_READY}"
                        Foreground="{DynamicResource AccentBrush}"
                        FontWeight="SemiBold"
-                       Margin="0,14,0,0"/>
+                       Margin="0,12,0,0"/>
         </Grid>
     </Border>
 </Page>

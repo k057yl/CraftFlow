@@ -12,7 +12,12 @@ public record CompleteBrewBatchCommand(
     decimal? OverheadPercentage,
     string? BatchNumber,
     List<decimal>? ItemWeights = null,
-    decimal? UnitPrice = null
+    decimal? UnitPrice = null,
+    bool RequiresAging = false,
+    Guid? AgingChamberId = null,
+    int? MinAgingDays = null,
+    Guid? StorageLocationId = null,
+    DateTime? ExpirationDate = null
 ) : IRequest<Result>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.PRODUCTION_EXECUTE;

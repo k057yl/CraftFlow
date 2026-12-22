@@ -53,6 +53,7 @@ public partial class BreweryAgingControl : UserControl
     public ObservableCollection<LookupItem> Chambers { get; } = [];
     public ObservableCollection<BrewAgingLotUiModel> AgingLots { get; } = [];
     public ObservableCollection<BrewAgingReadingUiModel> SelectedLotReadings { get; } = [];
+    private List<BrewAgingLotDto> _allAgingLots = [];
 
     public BreweryAgingControl()
     {
@@ -77,30 +78,8 @@ public partial class BreweryAgingControl : UserControl
             if (Chambers.Count > 0 && ChamberFilterComboBox.SelectedIndex < 0)
                 ChamberFilterComboBox.SelectedIndex = 0;
 
-            var selectedId = (AgingLotsDataGrid.SelectedItem as BrewAgingLotUiModel)?.Id;
-            var lots = await ApiService.Instance.GetAsync<List<BrewAgingLotDto>>(ApiEndpoints.Brewery.AGING_LOTS_ACTIVE) ?? [];
-
-            AgingLots.Clear();
-            foreach (var l in lots)
-            {
-                AgingLots.Add(new BrewAgingLotUiModel
-                {
-                    Id = l.Id,
-                    BatchNumber = l.BatchNumber,
-                    UnitsCount = l.UnitsCount,
-                    InitialQuantity = l.InitialQuantity,
-                    CurrentQuantity = l.CurrentQuantity,
-                    TargetReleaseDate = l.TargetReleaseDate,
-                    Readings = l.Readings
-                });
-            }
-
-            if (selectedId.HasValue)
-                AgingLotsDataGrid.SelectedItem = AgingLots.FirstOrDefault(x => x.Id == selectedId.Value);
-            else if (AgingLots.Count > 0)
-                AgingLotsDataGrid.SelectedIndex = 0;
-            else
-                SelectedLotReadings.Clear();
+            _allAgingLots = await ApiService.Instance.GetAsync<List<BrewAgingLotDto>>(ApiEndpoints.Brewery.AGING_LOTS_ACTIVE) ?? [];
+            ApplyChamberFilter();
 
             SetStatus(KEY_DATA_LOADED, Brushes.Green);
         }
@@ -108,6 +87,43 @@ public partial class BreweryAgingControl : UserControl
         {
             SetStatusFormatted(KEY_DATA_LOAD_ERR, Brushes.Red, ex.Message);
         }
+    }
+
+    private void ChamberFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ApplyChamberFilter();
+    }
+
+    private void ApplyChamberFilter()
+    {
+        var selectedId = (AgingLotsDataGrid.SelectedItem as BrewAgingLotUiModel)?.Id;
+        var selectedChamberId = ChamberFilterComboBox.SelectedValue is Guid id && id != Guid.Empty ? id : (Guid?)null;
+
+        var filtered = selectedChamberId.HasValue
+            ? _allAgingLots.Where(l => l.AgingChamberId == selectedChamberId.Value)
+            : _allAgingLots;
+
+        AgingLots.Clear();
+        foreach (var l in filtered)
+        {
+            AgingLots.Add(new BrewAgingLotUiModel
+            {
+                Id = l.Id,
+                BatchNumber = l.BatchNumber,
+                UnitsCount = l.UnitsCount,
+                InitialQuantity = l.InitialQuantity,
+                CurrentQuantity = l.CurrentQuantity,
+                TargetReleaseDate = l.TargetReleaseDate,
+                Readings = l.Readings
+            });
+        }
+
+        if (selectedId.HasValue)
+            AgingLotsDataGrid.SelectedItem = AgingLots.FirstOrDefault(x => x.Id == selectedId.Value);
+        else if (AgingLots.Count > 0)
+            AgingLotsDataGrid.SelectedIndex = 0;
+        else
+            SelectedLotReadings.Clear();
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e)

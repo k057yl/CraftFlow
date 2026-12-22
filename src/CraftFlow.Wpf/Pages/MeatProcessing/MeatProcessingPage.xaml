@@ -14,77 +14,102 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
+            <!-- 1. Верхний див: заголовок -->
             <TextBlock Grid.Row="0"
                        Text="{loc:Loc Key=MEAT_PAGE_HEADER}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
-            <Grid Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Top">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- 2. Основной див -->
+            <Grid Grid.Row="1">
+                <!-- Фото в правой колонке -->
+                <Grid VerticalAlignment="Top" Panel.ZIndex="1">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=MeatLogTabItem}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="2"
-                        Height="{StaticResource HeaderModuleArtHeight}"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        ClipToBounds="True"
-                        Background="{DynamicResource CardBackgroundBrush}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1">
-                    <Rectangle Fill="{DynamicResource MeatArtBrush}" Opacity="0.50">
-                        <Rectangle.OpacityMask>
-                            <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/MeatBG.png" Stretch="UniformToFill"
-                                        TileMode="Tile"
-                                        Viewport="-40,0,400,400"
-                                        ViewportUnits="Absolute"/>
-                        </Rectangle.OpacityMask>
-                    </Rectangle>
-                </Border>
-            </Grid>
+                    <Border Grid.Column="2"
+                            Height="{StaticResource HeaderModuleArtHeight}"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            ClipToBounds="True"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+                        <Rectangle Fill="{DynamicResource MeatArtBrush}" Opacity="0.28">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/MeatBG.png"
+                                            TileMode="Tile"
+                                            Viewport="0,-64,220,220"
+                                            ViewportUnits="Absolute"/>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </Border>
+                </Grid>
 
-            <TabControl Grid.Row="1" x:Name="MeatProcessingTabControl">
+                <TabControl x:Name="MeatProcessingTabControl">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <Grid KeyboardNavigation.TabNavigation="Local">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0"
+                                        Width="{StaticResource TabBarCardWidth}"
+                                        HorizontalAlignment="Left"
+                                        Height="{StaticResource TabBarCardHeight}"
+                                        Margin="{StaticResource CardMarginBottom}"
+                                        Padding="{StaticResource TabBarCardPadding}"
+                                        CornerRadius="{StaticResource CardCornerRadius}"
+                                        Background="{DynamicResource CardBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1">
+                                    <UniformGrid Rows="1" IsItemsHost="True"/>
+                                </Border>
+                                <ContentPresenter Grid.Row="1"
+                                                  ContentSource="SelectedContent"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
 
-                <!-- Вкладка 1: Закладка, журнал и выпуск -->
-                <TabItem Header="{loc:Loc Key=MEAT_TAB_LOG}">
-                    <Border Style="{StaticResource TabContentBorderStyle}">
+                    <!-- Вкладка 1: Закладка, журнал и выпуск -->
+                    <TabItem x:Name="MeatLogTabItem" Header="{loc:Loc Key=MEAT_TAB_LOG}">
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="{StaticResource TopActionRowHeight}"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                                <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                            <!-- Верхняя панель: Закладка + Завершение (50/50) -->
-                            <Grid Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                            <!-- Левый див: Управление партиями + Контроль и журнал замеров -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="{StaticResource BatchManagementRowHeight}"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
 
-                                <GroupBox Grid.Column="0" Header="{loc:Loc Key=MEAT_GROUP_NEW_BATCH}">
-                                    <StackPanel VerticalAlignment="Bottom">
-                                        <TextBlock Text="{loc:Loc Key=MEAT_START_WIN_FOOTER_NOTE}"
-                                                   Style="{StaticResource MutedCaptionTextStyle}"/>
-                                        <Button Content="{loc:Loc Key=MEAT_BTN_CREATE_BATCH}"
-                                                Click="OpenStartMeatWindow_Click"
-                                                Height="{StaticResource ButtonHeight}"
-                                                HorizontalAlignment="Left"
-                                                Style="{StaticResource PrimaryButtonStyle}"/>
-                                    </StackPanel>
-                                </GroupBox>
-
-                                <GroupBox Grid.Column="2" Header="{loc:Loc Key=MEAT_GROUP_COMPLETE}">
+                                <!-- Объединённый блок: Закладка, перевод в камеру и выпуск -->
+                                <GroupBox Grid.Row="0"
+                                          Header="{loc:Loc Key=MEAT_GROUP_COMPLETE}"
+                                          Margin="{StaticResource CardMarginBottom}">
                                     <Grid VerticalAlignment="Bottom">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
-                                        <StackPanel Grid.Column="0">
+                                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
                                             <TextBlock Text="{loc:Loc Key=MEAT_LABEL_ACTIVE_BATCH}"
                                                        Style="{StaticResource InputCaptionTextStyle}"/>
                                             <ComboBox x:Name="ActiveMeatComboBox"
@@ -93,69 +118,48 @@
                                                       Height="{StaticResource ControlHeight}"/>
                                         </StackPanel>
 
-                                        <Button Grid.Column="2"
-                                                Content="{loc:Loc Key=MEAT_AGING_BTN_TRANSFER}"
-                                                Click="OpenTransferToAgingWindow_Click"
-                                                Height="{StaticResource ButtonHeight}"
-                                                VerticalAlignment="Bottom"
-                                                Style="{StaticResource SecondaryButtonStyle}"/>
+                                        <Grid Grid.Row="1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
 
-                                        <Button Grid.Column="4"
-                                                Content="{loc:Loc Key=MEAT_BTN_OPEN_COMPLETE_WINDOW}"
-                                                Click="OpenCompleteMeatWindow_Click"
-                                                Height="{StaticResource ButtonHeight}"
-                                                VerticalAlignment="Bottom"
-                                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                            <Button Grid.Column="0"
+                                                    Content="{loc:Loc Key=MEAT_BTN_CREATE_BATCH}"
+                                                    Click="OpenStartMeatWindow_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                            <Button Grid.Column="2"
+                                                    Content="{loc:Loc Key=MEAT_AGING_BTN_TRANSFER}"
+                                                    Click="OpenTransferToAgingWindow_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"/>
+
+                                            <Button Grid.Column="4"
+                                                    Content="{loc:Loc Key=MEAT_BTN_OPEN_COMPLETE_WINDOW}"
+                                                    Click="OpenCompleteMeatWindow_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                                        </Grid>
                                     </Grid>
                                 </GroupBox>
-                            </Grid>
 
-                            <!-- Основная область: Таблица + Замеры и история -->
-                            <Grid Grid.Row="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
-                                </Grid.ColumnDefinitions>
+                                <!-- Объединённый блок: Контрольный замер и история -->
+                                <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_GROUP_ADD_READING}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
 
-                                <GroupBox Grid.Column="0" Header="{loc:Loc Key=MEAT_GROUP_ACTIVE_LOTS}">
-                                    <DataGrid x:Name="MeatBatchesDataGrid"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              CanUserAddRows="False"
-                                              SelectionMode="Single"
-                                              Background="Transparent"
-                                              GridLinesVisibility="Horizontal"
-                                              SelectionChanged="MeatBatchesDataGrid_SelectionChanged">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.1*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_PRODUCT}" Binding="{Binding RecipeName}" Width="1.25*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_STAGE}" Binding="{Binding StageDisplay}" Width="1.05*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_DAYS}" Binding="{Binding DaysElapsed}" Width="0.5*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_WEIGHT}" Binding="{Binding WeightDisplay}" Width="0.9*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_SHRINKAGE}" Binding="{Binding ShrinkageDisplay}" Width="0.7*"/>
-                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_CHAMBER}" Binding="{Binding ChamberOrHookInfo}" Width="0.9*"/>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </GroupBox>
-
-                                <!-- Правая панель: Замер (фиксированная высота) и история (на весь остаток) -->
-                                <Grid Grid.Column="2">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="{StaticResource ReadingCardRowHeight}"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
-
-                                    <GroupBox Grid.Row="0" Header="{loc:Loc Key=MEAT_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="*"/>
-                                            </Grid.RowDefinitions>
-
-                                            <Grid Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
+                                        <!-- Ввод замера -->
+                                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                                            <Grid Margin="{StaticResource FieldRowMargin}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
@@ -173,7 +177,7 @@
                                                 </StackPanel>
                                             </Grid>
 
-                                            <Grid Grid.Row="1" Margin="{StaticResource FieldRowMargin}">
+                                            <Grid Margin="{StaticResource FieldRowMargin}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
@@ -194,52 +198,90 @@
                                                           Margin="0,0,0,6"/>
                                             </Grid>
 
-                                            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                                            <StackPanel Margin="0,0,0,10">
                                                 <TextBlock Text="{loc:Loc Key=MEAT_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
                                                 <TextBox x:Name="SensoryNotesTextBox" Height="{StaticResource ControlHeight}"/>
                                             </StackPanel>
 
-                                            <Button Grid.Row="3"
-                                                    Content="{loc:Loc Key=MEAT_BTN_ADD_READING}"
+                                            <Button Content="{loc:Loc Key=MEAT_BTN_ADD_READING}"
                                                     Click="AddReading_Click"
                                                     Height="{StaticResource ButtonHeight}"
                                                     HorizontalAlignment="Left"
-                                                    VerticalAlignment="Bottom"
                                                     Style="{StaticResource PrimaryButtonStyle}"/>
-                                        </Grid>
-                                    </GroupBox>
+                                        </StackPanel>
 
-                                    <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_GROUP_HISTORY}">
-                                        <ListBox x:Name="ReadingsHistoryListBox"
+                                        <!-- Разделитель и заголовок истории -->
+                                        <Border Grid.Row="1"
+                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="{StaticResource SectionDividerBorderThickness}"
+                                                Padding="{StaticResource SectionDividerPadding}"
+                                                Margin="0,0,0,8">
+                                            <TextBlock Text="{loc:Loc Key=MEAT_GROUP_HISTORY}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AppForegroundBrush}"/>
+                                        </Border>
+
+                                        <!-- Список истории -->
+                                        <ListBox Grid.Row="2"
+                                                 x:Name="ReadingsHistoryListBox"
                                                  DisplayMemberPath="Summary"
                                                  Background="Transparent"
                                                  BorderThickness="1"
                                                  BorderBrush="{DynamicResource BorderBrush}"/>
-                                    </GroupBox>
-                                </Grid>
+                                    </Grid>
+                                </GroupBox>
+                            </Grid>
+
+                            <!-- Правый див: Место под фото -> Активные партии на всю высоту -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="{StaticResource RightArtOffsetRowHeight}"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_GROUP_ACTIVE_LOTS}">
+                                    <DataGrid x:Name="MeatBatchesDataGrid"
+                                              AutoGenerateColumns="False"
+                                              IsReadOnly="True"
+                                              CanUserAddRows="False"
+                                              SelectionMode="Single"
+                                              Background="Transparent"
+                                              GridLinesVisibility="Horizontal"
+                                              SelectionChanged="MeatBatchesDataGrid_SelectionChanged">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.1*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_PRODUCT}" Binding="{Binding RecipeName}" Width="1.25*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_STAGE}" Binding="{Binding StageDisplay}" Width="1.05*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_DAYS}" Binding="{Binding DaysElapsed}" Width="0.5*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_WEIGHT}" Binding="{Binding WeightDisplay}" Width="0.9*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_SHRINKAGE}" Binding="{Binding ShrinkageDisplay}" Width="0.7*"/>
+                                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_CHAMBER}" Binding="{Binding ChamberOrHookInfo}" Width="0.9*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </GroupBox>
                             </Grid>
                         </Grid>
-                    </Border>
-                </TabItem>
+                    </TabItem>
 
-                <!-- Вкладка 2: Камера аффинажа -->
-                <TabItem x:Name="MeatAgingTabItem" Header="{loc:Loc Key=MEAT_TAB_AGING}">
-                    <controls:MeatAgingControl x:Name="MeatAgingView"/>
-                </TabItem>
+                    <!-- Вкладка 2: Камера аффинажа -->
+                    <TabItem x:Name="MeatAgingTabItem" Header="{loc:Loc Key=MEAT_TAB_AGING}">
+                        <controls:MeatAgingControl x:Name="MeatAgingView"/>
+                    </TabItem>
 
-                <!-- Вкладка 3: Брак и списание -->
-                <TabItem Header="{loc:Loc Key=MEAT_TAB_DISCARD_ACTS}">
-                    <controls:MeatDiscardControl x:Name="MeatDiscardView"/>
-                </TabItem>
+                    <!-- Вкладка 3: Брак и списание -->
+                    <TabItem Header="{loc:Loc Key=MEAT_TAB_DISCARD_ACTS}">
+                        <controls:MeatDiscardControl x:Name="MeatDiscardView"/>
+                    </TabItem>
+                </TabControl>
+            </Grid>
 
-            </TabControl>
-
+            <!-- 3. Нижний див: футер -->
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="2"
                        Text="{loc:Loc Key=UI_STATUS_READY}"
                        Foreground="{DynamicResource AccentBrush}"
                        FontWeight="SemiBold"
-                       Margin="0,14,0,0"/>
+                       Margin="0,12,0,0"/>
         </Grid>
     </Border>
 </Page>

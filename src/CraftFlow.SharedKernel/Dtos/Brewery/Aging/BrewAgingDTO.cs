@@ -66,3 +66,8 @@ public sealed record BrewAgingLotDto(
     DateTime? ActualReleaseDate,
     IReadOnlyList<BrewAgingLotItemDto> Items,
     IReadOnlyList<BrewAgingReadingDto> Readings);
+
+public sealed record DiscardBrewAgingItemsRequest(
+    IReadOnlyList<Guid> ItemIds,
+    string Reason
+);

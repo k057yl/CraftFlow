@@ -1,6 +1,7 @@
 ﻿using CraftFlow.Api.Core.Extensions;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.AddBrewAgingReading;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.CreateBrewAgingChamber;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.DiscardBrewAgingItems;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.DiscardBrewAgingLot;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.GetBrewAgingChambers;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.GetBrewAgingLots;
@@ -39,6 +40,9 @@ public static class BreweryAgingEndpoints
 
         group.MapPost(ApiEndpoints.Brewery.AGING_LOT_DISCARD, async (Guid id, DiscardBrewAgingLotRequest request, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DiscardBrewAgingLotCommand(id, request), ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.Brewery.AGING_LOT_DISCARD_ITEMS, async (Guid id, DiscardBrewAgingItemsRequest request, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new DiscardBrewAgingItemsCommand(id, request), ct)).ToHttpResult());
 
         group.MapPost(ApiEndpoints.Brewery.AGING_LOT_READINGS, async (Guid id, AddBrewAgingReadingRequest request, ISender sender, CancellationToken ct) =>
             (await sender.Send(new AddBrewAgingReadingCommand(id, request), ct)).ToHttpResult());

@@ -14,77 +14,102 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок страницы -->
+            <!-- 1. Верхний див: заголовок -->
             <TextBlock Grid.Row="0"
                        Text="{loc:Loc Key=FERM_PAGE_HEADER}"
                        Style="{StaticResource PageTitleTextStyle}"/>
 
-            <Grid Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Top">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- 2. Основной див -->
+            <Grid Grid.Row="1">
+                <!-- Фото в правой колонке -->
+                <Grid VerticalAlignment="Top" Panel.ZIndex="1">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=FermLogTabItem}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="2"
-                        Height="{StaticResource HeaderModuleArtHeight}"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        ClipToBounds="True"
-                        Background="{DynamicResource CardBackgroundBrush}"
-                        BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1">
-                    <Rectangle Fill="{DynamicResource FermArtBrush}" Opacity="0.50">
-                        <Rectangle.OpacityMask>
-                            <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/FermenBG.png" Stretch="UniformToFill"
-                                        TileMode="Tile"
-                                        Viewport="0,0,350,350"
-                                        ViewportUnits="Absolute"/>
-                        </Rectangle.OpacityMask>
-                    </Rectangle>
-                </Border>
-            </Grid>
+                    <Border Grid.Column="2"
+                            Height="{StaticResource HeaderModuleArtHeight}"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            ClipToBounds="True"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+                        <Rectangle Fill="{DynamicResource FermArtBrush}" Opacity="0.28">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/FermenBG.png"
+                                            TileMode="Tile"
+                                            Viewport="0,-64,220,220"
+                                            ViewportUnits="Absolute"/>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </Border>
+                </Grid>
 
-            <!-- Вкладки -->
-            <TabControl Grid.Row="1" x:Name="FermentationTabControl">
+                <TabControl x:Name="FermentationTabControl">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <Grid KeyboardNavigation.TabNavigation="Local">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0"
+                                        Width="{StaticResource TabBarCardWidth}"
+                                        HorizontalAlignment="Left"
+                                        Height="{StaticResource TabBarCardHeight}"
+                                        Margin="{StaticResource CardMarginBottom}"
+                                        Padding="{StaticResource TabBarCardPadding}"
+                                        CornerRadius="{StaticResource CardCornerRadius}"
+                                        Background="{DynamicResource CardBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1">
+                                    <UniformGrid Rows="1" IsItemsHost="True"/>
+                                </Border>
+                                <ContentPresenter Grid.Row="1"
+                                                  ContentSource="SelectedContent"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
 
-                <!-- Вкладка 1: Закладка, журнал брожения и выпуск -->
-                <TabItem Header="{loc:Loc Key=FERM_TAB_LOG}">
-                    <Border Style="{StaticResource TabContentBorderStyle}">
+                    <!-- Вкладка 1: Закладка, журнал брожения и выпуск -->
+                    <TabItem x:Name="FermLogTabItem" Header="{loc:Loc Key=FERM_TAB_LOG}">
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="{StaticResource TopActionRowHeight}"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                                <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                            <!-- 1. Верхняя панель управления: Закладка + Завершение (50/50) -->
-                            <Grid Grid.Row="0" Margin="{StaticResource CardMarginBottom}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                            <!-- Левый див: Управление партиями + Контроль и журнал замеров -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="{StaticResource BatchManagementRowHeight}"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
 
-                                <GroupBox Grid.Column="0" Header="{loc:Loc Key=FERM_GROUP_NEW_PASSPORT}">
-                                    <StackPanel VerticalAlignment="Bottom">
-                                        <TextBlock Text="{loc:Loc Key=FERM_START_WIN_FOOTER_NOTE}"
-                                                   Style="{StaticResource MutedCaptionTextStyle}"/>
-                                        <Button Content="{loc:Loc Key=FERM_BTN_CREATE_BATCH}"
-                                                Click="OpenStartFermentationWindow_Click"
-                                                Height="{StaticResource ButtonHeight}"
-                                                HorizontalAlignment="Left"
-                                                Style="{StaticResource PrimaryButtonStyle}"/>
-                                    </StackPanel>
-                                </GroupBox>
-
-                                <GroupBox Grid.Column="2" Header="{loc:Loc Key=FERM_GROUP_COMPLETE}">
+                                <!-- Объединённый блок: Закладка и выпуск партии -->
+                                <GroupBox Grid.Row="0"
+                                          Header="{loc:Loc Key=FERM_GROUP_COMPLETE}"
+                                          Margin="{StaticResource CardMarginBottom}">
                                     <Grid VerticalAlignment="Bottom">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
-                                        <StackPanel Grid.Column="0">
+                                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
                                             <TextBlock Text="{loc:Loc Key=FERM_LABEL_ACTIVE_BATCH}"
                                                        Style="{StaticResource InputCaptionTextStyle}"/>
                                             <ComboBox x:Name="ActiveFermentationComboBox"
@@ -93,26 +118,120 @@
                                                       Height="{StaticResource ControlHeight}"/>
                                         </StackPanel>
 
-                                        <Button Grid.Column="2"
-                                                Content="{loc:Loc Key=FERM_BTN_OPEN_COMPLETE_WINDOW}"
-                                                Click="OpenCompleteFermentationWindow_Click"
-                                                Height="{StaticResource ButtonHeight}"
-                                                VerticalAlignment="Bottom"
-                                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                        <Grid Grid.Row="1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button Grid.Column="0"
+                                                    Content="{loc:Loc Key=FERM_BTN_CREATE_BATCH}"
+                                                    Click="OpenStartFermentationWindow_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+
+                                            <Button Grid.Column="2"
+                                                    Content="{loc:Loc Key=FERM_BTN_OPEN_COMPLETE_WINDOW}"
+                                                    Click="OpenCompleteFermentationWindow_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                                        </Grid>
+                                    </Grid>
+                                </GroupBox>
+
+                                <!-- Объединённый блок: Контрольный замер и история -->
+                                <GroupBox Grid.Row="1" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Ввод замера -->
+                                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                    <TextBox x:Name="ReadingPhTextBox" Height="{StaticResource ControlHeight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                    <TextBox x:Name="ReadingTempTextBox" Height="{StaticResource ControlHeight}"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <Grid Margin="{StaticResource FieldRowMargin}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <CheckBox Grid.Column="0"
+                                                          x:Name="DegassedCheckBox"
+                                                          Content="{loc:Loc Key=FERM_CHECK_DEGASSED}"
+                                                          FontSize="11"
+                                                          Foreground="{DynamicResource AppForegroundBrush}"
+                                                          Margin="0,6,0,6"/>
+                                                <CheckBox Grid.Column="2"
+                                                          x:Name="BrineToppedUpCheckBox"
+                                                          Content="{loc:Loc Key=FERM_CHECK_BRINE}"
+                                                          FontSize="11"
+                                                          Foreground="{DynamicResource AppForegroundBrush}"
+                                                          Margin="0,6,0,6"/>
+                                            </Grid>
+
+                                            <StackPanel Margin="0,0,0,10">
+                                                <TextBlock Text="{loc:Loc Key=FERM_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                                <TextBox x:Name="SensoryNotesTextBox" Height="{StaticResource ControlHeight}"/>
+                                            </StackPanel>
+
+                                            <Button Content="{loc:Loc Key=FERM_BTN_ADD_READING}"
+                                                    Click="AddReading_Click"
+                                                    Height="{StaticResource ButtonHeight}"
+                                                    HorizontalAlignment="Left"
+                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                                        </StackPanel>
+
+                                        <!-- Разделитель и заголовок истории -->
+                                        <Border Grid.Row="1"
+                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="{StaticResource SectionDividerBorderThickness}"
+                                                Padding="{StaticResource SectionDividerPadding}"
+                                                Margin="0,0,0,8">
+                                            <TextBlock Text="{loc:Loc Key=FERM_GROUP_HISTORY}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AppForegroundBrush}"/>
+                                        </Border>
+
+                                        <!-- Список истории -->
+                                        <ListBox Grid.Row="2"
+                                                 x:Name="ReadingsHistoryListBox"
+                                                 DisplayMemberPath="Summary"
+                                                 Background="Transparent"
+                                                 BorderThickness="1"
+                                                 BorderBrush="{DynamicResource BorderBrush}"/>
                                     </Grid>
                                 </GroupBox>
                             </Grid>
 
-                            <!-- 2. Основная рабочая область: Таблица партий + Замеры и история -->
-                            <Grid Grid.Row="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
-                                </Grid.ColumnDefinitions>
+                            <!-- Правый див: Место под фото -> Активные партии на всю высоту -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="{StaticResource RightArtOffsetRowHeight}"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
 
-                                <!-- Левая часть: Активные партии -->
-                                <GroupBox Grid.Column="0" Header="{loc:Loc Key=FERM_GROUP_ACTIVE_LOTS}">
+                                <GroupBox Grid.Row="1" Header="{loc:Loc Key=FERM_GROUP_ACTIVE_LOTS}">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*"/>
@@ -163,104 +282,24 @@
                                         </StackPanel>
                                     </Grid>
                                 </GroupBox>
-
-                                <!-- Правая боковая панель: Замер (фиксированная высота) и история (на весь остаток) -->
-                                <Grid Grid.Column="2">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="{StaticResource ReadingCardRowHeight}"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
-
-                                    <GroupBox Grid.Row="0" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="*"/>
-                                            </Grid.RowDefinitions>
-
-                                            <Grid Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-
-                                                <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_PH}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                                    <TextBox x:Name="ReadingPhTextBox" Height="{StaticResource ControlHeight}"/>
-                                                </StackPanel>
-
-                                                <StackPanel Grid.Column="2">
-                                                    <TextBlock Text="{loc:Loc Key=FERM_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                                    <TextBox x:Name="ReadingTempTextBox" Height="{StaticResource ControlHeight}"/>
-                                                </StackPanel>
-                                            </Grid>
-
-                                            <Grid Grid.Row="1" Margin="{StaticResource FieldRowMargin}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-
-                                                <CheckBox Grid.Column="0"
-                                                          x:Name="DegassedCheckBox"
-                                                          Content="{loc:Loc Key=FERM_CHECK_DEGASSED}"
-                                                          FontSize="11"
-                                                          Foreground="{DynamicResource AppForegroundBrush}"
-                                                          Margin="0,6,0,6"/>
-                                                <CheckBox Grid.Column="2"
-                                                          x:Name="BrineToppedUpCheckBox"
-                                                          Content="{loc:Loc Key=FERM_CHECK_BRINE}"
-                                                          FontSize="11"
-                                                          Foreground="{DynamicResource AppForegroundBrush}"
-                                                          Margin="0,6,0,6"/>
-                                            </Grid>
-
-                                            <StackPanel Grid.Row="2" Margin="0,0,0,12">
-                                                <TextBlock Text="{loc:Loc Key=FERM_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                                <TextBox x:Name="SensoryNotesTextBox" Height="{StaticResource ControlHeight}"/>
-                                            </StackPanel>
-
-                                            <Button Grid.Row="3"
-                                                    Content="{loc:Loc Key=FERM_BTN_ADD_READING}"
-                                                    Click="AddReading_Click"
-                                                    Height="{StaticResource ButtonHeight}"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Bottom"
-                                                    Style="{StaticResource PrimaryButtonStyle}"/>
-                                        </Grid>
-                                    </GroupBox>
-
-                                    <GroupBox Grid.Row="1" Header="{loc:Loc Key=FERM_GROUP_HISTORY}">
-                                        <ListBox x:Name="ReadingsHistoryListBox"
-                                                 DisplayMemberPath="Summary"
-                                                 Background="Transparent"
-                                                 BorderThickness="1"
-                                                 BorderBrush="{DynamicResource BorderBrush}"/>
-                                    </GroupBox>
-                                </Grid>
                             </Grid>
                         </Grid>
-                    </Border>
-                </TabItem>
+                    </TabItem>
 
-                <!-- Вкладка 2: Списание -->
-                <TabItem Header="{loc:Loc Key=FERM_TAB_DISCARD_ACTS}">
-                    <controls:FermentationDiscardControl x:Name="FermentationDiscardView"/>
-                </TabItem>
+                    <!-- Вкладка 2: Списание -->
+                    <TabItem Header="{loc:Loc Key=FERM_TAB_DISCARD_ACTS}">
+                        <controls:FermentationDiscardControl x:Name="FermentationDiscardView"/>
+                    </TabItem>
+                </TabControl>
+            </Grid>
 
-            </TabControl>
-
-            <!-- Строка статуса -->
+            <!-- 3. Нижний див: футер -->
             <TextBlock x:Name="StatusTextBlock"
                        Grid.Row="2"
                        Text="{loc:Loc Key=UI_STATUS_READY}"
                        Foreground="{DynamicResource AccentBrush}"
                        FontWeight="SemiBold"
-                       Margin="0,14,0,0"/>
+                       Margin="0,12,0,0"/>
         </Grid>
     </Border>
 </Page>

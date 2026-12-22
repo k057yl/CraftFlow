@@ -3,7 +3,9 @@ using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.AddBrewRea
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.CompleteBrewBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.CreateBrewBatch;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.DiscardBrewBatch;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.GetActiveBrewBatchesSummary;
 using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.GetBrewBatches;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.GetBrewBatchReadings;
 using CraftFlow.SharedKernel.Constants.Endpoints;
 using MediatR;
 
@@ -22,8 +24,14 @@ public static class BreweryEndpoints
         group.MapGet(ApiEndpoints.Brewery.BATCHES, async (bool? includeCompleted, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetBrewBatchesQuery(includeCompleted ?? false), ct)).ToHttpResult());
 
+        group.MapGet(ApiEndpoints.Brewery.BATCHES_ACTIVE_SUMMARY, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetActiveBrewBatchesSummaryQuery(), ct)).ToHttpResult());
+
         group.MapPost(ApiEndpoints.Brewery.BATCHES, async (CreateBrewBatchCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
+
+        group.MapGet(ApiEndpoints.Brewery.BATCH_READINGS, async (Guid id, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetBrewBatchReadingsQuery(id), ct)).ToHttpResult());
 
         group.MapPost(ApiEndpoints.Brewery.BATCH_READINGS, async (Guid id, AddBrewReadingCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command with { BrewBatchId = id }, ct)).ToHttpResult());

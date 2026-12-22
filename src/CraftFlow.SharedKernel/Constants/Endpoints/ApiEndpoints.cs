@@ -216,6 +216,7 @@ public static class ApiEndpoints
     {
         public const string BASE = "api/brewery";
         public const string BATCHES = "api/brewery/batches";
+        public const string BATCHES_ACTIVE_SUMMARY = "api/brewery/batches/active-summary";
         public const string READINGS = "readings";
         public const string COMPLETE = "complete";
         public const string DISCARD = "discard";
@@ -230,11 +231,13 @@ public static class ApiEndpoints
         public const string AGING_LOTS_ACTIVE = "api/brewery/aging/lots?includeClosed=false";
         public const string AGING_LOT_RELEASE = "api/brewery/aging/lots/{id:guid}/release";
         public const string AGING_LOT_DISCARD = "api/brewery/aging/lots/{id:guid}/discard";
+        public const string AGING_LOT_DISCARD_ITEMS = "api/brewery/aging/lots/{id:guid}/discard-items";
         public const string AGING_LOT_READINGS = "api/brewery/aging/lots/{id:guid}/readings";
 
         public static string TransferToAging(Guid batchId) => $"api/brewery/batches/{batchId}/transfer-to-aging";
         public static string ReleaseAgingLot(Guid lotId) => $"api/brewery/aging/lots/{lotId}/release";
         public static string DiscardAgingLot(Guid lotId) => $"api/brewery/aging/lots/{lotId}/discard";
+        public static string DiscardAgingLotItems(Guid lotId) => $"api/brewery/aging/lots/{lotId}/discard-items";
         public static string AddAgingReading(Guid lotId) => $"api/brewery/aging/lots/{lotId}/readings";
     }
 

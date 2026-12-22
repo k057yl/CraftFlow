@@ -29,3 +29,21 @@ public record BrewReadingDto(
     bool DryHoppedOrTransferred,
     string? SensoryNotes
 );
+
+public record ActiveBrewBatchSummaryDto(
+    Guid Id,
+    string BatchNumber,
+    string RecipeName,
+    decimal PlannedVolumeLiters,
+    decimal? OriginalGravityPlato,
+    decimal? CurrentGravityPlato,
+    decimal? CalculatedAbv,
+    decimal? CurrentPh,
+    string FermenterInfo,
+    BrewStage Stage,
+    DateTime StartedAt,
+    int TargetDurationMinutes,
+    int ElapsedMinutes,
+    int DaysElapsed,
+    bool IsOverdue
+);

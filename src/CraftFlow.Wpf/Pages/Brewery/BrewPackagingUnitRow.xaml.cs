@@ -232,6 +232,9 @@ public partial class BreweryPage : Page
         var selected = BrewBatches.FirstOrDefault(b => b.Id == batchId);
         if (selected == null) return;
 
+        if (BreweryAgingView.Chambers.Count == 0)
+            await BreweryAgingView.LoadAgingDataAsync();
+
         decimal rawCost = 0m;
         try
         {
@@ -245,7 +248,8 @@ public partial class BreweryPage : Page
             selected.BatchNumber,
             selected.RecipeName,
             selected.PlannedVolumeLiters,
-            rawCost)
+            rawCost,
+            BreweryAgingView.Chambers)
         {
             Owner = Window.GetWindow(this)
         };
@@ -253,9 +257,18 @@ public partial class BreweryPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            await BreweryAgingView.LoadAgingDataAsync();
-            BreweryTabControl.SelectedItem = BrewAgingTabItem;
-            SetStatus(KEY_MSG_COMPLETED, Brushes.Green);
+            await BreweryDiscardView.LoadAgingLotsAsync();
+
+            if (dialog.WasSentToAging)
+            {
+                await BreweryAgingView.LoadAgingDataAsync();
+                BreweryTabControl.SelectedItem = BrewAgingTabItem;
+                SetStatus(KEY_MSG_MOVED_CONDITIONING, Brushes.Green);
+            }
+            else
+            {
+                SetStatus(KEY_MSG_COMPLETED, Brushes.Green);
+            }
         }
     }
 

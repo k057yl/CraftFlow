@@ -1,5 +1,6 @@
 ﻿using CraftFlow.Api.Core.Persistence;
-using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Aging.Domain;
+using CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.Events;
 using CraftFlow.SharedKernel.Constants;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -10,31 +11,35 @@ namespace CraftFlow.Api.Modules.ProductionVerticalModules.Brewery.Batches.Comple
 public sealed class CompleteBrewBatchHandler : IRequestHandler<CompleteBrewBatchCommand, Result>
 {
     private readonly AppDbContext _dbContext;
+    private readonly IPublisher _publisher;
 
-    public CompleteBrewBatchHandler(AppDbContext dbContext)
+    public CompleteBrewBatchHandler(AppDbContext dbContext, IPublisher publisher)
     {
         _dbContext = dbContext;
+        _publisher = publisher;
     }
 
     public async Task<Result> Handle(CompleteBrewBatchCommand request, CancellationToken cancellationToken)
     {
         var batch = await _dbContext.BrewBatches
-            .Include(b => b.ConsumedIngredients)
             .FirstOrDefaultAsync(b => b.Id == request.BrewBatchId, cancellationToken);
 
         if (batch is null)
             return Result.Failure(Error.NotFound(ErrorCodes.Brewery.BATCH_NOT_FOUND));
 
-        var validWeights = request.ItemWeights?.Where(w => w > 0).ToList();
-        decimal totalOutput = (validWeights != null && validWeights.Count > 0)
-            ? validWeights.Sum()
+        var validVolumes = request.ItemWeights?.Where(w => w > 0).ToList();
+        decimal totalOutput = (validVolumes != null && validVolumes.Count > 0)
+            ? validVolumes.Sum()
             : request.ActualOutputQuantity;
 
-        int finalUnitsCount = (validWeights != null && validWeights.Count > 0)
-            ? validWeights.Count
+        int finalUnitsCount = (validVolumes != null && validVolumes.Count > 0)
+            ? validVolumes.Count
             : Math.Max(1, request.UnitsCount);
 
         if (totalOutput <= 0)
+            return Result.Failure(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
+
+        if (request.RequiresAging && (!request.AgingChamberId.HasValue || request.AgingChamberId.Value == Guid.Empty))
             return Result.Failure(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
 
         if (batch.EquipmentLocationId != Guid.Empty)
@@ -45,55 +50,56 @@ public sealed class CompleteBrewBatchHandler : IRequestHandler<CompleteBrewBatch
             equipmentLocation?.ReleaseFromProduction();
         }
 
-        batch.Complete(
-            totalOutput,
-            finalUnitsCount,
-            request.OverheadPercentage,
-            request.BatchNumber
-        );
+        var finalBatchNumber = !string.IsNullOrWhiteSpace(request.BatchNumber)
+            ? request.BatchNumber.Trim()
+            : batch.BatchNumber;
 
-        var product = await _dbContext.Products
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == batch.TargetProductId, cancellationToken);
-
-        if (product != null)
+        if (request.RequiresAging && request.AgingChamberId.HasValue)
         {
-            var lotIds = batch.ConsumedIngredients.Select(ci => ci.StockLotId).Distinct().ToList();
-            var lotPrices = await _dbContext.StockLots
-                .AsNoTracking()
-                .Where(sl => lotIds.Contains(sl.Id))
-                .ToDictionaryAsync(sl => sl.Id, sl => sl.UnitPrice, cancellationToken);
+            batch.MarkAsTransferredToAging();
 
-            decimal totalRawCost = batch.ConsumedIngredients
-                .Sum(ci => ci.Quantity * lotPrices.GetValueOrDefault(ci.StockLotId, 0m));
-
-            decimal overheadMultiplier = 1m + ((request.OverheadPercentage ?? 0m) / 100m);
-            decimal unitCost = (totalRawCost * overheadMultiplier) / totalOutput;
-            decimal finalUnitPrice = request.UnitPrice is > 0m ? request.UnitPrice.Value : unitCost;
-
-            var finishedStockLot = StockLot.Create(
+            var agingLot = BrewAgingLot.Create(
                 tenantId: batch.TenantId,
-                warehouseId: batch.DestinationWarehouseId,
-                itemId: batch.TargetProductId,
-                unitOfMeasureId: product.UnitOfMeasureId,
+                productionBatchId: batch.Id,
+                productId: batch.TargetProductId,
+                agingChamberId: request.AgingChamberId.Value,
+                batchNumber: finalBatchNumber,
                 initialQuantity: totalOutput,
                 unitsCount: finalUnitsCount,
-                unitPrice: finalUnitPrice,
-                batchNumber: batch.BatchNumber,
-                productionBatchId: batch.Id
+                minAgingDays: request.MinAgingDays ?? 0,
+                storageLocationId: request.StorageLocationId,
+                unitVolumes: validVolumes
             );
 
-            if (validWeights != null && validWeights.Count > 0)
-            {
-                finishedStockLot.PopulateItemsFromWeights(validWeights, batch.BatchNumber);
-            }
-            else
-            {
-                finishedStockLot.PopulateItemsEvenly(finalUnitsCount, totalOutput, batch.BatchNumber);
-            }
-
-            await _dbContext.StockLots.AddAsync(finishedStockLot, cancellationToken);
+            await _dbContext.Set<BrewAgingLot>().AddAsync(agingLot, cancellationToken);
         }
+        else
+        {
+            batch.Complete(
+                totalOutput,
+                finalUnitsCount,
+                request.OverheadPercentage,
+                finalBatchNumber
+            );
+        }
+
+        DateTime? finalExpirationDate = request.ExpirationDate.HasValue
+            ? DateTime.SpecifyKind(request.ExpirationDate.Value, DateTimeKind.Utc)
+            : null;
+
+        await _publisher.Publish(
+            new BrewBatchCompletedEvent(
+                batch.Id,
+                batch.RecipeId,
+                batch.DestinationWarehouseId,
+                totalOutput,
+                finalUnitsCount,
+                request.RequiresAging,
+                validVolumes,
+                finalExpirationDate,
+                request.UnitPrice),
+            cancellationToken
+        );
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success();

@@ -5,10 +5,11 @@
     <Thickness x:Key="PagePadding">24</Thickness>
     <Thickness x:Key="CardPadding">20</Thickness>
     <Thickness x:Key="CompactCardPadding">12</Thickness>
-    <Thickness x:Key="CardMarginBottom">0,0,0,20</Thickness>
+    <Thickness x:Key="TabBarCardPadding">6</Thickness>
+    <Thickness x:Key="CardMarginBottom">0,0,0,14</Thickness>
     <Thickness x:Key="SectionTitleMargin">0,0,0,14</Thickness>
     <Thickness x:Key="FieldRowMargin">0,0,0,10</Thickness>
-    <Thickness x:Key="SectionDividerPadding">0,10,0,0</Thickness>
+    <Thickness x:Key="SectionDividerPadding">0,12,0,0</Thickness>
     <Thickness x:Key="SectionDividerBorderThickness">0,1,0,0</Thickness>
     <Thickness x:Key="AlarmCardBorderThickness">4,1,1,1</Thickness>
     <Thickness x:Key="TabContentPadding">0,8,0,0</Thickness>
@@ -19,11 +20,18 @@
 
     <sys:Double x:Key="ControlHeight">28</sys:Double>
     <sys:Double x:Key="ButtonHeight">32</sys:Double>
-    <sys:Double x:Key="HeaderModuleArtHeight">76</sys:Double>
+    <sys:Double x:Key="TabBarCardWidth">525</sys:Double>
+    <sys:Double x:Key="TabBarCardHeight">46</sys:Double>
+    <sys:Double x:Key="HeaderModuleArtHeight">242</sys:Double>
 
     <GridLength x:Key="ColumnGap">20</GridLength>
     <GridLength x:Key="HalfColumnGap">10</GridLength>
     <GridLength x:Key="SidePanelWidth">380</GridLength>
+
+    <GridLength x:Key="BrewLeftPanelWidth">525</GridLength>
+    <GridLength x:Key="BatchManagementRowHeight">196</GridLength>
+    <GridLength x:Key="RightArtOffsetRowHeight">196</GridLength>
+
     <GridLength x:Key="TopActionRowHeight">164</GridLength>
     <GridLength x:Key="ReadingCardRowHeight">368</GridLength>
 

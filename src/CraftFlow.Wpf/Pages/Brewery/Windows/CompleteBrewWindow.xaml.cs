@@ -1,4 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -15,6 +16,10 @@ public partial class CompleteBrewWindow : Window
     private const string PRICE_FORMAT = "F2";
     private const string VOLUME_FORMAT = "0.###";
     private const string INITIAL_VOLUME_FORMAT = "0.##";
+    private const string DEFAULT_MIN_AGING_DAYS = "14";
+    private const string BATCH_NAME_FMT = "{0} ({1})";
+    private const string COST_DISPLAY_FMT = "${0}";
+    private const string UNIT_COST_DISPLAY_FMT = "(${0} / {1})";
     private const int MAX_UNITS_COUNT = 200;
 
     private const string KEY_UNIT_LITERS = "UI_UNIT_LITERS";
@@ -23,6 +28,7 @@ public partial class CompleteBrewWindow : Window
     private const string KEY_ERR_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
 
     public ObservableCollection<BrewPackagingUnitRow> PackagingUnits { get; } = [];
+    public bool WasSentToAging { get; private set; }
 
     private readonly Guid _batchId;
     private readonly decimal _rawCost;
@@ -35,7 +41,8 @@ public partial class CompleteBrewWindow : Window
         string batchNumber,
         string recipeName,
         decimal plannedVolumeLiters,
-        decimal rawCost)
+        decimal rawCost,
+        IEnumerable<LookupItem>? agingChambers = null)
     {
         InitializeComponent();
 
@@ -47,14 +54,43 @@ public partial class CompleteBrewWindow : Window
 
         PackagingUnitsItemsControl.ItemsSource = PackagingUnits;
 
+        var chambersList = agingChambers?.ToList() ?? [];
+        AgingChamberComboBox.ItemsSource = chambersList;
+        if (chambersList.Count > 0)
+            AgingChamberComboBox.SelectedIndex = 0;
+
+        MinAgingDaysTextBox.Text = DEFAULT_MIN_AGING_DAYS;
+
         _isSyncingWeights = true;
-        CompleteBatchNameTextBox.Text = $"{batchNumber} ({Get(KEY_FINISHED_PRODUCTS)})";
+        CompleteBatchNameTextBox.Text = string.Format(BATCH_NAME_FMT, batchNumber, Get(KEY_FINISHED_PRODUCTS));
         ActualOutputQuantityTextBox.Text = plannedVolumeLiters.ToString(INITIAL_VOLUME_FORMAT, CultureInfo.InvariantCulture);
         ActualUnitsCountTextBox.Text = DEFAULT_UNITS_TEXT;
         _isSyncingWeights = false;
 
         RebuildPackagingUnits(1, plannedVolumeLiters);
         RecalculateCompletionCostUI();
+    }
+
+    private void RequiresAgingCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (AgingOptionsPanel == null || WarehouseOptionsPanel == null) return;
+
+        bool requiresAging = RequiresAgingCheckBox.IsChecked == true;
+        AgingOptionsPanel.Visibility = requiresAging ? Visibility.Visible : Visibility.Collapsed;
+        WarehouseOptionsPanel.Visibility = requiresAging ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void AddDays_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out int days))
+        {
+            ExpirationDatePicker.SelectedDate = DateTime.Today.AddDays(days);
+        }
+    }
+
+    private void ClearDate_Click(object sender, RoutedEventArgs e)
+    {
+        ExpirationDatePicker.SelectedDate = null;
     }
 
     private static bool TryParseDecimal(string text, out decimal result)
@@ -177,8 +213,8 @@ public partial class CompleteBrewWindow : Window
 
         decimal unitCostPerLiter = totalBatchCost / actualVolume;
 
-        TotalBatchCostTextBlock.Text = $"${totalBatchCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
-        UnitCostTextBlock.Text = $"(${unitCostPerLiter.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)} / {Get(KEY_UNIT_LITERS)})";
+        TotalBatchCostTextBlock.Text = string.Format(COST_DISPLAY_FMT, totalBatchCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture));
+        UnitCostTextBlock.Text = string.Format(UNIT_COST_DISPLAY_FMT, unitCostPerLiter.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture), Get(KEY_UNIT_LITERS));
 
         if (UnitPriceTextBox != null && !_isPriceManuallyEdited)
         {
@@ -235,6 +271,22 @@ public partial class CompleteBrewWindow : Window
             }
         }
 
+        bool requiresAging = RequiresAgingCheckBox.IsChecked == true;
+        Guid? agingChamberId = null;
+        int? minAgingDays = null;
+
+        if (requiresAging)
+        {
+            if (AgingChamberComboBox.SelectedValue is not Guid chamberId || chamberId == Guid.Empty ||
+                !int.TryParse(MinAgingDaysTextBox.Text.Trim(), out var parsedDays) || parsedDays < 0)
+            {
+                SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
+                return;
+            }
+            agingChamberId = chamberId;
+            minAgingDays = parsedDays;
+        }
+
         decimal totalActualOutput = itemWeights.Sum();
         var customBatchName = CompleteBatchNameTextBox.Text?.Trim();
         var url = $"{ApiEndpoints.Brewery.BATCHES}/{_batchId}/{ApiEndpoints.Brewery.COMPLETE}";
@@ -250,11 +302,16 @@ public partial class CompleteBrewWindow : Window
                 OverheadPercentage = overheadPercentage,
                 BatchNumber = string.IsNullOrWhiteSpace(customBatchName) ? null : customBatchName,
                 ItemWeights = itemWeights,
-                UnitPrice = unitPrice
+                UnitPrice = unitPrice,
+                RequiresAging = requiresAging,
+                AgingChamberId = agingChamberId,
+                MinAgingDays = minAgingDays,
+                ExpirationDate = requiresAging ? null : ExpirationDatePicker.SelectedDate
             });
 
             if (isSuccess)
             {
+                WasSentToAging = requiresAging;
                 DialogResult = true;
             }
             else
