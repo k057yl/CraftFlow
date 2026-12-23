@@ -19,6 +19,7 @@ public partial class CompleteBrewWindow : Window
     private const string DEFAULT_MIN_AGING_DAYS = "14";
     private const string BATCH_NAME_FMT = "{0} ({1})";
     private const string COST_DISPLAY_FMT = "${0}";
+    private const string OVERHEAD_FORMAT = "0.##";
     private const string UNIT_COST_DISPLAY_FMT = "(${0} / {1})";
     private const int MAX_UNITS_COUNT = 200;
 
@@ -42,7 +43,11 @@ public partial class CompleteBrewWindow : Window
         string recipeName,
         decimal plannedVolumeLiters,
         decimal rawCost,
-        IEnumerable<LookupItem>? agingChambers = null)
+        IEnumerable<LookupItem>? agingChambers = null,
+        bool defaultRequiresAging = false,
+        int? defaultMinAgingDays = null,
+        int? defaultShelfLifeDays = null,
+        decimal? defaultOverheadPercentage = null)
     {
         InitializeComponent();
 
@@ -59,7 +64,22 @@ public partial class CompleteBrewWindow : Window
         if (chambersList.Count > 0)
             AgingChamberComboBox.SelectedIndex = 0;
 
-        MinAgingDaysTextBox.Text = DEFAULT_MIN_AGING_DAYS;
+        MinAgingDaysTextBox.Text = defaultMinAgingDays is > 0
+            ? defaultMinAgingDays.Value.ToString(CultureInfo.InvariantCulture)
+            : DEFAULT_MIN_AGING_DAYS;
+
+        if (defaultOverheadPercentage.HasValue)
+        {
+            UseOverheadCheckBox.IsChecked = true;
+            OverheadPercentageTextBox.Text = defaultOverheadPercentage.Value.ToString(OVERHEAD_FORMAT, CultureInfo.InvariantCulture);
+        }
+
+        if (defaultShelfLifeDays is > 0)
+        {
+            ExpirationDatePicker.SelectedDate = DateTime.Today.AddDays(defaultShelfLifeDays.Value);
+        }
+
+        RequiresAgingCheckBox.IsChecked = defaultRequiresAging;
 
         _isSyncingWeights = true;
         CompleteBatchNameTextBox.Text = string.Format(BATCH_NAME_FMT, batchNumber, Get(KEY_FINISHED_PRODUCTS));

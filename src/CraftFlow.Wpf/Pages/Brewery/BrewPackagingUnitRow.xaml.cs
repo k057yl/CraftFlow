@@ -1,5 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Brewery;
+using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
@@ -236,10 +237,14 @@ public partial class BreweryPage : Page
             await BreweryAgingView.LoadAgingDataAsync();
 
         decimal rawCost = 0m;
+        RecipeDto? recipe = null;
         try
         {
             var costData = await ApiService.Instance.GetAsync<BatchCostDto>($"{ApiEndpoints.Finance.PRODUCTION_COSTING}/{selected.Id}");
             rawCost = costData?.TotalRawMaterialCost ?? 0m;
+
+            if (selected.RecipeId != Guid.Empty)
+                recipe = await ApiService.Instance.GetAsync<RecipeDto>($"{ApiEndpoints.Catalog.RECIPES}/{selected.RecipeId}");
         }
         catch { }
 
@@ -249,7 +254,11 @@ public partial class BreweryPage : Page
             selected.RecipeName,
             selected.PlannedVolumeLiters,
             rawCost,
-            BreweryAgingView.Chambers)
+            BreweryAgingView.Chambers,
+            recipe?.IsAgingRequired ?? false,
+            recipe?.DefaultMinAgingDays,
+            recipe?.DefaultShelfLifeDays,
+            recipe?.DefaultOverheadPercentage)
         {
             Owner = Window.GetWindow(this)
         };

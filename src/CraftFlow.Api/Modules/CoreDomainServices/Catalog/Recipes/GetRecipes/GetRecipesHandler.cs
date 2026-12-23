@@ -41,9 +41,15 @@ public class GetRecipesHandler : IRequestHandler<GetRecipesQuery, Result<List<Re
                 r.DefaultMinAgingDays,
                 r.Ingredients.Select(i => new RecipeIngredientDetailDto(
                     i.RawMaterialId,
-                    i.RawMaterial.Name,
-                    i.RawMaterial.UnitOfMeasure != null ? i.RawMaterial.UnitOfMeasure.Code : string.Empty,
-                    i.Quantity
+                    i.ProductId,
+                    i.RawMaterial != null
+                        ? i.RawMaterial.Name
+                        : (i.Product != null ? i.Product.Name : string.Empty),
+                    i.RawMaterial != null && i.RawMaterial.UnitOfMeasure != null
+                        ? i.RawMaterial.UnitOfMeasure.Code
+                        : (i.Product != null && i.Product.UnitOfMeasure != null ? i.Product.UnitOfMeasure.Code : string.Empty),
+                    i.Quantity,
+                    i.ProductId != null
                 )).ToList(),
                 !r.IsActive,
                 r.TargetDurationMinutes,

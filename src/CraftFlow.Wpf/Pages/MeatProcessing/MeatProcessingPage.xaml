@@ -22,17 +22,7 @@
             <!-- 2. Основной див -->
             <Grid Grid.Row="1">
                 <!-- Фото в правой колонке -->
-                <Grid VerticalAlignment="Top" Panel.ZIndex="1">
-                    <Grid.Style>
-                        <Style TargetType="Grid">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected, ElementName=MeatLogTabItem}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Grid.Style>
+                <Grid Panel.ZIndex="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
                         <ColumnDefinition Width="{StaticResource ColumnGap}"/>
@@ -40,12 +30,32 @@
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="2"
-                            Height="{StaticResource HeaderModuleArtHeight}"
                             CornerRadius="{StaticResource CardCornerRadius}"
                             ClipToBounds="True"
                             Background="{DynamicResource CardBackgroundBrush}"
                             BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="VerticalAlignment" Value="Top"/>
+                                <Setter Property="Height" Value="{StaticResource HeaderModuleArtHeight}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected, ElementName=MeatLogTabItem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected, ElementName=MeatAgingTabItem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected, ElementName=MeatDiscardTabItem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Setter Property="VerticalAlignment" Value="Stretch"/>
+                                        <Setter Property="Height" Value="NaN"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
                         <Rectangle Fill="{DynamicResource MeatArtBrush}" Opacity="0.28">
                             <Rectangle.OpacityMask>
                                 <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/MeatBG.png"
@@ -123,8 +133,6 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                                <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
                                             <Button Grid.Column="0"
@@ -134,16 +142,10 @@
                                                     Style="{StaticResource PrimaryButtonStyle}"/>
 
                                             <Button Grid.Column="2"
-                                                    Content="{loc:Loc Key=MEAT_AGING_BTN_TRANSFER}"
-                                                    Click="OpenTransferToAgingWindow_Click"
-                                                    Height="{StaticResource ButtonHeight}"
-                                                    Style="{StaticResource SecondaryButtonStyle}"/>
-
-                                            <Button Grid.Column="4"
                                                     Content="{loc:Loc Key=MEAT_BTN_OPEN_COMPLETE_WINDOW}"
                                                     Click="OpenCompleteMeatWindow_Click"
                                                     Height="{StaticResource ButtonHeight}"
-                                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                                                    Style="{StaticResource PrimaryButtonStyle}"/>
                                         </Grid>
                                     </Grid>
                                 </GroupBox>
@@ -269,7 +271,7 @@
                     </TabItem>
 
                     <!-- Вкладка 3: Брак и списание -->
-                    <TabItem Header="{loc:Loc Key=MEAT_TAB_DISCARD_ACTS}">
+                    <TabItem x:Name="MeatDiscardTabItem" Header="{loc:Loc Key=MEAT_TAB_DISCARD_ACTS}">
                         <controls:MeatDiscardControl x:Name="MeatDiscardView"/>
                     </TabItem>
                 </TabControl>

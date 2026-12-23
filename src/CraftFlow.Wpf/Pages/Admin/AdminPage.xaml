@@ -5,8 +5,8 @@
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
       Title="{loc:Loc Key=ADMIN_PAGE_TITLE}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{auth:HasPermission Permission=SYSTEM_ADMIN}">
-        <Border Padding="25">
+    <Border Style="{StaticResource PageRootBorderStyle}" Visibility="{auth:HasPermission Permission=SYSTEM_ADMIN}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
 
                 <TextBlock Text="{loc:Loc Key=ADMIN_TITLE_SAAS}"
@@ -71,6 +71,6 @@
                 </Border>
 
             </StackPanel>
-        </Border>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Border>
 </Page>

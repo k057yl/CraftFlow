@@ -1,4 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
@@ -188,7 +189,6 @@ public partial class MeatProcessingPage : Page
             return;
         }
 
-        // Если вкладка камеры ещё не открывалась, подгружаем список камер перед открытием модалки
         if (MeatAgingView.Chambers.Count == 0)
             await MeatAgingView.LoadAgingDataAsync();
 
@@ -208,6 +208,7 @@ public partial class MeatProcessingPage : Page
         {
             await LoadDataAsync();
             await MeatAgingView.LoadAgingDataAsync();
+            await MeatDiscardView.LoadAgingLotsAsync();
             MeatProcessingTabControl.SelectedItem = MeatAgingTabItem;
             SetStatus(KEY_STAGE_CHANGED, Brushes.Green);
         }
@@ -224,11 +225,18 @@ public partial class MeatProcessingPage : Page
         var selected = MeatBatches.FirstOrDefault(b => b.Id == batchId);
         if (selected == null) return;
 
+        if (MeatAgingView.Chambers.Count == 0)
+            await MeatAgingView.LoadAgingDataAsync();
+
         decimal rawCost = 0m;
+        RecipeDto? recipe = null;
         try
         {
             var costData = await ApiService.Instance.GetAsync<BatchCostDto>($"{ApiEndpoints.Finance.PRODUCTION_COSTING}/{selected.Id}");
             rawCost = costData?.TotalRawMaterialCost ?? 0m;
+
+            if (selected.RecipeId != Guid.Empty)
+                recipe = await ApiService.Instance.GetAsync<RecipeDto>($"{ApiEndpoints.Catalog.RECIPES}/{selected.RecipeId}");
         }
         catch { }
 
@@ -238,7 +246,12 @@ public partial class MeatProcessingPage : Page
             selected.BatchNumber,
             selected.RecipeName,
             initialWeight,
-            rawCost)
+            rawCost,
+            MeatAgingView.Chambers,
+            recipe?.IsAgingRequired ?? false,
+            recipe?.DefaultMinAgingDays,
+            recipe?.DefaultShelfLifeDays,
+            recipe?.DefaultOverheadPercentage)
         {
             Owner = Window.GetWindow(this)
         };
@@ -246,9 +259,18 @@ public partial class MeatProcessingPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            await MeatAgingView.LoadAgingDataAsync();
-            MeatProcessingTabControl.SelectedItem = MeatAgingTabItem;
-            SetStatus(KEY_COMPLETED, Brushes.Green);
+            await MeatDiscardView.LoadAgingLotsAsync();
+
+            if (dialog.WasSentToAging)
+            {
+                await MeatAgingView.LoadAgingDataAsync();
+                MeatProcessingTabControl.SelectedItem = MeatAgingTabItem;
+                SetStatus(KEY_STAGE_CHANGED, Brushes.Green);
+            }
+            else
+            {
+                SetStatus(KEY_COMPLETED, Brushes.Green);
+            }
         }
     }
 

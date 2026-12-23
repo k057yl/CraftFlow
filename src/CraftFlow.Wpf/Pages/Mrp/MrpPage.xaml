@@ -5,12 +5,13 @@
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
       Title="{loc:Loc Key=MRP_PAGE_TITLE}">
 
-    <Grid Margin="{StaticResource PagePadding}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
                    Text="{loc:Loc Key=MRP_PAGE_TITLE}"
@@ -270,4 +271,5 @@
                    FontWeight="SemiBold"
                    Margin="0,10,0,0"/>
     </Grid>
+    </Border>
 </Page>

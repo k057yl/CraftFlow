@@ -142,7 +142,8 @@
                              DisplayMemberPath="Summary"
                              Background="Transparent"
                              BorderThickness="1"
-                             BorderBrush="{DynamicResource BorderBrush}"/>
+                             BorderBrush="{DynamicResource BorderBrush}"
+                             MouseDoubleClick="OpenWeightChart_MouseDoubleClick"/>
                 </Grid>
             </GroupBox>
         </Grid>
@@ -160,7 +161,8 @@
                           IsReadOnly="True"
                           Background="Transparent"
                           SelectionMode="Single"
-                          SelectionChanged="AgingLotsDataGrid_SelectionChanged">
+                          SelectionChanged="AgingLotsDataGrid_SelectionChanged"
+                          MouseDoubleClick="OpenWeightChart_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_LOT_BATCH}" Binding="{Binding BatchNumber}" Width="1.5*"/>
                         <DataGridTextColumn Header="{loc:Loc Key=CHEESE_AGING_COL_CHAMBER}" Binding="{Binding ChamberName}" Width="1*"/>

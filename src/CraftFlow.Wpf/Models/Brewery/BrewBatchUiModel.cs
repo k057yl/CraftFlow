@@ -12,6 +12,7 @@ public sealed class BrewBatchUiModel
     private const string EMPTY_VALUE = "—";
 
     public Guid Id { get; init; }
+    public Guid RecipeId { get; init; }
     public string BatchNumber { get; init; } = string.Empty;
     public string RecipeName { get; init; } = string.Empty;
     public decimal PlannedVolumeLiters { get; init; }

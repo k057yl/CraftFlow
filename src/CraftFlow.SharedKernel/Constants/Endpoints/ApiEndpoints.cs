@@ -70,6 +70,7 @@ public static class ApiEndpoints
         public const string STOCK_LOTS_PRODUCTS = "inventory/stock-lots/products";
         public const string STOCK_LOTS_BATCH = "inventory/stock-lots/batch";
         public const string STOCK_LOTS_WRITE_OFF = "inventory/stock-lots/write-off";
+        public const string STOCK_LOTS_SEMI_FINISHED = "inventory/stock-lots/semi-finished";
     }
 
     public static class Purchasing
@@ -245,6 +246,7 @@ public static class ApiEndpoints
     {
         public const string BASE = "api/meat-processing";
         public const string BATCHES = "api/meat-processing/batches";
+        public const string BATCHES_ACTIVE_SUMMARY = "api/meat-processing/batches/active-summary";
         public const string READINGS = "readings";
         public const string ADVANCE_STAGE = "advance-stage";
         public const string COMPLETE = "complete";
@@ -261,11 +263,13 @@ public static class ApiEndpoints
         public const string AGING_LOTS_ACTIVE = "api/meat-processing/aging/lots?includeClosed=false";
         public const string AGING_LOT_RELEASE = "api/meat-processing/aging/lots/{id:guid}/release";
         public const string AGING_LOT_DISCARD = "api/meat-processing/aging/lots/{id:guid}/discard";
+        public const string AGING_LOT_DISCARD_ITEMS = "api/meat-processing/aging/lots/{id:guid}/discard-items";
         public const string AGING_LOT_READINGS = "api/meat-processing/aging/lots/{id:guid}/readings";
 
         public static string TransferToAging(Guid batchId) => $"api/meat-processing/batches/{batchId}/transfer-to-aging";
         public static string ReleaseAgingLot(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/release";
         public static string DiscardAgingLot(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/discard";
         public static string AddAgingReading(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/readings";
+        public static string DiscardAgingLotItems(Guid lotId) => $"api/meat-processing/aging/lots/{lotId}/discard-items";
     }
 }

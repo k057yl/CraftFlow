@@ -4,6 +4,7 @@ using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Pages.CheeseMaking.Controls.Windows;
 using CraftFlow.Wpf.Services;
+using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
@@ -28,6 +29,7 @@ public partial class AgingControl : UserControl
     private const string WEIGHT_DISPLAY_FORMAT = "{0:0.###} {1}";
     private const string READING_PARTS_SEPARATOR = " | ";
     private const string ACTIONS_SEPARATOR = ", ";
+    private const string KEY_WEIGHT_SHRINKAGE_FMT = "AGING_READING_WEIGHT_SHRINKAGE_FMT";
 
     private const decimal MIN_HUMIDITY = 0m;
     private const decimal MAX_HUMIDITY = 100m;
@@ -77,6 +79,8 @@ public partial class AgingControl : UserControl
     public TextBlock? StatusTextBlock { get; set; }
     public CheeseMakingPage? ParentPage { get; set; }
 
+    private List<AgingReadingDto> _currentLotReadings = [];
+
     public AgingControl()
     {
         InitializeComponent();
@@ -120,24 +124,62 @@ public partial class AgingControl : UserControl
         }
     }
 
+    private void OpenWeightChart_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (AgingLotsDataGrid.SelectedItem is not AgingLotSummaryDto selectedLot)
+            return;
+
+        var samples = _currentLotReadings
+            .Where(r => r.SampleWeightKg.HasValue)
+            .Select(r => new WeightChartSample(r.RecordedAt, r.SampleWeightKg!.Value))
+            .ToList();
+
+        var chartWindow = new AgingWeightChartWindow(
+            selectedLot.BatchNumber,
+            selectedLot.ChamberName,
+            selectedLot.InitialQuantity,
+            selectedLot.DaysInChamber,
+            samples)
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        chartWindow.ShowDialog();
+    }
+
     private async Task LoadReadingsForLotAsync(Guid lotId)
     {
         try
         {
             var url = $"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{lotId}/{SEGMENT_READINGS}";
             var readings = await ApiService.Instance.GetAsync<List<AgingReadingDto>>(url) ?? [];
+            _currentLotReadings = readings;
 
             SelectedLotReadings.Clear();
             var kgUnit = Get(KEY_UNIT_KG);
             var flippedLabel = Get(KEY_BADGE_FLIPPED);
             var washedLabel = Get(KEY_BADGE_WASHED);
+            var initialWeight = AgingLotsSummary.FirstOrDefault(l => l.LotId == lotId)?.InitialQuantity ?? 0m;
 
             foreach (var r in readings)
             {
                 var dateStr = r.RecordedAt.ToLocalTime().ToString(READING_DATE_FORMAT, CultureInfo.CurrentCulture);
                 var tempStr = r.Temperature.HasValue ? string.Format(CultureInfo.CurrentCulture, TEMP_DISPLAY_FORMAT, r.Temperature.Value) : string.Empty;
                 var humStr = r.HumidityPercentage.HasValue ? string.Format(CultureInfo.CurrentCulture, HUMIDITY_DISPLAY_FORMAT, r.HumidityPercentage.Value) : string.Empty;
-                var weightStr = r.SampleWeightKg.HasValue ? string.Format(CultureInfo.CurrentCulture, WEIGHT_DISPLAY_FORMAT, r.SampleWeightKg.Value, kgUnit) : string.Empty;
+
+                string weightStr = string.Empty;
+                if (r.SampleWeightKg.HasValue)
+                {
+                    if (initialWeight > 0 && r.SampleWeightKg.Value < initialWeight)
+                    {
+                        decimal shrinkagePct = ((initialWeight - r.SampleWeightKg.Value) / initialWeight) * 100m;
+                        weightStr = string.Format(CultureInfo.CurrentCulture, Get(KEY_WEIGHT_SHRINKAGE_FMT), r.SampleWeightKg.Value, kgUnit, shrinkagePct);
+                    }
+                    else
+                    {
+                        weightStr = string.Format(CultureInfo.CurrentCulture, WEIGHT_DISPLAY_FORMAT, r.SampleWeightKg.Value, kgUnit);
+                    }
+                }
 
                 var actions = string.Join(ACTIONS_SEPARATOR, new[]
                 {

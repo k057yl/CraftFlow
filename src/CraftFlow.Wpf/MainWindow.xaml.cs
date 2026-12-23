@@ -17,6 +17,7 @@ using CraftFlow.Wpf.Pages.Mrp;
 using CraftFlow.Wpf.Pages.ProductionSettings;
 using CraftFlow.Wpf.Pages.Profile;
 using CraftFlow.Wpf.Pages.Sales;
+using CraftFlow.Wpf.Pages.SemiFinished;
 using CraftFlow.Wpf.Pages.Subscriptions;
 using CraftFlow.Wpf.Pages.Traceability;
 using CraftFlow.Wpf.Pages.WarehouseAndSuppliers;
@@ -71,7 +72,7 @@ public partial class MainWindow : Window
     private bool _isInitializing = true;
     private bool _isUpdatingModuleCheckboxes;
     private HashSet<AppModule> _hiddenModules = new();
-    private AppModule? _activeModule;
+    private Border? _activeNavBorder;
 
     public MainWindow() : this(null) { }
 
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
 
             if (initialSummary != null || HasFeatureAccess(PlanFeatures.ADVANCED_ANALYTICS))
             {
+                SetActiveNavIndicator(NavDashboardBorder);
                 MainFrame.Navigate(new DashboardPage(initialSummary));
             }
             else
@@ -160,7 +162,7 @@ public partial class MainWindow : Window
 
     public void NavigateToAuth()
     {
-        SetActiveModuleIndicator(null);
+        SetActiveNavIndicator(null);
         MainFrame.Navigate(new AuthPage());
         UpdateNavigationPermissions();
     }
@@ -172,15 +174,15 @@ public partial class MainWindow : Window
         if (!ApiService.Instance.IsAuthenticated)
         {
             MainMenuPanel.Visibility = Visibility.Collapsed;
-            NavAdminButton.Visibility = Visibility.Collapsed;
-            NavProfileButton.Visibility = Visibility.Collapsed;
-            if (NavAuditButton != null) NavAuditButton.Visibility = Visibility.Collapsed;
+            ConfigureModuleRow(NavAdminBorder, NavAdminButton, false);
+            ConfigureModuleRow(NavProfileBorder, NavProfileButton, false);
+            ConfigureModuleRow(NavAuditBorder, NavAuditButton, false);
             NavAuthButton.Visibility = Visibility.Visible;
 
             SidebarPlanBorder.Visibility = Visibility.Collapsed;
             UserProfilePanel.Visibility = Visibility.Collapsed;
             GuestPanel.Visibility = Visibility.Visible;
-            SetActiveModuleIndicator(null);
+            SetActiveNavIndicator(null);
             return;
         }
 
@@ -213,10 +215,10 @@ public partial class MainWindow : Window
         var canViewMrp = (ps.HasPermission(AppPermission.PROCUREMENT_VIEW) || ps.HasPermission(AppPermission.PRODUCTION_VIEW))
                          && HasFeatureAccess(PlanFeatures.MRP_PLANNING);
 
-        SetButtonVisibility(NavDashboardButton, canViewDashboard);
-        SetButtonVisibility(NavProductionSettingsButton, ps.HasPermission(AppPermission.RECIPES_MANAGE) || ps.HasPermission(AppPermission.RAW_MATERIALS_MANAGE));
-        SetButtonVisibility(NavWarehouseAndSuppliersButton, ps.HasPermission(AppPermission.PROCUREMENT_VIEW) || ps.HasPermission(AppPermission.SUPPLIERS_MANAGE));
-        SetButtonVisibility(NavMrpButton, canViewMrp);
+        ConfigureModuleRow(NavDashboardBorder, NavDashboardButton, canViewDashboard);
+        ConfigureModuleRow(NavProductionSettingsBorder, NavProductionSettingsButton, ps.HasPermission(AppPermission.RECIPES_MANAGE) || ps.HasPermission(AppPermission.RAW_MATERIALS_MANAGE));
+        ConfigureModuleRow(NavWarehouseAndSuppliersBorder, NavWarehouseAndSuppliersButton, ps.HasPermission(AppPermission.PROCUREMENT_VIEW) || ps.HasPermission(AppPermission.SUPPLIERS_MANAGE));
+        ConfigureModuleRow(NavMrpBorder, NavMrpButton, canViewMrp);
 
         var canViewProduction = ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PRODUCTION_EXECUTE);
 
@@ -226,17 +228,18 @@ public partial class MainWindow : Window
             ModulesConfigPanel.Visibility = Visibility.Collapsed;
         }
 
+        ConfigureModuleRow(NavSemiFinishedBorder, NavSemiFinishedButton, canViewProduction);
         ConfigureModuleRow(NavCheeseBorder, NavCheeseMakingButton, canViewProduction && !_hiddenModules.Contains(AppModule.CHEESE_MAKING));
         ConfigureModuleRow(NavBreweryBorder, NavBreweryButton, canViewProduction && !_hiddenModules.Contains(AppModule.BREWERY));
         ConfigureModuleRow(NavMeatBorder, NavMeatProcessingButton, canViewProduction && !_hiddenModules.Contains(AppModule.MEAT_PROCESSING));
         ConfigureModuleRow(NavFermentationBorder, NavFermentationButton, canViewProduction && !_hiddenModules.Contains(AppModule.FERMENTATION));
 
-        SetButtonVisibility(NavSalesButton, ps.HasPermission(AppPermission.SALES_VIEW) || ps.HasPermission(AppPermission.SALES_MANAGE));
-        SetButtonVisibility(NavTraceabilityButton, ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PROCUREMENT_VIEW));
-        SetButtonVisibility(NavAuditButton, ps.HasPermission(AppPermission.SETTINGS_MANAGE));
+        ConfigureModuleRow(NavSalesBorder, NavSalesButton, ps.HasPermission(AppPermission.SALES_VIEW) || ps.HasPermission(AppPermission.SALES_MANAGE));
+        ConfigureModuleRow(NavTraceabilityBorder, NavTraceabilityButton, ps.HasPermission(AppPermission.PRODUCTION_VIEW) || ps.HasPermission(AppPermission.PROCUREMENT_VIEW));
+        ConfigureModuleRow(NavAuditBorder, NavAuditButton, ps.HasPermission(AppPermission.SETTINGS_MANAGE));
 
-        SetButtonVisibility(NavProfileButton, ps.IsOwner || ps.IsSuperAdmin);
-        SetButtonVisibility(NavAdminButton, ps.IsSuperAdmin);
+        ConfigureModuleRow(NavProfileBorder, NavProfileButton, ps.IsOwner || ps.IsSuperAdmin);
+        ConfigureModuleRow(NavAdminBorder, NavAdminButton, ps.IsSuperAdmin);
 
         UpdateModuleConnectorPosition();
     }
@@ -247,7 +250,7 @@ public partial class MainWindow : Window
 
         if (ps.HasPermission(AppPermission.DASHBOARD_VIEW) && HasFeatureAccess(PlanFeatures.ADVANCED_ANALYTICS))
         {
-            SetActiveModuleIndicator(null);
+            SetActiveNavIndicator(NavDashboardBorder);
             MainFrame.Navigate(new DashboardPage());
             return;
         }
@@ -256,25 +259,25 @@ public partial class MainWindow : Window
         {
             if (!_hiddenModules.Contains(AppModule.CHEESE_MAKING))
             {
-                SetActiveModuleIndicator(AppModule.CHEESE_MAKING);
+                SetActiveNavIndicator(NavCheeseBorder);
                 MainFrame.Navigate(new CheeseMakingPage());
                 return;
             }
             if (!_hiddenModules.Contains(AppModule.BREWERY))
             {
-                SetActiveModuleIndicator(AppModule.BREWERY);
+                SetActiveNavIndicator(NavBreweryBorder);
                 MainFrame.Navigate(new BreweryPage());
                 return;
             }
             if (!_hiddenModules.Contains(AppModule.MEAT_PROCESSING))
             {
-                SetActiveModuleIndicator(AppModule.MEAT_PROCESSING);
+                SetActiveNavIndicator(NavMeatBorder);
                 MainFrame.Navigate(new MeatProcessingPage());
                 return;
             }
             if (!_hiddenModules.Contains(AppModule.FERMENTATION))
             {
-                SetActiveModuleIndicator(AppModule.FERMENTATION);
+                SetActiveNavIndicator(NavFermentationBorder);
                 MainFrame.Navigate(new FermentationPage());
                 return;
             }
@@ -282,14 +285,14 @@ public partial class MainWindow : Window
 
         if (ps.HasPermission(AppPermission.RECIPES_MANAGE) || ps.HasPermission(AppPermission.RAW_MATERIALS_MANAGE))
         {
-            SetActiveModuleIndicator(null);
+            SetActiveNavIndicator(NavProductionSettingsBorder);
             MainFrame.Navigate(new ProductionSettingsPage());
             return;
         }
 
         if (ps.IsOwner || ps.IsSuperAdmin)
         {
-            SetActiveModuleIndicator(null);
+            SetActiveNavIndicator(NavProfileBorder);
             MainFrame.Navigate(new ProfilePage());
         }
     }
@@ -408,12 +411,30 @@ public partial class MainWindow : Window
 
     private void SetActiveModuleIndicator(AppModule? module)
     {
-        _activeModule = module;
+        var border = module switch
+        {
+            AppModule.CHEESE_MAKING => NavCheeseBorder,
+            AppModule.BREWERY => NavBreweryBorder,
+            AppModule.MEAT_PROCESSING => NavMeatBorder,
+            AppModule.FERMENTATION => NavFermentationBorder,
+            _ => null
+        };
+        SetActiveNavIndicator(border);
+    }
 
-        ApplyModuleFrame(NavCheeseBorder, module == AppModule.CHEESE_MAKING);
-        ApplyModuleFrame(NavBreweryBorder, module == AppModule.BREWERY);
-        ApplyModuleFrame(NavMeatBorder, module == AppModule.MEAT_PROCESSING);
-        ApplyModuleFrame(NavFermentationBorder, module == AppModule.FERMENTATION);
+    private void SetActiveNavIndicator(Border? targetBorder)
+    {
+        if (_activeNavBorder != null && _activeNavBorder != targetBorder)
+        {
+            ApplyModuleFrame(_activeNavBorder, false);
+        }
+
+        _activeNavBorder = targetBorder;
+
+        if (_activeNavBorder != null)
+        {
+            ApplyModuleFrame(_activeNavBorder, true);
+        }
 
         UpdateModuleConnectorPosition();
     }
@@ -441,21 +462,7 @@ public partial class MainWindow : Window
     {
         if (ModuleConnectorLine == null || RootGrid == null || SidebarScrollViewer == null) return;
 
-        if (_activeModule == null)
-        {
-            ModuleConnectorLine.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        var activeBorder = _activeModule switch
-        {
-            AppModule.CHEESE_MAKING => NavCheeseBorder,
-            AppModule.BREWERY => NavBreweryBorder,
-            AppModule.MEAT_PROCESSING => NavMeatBorder,
-            AppModule.FERMENTATION => NavFermentationBorder,
-            _ => null
-        };
-
+        var activeBorder = _activeNavBorder;
         if (activeBorder == null || activeBorder.Visibility != Visibility.Visible)
         {
             ModuleConnectorLine.Visibility = Visibility.Collapsed;
@@ -464,7 +471,7 @@ public partial class MainWindow : Window
 
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            if (_activeModule == null || activeBorder.Visibility != Visibility.Visible || activeBorder.ActualHeight <= 0)
+            if (_activeNavBorder != activeBorder || activeBorder.Visibility != Visibility.Visible || activeBorder.ActualHeight <= 0)
             {
                 ModuleConnectorLine.Visibility = Visibility.Collapsed;
                 return;
@@ -506,7 +513,7 @@ public partial class MainWindow : Window
     {
         if (PermissionService.Instance.IsOwner || PermissionService.Instance.IsSuperAdmin)
         {
-            SetActiveModuleIndicator(null);
+            SetActiveNavIndicator(NavProfileBorder);
             MainFrame.Navigate(new ProfilePage());
         }
     }
@@ -528,24 +535,25 @@ public partial class MainWindow : Window
         RefreshUiContent();
     }
 
-    private void NavDashboard_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new DashboardPage()); }
-    private void NavProductionSettings_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new ProductionSettingsPage()); }
-    private void NavWarehouseAndSuppliers_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new WarehouseAndSuppliersPage()); }
-    private void NavMrp_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new MrpPage()); }
+    private void NavDashboard_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavDashboardBorder); MainFrame.Navigate(new DashboardPage()); }
+    private void NavProductionSettings_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavProductionSettingsBorder); MainFrame.Navigate(new ProductionSettingsPage()); }
+    private void NavWarehouseAndSuppliers_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavWarehouseAndSuppliersBorder); MainFrame.Navigate(new WarehouseAndSuppliersPage()); }
+    private void NavMrp_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavMrpBorder); MainFrame.Navigate(new MrpPage()); }
 
-    private void NavCheeseMaking_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(AppModule.CHEESE_MAKING); MainFrame.Navigate(new CheeseMakingPage()); }
-    private void NavBrewery_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(AppModule.BREWERY); MainFrame.Navigate(new BreweryPage()); }
-    private void NavMeatProcessing_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(AppModule.MEAT_PROCESSING); MainFrame.Navigate(new MeatProcessingPage()); }
-    private void NavFermentation_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(AppModule.FERMENTATION); MainFrame.Navigate(new FermentationPage()); }
+    private void NavSemiFinished_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavSemiFinishedBorder); MainFrame.Navigate(new SemiFinishedPage()); }
+    private void NavCheeseMaking_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavCheeseBorder); MainFrame.Navigate(new CheeseMakingPage()); }
+    private void NavBrewery_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavBreweryBorder); MainFrame.Navigate(new BreweryPage()); }
+    private void NavMeatProcessing_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavMeatBorder); MainFrame.Navigate(new MeatProcessingPage()); }
+    private void NavFermentation_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavFermentationBorder); MainFrame.Navigate(new FermentationPage()); }
 
-    private void NavSales_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new SalesPage()); }
-    private void NavTraceability_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new TraceabilityPage()); }
-    private void NavAudit_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new AuditPage()); }
-    private void NavProfile_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new ProfilePage()); }
-    private void NavAdmin_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new AdminPage()); }
+    private void NavSales_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavSalesBorder); MainFrame.Navigate(new SalesPage()); }
+    private void NavTraceability_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavTraceabilityBorder); MainFrame.Navigate(new TraceabilityPage()); }
+    private void NavAudit_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavAuditBorder); MainFrame.Navigate(new AuditPage()); }
+    private void NavProfile_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavProfileBorder); MainFrame.Navigate(new ProfilePage()); }
+    private void NavAdmin_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(NavAdminBorder); MainFrame.Navigate(new AdminPage()); }
     private void NavAuth_Click(object sender, RoutedEventArgs e) => NavigateToAuth();
     // TODO: TEST_LOGO_SHOWCASE - удалить после проверки эффектов логотипа
-    private void NavLogoTest_Click(object sender, RoutedEventArgs e) { SetActiveModuleIndicator(null); MainFrame.Navigate(new ModulePreviewPage()); }
+    private void NavLogoTest_Click(object sender, RoutedEventArgs e) { SetActiveNavIndicator(null); MainFrame.Navigate(new ModulePreviewPage()); }
 
     private void InitBrandStamp()
     {

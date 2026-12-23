@@ -128,10 +128,18 @@
 
                         <!-- Основное меню по цепочке процесса -->
                         <StackPanel x:Name="MainMenuPanel" Visibility="Collapsed">
-                            <Button x:Name="NavDashboardButton" Content="{loc:Loc Key=NAV_DASHBOARD}" Click="NavDashboard_Click" Style="{StaticResource NavButtonStyle}"/>
-                            <Button x:Name="NavProductionSettingsButton" Content="{loc:Loc Key=NAV_PRODUCTION_SETTINGS}" Click="NavProductionSettings_Click" Style="{StaticResource NavButtonStyle}"/>
-                            <Button x:Name="NavWarehouseAndSuppliersButton" Content="{loc:Loc Key=NAV_WAREHOUSE_AND_SUPPLIERS}" Click="NavWarehouseAndSuppliers_Click" Style="{StaticResource NavButtonStyle}"/>
-                            <Button x:Name="NavMrpButton" Content="{loc:Loc Key=NAV_MRP}" Click="NavMrp_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Border x:Name="NavDashboardBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavDashboardButton" Content="{loc:Loc Key=NAV_DASHBOARD}" Click="NavDashboard_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavProductionSettingsBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavProductionSettingsButton" Content="{loc:Loc Key=NAV_PRODUCTION_SETTINGS}" Click="NavProductionSettings_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavWarehouseAndSuppliersBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavWarehouseAndSuppliersButton" Content="{loc:Loc Key=NAV_WAREHOUSE_AND_SUPPLIERS}" Click="NavWarehouseAndSuppliers_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavMrpBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavMrpButton" Content="{loc:Loc Key=NAV_MRP}" Click="NavMrp_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
 
                             <Separator Margin="0,6"/>
 
@@ -173,6 +181,9 @@
                             </Border>
 
                             <!-- Цеха -->
+                            <Border x:Name="NavSemiFinishedBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavSemiFinishedButton" Content="{loc:Loc Key=NAV_SEMI_FINISHED}" Click="NavSemiFinished_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
                             <Border x:Name="NavCheeseBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
                                 <Button x:Name="NavCheeseMakingButton" Content="{loc:Loc Key=NAV_CHEESE_MAKING}" Click="NavCheeseMaking_Click" Style="{StaticResource NavButtonStyle}"/>
                             </Border>
@@ -188,14 +199,24 @@
 
                             <Separator Margin="0,6"/>
 
-                            <Button x:Name="NavSalesButton" Content="{loc:Loc Key=NAV_SALES}" Click="NavSales_Click" Style="{StaticResource NavButtonStyle}"/>
-                            <Button x:Name="NavTraceabilityButton" Content="{loc:Loc Key=NAV_TRACEABILITY}" Click="NavTraceability_Click" Style="{StaticResource NavButtonStyle}"/>
-                            <Button x:Name="NavAuditButton" Content="{loc:Loc Key=NAV_AUDIT}" Click="NavAudit_Click" Style="{StaticResource NavButtonStyle}"/>
+                            <Border x:Name="NavSalesBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavSalesButton" Content="{loc:Loc Key=NAV_SALES}" Click="NavSales_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavTraceabilityBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavTraceabilityButton" Content="{loc:Loc Key=NAV_TRACEABILITY}" Click="NavTraceability_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
+                            <Border x:Name="NavAuditBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1">
+                                <Button x:Name="NavAuditButton" Content="{loc:Loc Key=NAV_AUDIT}" Click="NavAudit_Click" Style="{StaticResource NavButtonStyle}"/>
+                            </Border>
                         </StackPanel>
 
-                        <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed" Margin="0,10,0,4"/>
+                        <Border x:Name="NavAdminBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,10,0,4" Visibility="Collapsed">
+                            <Button x:Name="NavAdminButton" Content="{loc:Loc Key=NAV_ADMIN_KEYS}" Click="NavAdmin_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed"/>
+                        </Border>
                         <Button x:Name="NavAuthButton" Content="{loc:Loc Key=NAV_AUTH}" Click="NavAuth_Click" Style="{StaticResource NavButtonStyle}" Visibility="Visible"/>
-                        <Button x:Name="NavProfileButton" Content="{loc:Loc Key=NAV_PROFILE}" Click="NavProfile_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed"/>
+                        <Border x:Name="NavProfileBorder" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" Margin="0,1" Visibility="Collapsed">
+                            <Button x:Name="NavProfileButton" Content="{loc:Loc Key=NAV_PROFILE}" Click="NavProfile_Click" Style="{StaticResource NavButtonStyle}" Visibility="Collapsed"/>
+                        </Border>
                         <!-- TEST_LOGO_SHOWCASE: удалить после проверки 
                         <Button x:Name="NavLogoTestButton" Content="TEST: Лого и эффекты" Click="NavLogoTest_Click" Style="{StaticResource NavButtonStyle}"/>-->
                     </StackPanel>
@@ -258,7 +279,7 @@
         <!-- Рабочая область -->
         <Frame Grid.Column="1" x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
 
-        <!-- Горизонтальный мостик от активного цеха к рамке рабочей зоны -->
+        <!-- Горизонтальный мостик от активного пункта меню к рамке рабочей зоны -->
         <Canvas Grid.Column="0" Grid.ColumnSpan="2" IsHitTestVisible="False">
             <Border x:Name="ModuleConnectorLine"
                     Height="1"

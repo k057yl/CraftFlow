@@ -37,6 +37,12 @@ public class GetStockLotsHandler : IRequestHandler<GetStockLotsQuery, Result<Lis
         if (request.OnlyExpired == true)
             query = query.Where(l => l.ExpirationDate.HasValue && l.ExpirationDate.Value <= now);
 
+        if (request.OnlySellableProducts == true)
+            query = query.Where(l => _dbContext.Products.Any(p => p.Id == l.ItemId && !p.IsSemiFinished));
+
+        if (request.OnlySemiFinishedProducts == true)
+            query = query.Where(l => _dbContext.Products.Any(p => p.Id == l.ItemId && p.IsSemiFinished) && l.Quantity > 0);
+
         var result = await query
             .Select(lot => new StockLotDto(
                 lot.Id,

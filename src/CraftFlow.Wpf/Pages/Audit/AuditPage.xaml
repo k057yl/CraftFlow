@@ -4,13 +4,14 @@
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:auth="clr-namespace:CraftFlow.Wpf.MarkupExtensions"
       Title="{loc:Loc Key=AUDIT_PAGE_TITLE}">
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Text="{loc:Loc Key=AUDIT_HEADER}" FontSize="22" FontWeight="Bold" Margin="0,0,0,15" Foreground="{DynamicResource AppForegroundBrush}"/>
 
@@ -64,4 +65,5 @@
 
         <TextBlock Grid.Row="3" x:Name="StatusTextBlock" Text="{loc:Loc Key=AUDIT_STATUS_READY}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" Margin="0,10,0,0"/>
     </Grid>
+    </Border>
 </Page>

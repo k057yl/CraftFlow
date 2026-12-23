@@ -1,5 +1,4 @@
-﻿
-using CraftFlow.Api.Core.Persistence;
+﻿using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -17,7 +16,7 @@ public class CreateProductHandler : IRequestHandler<CreateProductCommand, Result
 
     public async Task<Result<Guid>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
-        var product = Product.Create(request.Name, request.UnitOfMeasureId);
+        var product = Product.Create(request.Name, request.UnitOfMeasureId, request.IsSemiFinished);
 
         _dbContext.Products.Add(product);
         await _dbContext.SaveChangesAsync(cancellationToken);

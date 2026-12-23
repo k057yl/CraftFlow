@@ -130,40 +130,86 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="2" Style="{StaticResource CardBorderLastStyle}" Padding="16">
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="{loc:Loc Key=MEAT_COMPLETE_WIN_COST_TITLE}" Style="{StaticResource CardTitleTextStyle}"/>
-
-                        <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="{DynamicResource AccentBrush}" Margin="{StaticResource FieldRowMargin}">
+                        <!-- Карточка 1: Себестоимость и цена -->
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10" Padding="14">
                             <StackPanel>
-                                <TextBlock Text="{loc:Loc Key=MEAT_LABEL_COST_PREFIX}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBlock x:Name="TotalBatchCostTextBlock"
-                                           Text="$0.00"
-                                           FontSize="22"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentBrush}"/>
-                                <TextBlock x:Name="UnitCostTextBlock"
-                                           Text="($0.00 / кг)"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           Margin="0,2,0,0"/>
+                                <TextBlock Text="{loc:Loc Key=MEAT_COMPLETE_WIN_COST_TITLE}" Style="{StaticResource CardTitleTextStyle}"/>
+
+                                <Border Style="{StaticResource SubCardBorderStyle}" BorderBrush="{DynamicResource AccentBrush}" Margin="{StaticResource FieldRowMargin}">
+                                    <StackPanel>
+                                        <TextBlock Text="{loc:Loc Key=MEAT_LABEL_COST_PREFIX}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                        <TextBlock x:Name="TotalBatchCostTextBlock"
+                                                   Text="$0.00"
+                                                   FontSize="22"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                        <TextBlock x:Name="UnitCostTextBlock"
+                                                   Text="($0.00 / кг)"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <CheckBox x:Name="UseOverheadCheckBox"
+                                          Content="{loc:Loc Key=MEAT_CHECK_OVERHEAD}"
+                                          FontWeight="SemiBold"
+                                          Margin="0,4,0,6"
+                                          Checked="CostInputs_Changed"
+                                          Unchecked="CostInputs_Changed"/>
+
+                                <TextBox x:Name="OverheadPercentageTextBox"
+                                         Text="15"
+                                         Margin="0,0,0,10"
+                                         TextChanged="CostInputs_Changed"/>
+
+                                <TextBlock Text="{loc:Loc Key=CHEESE_WEIGH_WIN_LABEL_SELLING_PRICE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="UnitPriceTextBox"
+                                         FontWeight="SemiBold"
+                                         TextChanged="UnitPriceTextBox_TextChanged"/>
                             </StackPanel>
                         </Border>
 
-                        <CheckBox x:Name="UseOverheadCheckBox"
-                                  Content="{loc:Loc Key=MEAT_CHECK_OVERHEAD}"
-                                  FontWeight="SemiBold"
-                                  Margin="0,4,0,6"
-                                  Checked="CostInputs_Changed"
-                                  Unchecked="CostInputs_Changed"/>
+                        <!-- Карточка 2: Направление выпуска (Камера вяления или Склад) -->
+                        <Border Style="{StaticResource CardBorderLastStyle}" Padding="14">
+                            <StackPanel>
+                                <CheckBox x:Name="RequiresAgingCheckBox"
+                                          Content="{loc:Loc Key=MEAT_AGING_GROUP_TRANSFER}"
+                                          FontWeight="Bold"
+                                          Margin="0,0,0,10"
+                                          Checked="RequiresAgingCheckBox_Changed"
+                                          Unchecked="RequiresAgingCheckBox_Changed"/>
 
-                        <TextBox x:Name="OverheadPercentageTextBox"
-                                 Text="15"
-                                 Margin="0,0,0,14"
-                                 TextChanged="CostInputs_Changed"/>
+                                <StackPanel x:Name="AgingOptionsPanel" Visibility="Collapsed">
+                                    <TextBlock Text="{loc:Loc Key=MEAT_AGING_LABEL_CHAMBER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="AgingChamberComboBox"
+                                              DisplayMemberPath="Name"
+                                              SelectedValuePath="Id"
+                                              Margin="0,0,0,8"/>
+
+                                    <TextBlock Text="{loc:Loc Key=CHEESE_AGING_LABEL_MIN_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="MinAgingDaysTextBox"
+                                             Text="14"
+                                             FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <StackPanel x:Name="WarehouseOptionsPanel">
+                                    <TextBlock Text="{loc:Loc Key=UI_COMMON_LABEL_EXPIRATION_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <DatePicker x:Name="ExpirationDatePicker" Margin="0,0,0,8"/>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_14_DAYS}" Click="AddDays_Click" Tag="14" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                        <Button Content="{loc:Loc Key=UI_COMMON_BTN_ADD_30_DAYS}" Click="AddDays_Click" Tag="30" Style="{StaticResource TableCellButtonStyle}" Margin="0,0,4,0"/>
+                                        <Button Content="{loc:Loc Key=UI_COMMON_BTN_CLEAR}" Click="ClearDate_Click" Style="{StaticResource DangerButtonStyle}" Padding="6,2" FontSize="11"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
+                </ScrollViewer>
             </Grid>
 
             <!-- 3. ПОДВАЛ -->

@@ -11,6 +11,7 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.CreateAndShipSal
 public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSalesOrderCommand, Result<Guid>>
 {
     private const decimal VOLUME_EPSILON = 0.001m;
+    private const string ERR_ITEM_NOT_SELLABLE = "SALES.ITEM_NOT_SELLABLE";
 
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
@@ -84,6 +85,11 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
                 return Result.Failure<Guid>(Error.NotFound(ErrorCodes.Inventory.STOCK_LOT_NOT_FOUND));
             }
 
+            if (!products.TryGetValue(lot.ItemId, out var product) || product.IsSemiFinished)
+            {
+                return Result.Failure<Guid>(Error.Validation(ERR_ITEM_NOT_SELLABLE));
+            }
+
             var unsoldItems = lot.Items.Where(i => !i.IsSold).ToList();
             decimal shippedQuantity;
 
@@ -114,14 +120,10 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
                 lot.AdjustQuantity(-shippedQuantity);
             }
 
-            var productDiscount = products.TryGetValue(lot.ItemId, out var product)
-                ? product.DiscountPercentage
-                : 0m;
-
             var lineDiscount = DiscountCalculator.CalculateForLine(
                 customer,
                 discountPolicy,
-                productDiscount,
+                product.DiscountPercentage,
                 activePromos,
                 lot.ItemId,
                 request.ManualDiscountPercentage,

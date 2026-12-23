@@ -271,6 +271,11 @@ namespace CraftFlow.Api.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsSemiFinished")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -395,17 +400,22 @@ namespace CraftFlow.Api.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal>("Quantity")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
-                    b.Property<Guid>("RawMaterialId")
+                    b.Property<Guid?>("RawMaterialId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("RecipeId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
 
                     b.HasIndex("RawMaterialId");
 
@@ -2607,17 +2617,23 @@ namespace CraftFlow.Api.Migrations
 
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.RecipeIngredient", b =>
                 {
+                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.RawMaterial", "RawMaterial")
                         .WithMany()
                         .HasForeignKey("RawMaterialId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Recipe", "Recipe")
                         .WithMany("Ingredients")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Product");
 
                     b.Navigation("RawMaterial");
 

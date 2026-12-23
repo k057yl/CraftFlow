@@ -1,4 +1,6 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.MeatProcessing;
+using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -15,6 +17,11 @@ public partial class CompleteMeatWindow : Window
     private const string PRICE_FORMAT = "F2";
     private const string WEIGHT_FORMAT = "0.###";
     private const string INITIAL_WEIGHT_FORMAT = "0.##";
+    private const string DEFAULT_MIN_AGING_DAYS = "14";
+    private const string BATCH_NAME_FMT = "{0} ({1})";
+    private const string COST_DISPLAY_FMT = "${0}";
+    private const string OVERHEAD_FORMAT = "0.##";
+    private const string UNIT_COST_DISPLAY_FMT = "(${0} / {1})";
     private const int MAX_UNITS_COUNT = 200;
 
     private const string KEY_UNIT_KG = "UI_UNIT_KG";
@@ -23,17 +30,25 @@ public partial class CompleteMeatWindow : Window
     private const string KEY_ERR_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
 
     public ObservableCollection<MeatPackagingUnitRow> PackagingUnits { get; } = [];
+    public bool WasSentToAging { get; private set; }
 
     private readonly Guid _batchId;
     private readonly decimal _rawCost;
     private bool _isSyncingWeights;
+    private bool _isSyncingPrice;
+    private bool _isPriceManuallyEdited;
 
     public CompleteMeatWindow(
         Guid batchId,
         string batchNumber,
         string recipeName,
         decimal initialWeightKg,
-        decimal rawCost)
+        decimal rawCost,
+        IEnumerable<LookupItem>? agingChambers = null,
+        bool defaultRequiresAging = false,
+        int? defaultMinAgingDays = null,
+        int? defaultShelfLifeDays = null,
+        decimal? defaultOverheadPercentage = null)
     {
         InitializeComponent();
 
@@ -45,14 +60,58 @@ public partial class CompleteMeatWindow : Window
 
         PackagingUnitsItemsControl.ItemsSource = PackagingUnits;
 
+        var chambersList = agingChambers?.ToList() ?? [];
+        AgingChamberComboBox.ItemsSource = chambersList;
+        if (chambersList.Count > 0)
+            AgingChamberComboBox.SelectedIndex = 0;
+
+        MinAgingDaysTextBox.Text = defaultMinAgingDays is > 0
+            ? defaultMinAgingDays.Value.ToString(CultureInfo.InvariantCulture)
+            : DEFAULT_MIN_AGING_DAYS;
+
+        if (defaultOverheadPercentage.HasValue)
+        {
+            UseOverheadCheckBox.IsChecked = true;
+            OverheadPercentageTextBox.Text = defaultOverheadPercentage.Value.ToString(OVERHEAD_FORMAT, CultureInfo.InvariantCulture);
+        }
+
+        if (defaultShelfLifeDays is > 0)
+        {
+            ExpirationDatePicker.SelectedDate = DateTime.Today.AddDays(defaultShelfLifeDays.Value);
+        }
+
+        RequiresAgingCheckBox.IsChecked = defaultRequiresAging;
+
         _isSyncingWeights = true;
-        CompleteBatchNameTextBox.Text = $"{batchNumber} ({Get(KEY_FINISHED_PRODUCTS)})";
+        CompleteBatchNameTextBox.Text = string.Format(BATCH_NAME_FMT, batchNumber, Get(KEY_FINISHED_PRODUCTS));
         ActualOutputQuantityTextBox.Text = initialWeightKg.ToString(INITIAL_WEIGHT_FORMAT, CultureInfo.InvariantCulture);
         ActualUnitsCountTextBox.Text = DEFAULT_UNITS_TEXT;
         _isSyncingWeights = false;
 
         RebuildPackagingUnits(1, initialWeightKg);
         RecalculateCompletionCostUI();
+    }
+
+    private void RequiresAgingCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (AgingOptionsPanel == null || WarehouseOptionsPanel == null) return;
+
+        bool requiresAging = RequiresAgingCheckBox.IsChecked == true;
+        AgingOptionsPanel.Visibility = requiresAging ? Visibility.Visible : Visibility.Collapsed;
+        WarehouseOptionsPanel.Visibility = requiresAging ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void AddDays_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out int days))
+        {
+            ExpirationDatePicker.SelectedDate = DateTime.Today.AddDays(days);
+        }
+    }
+
+    private void ClearDate_Click(object sender, RoutedEventArgs e)
+    {
+        ExpirationDatePicker.SelectedDate = null;
     }
 
     private static bool TryParseDecimal(string text, out decimal result)
@@ -72,6 +131,7 @@ public partial class CompleteMeatWindow : Window
 
     private void RebuildPackagingUnits(int count, decimal totalWeight)
     {
+        if (PackagingUnits == null) return;
         _isSyncingWeights = true;
         try
         {
@@ -153,6 +213,12 @@ public partial class CompleteMeatWindow : Window
         RecalculateCompletionCostUI();
     }
 
+    private void UnitPriceTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isSyncingPrice)
+            _isPriceManuallyEdited = true;
+    }
+
     private void RecalculateCompletionCostUI()
     {
         if (TotalBatchCostTextBlock == null || UnitCostTextBlock == null) return;
@@ -168,8 +234,15 @@ public partial class CompleteMeatWindow : Window
 
         decimal unitCostPerKg = totalBatchCost / actualWeight;
 
-        TotalBatchCostTextBlock.Text = $"${totalBatchCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)}";
-        UnitCostTextBlock.Text = $"(${unitCostPerKg.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture)} / {Get(KEY_UNIT_KG)})";
+        TotalBatchCostTextBlock.Text = string.Format(COST_DISPLAY_FMT, totalBatchCost.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture));
+        UnitCostTextBlock.Text = string.Format(UNIT_COST_DISPLAY_FMT, unitCostPerKg.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture), Get(KEY_UNIT_KG));
+
+        if (UnitPriceTextBox != null && !_isPriceManuallyEdited)
+        {
+            _isSyncingPrice = true;
+            UnitPriceTextBox.Text = unitCostPerKg.ToString(PRICE_FORMAT, CultureInfo.InvariantCulture);
+            _isSyncingPrice = false;
+        }
     }
 
     private async void CompleteMeat_Click(object sender, RoutedEventArgs e)
@@ -195,12 +268,44 @@ public partial class CompleteMeatWindow : Window
         if (UseOverheadCheckBox.IsChecked == true)
         {
             if (TryParseDecimal(OverheadPercentageTextBox.Text, out var parsedOverhead) && parsedOverhead >= 0)
+            {
                 overheadPercentage = parsedOverhead;
+            }
             else
             {
                 SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
                 return;
             }
+        }
+
+        decimal? unitPrice = null;
+        if (UnitPriceTextBox != null && !string.IsNullOrWhiteSpace(UnitPriceTextBox.Text))
+        {
+            if (TryParseDecimal(UnitPriceTextBox.Text, out var parsedPrice) && parsedPrice > 0)
+            {
+                unitPrice = parsedPrice;
+            }
+            else
+            {
+                SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
+                return;
+            }
+        }
+
+        bool requiresAging = RequiresAgingCheckBox.IsChecked == true;
+        Guid? agingChamberId = null;
+        int? minAgingDays = null;
+
+        if (requiresAging)
+        {
+            if (AgingChamberComboBox.SelectedValue is not Guid chamberId || chamberId == Guid.Empty ||
+                !int.TryParse(MinAgingDaysTextBox.Text.Trim(), out var parsedDays) || parsedDays < 0)
+            {
+                SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
+                return;
+            }
+            agingChamberId = chamberId;
+            minAgingDays = parsedDays;
         }
 
         decimal totalActualOutput = itemWeights.Sum();
@@ -210,18 +315,30 @@ public partial class CompleteMeatWindow : Window
         CompleteButton.IsEnabled = false;
         try
         {
-            var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new
-            {
-                ActualOutputQuantity = totalActualOutput,
-                UnitsCount = itemWeights.Count,
-                OverheadPercentage = overheadPercentage,
-                BatchNumber = string.IsNullOrWhiteSpace(customBatchName) ? null : customBatchName
-            });
+            var request = new CompleteMeatBatchRequest(
+                ActualOutputQuantity: totalActualOutput,
+                UnitsCount: itemWeights.Count,
+                OverheadPercentage: overheadPercentage,
+                BatchNumber: string.IsNullOrWhiteSpace(customBatchName) ? null : customBatchName,
+                ItemWeights: itemWeights,
+                UnitPrice: unitPrice,
+                RequiresAging: requiresAging,
+                MeatAgingChamberId: agingChamberId,
+                MinAgingDays: minAgingDays,
+                StorageLocationId: null,
+                ExpirationDate: requiresAging ? null : ExpirationDatePicker.SelectedDate);
+
+            var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, request);
 
             if (isSuccess)
+            {
+                WasSentToAging = requiresAging;
                 DialogResult = true;
+            }
             else
+            {
                 SetStatus(error, Brushes.Red);
+            }
         }
         finally
         {

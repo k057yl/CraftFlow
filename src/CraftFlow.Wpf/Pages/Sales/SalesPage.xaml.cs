@@ -71,6 +71,8 @@ public partial class SalesPage : Page
     private const string KEY_COL_TOTAL_SUM = "SALES_COL_TOTAL_SUM";
     private const string KEY_PRINT_OVERRIDE_NOTE_FMT = "SALES_PRINT_OVERRIDE_NOTE_FMT";
 
+    private const string SELLABLE_STOCK_LOTS_ENDPOINT_FMT = "{0}?warehouseId={1}&onlySellableProducts=true";
+
     private bool _isInitializing = true;
     private Guid? _editingCustomerId;
 
@@ -161,7 +163,8 @@ public partial class SalesPage : Page
 
         try
         {
-            var stockLots = await ApiService.Instance.GetAsync<List<StockLotDto>>($"{ApiEndpoints.Inventory.STOCK_LOTS}?warehouseId={warehouseId}");
+            var stockLots = await ApiService.Instance.GetAsync<List<StockLotDto>>(
+                string.Format(SELLABLE_STOCK_LOTS_ENDPOINT_FMT, ApiEndpoints.Inventory.STOCK_LOTS, warehouseId));
 
             AvailableLots.Clear();
 

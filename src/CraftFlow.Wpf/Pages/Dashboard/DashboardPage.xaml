@@ -28,54 +28,55 @@
         </Style>
     </Page.Resources>
 
-    <Grid Margin="{StaticResource PagePadding}" Visibility="{auth:HasPermission Permission=DASHBOARD_VIEW}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Border Style="{StaticResource PageRootBorderStyle}" Visibility="{auth:HasPermission Permission=DASHBOARD_VIEW}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
         <!-- 1. ПАНЕЛЬ ФИЛЬТРОВ ПЕРИОДА -->
-        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="{StaticResource CompactCardPadding}" Margin="{StaticResource CardMarginBottom}">
-            <DockPanel>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Loc Key=DASH_DATE_FROM}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
-                    <DatePicker x:Name="FromDatePicker" Width="125" Height="{StaticResource ControlHeight}" Margin="0,0,12,0"/>
+            <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="{StaticResource CompactCardPadding}" Margin="{StaticResource CardMarginBottom}">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Loc Key=DASH_DATE_FROM}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <DatePicker x:Name="FromDatePicker" Width="125" Height="{StaticResource ControlHeight}" Margin="0,0,12,0"/>
 
-                    <TextBlock Text="{loc:Loc Key=DASH_DATE_TO}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
-                    <DatePicker x:Name="ToDatePicker" Width="125" Height="{StaticResource ControlHeight}" Margin="0,0,12,0"/>
+                        <TextBlock Text="{loc:Loc Key=DASH_DATE_TO}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AppForegroundBrush}"/>
+                        <DatePicker x:Name="ToDatePicker" Width="125" Height="{StaticResource ControlHeight}" Margin="0,0,12,0"/>
 
-                    <Button Content="{loc:Loc Key=DASH_BTN_REFRESH}"
+                        <Button Content="{loc:Loc Key=DASH_BTN_REFRESH}"
                             Click="RefreshDashboard_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Height="{StaticResource ControlHeight}"
                             Padding="14,0"
                             Margin="0,0,14,0"/>
 
-                    <Button Content="{loc:Loc Key=DASH_PERIOD_7D}"
+                        <Button Content="{loc:Loc Key=DASH_PERIOD_7D}"
                             Click="Period7Days_Click"
                             Style="{StaticResource QuickPeriodButtonStyle}"/>
 
-                    <Button Content="{loc:Loc Key=DASH_PERIOD_30D}"
+                        <Button Content="{loc:Loc Key=DASH_PERIOD_30D}"
                             Click="Period30Days_Click"
                             Style="{StaticResource QuickPeriodButtonStyle}"/>
 
-                    <Button Content="{loc:Loc Key=DASH_PERIOD_MONTH}"
+                        <Button Content="{loc:Loc Key=DASH_PERIOD_MONTH}"
                             Click="PeriodCurrentMonth_Click"
                             Style="{StaticResource QuickPeriodButtonStyle}"
                             Margin="0"/>
-                </StackPanel>
+                    </StackPanel>
 
-                <TextBlock Text="{loc:Loc Key=DASH_SUBTITLE_PERIOD}"
+                    <TextBlock Text="{loc:Loc Key=DASH_SUBTITLE_PERIOD}"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
                            FontSize="11"
                            Opacity="0.65"
                            Foreground="{DynamicResource AppForegroundBrush}"/>
-            </DockPanel>
-        </Border>
+                </DockPanel>
+            </Border>
 
-        <!-- 2. ОПЕРАТИВНЫЕ АЛАРМЫ (4 КЛИКАБЕЛЬНЫЕ КАРТОЧКИ) -->
+            <!-- 2. ОПЕРАТИВНЫЕ АЛАРМЫ (4 КЛИКАБЕЛЬНЫЕ КАРТОЧКИ) -->
         <Grid Grid.Row="1" Margin="{StaticResource CardMarginBottom}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -384,4 +385,5 @@
             </Grid>
         </Grid>
     </Grid>
+</Border>
 </Page>

@@ -38,9 +38,10 @@ public static class TraceabilityConstants
         SELECT 
             sl."Id" AS RawMaterialStockLotId,
             COALESCE(sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS RawMaterialBatchNumber,
-            COALESCE(rm."Name", @DefaultMaterialName) AS RawMaterialName
+            COALESCE(rm."Name", p."Name", @DefaultMaterialName) AS RawMaterialName
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} sl
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = sl."ItemId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = sl."ItemId"
         WHERE sl."Id" = @StockLotId AND sl."TenantId" = @TenantId
         LIMIT 1;
         """;
@@ -330,16 +331,18 @@ public static class TraceabilityConstants
     public const string SQL_GET_BACKWARD_CONSUMED = $"""
         SELECT 
             COALESCE(rm_sl."Id", ci."StockLotId", ci."RawMaterialId") AS RawMaterialStockLotId,
-            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
+            COALESCE(rm."Name", p."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
             COALESCE(rm_sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS BatchNumber,
             ci."Quantity" AS QuantityUsed,
-            COALESCE(uom."Code", '') AS UnitOfMeasure,
+            COALESCE(uom."Code", puom."Code", '') AS UnitOfMeasure,
             sup."Id" AS SupplierId,
             COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName
         FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_CONSUMED_INGREDIENTS} ci
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = ci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = ci."RawMaterialId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = rm."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = ci."RawMaterialId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} puom ON puom."Id" = p."UnitOfMeasureId"
         LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
         WHERE ci."CheeseBatchId" = @BatchId AND ci."TenantId" = @TenantId
 
@@ -347,16 +350,18 @@ public static class TraceabilityConstants
 
         SELECT 
             COALESCE(rm_sl."Id", fci."StockLotId", fci."RawMaterialId") AS RawMaterialStockLotId,
-            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
+            COALESCE(rm."Name", p."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
             COALESCE(rm_sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS BatchNumber,
             fci."Quantity" AS QuantityUsed,
-            COALESCE(uom."Code", '') AS UnitOfMeasure,
+            COALESCE(uom."Code", puom."Code", '') AS UnitOfMeasure,
             sup."Id" AS SupplierId,
             COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName
         FROM {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_CONSUMED_INGREDIENTS} fci
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = fci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = fci."RawMaterialId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = rm."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = fci."RawMaterialId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} puom ON puom."Id" = p."UnitOfMeasureId"
         LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
         WHERE fci."FermentationBatchId" = @BatchId AND fci."TenantId" = @TenantId
 
@@ -364,16 +369,18 @@ public static class TraceabilityConstants
 
         SELECT 
             COALESCE(rm_sl."Id", bci."StockLotId", bci."RawMaterialId") AS RawMaterialStockLotId,
-            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
+            COALESCE(rm."Name", p."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
             COALESCE(rm_sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS BatchNumber,
             bci."Quantity" AS QuantityUsed,
-            COALESCE(uom."Code", '') AS UnitOfMeasure,
+            COALESCE(uom."Code", puom."Code", '') AS UnitOfMeasure,
             sup."Id" AS SupplierId,
             COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName
         FROM {DbSchemas.BREWERY}.{DbTables.BREW_CONSUMED_INGREDIENTS} bci
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = bci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = bci."RawMaterialId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = rm."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = bci."RawMaterialId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} puom ON puom."Id" = p."UnitOfMeasureId"
         LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
         WHERE bci."BrewBatchId" = @BatchId AND bci."TenantId" = @TenantId
 
@@ -381,16 +388,18 @@ public static class TraceabilityConstants
 
         SELECT 
             COALESCE(rm_sl."Id", mci."StockLotId", mci."RawMaterialId") AS RawMaterialStockLotId,
-            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
+            COALESCE(rm."Name", p."Name", '{DEFAULT_MATERIAL_NAME}') AS RawMaterialName,
             COALESCE(rm_sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS BatchNumber,
             mci."Quantity" AS QuantityUsed,
-            COALESCE(uom."Code", '') AS UnitOfMeasure,
+            COALESCE(uom."Code", puom."Code", '') AS UnitOfMeasure,
             sup."Id" AS SupplierId,
             COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName
         FROM {DbSchemas.MEAT_PROCESSING}.{DbTables.MEAT_CONSUMED_INGREDIENTS} mci
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} rm_sl ON rm_sl."Id" = mci."StockLotId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = mci."RawMaterialId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = rm."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = mci."RawMaterialId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} puom ON puom."Id" = p."UnitOfMeasureId"
         LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = rm_sl."SupplierId"
         WHERE mci."MeatBatchId" = @BatchId AND mci."TenantId" = @TenantId;
         """;

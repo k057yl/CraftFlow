@@ -6,6 +6,7 @@ using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging.GetMe
 using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging.GetMeatAgingLots;
 using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging.ReleaseMeatAgingLot;
 using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging.TransferMeatBatchToAging;
+using CraftFlow.Api.Modules.ProductionVerticalModules.MeatProcessing.Aging.DiscardMeatAgingItems;
 using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.MeatProcessing.Aging;
 using MediatR;
@@ -42,5 +43,8 @@ public static class MeatAgingProcessingEndpoints
 
         group.MapPost(ApiEndpoints.MeatProcessing.AGING_LOT_DISCARD, async (Guid id, DiscardMeatAgingLotRequest request, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DiscardMeatAgingLotCommand(id, request), ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.MeatProcessing.AGING_LOT_DISCARD_ITEMS, async (Guid id, DiscardMeatAgingItemsRequest request, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new DiscardMeatAgingItemsCommand(id, request), ct)).ToHttpResult());
     }
 }

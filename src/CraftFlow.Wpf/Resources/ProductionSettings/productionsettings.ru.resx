@@ -143,6 +143,10 @@
 	<data name="SETTINGS_RECIPES_LABEL_INGREDIENTS_SECTION" xml:space="preserve"><value>Состав рецепта (на плановый выход)</value></data>
 	<data name="SETTINGS_RECIPES_LABEL_TECH_NOTES" xml:space="preserve"><value>Технологическая карта / примечания</value></data>
 	<data name="SETTINGS_RECIPES_BTN_CREATE_RECIPE" xml:space="preserve"><value>Сохранить рецепт</value></data>
+	<data name="SETTINGS_RECIPES_BTN_NEW_SEMI_FINISHED" xml:space="preserve"><value>+ Новый полуфабрикат</value></data>
+	<data name="SETTINGS_RECIPES_HEADER_NEW_SEMI_FINISHED" xml:space="preserve"><value>Создание полуфабриката</value></data>
+	<data name="SETTINGS_RECIPES_BTN_CREATE_SEMI_FINISHED" xml:space="preserve"><value>Создать полуфабрикат</value></data>
+	<data name="SETTINGS_RECIPES_SEMI_FINISHED_BADGE" xml:space="preserve"><value>[П/Ф]</value></data>
 
 	<data name="SETTINGS_RECIPES_MENU_NEW_VERSION" xml:space="preserve"><value>Создать новую версию</value></data>
 	<data name="SETTINGS_RECIPES_MENU_HIDE" xml:space="preserve"><value>В архив</value></data>

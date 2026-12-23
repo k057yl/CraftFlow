@@ -147,4 +147,26 @@
 	<data name="WRITEOFF_BTN_CONFIRM" xml:space="preserve"><value>Списать</value></data>
 	<data name="WRITEOFF_ERR_EMPTY_SELECTION" xml:space="preserve"><value>Укажите списываемый вес или выберите конкретные единицы!</value></data>
 	<data name="WRITEOFF_ERR_EXCEEDS_STOCK_FMT" xml:space="preserve"><value>Списываемый вес ({0:N2} кг) превышает доступный остаток ({1:N2} кг)!</value></data>
+
+	<!-- ========================================== -->
+	<!-- График динамики веса и отклонение выхода   -->
+	<!-- ========================================== -->
+	<data name="CHEESE_COMPLETE_WIN_DEVIATION_FMT" xml:space="preserve"><value>План: {0:0.###} {1} ({2}{3:0.###} {1} / {2}{4:0.#}%)</value></data>
+
+	<data name="AGING_CHART_WIN_TITLE" xml:space="preserve"><value>Динамика веса и усушки</value></data>
+	<data name="AGING_CHART_HEADER_FMT" xml:space="preserve"><value>{0} / {1}</value></data>
+	<data name="AGING_CHART_LBL_INITIAL_WEIGHT" xml:space="preserve"><value>Начальный вес</value></data>
+	<data name="AGING_CHART_LBL_CURRENT_WEIGHT" xml:space="preserve"><value>Текущий вес</value></data>
+	<data name="AGING_CHART_LBL_WEIGHT_LOSS" xml:space="preserve"><value>Потеря веса</value></data>
+	<data name="AGING_CHART_LBL_AGING_DAYS" xml:space="preserve"><value>Выдержка</value></data>
+	<data name="AGING_CHART_TITLE_DYNAMICS" xml:space="preserve"><value>Динамика веса партии</value></data>
+	<data name="AGING_CHART_WEIGHT_FMT" xml:space="preserve"><value>{0:0.##} {1}</value></data>
+	<data name="AGING_CHART_LOSS_FMT" xml:space="preserve"><value>{0:0.#}%</value></data>
+	<data name="AGING_CHART_DAYS_FMT" xml:space="preserve"><value>{0} дн.</value></data>
+	<data name="AGING_CHART_DAY_LABEL_FMT" xml:space="preserve"><value>День {0}</value></data>
+	<data name="AGING_CHART_TOOLTIP_DAY_FMT" xml:space="preserve"><value>День {0} ({1:dd.MM})</value></data>
+	<data name="AGING_CHART_TOOLTIP_WEIGHT_FMT" xml:space="preserve"><value>Вес: {0:0.###} {1} (-{2:0.#}%)</value></data>
+	<data name="AGING_CHART_SUBTITLE_POINTS_FMT" xml:space="preserve"><value>Контрольных взвешиваний: {0}</value></data>
+	<data name="AGING_CHART_SUBTITLE_NO_POINTS" xml:space="preserve"><value>Контрольные взвешивания ещё не вносились</value></data>
+	<data name="AGING_READING_WEIGHT_SHRINKAGE_FMT" xml:space="preserve"><value>{0:0.###} {1} (-{2:0.#}%)</value></data>
 </root>

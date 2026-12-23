@@ -5,7 +5,11 @@ using MediatR;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.Catalog.Products.CreateProduct;
 
-public record CreateProductCommand(string Name, Guid UnitOfMeasureId) : IRequest<Result<Guid>>, IRequirePermission
+public record CreateProductCommand(
+    string Name,
+    Guid UnitOfMeasureId,
+    bool IsSemiFinished = false
+) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.RECIPES_MANAGE;
 }

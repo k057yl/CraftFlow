@@ -1,0 +1,87 @@
+﻿<Window x:Class="CraftFlow.Wpf.Windows.AgingWeightChartWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
+        Title="{loc:Loc Key=AGING_CHART_WIN_TITLE}"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource StandardModalWindowStyle}">
+
+    <Border Style="{StaticResource PageRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. Шапка и 4 ключевых показателя -->
+            <Border Grid.Row="0" Style="{StaticResource ModalHeaderCardStyle}">
+                <StackPanel>
+                    <TextBlock x:Name="HeaderTitleTextBlock"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Margin="0,0,0,12"/>
+
+                    <UniformGrid Columns="4">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="{loc:Loc Key=AGING_CHART_LBL_INITIAL_WEIGHT}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="InitialWeightTextBlock" FontSize="20" FontWeight="Bold"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="{loc:Loc Key=AGING_CHART_LBL_CURRENT_WEIGHT}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="CurrentWeightTextBlock" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="{loc:Loc Key=AGING_CHART_LBL_WEIGHT_LOSS}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="WeightLossTextBlock" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Key=AGING_CHART_LBL_AGING_DAYS}" Style="{StaticResource MutedCaptionTextStyle}"/>
+                            <TextBlock x:Name="AgingDaysTextBlock" FontSize="20" FontWeight="Bold"/>
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. График динамики веса -->
+            <Border Grid.Row="1" Style="{StaticResource CardBorderLastStyle}" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="{loc:Loc Key=AGING_CHART_TITLE_DYNAMICS}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ChartSubtitleTextBlock"
+                                   FontSize="11"
+                                   Opacity="0.65"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <Canvas Grid.Row="1"
+                            x:Name="ChartCanvas"
+                            Background="Transparent"
+                            ClipToBounds="False"
+                            SizeChanged="ChartCanvas_SizeChanged"/>
+                </Grid>
+            </Border>
+
+            <!-- 3. Подвал -->
+            <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
+                <Button Content="{loc:Loc Key=UI_BTN_CLOSE}"
+                        Click="Close_Click"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Width="120"
+                        HorizontalAlignment="Right"/>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

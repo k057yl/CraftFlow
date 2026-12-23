@@ -10,20 +10,24 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain
         public Guid UnitOfMeasureId { get; private set; }
         public UnitOfMeasure UnitOfMeasure { get; private set; } = null!;
         public decimal DiscountPercentage { get; private set; }
+        public bool IsSemiFinished { get; private set; }
 
         private Product() { }
 
-        public static Product Create(string name, Guid unitOfMeasureId)
+        public static Product Create(string name, Guid unitOfMeasureId, bool isSemiFinished = false)
         {
             return new Product
             {
                 Id = Guid.NewGuid(),
                 Name = name,
-                UnitOfMeasureId = unitOfMeasureId
+                UnitOfMeasureId = unitOfMeasureId,
+                IsSemiFinished = isSemiFinished
             };
         }
 
         public void Rename(string name) => Name = name;
+
+        public void SetSemiFinished(bool isSemiFinished) => IsSemiFinished = isSemiFinished;
 
         public void SetDiscount(decimal discountPercentage)
         {

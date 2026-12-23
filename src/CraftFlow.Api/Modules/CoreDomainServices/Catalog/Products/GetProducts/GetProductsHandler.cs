@@ -23,7 +23,7 @@ public class GetProductsHandler : IRequestHandler<GetProductsQuery, Result<List<
                 _dbContext.UnitsOfMeasure.AsNoTracking(),
                 prod => prod.UnitOfMeasureId,
                 uom => uom.Id,
-                (prod, uom) => new ProductDto(prod.Id, prod.Name, prod.UnitOfMeasureId, uom.Code)
+                (prod, uom) => new ProductDto(prod.Id, prod.Name, prod.UnitOfMeasureId, uom.Code, prod.IsSemiFinished)
             )
             .ToListAsync(cancellationToken);
 

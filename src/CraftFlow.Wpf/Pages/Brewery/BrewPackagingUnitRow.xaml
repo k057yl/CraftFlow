@@ -134,8 +134,6 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                                <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
                                             <Button Grid.Column="0"
@@ -145,12 +143,6 @@
                                                     Style="{StaticResource PrimaryButtonStyle}"/>
 
                                             <Button Grid.Column="2"
-                                                    Content="{loc:Loc Key=BREW_AGING_BTN_TRANSFER}"
-                                                    Click="OpenTransferToAgingWindow_Click"
-                                                    Height="{StaticResource ButtonHeight}"
-                                                    Style="{StaticResource SecondaryButtonStyle}"/>
-
-                                            <Button Grid.Column="4"
                                                     Content="{loc:Loc Key=BREW_BTN_OPEN_COMPLETE_WINDOW}"
                                                     Click="OpenCompleteBrewWindow_Click"
                                                     Height="{StaticResource ButtonHeight}"

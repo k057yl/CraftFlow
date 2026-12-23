@@ -1,5 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Common;
+using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -62,10 +62,10 @@ public partial class DiscountsControl : UserControl
                 }
             }
 
-            var products = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Catalog.PRODUCTS) ?? [];
+            var products = await ApiService.Instance.GetAsync<List<ProductDto>>(ApiEndpoints.Catalog.PRODUCTS) ?? [];
             Products.Clear();
             Products.Add(new LookupItem(Guid.Empty, Get("SALES_PROMO_ALL_PRODUCTS")));
-            foreach (var p in products)
+            foreach (var p in products.Where(p => !p.IsSemiFinished))
             {
                 Products.Add(new LookupItem(p.Id, p.Name));
             }

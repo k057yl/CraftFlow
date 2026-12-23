@@ -1,162 +1,165 @@
 ﻿<UserControl x:Class="CraftFlow.Wpf.Pages.MeatProcessing.Controls.MeatAgingControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
-             Foreground="{DynamicResource AppForegroundBrush}">
+             xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+            <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-    <Border Padding="0,8,0,0">
-        <Grid>
+        <!-- Левый див: Управление лотами + Замер микроклимата и журнал -->
+        <Grid Grid.Column="0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="{StaticResource BatchManagementRowHeight}"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Верхняя панель: Камера и действия над лотом -->
-            <GroupBox Grid.Row="0" Header="{loc:Loc Key=MEAT_AGING_GROUP_CONTROLS}" Margin="{StaticResource CardMarginBottom}">
+            <!-- Объединённый блок: Фильтр камеры и выпуск лота -->
+            <GroupBox Grid.Row="0"
+                      Header="{loc:Loc Key=MEAT_AGING_GROUP_CONTROLS}"
+                      Margin="{StaticResource CardMarginBottom}">
                 <Grid VerticalAlignment="Bottom">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.2*"/>
-                        <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="{loc:Loc Key=MEAT_AGING_LABEL_CHAMBER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="{loc:Loc Key=MEAT_AGING_LABEL_CHAMBER}"
+                                   Style="{StaticResource InputCaptionTextStyle}"/>
                         <ComboBox x:Name="ChamberFilterComboBox"
                                   DisplayMemberPath="Name"
                                   SelectedValuePath="Id"
-                                  Height="{StaticResource ControlHeight}"/>
+                                  Height="{StaticResource ControlHeight}"
+                                  SelectionChanged="ChamberFilterComboBox_SelectionChanged"/>
                     </StackPanel>
 
-                    <Button Grid.Column="2"
-                            Content="{loc:Loc Key=UI_BTN_REFRESH}"
-                            Click="Refresh_Click"
-                            Height="{StaticResource ButtonHeight}"
-                            VerticalAlignment="Bottom"
-                            Style="{StaticResource SecondaryButtonStyle}"/>
-
-                    <Button Grid.Column="4"
+                    <Button Grid.Row="1"
                             Content="{loc:Loc Key=MEAT_AGING_BTN_RELEASE}"
                             Click="ReleaseLot_Click"
                             Height="{StaticResource ButtonHeight}"
-                            VerticalAlignment="Bottom"
                             Style="{StaticResource PrimaryButtonStyle}"/>
-
-                    <Button Grid.Column="6"
-                            Content="{loc:Loc Key=MEAT_AGING_BTN_DISCARD}"
-                            Click="DiscardLot_Click"
-                            Height="{StaticResource ButtonHeight}"
-                            VerticalAlignment="Bottom"
-                            Style="{StaticResource SecondaryButtonStyle}"/>
                 </Grid>
             </GroupBox>
 
-            <!-- Основная область: Таблица лотов + Замеры и история -->
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
-                </Grid.ColumnDefinitions>
-
-                <GroupBox Grid.Column="0" Header="{loc:Loc Key=MEAT_AGING_GROUP_LOTS}">
-                    <DataGrid x:Name="AgingLotsDataGrid"
-                              AutoGenerateColumns="False"
-                              IsReadOnly="True"
-                              CanUserAddRows="False"
-                              SelectionMode="Single"
-                              Background="Transparent"
-                              GridLinesVisibility="Horizontal"
-                              SelectionChanged="AgingLotsDataGrid_SelectionChanged">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.15*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_AGING_COL_UNITS}" Binding="{Binding UnitsCount}" Width="0.55*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_AGING_COL_INITIAL_WEIGHT}" Binding="{Binding InitialWeightDisplay}" Width="0.85*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_WEIGHT}" Binding="{Binding CurrentWeightDisplay}" Width="0.85*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_SHRINKAGE}" Binding="{Binding ShrinkageDisplay}" Width="0.7*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=MEAT_AGING_COL_RELEASE_DATE}" Binding="{Binding TargetReleaseDisplay}" Width="0.9*"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </GroupBox>
-
-                <!-- Правая панель: Замер и история камеры -->
-                <Grid Grid.Column="2">
+            <!-- Объединённый блок: Замер микроклимата, уход и журнал -->
+            <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_GROUP_ADD_READING}">
+                <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <GroupBox Grid.Row="0" Header="{loc:Loc Key=MEAT_GROUP_ADD_READING}" Margin="{StaticResource CardMarginBottom}">
-                        <StackPanel>
-                            <Grid Margin="{StaticResource FieldRowMargin}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                    <!-- Ввод замера и операций ухода -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:Loc Key=MEAT_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="AgingTempTextBox" Height="{StaticResource ControlHeight}"/>
-                                </StackPanel>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=MEAT_LABEL_TEMP}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="AgingTempTextBox" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
 
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{loc:Loc Key=MEAT_LABEL_HUMIDITY}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="AgingHumidityTextBox" Height="{StaticResource ControlHeight}"/>
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=MEAT_LABEL_HUMIDITY}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="AgingHumidityTextBox" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
 
-                            <Grid Margin="{StaticResource FieldRowMargin}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{loc:Loc Key=MEAT_LABEL_CURRENT_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="AgingSampleWeightTextBox" Height="{StaticResource ControlHeight}"/>
+                            </StackPanel>
+                        </Grid>
 
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{loc:Loc Key=MEAT_LABEL_CURRENT_WEIGHT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                    <TextBox x:Name="AgingSampleWeightTextBox" Height="{StaticResource ControlHeight}"/>
-                                </StackPanel>
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,2">
-                                    <CheckBox x:Name="TurnedCheckBox"
-                                              Content="{loc:Loc Key=MEAT_AGING_CHECK_TURNED}"
-                                              FontSize="11"
-                                              Foreground="{DynamicResource AppForegroundBrush}"/>
-                                    <CheckBox x:Name="SmokedCheckBox"
-                                              Content="{loc:Loc Key=MEAT_AGING_CHECK_SMOKED}"
-                                              FontSize="11"
-                                              Foreground="{DynamicResource AppForegroundBrush}"
-                                              Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Grid>
+                            <CheckBox Grid.Column="0"
+                                      x:Name="TurnedCheckBox"
+                                      Content="{loc:Loc Key=MEAT_AGING_CHECK_TURNED}"
+                                      FontSize="11"
+                                      Foreground="{DynamicResource AppForegroundBrush}"/>
 
+                            <CheckBox Grid.Column="2"
+                                      x:Name="SmokedCheckBox"
+                                      Content="{loc:Loc Key=MEAT_AGING_CHECK_SMOKED}"
+                                      FontSize="11"
+                                      Foreground="{DynamicResource AppForegroundBrush}"/>
+                        </Grid>
+
+                        <StackPanel Margin="0,0,0,10">
                             <TextBlock Text="{loc:Loc Key=MEAT_LABEL_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <TextBox x:Name="AgingNotesTextBox"
-                                     Height="{StaticResource ControlHeight}"
-                                     Margin="0,0,0,12"/>
-
-                            <Button Content="{loc:Loc Key=MEAT_BTN_ADD_READING}"
-                                    Click="AddAgingReading_Click"
-                                    Height="{StaticResource ButtonHeight}"
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                            <TextBox x:Name="AgingNotesTextBox" Height="{StaticResource ControlHeight}"/>
                         </StackPanel>
-                    </GroupBox>
 
-                    <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_GROUP_HISTORY}">
-                        <ListBox x:Name="AgingReadingsListBox"
-                                 DisplayMemberPath="Summary"
-                                 Background="Transparent"
-                                 BorderThickness="1"
-                                 BorderBrush="{DynamicResource BorderBrush}"/>
-                    </GroupBox>
+                        <Button Content="{loc:Loc Key=MEAT_BTN_ADD_READING}"
+                                Click="AddAgingReading_Click"
+                                Height="{StaticResource ButtonHeight}"
+                                HorizontalAlignment="Left"
+                                Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+
+                    <!-- Разделитель и заголовок журнала -->
+                    <Border Grid.Row="1"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="{StaticResource SectionDividerBorderThickness}"
+                            Padding="{StaticResource SectionDividerPadding}"
+                            Margin="0,0,0,8">
+                        <TextBlock Text="{loc:Loc Key=MEAT_GROUP_HISTORY}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AppForegroundBrush}"/>
+                    </Border>
+
+                    <!-- Список истории -->
+                    <ListBox Grid.Row="2"
+                             x:Name="AgingReadingsListBox"
+                             DisplayMemberPath="Summary"
+                             Background="Transparent"
+                             BorderThickness="1"
+                             BorderBrush="{DynamicResource BorderBrush}"/>
                 </Grid>
-            </Grid>
+            </GroupBox>
         </Grid>
-    </Border>
+
+        <!-- Правый див: Место под фото -> Партии в камере вяления на всю высоту -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{StaticResource RightArtOffsetRowHeight}"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <GroupBox Grid.Row="1" Header="{loc:Loc Key=MEAT_AGING_GROUP_LOTS}">
+                <DataGrid x:Name="AgingLotsDataGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single"
+                          Background="Transparent"
+                          GridLinesVisibility="Horizontal"
+                          SelectionChanged="AgingLotsDataGrid_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.15*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=MEAT_AGING_COL_UNITS}" Binding="{Binding UnitsCount}" Width="0.55*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=MEAT_AGING_COL_INITIAL_WEIGHT}" Binding="{Binding InitialWeightDisplay}" Width="0.85*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_WEIGHT}" Binding="{Binding CurrentWeightDisplay}" Width="0.85*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=MEAT_COL_SHRINKAGE}" Binding="{Binding ShrinkageDisplay}" Width="0.7*"/>
+                        <DataGridTextColumn Header="{loc:Loc Key=MEAT_AGING_COL_RELEASE_DATE}" Binding="{Binding TargetReleaseDisplay}" Width="0.9*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+        </Grid>
+    </Grid>
 </UserControl>

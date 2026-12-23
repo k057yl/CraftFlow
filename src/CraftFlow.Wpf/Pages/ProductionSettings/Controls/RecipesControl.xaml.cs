@@ -25,10 +25,32 @@ public class RecipeGridItem
 
 public partial class RecipesControl : UserControl
 {
+    private const string KEY_MODULE_CHEESE = "UI_MODULE_CHEESE_MAKING";
+    private const string KEY_MODULE_FERMENTATION = "UI_MODULE_FERMENTATION";
+    private const string KEY_MODULE_BREWERY = "UI_MODULE_BREWERY";
+    private const string KEY_MODULE_MEAT = "UI_MODULE_MEAT_PROCESSING";
+    private const string KEY_DATA_LOADED = "SETTINGS_MSG_DATA_LOADED_SUCCESS";
+    private const string KEY_ERR_DATA_LOAD_FMT = "SETTINGS_ERR_DATA_LOAD_FMT";
+    private const string KEY_ERR_INVALID_INPUT = "SETTINGS_ERR_INVALID_INPUT_FIELDS";
+    private const string KEY_MENU_RESTORE = "SETTINGS_RECIPES_MENU_RESTORE";
+    private const string KEY_MENU_HIDE = "SETTINGS_RECIPES_MENU_HIDE";
+    private const string KEY_MENU_NEW_VERSION = "SETTINGS_RECIPES_MENU_NEW_VERSION";
+    private const string KEY_CONFIRM_RESTORE_RAW = "SETTINGS_RECIPES_CONFIRM_RESTORE_RAW";
+    private const string KEY_CONFIRM_ARCHIVE_RAW = "SETTINGS_RECIPES_CONFIRM_ARCHIVE_RAW";
+    private const string KEY_CONFIRM_RESTORE_RECIPE = "SETTINGS_RECIPES_CONFIRM_RESTORE_RECIPE";
+    private const string KEY_CONFIRM_ARCHIVE_RECIPE = "SETTINGS_RECIPES_CONFIRM_ARCHIVE_RECIPE";
+    private const string KEY_CONFIRM_ACTION_TITLE = "UI_CONFIRM_ACTION_TITLE";
+
+    private const string SEGMENT_SEED = "seed";
+    private const string SEGMENT_RESTORE = "restore";
+    private const string INCLUDE_ARCHIVED_QUERY_FMT = "{0}?includeArchived={1}";
+    private const string DISPLAY_WITH_UOM_FMT = "{0} ({1})";
+
     public event Action<string, Brush>? StatusUpdated;
 
     public ObservableCollection<LookupItem> UnitsOfMeasure { get; } = [];
     public ObservableCollection<LookupItem> RawMaterials { get; } = [];
+    public ObservableCollection<ProductDto> SemiFinishedProducts { get; } = [];
     public ObservableCollection<RecipeGridItem> Recipes { get; } = [];
     public ObservableCollection<LookupItem> AvailableModules { get; } = [];
 
@@ -56,16 +78,16 @@ public partial class RecipesControl : UserControl
         var isSuperAdmin = PermissionService.Instance.IsSuperAdmin;
 
         if (isSuperAdmin || activeModules.HasFlag(AppModule.CHEESE_MAKING))
-            AvailableModules.Add(new LookupItem(Guid.Empty, Get("UI_MODULE_CHEESE_MAKING"), nameof(AppModule.CHEESE_MAKING)));
+            AvailableModules.Add(new LookupItem(Guid.Empty, Get(KEY_MODULE_CHEESE), nameof(AppModule.CHEESE_MAKING)));
 
         if (isSuperAdmin || activeModules.HasFlag(AppModule.FERMENTATION))
-            AvailableModules.Add(new LookupItem(Guid.Empty, Get("UI_MODULE_FERMENTATION"), nameof(AppModule.FERMENTATION)));
+            AvailableModules.Add(new LookupItem(Guid.Empty, Get(KEY_MODULE_FERMENTATION), nameof(AppModule.FERMENTATION)));
 
         if (isSuperAdmin || activeModules.HasFlag(AppModule.BREWERY))
-            AvailableModules.Add(new LookupItem(Guid.Empty, Get("UI_MODULE_BREWERY"), nameof(AppModule.BREWERY)));
+            AvailableModules.Add(new LookupItem(Guid.Empty, Get(KEY_MODULE_BREWERY), nameof(AppModule.BREWERY)));
 
         if (isSuperAdmin || activeModules.HasFlag(AppModule.MEAT_PROCESSING))
-            AvailableModules.Add(new LookupItem(Guid.Empty, Get("UI_MODULE_MEAT_PROCESSING"), nameof(AppModule.MEAT_PROCESSING)));
+            AvailableModules.Add(new LookupItem(Guid.Empty, Get(KEY_MODULE_MEAT), nameof(AppModule.MEAT_PROCESSING)));
     }
 
     private void ApplyRolePermissions()
@@ -97,7 +119,7 @@ public partial class RecipesControl : UserControl
 
             if (uoms == null || uoms.Count == 0)
             {
-                var (isSuccess, _) = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.UOM}/seed", new { });
+                var (isSuccess, _) = await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.UOM}/{SEGMENT_SEED}", new { });
                 if (isSuccess)
                 {
                     uoms = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Catalog.UOM);
@@ -108,18 +130,30 @@ public partial class RecipesControl : UserControl
             uoms?.ForEach(u => UnitsOfMeasure.Add(new LookupItem(u.Id, u.Name, u.Code)));
 
             bool showRawArchived = ShowArchivedRawCheckBox.IsChecked ?? false;
-            var rawUrl = $"{ApiEndpoints.Catalog.RAW_MATERIALS}?includeArchived={showRawArchived}";
+            var rawUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RAW_MATERIALS, showRawArchived);
             var raw = await ApiService.Instance.GetAsync<List<RawMaterialDto>>(rawUrl);
 
             RawMaterials.Clear();
             raw?.ForEach(r =>
             {
-                var displayName = !string.IsNullOrWhiteSpace(r.UnitOfMeasureCode) ? $"{r.Name} ({r.UnitOfMeasureCode})" : r.Name;
+                var displayName = !string.IsNullOrWhiteSpace(r.UnitOfMeasureCode)
+                    ? string.Format(DISPLAY_WITH_UOM_FMT, r.Name, r.UnitOfMeasureCode)
+                    : r.Name;
                 RawMaterials.Add(new LookupItem(r.Id, displayName, r.UnitOfMeasureCode) { IsArchived = r.IsArchived });
             });
 
+            var products = await ApiService.Instance.GetAsync<List<ProductDto>>(ApiEndpoints.Catalog.PRODUCTS);
+            SemiFinishedProducts.Clear();
+            if (products != null)
+            {
+                foreach (var p in products.Where(p => p.IsSemiFinished))
+                {
+                    SemiFinishedProducts.Add(p);
+                }
+            }
+
             bool showRecipesArchived = ShowArchivedRecipesCheckBox.IsChecked ?? false;
-            var recipesUrl = $"{ApiEndpoints.Catalog.RECIPES}?includeArchived={showRecipesArchived}";
+            var recipesUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RECIPES, showRecipesArchived);
             var recs = await ApiService.Instance.GetAsync<List<RecipeDto>>(recipesUrl);
 
             Recipes.Clear();
@@ -129,17 +163,40 @@ public partial class RecipesControl : UserControl
                 TargetModuleDisplay = GetModuleDisplayName(r.TargetModule)
             }));
 
-            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_DATA_LOADED, Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("SETTINGS_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_ERR_DATA_LOAD_FMT, Brushes.Red, ex.Message);
         }
     }
 
     private async void OpenCreateRecipeModal_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new CreateRecipeWindow(UnitsOfMeasure, RawMaterials, AvailableModules)
+        var dialog = new CreateRecipeWindow(
+            UnitsOfMeasure,
+            RawMaterials,
+            AvailableModules,
+            semiFinishedProducts: SemiFinishedProducts,
+            isSemiFinished: false)
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadDataAsync();
+        }
+    }
+
+    private async void OpenCreateSemiFinishedModal_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new CreateRecipeWindow(
+            UnitsOfMeasure,
+            RawMaterials,
+            AvailableModules,
+            semiFinishedProducts: SemiFinishedProducts,
+            isSemiFinished: true)
         {
             Owner = Window.GetWindow(this)
         };
@@ -159,18 +216,18 @@ public partial class RecipesControl : UserControl
             var menu = new ContextMenu();
             var isArchived = item.IsArchived;
 
-            var actionHeader = isArchived ? Get("SETTINGS_RECIPES_MENU_RESTORE") : Get("SETTINGS_RECIPES_MENU_HIDE");
+            var actionHeader = isArchived ? Get(KEY_MENU_RESTORE) : Get(KEY_MENU_HIDE);
             var menuItem = new MenuItem { Header = actionHeader };
 
             menuItem.Click += async (s, args) =>
             {
-                var confirmKey = isArchived ? "SETTINGS_RECIPES_CONFIRM_RESTORE_RAW" : "SETTINGS_RECIPES_CONFIRM_ARCHIVE_RAW";
-                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, "UI_CONFIRM_ACTION_TITLE");
+                var confirmKey = isArchived ? KEY_CONFIRM_RESTORE_RAW : KEY_CONFIRM_ARCHIVE_RAW;
+                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, KEY_CONFIRM_ACTION_TITLE);
                 if (!confirmed) return;
 
                 if (isArchived)
                 {
-                    await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.RAW_MATERIALS}/{item.Id}/restore", new { });
+                    await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.RAW_MATERIALS}/{item.Id}/{SEGMENT_RESTORE}", new { });
                 }
                 else
                 {
@@ -193,10 +250,18 @@ public partial class RecipesControl : UserControl
             var menu = new ContextMenu();
             var isArchived = recipe.IsArchived;
 
-            var newVersionItem = new MenuItem { Header = Get("SETTINGS_RECIPES_MENU_NEW_VERSION") };
+            var newVersionItem = new MenuItem { Header = Get(KEY_MENU_NEW_VERSION) };
             newVersionItem.Click += async (s, args) =>
             {
-                var dialog = new CreateRecipeWindow(UnitsOfMeasure, RawMaterials, AvailableModules, recipe)
+                bool isTemplateSemiFinished = SemiFinishedProducts.Any(p => p.Id == recipe.ProductId);
+
+                var dialog = new CreateRecipeWindow(
+                    UnitsOfMeasure,
+                    RawMaterials,
+                    AvailableModules,
+                    templateRecipe: recipe,
+                    semiFinishedProducts: SemiFinishedProducts,
+                    isSemiFinished: isTemplateSemiFinished)
                 {
                     Owner = Window.GetWindow(this)
                 };
@@ -209,18 +274,18 @@ public partial class RecipesControl : UserControl
             menu.Items.Add(newVersionItem);
             menu.Items.Add(new Separator());
 
-            var actionHeader = isArchived ? Get("SETTINGS_RECIPES_MENU_RESTORE") : Get("SETTINGS_RECIPES_MENU_HIDE");
+            var actionHeader = isArchived ? Get(KEY_MENU_RESTORE) : Get(KEY_MENU_HIDE);
             var menuItem = new MenuItem { Header = actionHeader };
 
             menuItem.Click += async (s, args) =>
             {
-                var confirmKey = isArchived ? "SETTINGS_RECIPES_CONFIRM_RESTORE_RECIPE" : "SETTINGS_RECIPES_CONFIRM_ARCHIVE_RECIPE";
-                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, "UI_CONFIRM_ACTION_TITLE");
+                var confirmKey = isArchived ? KEY_CONFIRM_RESTORE_RECIPE : KEY_CONFIRM_ARCHIVE_RECIPE;
+                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, KEY_CONFIRM_ACTION_TITLE);
                 if (!confirmed) return;
 
                 if (isArchived)
                 {
-                    await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.RECIPES}/{recipe.Id}/restore", new { });
+                    await ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.Catalog.RECIPES}/{recipe.Id}/{SEGMENT_RESTORE}", new { });
                 }
                 else
                 {
@@ -253,7 +318,7 @@ public partial class RecipesControl : UserControl
     {
         if (RawUomComboBox.SelectedValue is not Guid uomId || string.IsNullOrWhiteSpace(RawMaterialNameTextBox.Text))
         {
-            SetStatus("SETTINGS_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
         }
 
@@ -276,10 +341,10 @@ public partial class RecipesControl : UserControl
 
     private static string GetModuleDisplayName(AppModule targetModule) => targetModule switch
     {
-        AppModule.CHEESE_MAKING => Get("UI_MODULE_CHEESE_MAKING"),
-        AppModule.FERMENTATION => Get("UI_MODULE_FERMENTATION"),
-        AppModule.BREWERY => Get("UI_MODULE_BREWERY"),
-        AppModule.MEAT_PROCESSING => Get("UI_MODULE_MEAT_PROCESSING"),
+        AppModule.CHEESE_MAKING => Get(KEY_MODULE_CHEESE),
+        AppModule.FERMENTATION => Get(KEY_MODULE_FERMENTATION),
+        AppModule.BREWERY => Get(KEY_MODULE_BREWERY),
+        AppModule.MEAT_PROCESSING => Get(KEY_MODULE_MEAT),
         _ => Get(targetModule.ToString())
     };
 

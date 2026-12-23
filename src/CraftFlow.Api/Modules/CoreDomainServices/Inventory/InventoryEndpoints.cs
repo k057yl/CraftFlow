@@ -3,6 +3,7 @@ using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.AddStockLot;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.GetProductStockLots;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.GetRawStockLots;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.GetStockLots;
+using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.ProduceSemiFinished;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.ReceiveStockBatch;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.WriteOffStockLot;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.StorageLocations.CreateStorageLocation;
@@ -49,18 +50,17 @@ public static class InventoryEndpoints
             (await sender.Send(command, ct)).ToHttpResult());
 
         // --- STOCK LOTS ---
-        group.MapPost(ApiEndpoints.Inventory.STOCK_LOTS, async (AddStockLotCommand command, ISender sender, CancellationToken ct) =>
-            (await sender.Send(command, ct)).ToHttpResult());
-
         group.MapGet(ApiEndpoints.Inventory.STOCK_LOTS, async (
             Guid? warehouseId,
             Guid? supplierId,
             bool? onlyExpiringSoon,
             bool? onlyExpired,
             string? sortBy,
+            bool? onlySellableProducts,
+            bool? onlySemiFinishedProducts,
             ISender sender,
             CancellationToken ct) =>
-            (await sender.Send(new GetStockLotsQuery(warehouseId, supplierId, onlyExpiringSoon, onlyExpired, sortBy), ct)).ToHttpResult());
+            (await sender.Send(new GetStockLotsQuery(warehouseId, supplierId, onlyExpiringSoon, onlyExpired, sortBy, onlySellableProducts, onlySemiFinishedProducts), ct)).ToHttpResult());
 
         group.MapGet(ApiEndpoints.Inventory.STOCK_LOTS_RAW, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetRawStockLotsQuery(), ct)).ToHttpResult());
@@ -72,6 +72,9 @@ public static class InventoryEndpoints
             (await sender.Send(command, ct)).ToHttpResult());
 
         group.MapPost(ApiEndpoints.Inventory.STOCK_LOTS_WRITE_OFF, async (WriteOffStockLotCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command, ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.Inventory.STOCK_LOTS_SEMI_FINISHED, async (ProduceSemiFinishedCommand command, ISender sender, CancellationToken ct) =>
             (await sender.Send(command, ct)).ToHttpResult());
     }
 }

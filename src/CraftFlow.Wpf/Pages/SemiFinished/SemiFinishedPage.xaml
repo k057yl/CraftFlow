@@ -1,0 +1,207 @@
+﻿<Page x:Class="CraftFlow.Wpf.Pages.SemiFinished.SemiFinishedPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
+      Background="Transparent">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок страницы -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="{loc:Loc Key=SF_PAGE_TITLE}"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AppForegroundBrush}"/>
+            <TextBlock Text="{loc:Loc Key=SF_PAGE_SUBTITLE}"
+                       Style="{StaticResource CardSubtitleTextStyle}"
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Основная рабочая область: Слева замес П/Ф, справа текущие партии на складах -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="430"/>
+                <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- СЛЕВА: ПРИГОТОВЛЕНИЕ / СБОРКА ПОЛУФАБРИКАТА -->
+            <GroupBox Grid.Column="0" Header="{loc:Loc Key=SF_GROUP_PRODUCE}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Key=SF_LABEL_RECIPE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="RecipeComboBox"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedValuePath="Id"
+                                  SelectionChanged="RecipeComboBox_SelectionChanged"
+                                  Margin="{StaticResource FieldRowMargin}"/>
+
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=SF_LABEL_SOURCE_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="SourceWarehouseComboBox"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Id"
+                                          SelectionChanged="CalculationInput_Changed"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=SF_LABEL_DEST_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <ComboBox x:Name="DestinationWarehouseComboBox"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Id"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="OutputQuantityLabel" Text="{loc:Loc Key=SF_LABEL_OUTPUT_QUANTITY}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="OutputQuantityTextBox" TextChanged="CalculationInput_Changed"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=SF_LABEL_BATCH_NUMBER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="BatchNumberTextBox"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="{StaticResource FieldRowMargin}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{loc:Loc Key=SF_LABEL_OVERHEAD_PCT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="OverheadTextBox" Text="0" TextChanged="CalculationInput_Changed"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{loc:Loc Key=SF_LABEL_SHELF_LIFE_DAYS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <TextBox x:Name="ShelfLifeTextBox"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Сводка расчёта -->
+                        <Border Style="{StaticResource SubCardBorderStyle}" Margin="0,4,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="{loc:Loc Key=SF_LABEL_ESTIMATED_COST}"
+                                               Style="{StaticResource FieldLabelTextStyle}"/>
+                                    <TextBlock x:Name="EstimatedCostTextBlock"
+                                               Text="$0.00"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               HorizontalAlignment="Right"/>
+                                </Grid>
+
+                                <TextBlock Text="{loc:Loc Key=SF_LABEL_INGREDIENTS_NEEDED}"
+                                           Style="{StaticResource InputCaptionTextStyle}"
+                                           Margin="0,0,0,4"/>
+
+                                <ItemsControl x:Name="IngredientsPreviewList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding NameDisplay}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource AppForegroundBrush}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding StockStatusDisplay}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding StatusBrush}"
+                                                           Margin="8,0,0,0"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="ProduceButton"
+                                Content="{loc:Loc Key=SF_BTN_PRODUCE}"
+                                Click="Produce_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </GroupBox>
+
+            <!-- СПРАВА: АКТИВНЫЕ ПАРТИИ ПОЛУФАБРИКАТОВ НА СКЛАДАХ -->
+            <GroupBox Grid.Column="2" Header="{loc:Loc Key=SF_GROUP_STOCK_LOTS}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox Grid.Column="0"
+                                  x:Name="FilterWarehouseComboBox"
+                                  DisplayMemberPath="Name"
+                                  SelectedValuePath="Id"
+                                  SelectionChanged="FilterWarehouseComboBox_SelectionChanged"/>
+
+                        <Button Grid.Column="2"
+                                Content="{loc:Loc Key=SF_BTN_REFRESH}"
+                                Click="Refresh_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"/>
+                    </Grid>
+
+                    <DataGrid Grid.Row="1"
+                              x:Name="SemiFinishedLotsDataGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_NAME}" Binding="{Binding ItemName}" Width="1.4*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_BATCH}" Binding="{Binding BatchNumber}" Width="135"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_WAREHOUSE}" Binding="{Binding WarehouseName}" Width="*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_QUANTITY}" Binding="{Binding Quantity, StringFormat={}{0:0.###}}" Width="90"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_UNIT_COST}" Binding="{Binding UnitPrice, StringFormat={}${0:N2}}" Width="95"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_CREATED}" Binding="{Binding CreatedDate, StringFormat={}{0:dd.MM.yyyy}}" Width="95"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_EXPIRES}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="95"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </GroupBox>
+        </Grid>
+
+        <!-- Строка статуса -->
+        <TextBlock Grid.Row="2"
+                   x:Name="StatusTextBlock"
+                   Margin="0,10,0,0"
+                   FontSize="12"/>
+    </Grid>
+</Page>

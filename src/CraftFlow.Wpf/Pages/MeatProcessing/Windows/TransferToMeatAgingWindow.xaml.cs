@@ -10,6 +10,7 @@ namespace CraftFlow.Wpf.Pages.MeatProcessing.Windows;
 
 public partial class TransferToMeatAgingWindow : Window
 {
+    private const string DEFAULT_UNITS_TEXT = "1";
     private const string KEY_ERR_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
 
     public TransferToMeatAgingWindow(
@@ -24,6 +25,7 @@ public partial class TransferToMeatAgingWindow : Window
 
         BatchesComboBox.ItemsSource = batchesList;
         AgingChambersComboBox.ItemsSource = chambersList;
+        UnitsCountTextBox.Text = DEFAULT_UNITS_TEXT;
 
         if (preselectedBatchId.HasValue && batchesList.Any(b => b.Id == preselectedBatchId.Value))
             BatchesComboBox.SelectedValue = preselectedBatchId.Value;

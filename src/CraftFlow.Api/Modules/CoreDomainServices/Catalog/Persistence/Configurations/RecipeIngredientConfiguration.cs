@@ -13,6 +13,9 @@ public class RecipeIngredientConfiguration : IEntityTypeConfiguration<RecipeIngr
 
         builder.HasKey(ri => ri.Id);
 
+        builder.Property(ri => ri.RawMaterialId).IsRequired(false);
+        builder.Property(ri => ri.ProductId).IsRequired(false);
+
         builder.Property(ri => ri.Quantity)
             .HasPrecision(18, 4)
             .IsRequired();
@@ -25,6 +28,11 @@ public class RecipeIngredientConfiguration : IEntityTypeConfiguration<RecipeIngr
         builder.HasOne(ri => ri.RawMaterial)
             .WithMany()
             .HasForeignKey(ri => ri.RawMaterialId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(ri => ri.Product)
+            .WithMany()
+            .HasForeignKey(ri => ri.ProductId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

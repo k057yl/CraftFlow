@@ -1,4 +1,5 @@
-﻿using CraftFlow.SharedKernel.Dtos.MeatProcessing.Aging;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.MeatProcessing.Aging;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
@@ -37,13 +38,6 @@ public sealed class MeatAgingReadingUiModel
 
 public partial class MeatAgingControl : UserControl
 {
-    private const string EP_AGING_CHAMBERS = "/api/meat-processing/aging/chambers";
-    private const string EP_AGING_LOTS = "/api/meat-processing/aging/lots";
-    private const string EP_AGING_LOTS_ACTIVE = EP_AGING_LOTS + "?includeClosed=false";
-    private const string SUFFIX_READINGS = "readings";
-    private const string SUFFIX_RELEASE = "release";
-    private const string SUFFIX_DISCARD = "discard";
-
     private const string KEY_DATA_LOADED = "UI_MSG_DATA_LOADED_SUCCESS";
     private const string KEY_DATA_LOAD_ERR = "UI_ERR_DATA_LOAD_FMT";
     private const string KEY_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
@@ -64,6 +58,7 @@ public partial class MeatAgingControl : UserControl
     public ObservableCollection<LookupItem> Chambers { get; } = [];
     public ObservableCollection<MeatAgingLotUiModel> AgingLots { get; } = [];
     public ObservableCollection<MeatAgingReadingUiModel> SelectedLotReadings { get; } = [];
+    private List<MeatAgingLotDto> _allAgingLots = [];
 
     public MeatAgingControl()
     {
@@ -80,7 +75,7 @@ public partial class MeatAgingControl : UserControl
     {
         try
         {
-            var chambers = await ApiService.Instance.GetAsync<List<MeatAgingChamberDto>>(EP_AGING_CHAMBERS) ?? [];
+            var chambers = await ApiService.Instance.GetAsync<List<MeatAgingChamberDto>>(ApiEndpoints.MeatProcessing.AGING_CHAMBERS) ?? [];
             Chambers.Clear();
             foreach (var c in chambers)
                 Chambers.Add(new LookupItem(c.Id, c.Name));
@@ -88,31 +83,8 @@ public partial class MeatAgingControl : UserControl
             if (Chambers.Count > 0 && ChamberFilterComboBox.SelectedIndex < 0)
                 ChamberFilterComboBox.SelectedIndex = 0;
 
-            var selectedId = (AgingLotsDataGrid.SelectedItem as MeatAgingLotUiModel)?.Id;
-            var lots = await ApiService.Instance.GetAsync<List<MeatAgingLotDto>>(EP_AGING_LOTS_ACTIVE) ?? [];
-
-            AgingLots.Clear();
-            foreach (var l in lots)
-            {
-                AgingLots.Add(new MeatAgingLotUiModel
-                {
-                    Id = l.Id,
-                    BatchNumber = l.BatchNumber,
-                    UnitsCount = l.UnitsCount,
-                    InitialQuantityKg = l.InitialQuantityKg,
-                    CurrentQuantityKg = l.CurrentQuantityKg,
-                    ShrinkagePercentage = l.ShrinkagePercentage,
-                    TargetReleaseDate = l.TargetReleaseDate,
-                    Readings = l.Readings
-                });
-            }
-
-            if (selectedId.HasValue)
-                AgingLotsDataGrid.SelectedItem = AgingLots.FirstOrDefault(x => x.Id == selectedId.Value);
-            else if (AgingLots.Count > 0)
-                AgingLotsDataGrid.SelectedIndex = 0;
-            else
-                SelectedLotReadings.Clear();
+            _allAgingLots = await ApiService.Instance.GetAsync<List<MeatAgingLotDto>>(ApiEndpoints.MeatProcessing.AGING_LOTS_ACTIVE) ?? [];
+            ApplyChamberFilter();
 
             SetStatus(KEY_DATA_LOADED, Brushes.Green);
         }
@@ -120,6 +92,44 @@ public partial class MeatAgingControl : UserControl
         {
             SetStatusFormatted(KEY_DATA_LOAD_ERR, Brushes.Red, ex.Message);
         }
+    }
+
+    private void ChamberFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ApplyChamberFilter();
+    }
+
+    private void ApplyChamberFilter()
+    {
+        var selectedId = (AgingLotsDataGrid.SelectedItem as MeatAgingLotUiModel)?.Id;
+        var selectedChamberId = ChamberFilterComboBox.SelectedValue is Guid id && id != Guid.Empty ? id : (Guid?)null;
+
+        var filtered = selectedChamberId.HasValue
+            ? _allAgingLots.Where(l => l.MeatAgingChamberId == selectedChamberId.Value)
+            : _allAgingLots;
+
+        AgingLots.Clear();
+        foreach (var l in filtered)
+        {
+            AgingLots.Add(new MeatAgingLotUiModel
+            {
+                Id = l.Id,
+                BatchNumber = l.BatchNumber,
+                UnitsCount = l.UnitsCount,
+                InitialQuantityKg = l.InitialQuantityKg,
+                CurrentQuantityKg = l.CurrentQuantityKg,
+                ShrinkagePercentage = l.ShrinkagePercentage,
+                TargetReleaseDate = l.TargetReleaseDate,
+                Readings = l.Readings
+            });
+        }
+
+        if (selectedId.HasValue)
+            AgingLotsDataGrid.SelectedItem = AgingLots.FirstOrDefault(x => x.Id == selectedId.Value);
+        else if (AgingLots.Count > 0)
+            AgingLotsDataGrid.SelectedIndex = 0;
+        else
+            SelectedLotReadings.Clear();
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e)
@@ -192,7 +202,7 @@ public partial class MeatAgingControl : UserControl
             sampleWeight = parsedWeight;
         }
 
-        var url = $"{EP_AGING_LOTS}/{selected.Id}/{SUFFIX_READINGS}";
+        var url = ApiEndpoints.MeatProcessing.AddAgingReading(selected.Id);
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new AddMeatAgingReadingRequest(
             temp,
             humidity,
@@ -227,7 +237,7 @@ public partial class MeatAgingControl : UserControl
             return;
         }
 
-        var url = $"{EP_AGING_LOTS}/{selected.Id}/{SUFFIX_RELEASE}";
+        var url = ApiEndpoints.MeatProcessing.ReleaseAgingLot(selected.Id);
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new ReleaseMeatAgingLotRequest(null));
 
         if (isSuccess)
@@ -254,7 +264,7 @@ public partial class MeatAgingControl : UserControl
             ? DEFAULT_DISCARD_REASON
             : AgingNotesTextBox.Text.Trim();
 
-        var url = $"{EP_AGING_LOTS}/{selected.Id}/{SUFFIX_DISCARD}";
+        var url = ApiEndpoints.MeatProcessing.DiscardAgingLot(selected.Id);
         var (isSuccess, error) = await ApiService.Instance.PostAndReadAsync(url, new DiscardMeatAgingLotRequest(null, reason));
 
         if (isSuccess)

@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<data name="NAV_SEMI_FINISHED" xml:space="preserve">
+		<value>Полуфабрикаты</value>
+	</data>
+	<data name="SF_PAGE_TITLE" xml:space="preserve">
+		<value>Полуфабрикаты и заготовки</value>
+	</data>
+	<data name="SF_PAGE_SUBTITLE" xml:space="preserve">
+		<value>Приготовление рассолов, посолочных смесей и базовых заготовок со списанием сырья на склад</value>
+	</data>
+	<data name="SF_GROUP_PRODUCE" xml:space="preserve">
+		<value>Сборка / замес полуфабриката</value>
+	</data>
+	<data name="SF_GROUP_STOCK_LOTS" xml:space="preserve">
+		<value>Остатки полуфабрикатов на складах</value>
+	</data>
+	<data name="SF_LABEL_RECIPE" xml:space="preserve">
+		<value>Рецепт полуфабриката</value>
+	</data>
+	<data name="SF_LABEL_SOURCE_WAREHOUSE" xml:space="preserve">
+		<value>Склад списания сырья</value>
+	</data>
+	<data name="SF_LABEL_DEST_WAREHOUSE" xml:space="preserve">
+		<value>Склад прихода П/Ф</value>
+	</data>
+	<data name="SF_LABEL_OUTPUT_QUANTITY" xml:space="preserve">
+		<value>Объём / вес выхода</value>
+	</data>
+	<data name="SF_LABEL_BATCH_NUMBER" xml:space="preserve">
+		<value>Номер партии</value>
+	</data>
+	<data name="SF_LABEL_OVERHEAD_PCT" xml:space="preserve">
+		<value>Накладные расходы (%)</value>
+	</data>
+	<data name="SF_LABEL_SHELF_LIFE_DAYS" xml:space="preserve">
+		<value>Срок годности (дн.)</value>
+	</data>
+	<data name="SF_LABEL_ESTIMATED_COST" xml:space="preserve">
+		<value>Расчётная себестоимость:</value>
+	</data>
+	<data name="SF_LABEL_INGREDIENTS_NEEDED" xml:space="preserve">
+		<value>Потребность / остаток на складе:</value>
+	</data>
+	<data name="SF_BTN_PRODUCE" xml:space="preserve">
+		<value>Сформировать партию П/Ф</value>
+	</data>
+	<data name="SF_MSG_PRODUCED_SUCCESS" xml:space="preserve">
+		<value>Партия полуфабриката сформирована и оприходована на склад</value>
+	</data>
+	<data name="SF_COL_NAME" xml:space="preserve">
+		<value>Наименование</value>
+	</data>
+	<data name="SF_COL_BATCH" xml:space="preserve">
+		<value>Партия</value>
+	</data>
+	<data name="SF_COL_WAREHOUSE" xml:space="preserve">
+		<value>Склад</value>
+	</data>
+	<data name="SF_COL_QUANTITY" xml:space="preserve">
+		<value>Остаток</value>
+	</data>
+	<data name="SF_COL_UNIT_COST" xml:space="preserve">
+		<value>Себест. / ед.</value>
+	</data>
+	<data name="SF_COL_CREATED" xml:space="preserve">
+		<value>Создана</value>
+	</data>
+	<data name="SF_COL_EXPIRES" xml:space="preserve">
+		<value>Годна до</value>
+	</data>
+	<data name="SF_FILTER_ALL_WAREHOUSES" xml:space="preserve">
+		<value>Все склады</value>
+	</data>
+	<data name="SF_BTN_REFRESH" xml:space="preserve">
+		<value>Обновить</value>
+	</data>
+</root>

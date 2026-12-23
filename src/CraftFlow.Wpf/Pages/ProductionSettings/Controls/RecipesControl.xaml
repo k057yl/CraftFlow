@@ -59,7 +59,7 @@
             </Grid>
         </GroupBox>
 
-        <!-- Технологические Рецепты -->
+        <!-- Технологические Рецепты и Полуфабрикаты -->
         <GroupBox Grid.Column="2">
             <GroupBox.Header>
                 <DockPanel>
@@ -81,12 +81,16 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Button Grid.Row="0"
-                        Content="{loc:Loc Key=SETTINGS_RECIPES_HEADER_NEW_RECIPE}"
-                        Click="OpenCreateRecipeModal_Click"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        HorizontalAlignment="Left"
-                        Margin="0,0,0,14"/>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
+                    <Button Content="{loc:Loc Key=SETTINGS_RECIPES_HEADER_NEW_RECIPE}"
+                            Click="OpenCreateRecipeModal_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,10,0"/>
+
+                    <Button Content="{loc:Loc Key=SETTINGS_RECIPES_BTN_NEW_SEMI_FINISHED}"
+                            Click="OpenCreateSemiFinishedModal_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+                </StackPanel>
 
                 <DataGrid Grid.Row="1" x:Name="RecipesDataGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                     <DataGrid.Columns>

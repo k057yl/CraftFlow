@@ -112,6 +112,9 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
 
     public void AddIngredient(Guid rawMaterialId, decimal quantity)
     {
+        if (rawMaterialId == Guid.Empty)
+            throw new ArgumentException(ErrorCodes.General.VALIDATION_ERROR);
+
         if (quantity <= 0)
             throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_INGREDIENT_QUANTITY);
 
@@ -122,7 +125,25 @@ public sealed class Recipe : AggregateRoot, ITenantEntity
             return;
         }
 
-        _ingredients.Add(new RecipeIngredient(Id, rawMaterialId, quantity));
+        _ingredients.Add(new RecipeIngredient(Id, rawMaterialId, null, quantity));
+    }
+
+    public void AddProductIngredient(Guid productId, decimal quantity)
+    {
+        if (productId == Guid.Empty || productId == ProductId)
+            throw new ArgumentException(ErrorCodes.General.VALIDATION_ERROR);
+
+        if (quantity <= 0)
+            throw new ArgumentException(ErrorCodes.Catalog.RECIPE_INVALID_INGREDIENT_QUANTITY);
+
+        var existing = _ingredients.FirstOrDefault(i => i.ProductId == productId);
+        if (existing != null)
+        {
+            existing.UpdateQuantity(existing.Quantity + quantity);
+            return;
+        }
+
+        _ingredients.Add(new RecipeIngredient(Id, null, productId, quantity));
     }
 
     public void RemoveIngredient(Guid rawMaterialId)

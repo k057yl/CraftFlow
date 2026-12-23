@@ -16,6 +16,8 @@ namespace CraftFlow.Api.Modules.ProductionVerticalModules.Fermentation.CreateFer
 
 public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFermentationBatchCommand, Result<Guid>>
 {
+    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
     private readonly IMemoryCache _cache;
@@ -52,18 +54,35 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
         if (recipe is null)
             return Result.Failure<Guid>(Error.NotFound(ErrorCodes.Catalog.RECIPE_NOT_FOUND));
 
-        var rawMaterialIds = recipe.Ingredients.Select(i => i.RawMaterialId).ToList();
+        var rawMaterialIds = recipe.Ingredients
+            .Where(i => i.RawMaterialId.HasValue)
+            .Select(i => i.RawMaterialId!.Value)
+            .Distinct()
+            .ToList();
+
+        var productIngredientIds = recipe.Ingredients
+            .Where(i => i.ProductId.HasValue)
+            .Select(i => i.ProductId!.Value)
+            .Distinct()
+            .ToList();
+
+        var allItemIds = rawMaterialIds.Concat(productIngredientIds).Distinct().ToList();
 
         var rawMaterials = await _dbContext.RawMaterials
             .Include(rm => rm.UnitOfMeasure)
             .Where(rm => rawMaterialIds.Contains(rm.Id))
             .ToDictionaryAsync(rm => rm.Id, cancellationToken);
 
+        var productIngredients = await _dbContext.Products
+            .Include(p => p.UnitOfMeasure)
+            .Where(p => productIngredientIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+
         var multiplier = request.SubstrateWeightKg / recipe.TargetOutputQuantity;
 
         var allStockLots = await _dbContext.StockLots
             .Include(s => s.StorageLocations)
-            .Where(s => s.WarehouseId == request.WarehouseId && rawMaterialIds.Contains(s.ItemId) && s.Quantity > 0)
+            .Where(s => s.WarehouseId == request.WarehouseId && allItemIds.Contains(s.ItemId) && s.Quantity > 0)
             .OrderBy(s => s.CreatedDate)
             .ToListAsync(cancellationToken);
 
@@ -106,13 +125,25 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
 
         foreach (var recipeIngredient in recipe.Ingredients)
         {
-            var rawMaterial = rawMaterials.GetValueOrDefault(recipeIngredient.RawMaterialId);
-            decimal conversionFactor = rawMaterial?.UnitOfMeasure?.ConversionFactor ?? 1.0m;
-            if (conversionFactor <= 0m) conversionFactor = 1.0m;
+            decimal conversionFactor = DEFAULT_CONVERSION_FACTOR;
+
+            if (recipeIngredient.RawMaterialId.HasValue)
+            {
+                var rawMaterial = rawMaterials.GetValueOrDefault(recipeIngredient.RawMaterialId.Value);
+                conversionFactor = rawMaterial?.UnitOfMeasure?.ConversionFactor ?? DEFAULT_CONVERSION_FACTOR;
+            }
+            else if (recipeIngredient.ProductId.HasValue)
+            {
+                var product = productIngredients.GetValueOrDefault(recipeIngredient.ProductId.Value);
+                conversionFactor = product?.UnitOfMeasure?.ConversionFactor ?? DEFAULT_CONVERSION_FACTOR;
+            }
+
+            if (conversionFactor <= 0m) conversionFactor = DEFAULT_CONVERSION_FACTOR;
 
             var requiredQuantity = recipeIngredient.Quantity * multiplier * conversionFactor;
+            var targetItemId = recipeIngredient.ItemId;
 
-            var availableLots = allStockLots.Where(s => s.ItemId == recipeIngredient.RawMaterialId).ToList();
+            var availableLots = allStockLots.Where(s => s.ItemId == targetItemId).ToList();
             var totalAvailable = availableLots.Sum(s => s.Quantity);
 
             if (totalAvailable < requiredQuantity)
@@ -142,7 +173,7 @@ public sealed class CreateFermentationBatchHandler : IRequestHandler<CreateFerme
                     }
                 }
 
-                batch.AddConsumedIngredient(lot.Id, recipeIngredient.RawMaterialId, deduct);
+                batch.AddConsumedIngredient(lot.Id, targetItemId, deduct);
             }
         }
 
