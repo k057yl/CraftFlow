@@ -384,8 +384,6 @@ namespace CraftFlow.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductId");
-
                     b.HasIndex("TenantId", "ProductId");
 
                     b.ToTable("recipes", "catalog");
@@ -2600,12 +2598,6 @@ namespace CraftFlow.Api.Migrations
             modelBuilder.Entity("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Recipe", b =>
                 {
                     b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain.Product", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "ProductId")
                         .HasPrincipalKey("TenantId", "Id")

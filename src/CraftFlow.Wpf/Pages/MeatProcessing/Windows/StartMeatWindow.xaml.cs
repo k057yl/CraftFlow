@@ -81,7 +81,7 @@ public partial class StartMeatWindow : Window
         try
         {
             var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
-                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.MEAT_PROCESSING}");
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.MEAT_PROCESSING}&isSemiFinished=false");
 
             if (recipes != null)
             {

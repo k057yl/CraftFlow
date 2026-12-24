@@ -65,7 +65,9 @@ public class GetStockLotsHandler : IRequestHandler<GetStockLotsQuery, Result<Lis
                     (_dbContext.StorageLocations.Where(loc => loc.Id == sl.StorageLocationId).Select(loc => loc.Name).FirstOrDefault() ?? DomainConstants.Inventory.EMPTY_PLACEHOLDER)
                     + " (" + sl.AllocatedQuantity + " "
                     + (_dbContext.UnitsOfMeasure.Where(u => u.Id == lot.UnitOfMeasureId).Select(u => u.Code).FirstOrDefault() ?? DomainConstants.Inventory.DEFAULT_WEIGHT_UNIT)
-                    + ")"))
+                    + ")")),
+                _dbContext.UnitsOfMeasure.Where(u => u.Id == lot.UnitOfMeasureId).Select(u => u.Code).FirstOrDefault()
+                    ?? DomainConstants.Inventory.DEFAULT_WEIGHT_UNIT
             ))
             .ToListAsync(cancellationToken);
 

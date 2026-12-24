@@ -107,6 +107,8 @@
 	<data name="UI_MODULE_BREWERY" xml:space="preserve"><value>Пивоварение</value></data>
 	<data name="UI_MODULE_MEAT_PROCESSING" xml:space="preserve"><value>Мясопереработка</value></data>
 	<data name="UI_MODULE_FERMENTATION" xml:space="preserve"><value>Ферментация</value></data>
+	<data name="UI_MODULE_SEMI_FINISHED" xml:space="preserve"><value>Полуфабрикаты</value></data>
+	
 
 	<data name="UI_UNIT_MINUTES_SHORT" xml:space="preserve"><value>мин</value></data>
 	<data name="UI_UNIT_HOURS_SHORT" xml:space="preserve"><value>ч</value></data>

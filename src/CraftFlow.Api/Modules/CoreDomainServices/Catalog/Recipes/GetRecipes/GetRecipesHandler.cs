@@ -29,6 +29,11 @@ public class GetRecipesHandler : IRequestHandler<GetRecipesQuery, Result<List<Re
             query = query.Where(r => r.TargetModule == request.Module.Value);
         }
 
+        if (request.IsSemiFinished.HasValue)
+        {
+            query = query.Where(r => r.Product.IsSemiFinished == request.IsSemiFinished.Value);
+        }
+
         var recipes = await query
             .Select(r => new RecipeDto(
                 r.Id,

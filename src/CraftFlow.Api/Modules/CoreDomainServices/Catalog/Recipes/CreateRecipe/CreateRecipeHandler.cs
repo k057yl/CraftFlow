@@ -32,18 +32,29 @@ public class CreateRecipeHandler : IRequestHandler<CreateRecipeCommand, Result<G
             request.TechnologyNotes
         );
 
+        var productIngredientIds = request.Ingredients
+            .Where(i => i.ProductId.HasValue)
+            .Select(i => i.ProductId!.Value)
+            .Distinct()
+            .ToList();
+
+        if (productIngredientIds.Count > 0)
+        {
+            var validSemiFinishedCount = await _dbContext.Products
+                .AsNoTracking()
+                .CountAsync(p => productIngredientIds.Contains(p.Id) && p.IsSemiFinished, cancellationToken);
+
+            if (validSemiFinishedCount != productIngredientIds.Count)
+                return Result.Failure<Guid>(ErrorCodes.General.VALIDATION_ERROR);
+
+            if (await HasRecipeCycleAsync(request.ProductId, productIngredientIds, cancellationToken))
+                return Result.Failure<Guid>(ErrorCodes.General.VALIDATION_ERROR);
+        }
+
         foreach (var ingredient in request.Ingredients)
         {
             if (ingredient.ProductId.HasValue)
             {
-                bool hasReverseCycle = await _dbContext.Recipes
-                    .AnyAsync(r => r.ProductId == ingredient.ProductId.Value
-                                && r.Ingredients.Any(i => i.ProductId == request.ProductId),
-                        cancellationToken);
-
-                if (hasReverseCycle)
-                    return Result.Failure<Guid>(ErrorCodes.General.VALIDATION_ERROR);
-
                 recipe.AddProductIngredient(ingredient.ProductId.Value, ingredient.Quantity);
             }
             else if (ingredient.RawMaterialId.HasValue)
@@ -60,5 +71,49 @@ public class CreateRecipeHandler : IRequestHandler<CreateRecipeCommand, Result<G
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(recipe.Id);
+    }
+
+    private async Task<bool> HasRecipeCycleAsync(
+        Guid targetProductId,
+        IReadOnlyCollection<Guid> ingredientProductIds,
+        CancellationToken cancellationToken)
+    {
+        if (ingredientProductIds.Contains(targetProductId))
+            return true;
+
+        var edges = await _dbContext.Recipes
+            .AsNoTracking()
+            .SelectMany(r => r.Ingredients
+                .Where(i => i.ProductId.HasValue)
+                .Select(i => new { ParentId = r.ProductId, ChildId = i.ProductId!.Value }))
+            .ToListAsync(cancellationToken);
+
+        var adjacency = edges
+            .GroupBy(e => e.ParentId)
+            .ToDictionary(g => g.Key, g => g.Select(e => e.ChildId).Distinct().ToList());
+
+        var visited = new HashSet<Guid>();
+        var queue = new Queue<Guid>(ingredientProductIds);
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (current == targetProductId)
+                return true;
+
+            if (!visited.Add(current))
+                continue;
+
+            if (adjacency.TryGetValue(current, out var children))
+            {
+                foreach (var child in children)
+                {
+                    if (!visited.Contains(child))
+                        queue.Enqueue(child);
+                }
+            }
+        }
+
+        return false;
     }
 }

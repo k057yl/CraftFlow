@@ -57,7 +57,7 @@ public static class CatalogEndpoints
         group.MapGet(ApiEndpoints.Catalog.PRODUCTS, async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetProductsQuery(), ct)).ToHttpResult());
 
-        group.MapGet(ApiEndpoints.Catalog.RECIPES, async (bool includeArchived, AppModule? module, ISender sender, CancellationToken ct) =>
-            (await sender.Send(new GetRecipesQuery(includeArchived, module), ct)).ToHttpResult());
+        group.MapGet(ApiEndpoints.Catalog.RECIPES, async (bool includeArchived, AppModule? module, bool? isSemiFinished, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetRecipesQuery(includeArchived, module, isSemiFinished), ct)).ToHttpResult());
     }
 }

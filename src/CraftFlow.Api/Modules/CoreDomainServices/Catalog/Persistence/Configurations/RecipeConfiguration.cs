@@ -27,7 +27,7 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
             .HasDefaultValue(15)
             .IsRequired();
 
-        builder.HasOne<Product>()
+        builder.HasOne(r => r.Product)
             .WithMany()
             .HasForeignKey(r => new { r.TenantId, r.ProductId })
             .HasPrincipalKey(p => new { p.TenantId, p.Id })

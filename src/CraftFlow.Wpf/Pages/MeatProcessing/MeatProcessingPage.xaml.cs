@@ -114,7 +114,7 @@ public partial class MeatProcessingPage : Page
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
 
             var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
-                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.MEAT_PROCESSING}");
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.MEAT_PROCESSING}&isSemiFinished=false");
 
             Recipes.Clear();
             recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));

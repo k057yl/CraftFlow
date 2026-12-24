@@ -12,7 +12,8 @@ public sealed record ProduceSemiFinishedCommand(
     decimal OutputQuantity,
     decimal? OverheadPercentage = null,
     string? BatchNumber = null,
-    int? ShelfLifeDays = null
+    int? ShelfLifeDays = null,
+    Guid? StorageLocationId = null
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.PRODUCTION_EXECUTE;

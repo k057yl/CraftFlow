@@ -83,7 +83,7 @@ public partial class StartBrewWindow : Window
         try
         {
             var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
-                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.BREWERY}");
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.BREWERY}&isSemiFinished=false");
 
             if (recipes != null)
             {

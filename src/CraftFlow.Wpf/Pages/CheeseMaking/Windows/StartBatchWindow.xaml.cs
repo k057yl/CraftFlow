@@ -124,7 +124,9 @@ public partial class StartBatchWindow : Window
             if (RawMaterialWarehouses.Count == 0)
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
 
-            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={_targetModule}");
+            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={_targetModule}&isSemiFinished=false");
+
             Recipes.Clear();
             recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
 

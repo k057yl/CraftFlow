@@ -114,4 +114,19 @@
 	<data name="SF_BTN_REFRESH" xml:space="preserve">
 		<value>Обновить</value>
 	</data>
+	<data name="SF_LABEL_DEST_LOCATION" xml:space="preserve">
+		<value>Ёмкость / тара размещения (опционально)</value>
+	</data>
+	<data name="SF_OPTION_NO_LOCATION" xml:space="preserve">
+		<value>— Без привязки к ёмкости —</value>
+	</data>
+	<data name="SF_LOCATION_CAPACITY_OK_FMT" xml:space="preserve">
+		<value>Доступно места в ёмкости: {0:0.###} {1}</value>
+	</data>
+	<data name="SF_LOCATION_CAPACITY_EXCEEDED_FMT" xml:space="preserve">
+		<value>Не хватает места в ёмкости: нужно {0:0.###} {2}, свободно {1:0.###} {2}</value>
+	</data>
+	<data name="SF_COL_LOCATION" xml:space="preserve">
+		<value>Тара / ёмкость</value>
+	</data>
 </root>

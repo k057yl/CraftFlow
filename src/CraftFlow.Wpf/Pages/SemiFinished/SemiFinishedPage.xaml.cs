@@ -1,6 +1,7 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.Inventory;
+using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
@@ -18,13 +19,20 @@ public partial class SemiFinishedPage : Page
     private const string RECIPES_ENDPOINT_FMT = "{0}?includeArchived=false";
     private const string SEMI_FINISHED_LOTS_ENDPOINT_FMT = "{0}?onlySemiFinishedProducts=true";
     private const string SOURCE_WAREHOUSE_LOTS_FMT = "{0}?warehouseId={1}";
+    private const string WAREHOUSE_LOCATIONS_FMT = "{0}?warehouseId={1}";
     private const string BATCH_PREFIX = "SF-";
     private const string BATCH_DATE_FORMAT = "ddMMyy";
-    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+
+    private const string CODE_GRAM = "g";
+    private const string CODE_MILLILITER = "ml";
+    private const decimal FACTOR_BASE = 1.0m;
+    private const decimal FACTOR_MILLI = 0.001m;
+    private const decimal QUANTITY_EPSILON = 0.0001m;
 
     public ObservableCollection<SemiFinishedRecipeItem> Recipes { get; } = [];
     public ObservableCollection<LookupItem> Warehouses { get; } = [];
     public ObservableCollection<LookupItem> FilterWarehouses { get; } = [];
+    public ObservableCollection<DestinationLocationItem> DestinationLocations { get; } = [];
     public ObservableCollection<IngredientPreviewItem> IngredientPreviews { get; } = [];
     public ObservableCollection<StockLotDto> SemiFinishedLots { get; } = [];
 
@@ -42,6 +50,7 @@ public partial class SemiFinishedPage : Page
         RecipeComboBox.ItemsSource = Recipes;
         SourceWarehouseComboBox.ItemsSource = Warehouses;
         DestinationWarehouseComboBox.ItemsSource = Warehouses;
+        DestinationLocationComboBox.ItemsSource = DestinationLocations;
         FilterWarehouseComboBox.ItemsSource = FilterWarehouses;
         IngredientsPreviewList.ItemsSource = IngredientPreviews;
         SemiFinishedLotsDataGrid.ItemsSource = SemiFinishedLots;
@@ -102,6 +111,7 @@ public partial class SemiFinishedPage : Page
             FilterWarehouseComboBox.SelectedIndex = 0;
 
             await LoadSemiFinishedLotsAsync();
+            await LoadDestinationLocationsAsync();
 
             if (Recipes.Count > 0)
             {
@@ -118,6 +128,52 @@ public partial class SemiFinishedPage : Page
         }
 
         await RefreshSourceWarehouseLotsAndPreviewAsync();
+    }
+
+    private async Task LoadDestinationLocationsAsync()
+    {
+        var previousSelectedId = DestinationLocationComboBox.SelectedValue as Guid?;
+
+        DestinationLocations.Clear();
+        DestinationLocations.Add(new DestinationLocationItem(
+            Guid.Empty,
+            Get("SF_OPTION_NO_LOCATION"),
+            null,
+            string.Empty));
+
+        if (DestinationWarehouseComboBox.SelectedValue is Guid warehouseId && warehouseId != Guid.Empty)
+        {
+            var url = string.Format(WAREHOUSE_LOCATIONS_FMT, ApiEndpoints.Inventory.WAREHOUSES_LOCATIONS, warehouseId);
+            var locations = await ApiService.Instance.GetAsync<List<StorageLocationDto>>(url) ?? [];
+
+            foreach (var loc in locations.Where(l =>
+                l.LocationType != StorageLocationType.BREWING_VESSEL &&
+                l.Status == StorageLocationStatus.AVAILABLE))
+            {
+                decimal? free = loc.Capacity.HasValue
+                    ? Math.Max(0m, loc.Capacity.Value - loc.CurrentVolume)
+                    : null;
+
+                string capText = loc.Capacity.HasValue
+                    ? $" [{free:0.###} / {loc.Capacity.Value:0.###} {loc.UnitOfMeasure}]"
+                    : string.Empty;
+
+                DestinationLocations.Add(new DestinationLocationItem(
+                    loc.Id,
+                    $"{loc.Name}{capText}",
+                    free,
+                    loc.UnitOfMeasure));
+            }
+        }
+
+        if (previousSelectedId.HasValue && DestinationLocations.Any(l => l.Id == previousSelectedId.Value))
+        {
+            DestinationLocationComboBox.SelectedValue = previousSelectedId.Value;
+        }
+        else
+        {
+            DestinationLocationComboBox.SelectedIndex = 0;
+        }
     }
 
     private async Task LoadSemiFinishedLotsAsync()
@@ -172,6 +228,13 @@ public partial class SemiFinishedPage : Page
         RecalculatePreview();
     }
 
+    private async void DestinationWarehouseComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoading) return;
+        await LoadDestinationLocationsAsync();
+        RecalculatePreview();
+    }
+
     private async void CalculationInput_Changed(object sender, EventArgs e)
     {
         if (_isLoading) return;
@@ -197,6 +260,8 @@ public partial class SemiFinishedPage : Page
             outputQty <= 0m)
         {
             EstimatedCostTextBlock.Text = "$0.00";
+            UpdateLocationCapacityStatus(0m);
+            ProduceButton.IsEnabled = false;
             return;
         }
 
@@ -209,59 +274,121 @@ public partial class SemiFinishedPage : Page
 
         foreach (var ing in selectedRecipe.Recipe.Ingredients)
         {
-            decimal conversionFactor = GetItemConversionFactor(ing);
-            decimal required = ing.Quantity * multiplier * conversionFactor;
+            string ingUomCode = ResolveIngredientUomCode(ing);
+            decimal requiredInIngUom = ing.Quantity * multiplier;
 
             var matchingLots = _sourceWarehouseLots
                 .Where(l => string.Equals(l.ItemName, ing.Name, StringComparison.OrdinalIgnoreCase) && l.Quantity > 0)
                 .OrderBy(l => l.CreatedDate)
                 .ToList();
 
-            decimal available = matchingLots.Sum(l => l.Quantity);
-            bool isEnough = available >= required;
+            decimal availableInIngUom = matchingLots
+                .Sum(l => ConvertQuantity(l.Quantity, l.UnitOfMeasureCode, ingUomCode));
+
+            bool isEnough = availableInIngUom + QUANTITY_EPSILON >= requiredInIngUom;
             if (!isEnough) hasEnoughStock = false;
 
-            // Оценка себестоимости по FIFO
-            decimal remaining = required;
+            // Оценка себестоимости по FIFO с учётом единицы хранения партии на складе
+            decimal remainingInIngUom = requiredInIngUom;
             foreach (var lot in matchingLots)
             {
-                if (remaining <= 0m) break;
-                decimal take = Math.Min(lot.Quantity, remaining);
-                totalCost += take * lot.UnitPrice;
-                remaining -= take;
+                if (remainingInIngUom <= QUANTITY_EPSILON) break;
+
+                decimal neededInLotUom = ConvertQuantity(remainingInIngUom, ingUomCode, lot.UnitOfMeasureCode);
+                decimal takeInLotUom = Math.Min(lot.Quantity, neededInLotUom);
+
+                totalCost += takeInLotUom * lot.UnitPrice;
+                remainingInIngUom -= ConvertQuantity(takeInLotUom, lot.UnitOfMeasureCode, ingUomCode);
             }
 
-            string nameDisplay = $"{ing.Name} ({ing.UnitOfMeasureCode})";
-            string stockDisplay = $"{required:0.###} / {available:0.###} {(isEnough ? "✓" : "✕")}";
+            string nameDisplay = $"{ing.Name} ({ingUomCode})";
+            string stockDisplay = $"{requiredInIngUom:0.###} / {availableInIngUom:0.###} {(isEnough ? "✓" : "✕")}";
             Brush statusBrush = isEnough ? Brushes.SeaGreen : Brushes.IndianRed;
 
             IngredientPreviews.Add(new IngredientPreviewItem(nameDisplay, stockDisplay, statusBrush));
         }
 
+        bool hasLocationCapacity = UpdateLocationCapacityStatus(outputQty);
+
         decimal finalCost = totalCost * (1m + overheadPct / 100m);
         decimal unitCost = outputQty > 0m ? finalCost / outputQty : 0m;
         EstimatedCostTextBlock.Text = $"${finalCost:N2} (${unitCost:N2}/{selectedRecipe.UnitCode})";
-        ProduceButton.IsEnabled = hasEnoughStock;
+        ProduceButton.IsEnabled = hasEnoughStock && hasLocationCapacity;
     }
 
-    private decimal GetItemConversionFactor(RecipeIngredientDetailDto ing)
+    private bool UpdateLocationCapacityStatus(decimal outputQty)
     {
+        if (LocationCapacityWarningTextBlock == null) return true;
+
+        if (DestinationLocationComboBox.SelectedItem is not DestinationLocationItem selectedLocation ||
+            selectedLocation.Id == Guid.Empty ||
+            !selectedLocation.FreeCapacity.HasValue ||
+            outputQty <= 0m)
+        {
+            LocationCapacityWarningTextBlock.Visibility = Visibility.Collapsed;
+            return true;
+        }
+
+        bool fits = selectedLocation.FreeCapacity.Value + QUANTITY_EPSILON >= outputQty;
+        LocationCapacityWarningTextBlock.Visibility = Visibility.Visible;
+
+        if (fits)
+        {
+            LocationCapacityWarningTextBlock.Text = string.Format(
+                Get("SF_LOCATION_CAPACITY_OK_FMT"),
+                selectedLocation.FreeCapacity.Value,
+                selectedLocation.UnitCode);
+            LocationCapacityWarningTextBlock.Foreground = Brushes.SeaGreen;
+        }
+        else
+        {
+            LocationCapacityWarningTextBlock.Text = string.Format(
+                Get("SF_LOCATION_CAPACITY_EXCEEDED_FMT"),
+                outputQty,
+                selectedLocation.FreeCapacity.Value,
+                selectedLocation.UnitCode);
+            LocationCapacityWarningTextBlock.Foreground = Brushes.IndianRed;
+        }
+
+        return fits;
+    }
+
+    private string ResolveIngredientUomCode(RecipeIngredientDetailDto ing)
+    {
+        if (!string.IsNullOrWhiteSpace(ing.UnitOfMeasureCode))
+            return ing.UnitOfMeasureCode;
+
         Guid? uomId = ing.RawMaterialId.HasValue
             ? _allRawMaterials.FirstOrDefault(r => r.Id == ing.RawMaterialId.Value)?.UnitOfMeasureId
             : ing.ProductId.HasValue
                 ? _allProducts.FirstOrDefault(p => p.Id == ing.ProductId.Value)?.UnitOfMeasureId
                 : null;
 
-        if (!uomId.HasValue) return DEFAULT_CONVERSION_FACTOR;
+        if (!uomId.HasValue) return string.Empty;
 
-        var uom = _allUnits.FirstOrDefault(u => u.Id == uomId.Value);
-        if (uom == null) return DEFAULT_CONVERSION_FACTOR;
-
-        return uom.Code.Equals("g", StringComparison.OrdinalIgnoreCase) ||
-               uom.Code.Equals("ml", StringComparison.OrdinalIgnoreCase)
-            ? 0.001m
-            : DEFAULT_CONVERSION_FACTOR;
+        return _allUnits.FirstOrDefault(u => u.Id == uomId.Value)?.Code ?? string.Empty;
     }
+
+    private static decimal ConvertQuantity(decimal quantity, string? fromCode, string? toCode)
+    {
+        if (string.IsNullOrWhiteSpace(fromCode) ||
+            string.IsNullOrWhiteSpace(toCode) ||
+            string.Equals(fromCode, toCode, StringComparison.OrdinalIgnoreCase))
+        {
+            return quantity;
+        }
+
+        decimal fromFactor = GetUnitFactor(fromCode);
+        decimal toFactor = GetUnitFactor(toCode);
+
+        return (quantity * fromFactor) / toFactor;
+    }
+
+    private static decimal GetUnitFactor(string code) =>
+        code.Equals(CODE_GRAM, StringComparison.OrdinalIgnoreCase) ||
+        code.Equals(CODE_MILLILITER, StringComparison.OrdinalIgnoreCase)
+            ? FACTOR_MILLI
+            : FACTOR_BASE;
 
     private async void Produce_Click(object sender, RoutedEventArgs e)
     {
@@ -279,6 +406,10 @@ public partial class SemiFinishedPage : Page
             ? parsedDays
             : null;
 
+        Guid? storageLocationId = DestinationLocationComboBox.SelectedValue is Guid locId && locId != Guid.Empty
+            ? locId
+            : null;
+
         var payload = new
         {
             RecipeId = selectedRecipe.Id,
@@ -287,7 +418,8 @@ public partial class SemiFinishedPage : Page
             OutputQuantity = outputQty,
             OverheadPercentage = overheadPct,
             BatchNumber = BatchNumberTextBox.Text.Trim(),
-            ShelfLifeDays = shelfLifeDays
+            ShelfLifeDays = shelfLifeDays,
+            StorageLocationId = storageLocationId
         };
 
         var (isSuccess, response) = await ApiService.Instance.PostAndReadAsync(
@@ -302,6 +434,7 @@ public partial class SemiFinishedPage : Page
 
             BatchNumberTextBox.Text = GenerateDefaultBatchNumber();
             await LoadSemiFinishedLotsAsync();
+            await LoadDestinationLocationsAsync();
             await RefreshSourceWarehouseLotsAndPreviewAsync();
         }
         else
@@ -320,6 +453,7 @@ public partial class SemiFinishedPage : Page
     private async void Refresh_Click(object sender, RoutedEventArgs e)
     {
         await LoadSemiFinishedLotsAsync();
+        await LoadDestinationLocationsAsync();
         await RefreshSourceWarehouseLotsAndPreviewAsync();
     }
 
@@ -342,6 +476,13 @@ public partial class SemiFinishedPage : Page
         Guid Id,
         string DisplayName,
         RecipeDto Recipe,
+        string UnitCode
+    );
+
+    public sealed record DestinationLocationItem(
+        Guid Id,
+        string DisplayName,
+        decimal? FreeCapacity,
         string UnitCode
     );
 

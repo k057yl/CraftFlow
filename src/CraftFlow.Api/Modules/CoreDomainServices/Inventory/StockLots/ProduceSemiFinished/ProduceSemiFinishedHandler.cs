@@ -1,7 +1,9 @@
 ﻿using CraftFlow.Api.Core.MultiTenancy;
 using CraftFlow.Api.Core.Persistence;
+using CraftFlow.Api.Modules.CoreDomainServices.Catalog.UnitsOfMeasure;
 using CraftFlow.Api.Modules.CoreDomainServices.Inventory.Domain;
 using CraftFlow.SharedKernel.Constants;
+using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +12,7 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Inventory.StockLots.ProduceSe
 
 public sealed class ProduceSemiFinishedHandler : IRequestHandler<ProduceSemiFinishedCommand, Result<Guid>>
 {
-    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+    private const decimal QUANTITY_EPSILON = 0.0001m;
     private const decimal VOLUME_EPSILON = 0.001m;
     private const int DEFAULT_UNITS_COUNT = 1;
     private const string BATCH_PREFIX = "SF-";
@@ -49,6 +51,25 @@ public sealed class ProduceSemiFinishedHandler : IRequestHandler<ProduceSemiFini
         if (targetProduct is null || !targetProduct.IsSemiFinished)
             return Result.Failure<Guid>(Error.Validation(ErrorCodes.General.VALIDATION_ERROR));
 
+        StorageLocation? destLocation = null;
+        if (request.StorageLocationId.HasValue && request.StorageLocationId.Value != Guid.Empty)
+        {
+            destLocation = await _dbContext.StorageLocations
+                .FirstOrDefaultAsync(l => l.Id == request.StorageLocationId.Value && l.WarehouseId == request.DestinationWarehouseId, cancellationToken);
+
+            if (destLocation is null)
+                return Result.Failure<Guid>(Error.NotFound(ErrorCodes.Inventory.LOCATION_NOT_FOUND));
+
+            if (destLocation.Status != StorageLocationStatus.AVAILABLE)
+                return Result.Failure<Guid>(Error.Validation(ErrorCodes.Inventory.LOCATION_NOT_AVAILABLE));
+
+            if (destLocation.Capacity.HasValue &&
+                (destLocation.Capacity.Value - destLocation.CurrentVolume) + QUANTITY_EPSILON < request.OutputQuantity)
+            {
+                return Result.Failure<Guid>(Error.Validation(ErrorCodes.Inventory.ALLOCATED_QUANTITY_EXCEEDS_TOTAL));
+            }
+        }
+
         var rawMaterialIds = recipe.Ingredients
             .Where(i => i.RawMaterialId.HasValue)
             .Select(i => i.RawMaterialId!.Value)
@@ -74,6 +95,7 @@ public sealed class ProduceSemiFinishedHandler : IRequestHandler<ProduceSemiFini
             .ToDictionaryAsync(p => p.Id, cancellationToken);
 
         var availableLots = await _dbContext.StockLots
+            .Include(s => s.UnitOfMeasure)
             .Include(s => s.StorageLocations)
             .Where(s => s.WarehouseId == request.SourceWarehouseId && allItemIds.Contains(s.ItemId) && s.Quantity > 0)
             .OrderBy(s => s.CreatedDate)
@@ -91,46 +113,48 @@ public sealed class ProduceSemiFinishedHandler : IRequestHandler<ProduceSemiFini
         decimal multiplier = request.OutputQuantity / recipe.TargetOutputQuantity;
         decimal totalIngredientsCost = 0m;
 
+        // Списание сырья и вложенных полуфабрикатов со склада по FIFO с конвертацией ЕИ
         foreach (var ingredient in recipe.Ingredients)
         {
-            decimal conversionFactor = DEFAULT_CONVERSION_FACTOR;
+            var ingredientUom = ingredient.RawMaterialId.HasValue
+                ? rawMaterials.GetValueOrDefault(ingredient.RawMaterialId.Value)?.UnitOfMeasure
+                : ingredient.ProductId.HasValue
+                    ? productIngredients.GetValueOrDefault(ingredient.ProductId.Value)?.UnitOfMeasure
+                    : null;
 
-            if (ingredient.RawMaterialId.HasValue)
-            {
-                conversionFactor = rawMaterials.GetValueOrDefault(ingredient.RawMaterialId.Value)?.UnitOfMeasure?.ConversionFactor
-                    ?? DEFAULT_CONVERSION_FACTOR;
-            }
-            else if (ingredient.ProductId.HasValue)
-            {
-                conversionFactor = productIngredients.GetValueOrDefault(ingredient.ProductId.Value)?.UnitOfMeasure?.ConversionFactor
-                    ?? DEFAULT_CONVERSION_FACTOR;
-            }
+            if (ingredientUom is null)
+                return Result.Failure<Guid>(Error.NotFound(ErrorCodes.Catalog.UNIT_OF_MEASURE_NOT_FOUND));
 
-            if (conversionFactor <= 0m)
-                conversionFactor = DEFAULT_CONVERSION_FACTOR;
-
-            decimal requiredQuantity = ingredient.Quantity * multiplier * conversionFactor;
+            decimal requiredInIngredientUom = ingredient.Quantity * multiplier;
             Guid targetItemId = ingredient.ItemId;
 
             var itemLots = availableLots.Where(s => s.ItemId == targetItemId).ToList();
-            if (itemLots.Sum(s => s.Quantity) < requiredQuantity)
+
+            decimal totalAvailableInIngredientUom = itemLots
+                .Sum(lot => UnitConverter.Convert(lot.Quantity, lot.UnitOfMeasure, ingredientUom));
+
+            if (totalAvailableInIngredientUom + QUANTITY_EPSILON < requiredInIngredientUom)
                 return Result.Failure<Guid>(Error.Validation(ErrorCodes.Production.INSUFFICIENT_RAW_MATERIAL));
 
-            decimal remainingToDeduct = requiredQuantity;
+            decimal remainingInIngredientUom = requiredInIngredientUom;
 
             foreach (var lot in itemLots)
             {
-                if (remainingToDeduct <= 0m) break;
+                if (remainingInIngredientUom <= QUANTITY_EPSILON) break;
 
-                decimal deduct = Math.Min(lot.Quantity, remainingToDeduct);
-                lot.AdjustQuantity(-deduct);
-                remainingToDeduct -= deduct;
-                totalIngredientsCost += deduct * lot.UnitPrice;
+                decimal neededInLotUom = UnitConverter.Convert(remainingInIngredientUom, ingredientUom, lot.UnitOfMeasure);
+                decimal deductInLotUom = Math.Min(lot.Quantity, neededInLotUom);
 
-                decimal remainingToFree = deduct;
+                lot.AdjustQuantity(-deductInLotUom);
+                totalIngredientsCost += deductInLotUom * lot.UnitPrice;
+
+                decimal deductedInIngredientUom = UnitConverter.Convert(deductInLotUom, lot.UnitOfMeasure, ingredientUom);
+                remainingInIngredientUom -= deductedInIngredientUom;
+
+                decimal remainingToFree = deductInLotUom;
                 foreach (var stockLoc in lot.StorageLocations)
                 {
-                    if (remainingToFree <= 0m) break;
+                    if (remainingToFree <= QUANTITY_EPSILON) break;
 
                     if (allLocations.TryGetValue(stockLoc.StorageLocationId, out var loc))
                     {
@@ -173,6 +197,13 @@ public sealed class ProduceSemiFinishedHandler : IRequestHandler<ProduceSemiFini
             supplierId: null,
             expirationDate: expirationDate
         );
+
+        if (destLocation != null)
+        {
+            destLocation.AddVolume(request.OutputQuantity);
+            destLocation.RegisterBatchProcessed();
+            semiFinishedLot.AssignStorageLocation(destLocation.Id, request.OutputQuantity);
+        }
 
         await _dbContext.StockLots.AddAsync(semiFinishedLot, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);

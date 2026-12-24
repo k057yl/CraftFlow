@@ -97,7 +97,9 @@ public partial class FermentationPage : Page
             if (RawMaterialWarehouses.Count == 0)
                 warehouses.ForEach(w => RawMaterialWarehouses.Add(new LookupItem(w.Id, w.Name)));
 
-            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>($"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
+            var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}&isSemiFinished=false");
+
             Recipes.Clear();
             recipes?.ForEach(r => Recipes.Add(new LookupItem(r.Id, r.Name)));
 

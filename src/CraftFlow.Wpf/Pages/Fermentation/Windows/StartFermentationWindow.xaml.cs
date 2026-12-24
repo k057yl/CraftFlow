@@ -71,7 +71,7 @@ public partial class StartFermentationWindow : Window
         try
         {
             var recipes = await ApiService.Instance.GetAsync<List<LookupDto>>(
-                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}");
+                $"{ApiEndpoints.Catalog.RECIPES}?includeArchived=false&module={AppModule.FERMENTATION}&isSemiFinished=false");
 
             if (recipes != null)
             {

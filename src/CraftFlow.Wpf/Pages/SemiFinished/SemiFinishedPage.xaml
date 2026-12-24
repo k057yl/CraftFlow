@@ -60,9 +60,23 @@
                                 <TextBlock Text="{loc:Loc Key=SF_LABEL_DEST_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
                                 <ComboBox x:Name="DestinationWarehouseComboBox"
                                           DisplayMemberPath="Name"
-                                          SelectedValuePath="Id"/>
+                                          SelectedValuePath="Id"
+                                          SelectionChanged="DestinationWarehouseComboBox_SelectionChanged"/>
                             </StackPanel>
                         </Grid>
+
+                        <TextBlock Text="{loc:Loc Key=SF_LABEL_DEST_LOCATION}" Style="{StaticResource InputCaptionTextStyle}"/>
+                        <ComboBox x:Name="DestinationLocationComboBox"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedValuePath="Id"
+                                  SelectionChanged="CalculationInput_Changed"
+                                  Margin="{StaticResource FieldRowMargin}"/>
+
+                        <TextBlock x:Name="LocationCapacityWarningTextBlock"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Margin="0,-6,0,8"
+                                   Visibility="Collapsed"/>
 
                         <Grid Margin="{StaticResource FieldRowMargin}">
                             <Grid.ColumnDefinitions>
@@ -185,13 +199,14 @@
                               IsReadOnly="True"
                               CanUserAddRows="False">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_NAME}" Binding="{Binding ItemName}" Width="1.4*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_BATCH}" Binding="{Binding BatchNumber}" Width="135"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_WAREHOUSE}" Binding="{Binding WarehouseName}" Width="*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_QUANTITY}" Binding="{Binding Quantity, StringFormat={}{0:0.###}}" Width="90"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_UNIT_COST}" Binding="{Binding UnitPrice, StringFormat={}${0:N2}}" Width="95"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_CREATED}" Binding="{Binding CreatedDate, StringFormat={}{0:dd.MM.yyyy}}" Width="95"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_EXPIRES}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="95"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_NAME}" Binding="{Binding ItemName}" Width="1.3*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_BATCH}" Binding="{Binding BatchNumber}" Width="125"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_WAREHOUSE}" Binding="{Binding WarehouseName}" Width="110"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_LOCATION}" Binding="{Binding StorageLocationsInfo}" Width="1.2*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_QUANTITY}" Binding="{Binding Quantity, StringFormat={}{0:0.###}}" Width="85"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_UNIT_COST}" Binding="{Binding UnitPrice, StringFormat={}${0:N2}}" Width="90"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_CREATED}" Binding="{Binding CreatedDate, StringFormat={}{0:dd.MM.yyyy}}" Width="90"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=SF_COL_EXPIRES}" Binding="{Binding ExpirationDate, StringFormat={}{0:dd.MM.yyyy}}" Width="90"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>

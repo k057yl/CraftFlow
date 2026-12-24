@@ -115,6 +115,15 @@ namespace CraftFlow.Wpf.Resources.NavSemi {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Container / Vessel.
+        /// </summary>
+        internal static string SF_COL_LOCATION {
+            get {
+                return ResourceManager.GetString("SF_COL_LOCATION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Name.
         /// </summary>
         internal static string SF_COL_NAME {
@@ -183,6 +192,15 @@ namespace CraftFlow.Wpf.Resources.NavSemi {
         internal static string SF_LABEL_BATCH_NUMBER {
             get {
                 return ResourceManager.GetString("SF_LABEL_BATCH_NUMBER", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Destination Container / Vessel (optional).
+        /// </summary>
+        internal static string SF_LABEL_DEST_LOCATION {
+            get {
+                return ResourceManager.GetString("SF_LABEL_DEST_LOCATION", resourceCulture);
             }
         }
         
@@ -259,11 +277,38 @@ namespace CraftFlow.Wpf.Resources.NavSemi {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Insufficient container capacity: need {0:0.###} {2}, free {1:0.###} {2}.
+        /// </summary>
+        internal static string SF_LOCATION_CAPACITY_EXCEEDED_FMT {
+            get {
+                return ResourceManager.GetString("SF_LOCATION_CAPACITY_EXCEEDED_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Available container capacity: {0:0.###} {1}.
+        /// </summary>
+        internal static string SF_LOCATION_CAPACITY_OK_FMT {
+            get {
+                return ResourceManager.GetString("SF_LOCATION_CAPACITY_OK_FMT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Semi-finished lot produced and added to inventory.
         /// </summary>
         internal static string SF_MSG_PRODUCED_SUCCESS {
             get {
                 return ResourceManager.GetString("SF_MSG_PRODUCED_SUCCESS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на — No container assigned —.
+        /// </summary>
+        internal static string SF_OPTION_NO_LOCATION {
+            get {
+                return ResourceManager.GetString("SF_OPTION_NO_LOCATION", resourceCulture);
             }
         }
         

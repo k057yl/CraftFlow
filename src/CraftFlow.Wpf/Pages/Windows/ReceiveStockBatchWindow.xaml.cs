@@ -1,4 +1,5 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
@@ -17,6 +18,11 @@ namespace CraftFlow.Wpf.Windows;
 
 public partial class ReceiveStockBatchWindow : Window
 {
+    private const string DEFAULT_UNIT_CODE = "l";
+
+    private readonly Dictionary<Guid, StorageLocationDto> _reservedLocations = [];
+    private Dictionary<string, Guid> _uomIdsByCode = new(StringComparer.OrdinalIgnoreCase);
+
     public ObservableCollection<StorageLocationDto> AvailableLocations { get; } = [];
     public ObservableCollection<StorageLocationDto> SelectedLocations { get; } = [];
     public ObservableCollection<ReceiptDraftItem> DraftItems { get; } = [];
@@ -47,6 +53,17 @@ public partial class ReceiveStockBatchWindow : Window
         };
 
         UpdateDraftSummary();
+        Loaded += async (_, _) => await LoadUnitsOfMeasureAsync();
+    }
+
+    private async Task LoadUnitsOfMeasureAsync()
+    {
+        var uoms = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Catalog.UOM);
+        if (uoms == null) return;
+
+        _uomIdsByCode = uoms
+            .Where(u => !string.IsNullOrWhiteSpace(u.Code))
+            .ToDictionary(u => u.Code.Trim(), u => u.Id, StringComparer.OrdinalIgnoreCase);
     }
 
     private void StockRawMaterialComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -71,7 +88,7 @@ public partial class ReceiveStockBatchWindow : Window
     }
 
     private string GetSelectedUnitTag() =>
-        (UnitOfMeasureComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "l";
+        (UnitOfMeasureComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? DEFAULT_UNIT_CODE;
 
     private string GetSelectedUnitDisplayText() =>
         (UnitOfMeasureComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? LocalizationService.Get("UOM_L");
@@ -83,6 +100,7 @@ public partial class ReceiveStockBatchWindow : Window
     {
         SelectedLocations.Clear();
         DraftItems.Clear();
+        _reservedLocations.Clear();
 
         if (StockWarehouseComboBox.SelectedValue is Guid warehouseId && warehouseId != Guid.Empty)
         {
@@ -103,7 +121,8 @@ public partial class ReceiveStockBatchWindow : Window
             AvailableLocations.Clear();
 
             locations?.Where(l => l.LocationType != StorageLocationType.BREWING_VESSEL
-                               && l.Status == StorageLocationStatus.AVAILABLE)
+                               && l.Status == StorageLocationStatus.AVAILABLE
+                               && !_reservedLocations.ContainsKey(l.Id))
                      .ToList()
                      .ForEach(l => AvailableLocations.Add(l));
         }
@@ -245,10 +264,11 @@ public partial class ReceiveStockBatchWindow : Window
             StorageLocationsDisplay = locationsDisplay
         });
 
+        // Переносим использованную тару в резерв накладной, чтобы не предлагать повторно
         foreach (var loc in SelectedLocations.ToList())
         {
             SelectedLocations.Remove(loc);
-            AvailableLocations.Add(loc);
+            _reservedLocations[loc.Id] = loc;
         }
 
         StockRawMaterialComboBox.SelectedItem = null;
@@ -264,12 +284,30 @@ public partial class ReceiveStockBatchWindow : Window
 
     private void RemoveDraftLine_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ReceiptDraftItem item)
-            DraftItems.Remove(item);
+        if (sender is not Button btn || btn.Tag is not ReceiptDraftItem item) return;
+
+        DraftItems.Remove(item);
+
+        foreach (var locId in item.StorageLocationIds)
+        {
+            if (!DraftItems.Any(d => d.StorageLocationIds.Contains(locId)) &&
+                _reservedLocations.Remove(locId, out var loc))
+            {
+                AvailableLocations.Add(loc);
+            }
+        }
     }
 
-    private void ClearDraftLines_Click(object sender, RoutedEventArgs e) =>
+    private void ClearDraftLines_Click(object sender, RoutedEventArgs e)
+    {
         DraftItems.Clear();
+
+        foreach (var loc in _reservedLocations.Values)
+        {
+            AvailableLocations.Add(loc);
+        }
+        _reservedLocations.Clear();
+    }
 
     private void ReceiptDraftDataGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
     {
@@ -333,7 +371,7 @@ public partial class ReceiveStockBatchWindow : Window
                 ItemId: x.ItemId,
                 Quantity: x.Quantity,
                 UnitPrice: x.UnitPrice,
-                UnitOfMeasureId: Guid.Empty,
+                UnitOfMeasureId: _uomIdsByCode.GetValueOrDefault(x.UnitOfMeasure, Guid.Empty),
                 BatchNumber: string.IsNullOrWhiteSpace(x.BatchNumber) ? null : x.BatchNumber,
                 ExpirationDate: x.ExpirationDate,
                 StorageLocationIds: x.StorageLocationIds.Count > 0 ? x.StorageLocationIds : null
