@@ -48,10 +48,10 @@
                             BorderThickness="1">
                         <Rectangle Fill="{DynamicResource FermArtBrush}" Opacity="0.28">
                             <Rectangle.OpacityMask>
-                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/FermenBG.png"
-                                            TileMode="Tile"
-                                            Viewport="0,-64,220,220"
-                                            ViewportUnits="Absolute"/>
+                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/FermenBG.png"
+                                            Stretch="UniformToFill"
+                                            AlignmentX="Center"
+                                            AlignmentY="Center"/>
                             </Rectangle.OpacityMask>
                         </Rectangle>
                     </Border>

@@ -1,4 +1,8 @@
 ﻿namespace CraftFlow.SharedKernel.Dtos.Telegram;
+public record TelegramLinkResponseDto(
+    string DeepLinkUrl,
+    DateTime ExpiresAtUtc
+);
 
 public record TelegramStatusDto(
     bool IsLinked,
@@ -6,3 +10,5 @@ public record TelegramStatusDto(
     DateTime? LinkedAtUtc,
     bool IsNotificationsEnabled
 );
+
+public record ToggleTelegramNotificationsRequest(bool IsEnabled);

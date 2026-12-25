@@ -58,10 +58,10 @@
 
                         <Rectangle Fill="{DynamicResource MeatArtBrush}" Opacity="0.28">
                             <Rectangle.OpacityMask>
-                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/MeatBG.png"
-                                            TileMode="Tile"
-                                            Viewport="0,-64,220,220"
-                                            ViewportUnits="Absolute"/>
+                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/MeatBG.png"
+                                            Stretch="UniformToFill"
+                                            AlignmentX="Center"
+                                            AlignmentY="Center"/>
                             </Rectangle.OpacityMask>
                         </Rectangle>
                     </Border>

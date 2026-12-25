@@ -20,3 +20,21 @@ public record FermentationBatchDto(
     int DaysElapsed,
     List<FermentationReadingDto> Readings
 );
+
+public record AddFermentationReadingRequest(
+    decimal? Ph,
+    decimal? Temperature,
+    bool DegassedOrBurped,
+    bool BrineToppedUp,
+    string? SensoryNotes
+);
+
+public record FermentationReadingDto(
+    Guid Id,
+    DateTime RecordedAt,
+    decimal? Ph,
+    decimal? Temperature,
+    bool DegassedOrBurped,
+    bool BrineToppedUp,
+    string? SensoryNotes
+);
