@@ -31,7 +31,7 @@
             <Button Grid.Row="2" 
                     Content="OK" 
                     Click="Ok_Click" 
-                    Style="{StaticResource PrimaryButtonStyle}" 
+                    Style="{StaticResource MainButtonStyle}" 
                     Width="100" 
                     HorizontalAlignment="Right"/>
         </Grid>

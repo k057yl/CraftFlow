@@ -56,7 +56,7 @@
                                 Content="+"
                                 ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_TIER}"
                                 Click="AddTier_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
+                                Style="{StaticResource MainButtonStyle}"
                                 MinHeight="{StaticResource ControlHeight}"
                                 Height="{StaticResource ControlHeight}"
                                 VerticalAlignment="Bottom"
@@ -92,7 +92,7 @@
 
                     <Button Content="{loc:Loc Key=SALES_BTN_SAVE_DISCOUNT_POLICY}"
                             Click="SavePolicy_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
+                            Style="{StaticResource MainButtonStyle}"
                             HorizontalAlignment="Stretch"/>
                 </StackPanel>
             </ScrollViewer>
@@ -163,7 +163,7 @@
                             <Button Grid.Column="4"
                                     Content="{loc:Loc Key=SALES_BTN_CREATE_PROMO}"
                                     Click="CreatePromo_Click"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Style="{StaticResource MainButtonStyle}"
                                     MinHeight="{StaticResource ControlHeight}"
                                     Height="{StaticResource ControlHeight}"
                                     VerticalAlignment="Bottom"/>

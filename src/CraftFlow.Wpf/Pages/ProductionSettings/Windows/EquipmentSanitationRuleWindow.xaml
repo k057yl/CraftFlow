@@ -53,7 +53,7 @@
 
                         <Button Content="{loc:Loc Key=SETTINGS_SANITATION_RULE_BTN_SAVE}"
                                 Click="SaveRule_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
+                                Style="{StaticResource MainButtonStyle}"
                                 HorizontalAlignment="Right"
                                 Padding="16,0"/>
                     </StackPanel>
@@ -61,7 +61,7 @@
             </ScrollViewer>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-                <Button Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="100" Style="{StaticResource SecondaryButtonStyle}"/>
+                <Button Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="100" Style="{StaticResource CancelButtonStyle}"/>
             </StackPanel>
         </Grid>
     </Border>

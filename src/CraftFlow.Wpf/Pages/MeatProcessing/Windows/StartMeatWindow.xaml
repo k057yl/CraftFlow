@@ -106,14 +106,14 @@
                                             Click="QuickCreateEquipment_Click"
                                             MinHeight="{StaticResource ControlHeight}"
                                             Height="{StaticResource ControlHeight}"
-                                            Style="{StaticResource PrimaryButtonStyle}"/>
+                                            Style="{StaticResource MainButtonStyle}"/>
 
                                     <Button Grid.Column="2"
                                             Content="{loc:Loc Key=MEAT_BTN_GO_EQUIPMENT}"
                                             Click="GoToEquipment_Click"
                                             MinHeight="{StaticResource ControlHeight}"
                                             Height="{StaticResource ControlHeight}"
-                                            Style="{StaticResource PrimaryButtonStyle}"/>
+                                            Style="{StaticResource MainButtonStyle}"/>
                                 </Grid>
                             </Grid>
 
@@ -137,7 +137,7 @@
                                         MinHeight="{StaticResource ControlHeight}"
                                         Height="{StaticResource ControlHeight}"
                                         VerticalAlignment="Bottom"
-                                        Style="{StaticResource PrimaryButtonStyle}"/>
+                                        Style="{StaticResource MainButtonStyle}"/>
                             </Grid>
                         </StackPanel>
                     </ScrollViewer>
@@ -183,14 +183,14 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Content="{loc:Loc Key=UI_BTN_CANCEL}"
                                 Click="Cancel_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
+                                Style="{StaticResource CancelButtonStyle}"
                                 Width="110"
                                 Margin="0,0,10,0"/>
 
                         <Button x:Name="CreateButton"
                                 Content="{loc:Loc Key=MEAT_BTN_CREATE_BATCH}"
                                 Click="CreateMeatBatch_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

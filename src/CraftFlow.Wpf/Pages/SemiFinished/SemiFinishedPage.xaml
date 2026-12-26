@@ -160,7 +160,7 @@
                         <Button x:Name="ProduceButton"
                                 Content="{loc:Loc Key=SF_BTN_PRODUCE}"
                                 Click="Produce_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
+                                Style="{StaticResource MainButtonStyle}"
                                 HorizontalAlignment="Stretch"/>
                     </StackPanel>
                 </ScrollViewer>
@@ -190,7 +190,7 @@
                         <Button Grid.Column="2"
                                 Content="{loc:Loc Key=SF_BTN_REFRESH}"
                                 Click="Refresh_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
                     </Grid>
 
                     <DataGrid Grid.Row="1"

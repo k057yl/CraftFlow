@@ -157,7 +157,7 @@
                             <Button Grid.Column="2"
                                     Content="+"
                                     Click="AddIngredient_Click"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Style="{StaticResource MainButtonStyle}"
                                     Width="32"
                                     MinHeight="{StaticResource ControlHeight}"
                                     Height="{StaticResource ControlHeight}"
@@ -232,7 +232,7 @@
                     <Button Grid.Column="1"
                             Content="{loc:Loc Key=UI_BTN_CANCEL}"
                             Click="Cancel_Click"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                            Style="{StaticResource CancelButtonStyle}"
                             Padding="18,0"
                             Margin="0,0,10,0"/>
 
@@ -240,7 +240,7 @@
                             x:Name="SaveButton"
                             Content="{loc:Loc Key=SETTINGS_RECIPES_BTN_CREATE_RECIPE}"
                             Click="Save_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"
+                            Style="{StaticResource MainButtonStyle}"
                             Padding="18,0"/>
                 </Grid>
             </Grid>

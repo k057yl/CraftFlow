@@ -139,13 +139,13 @@
                                                     Content="{loc:Loc Key=MEAT_BTN_CREATE_BATCH}"
                                                     Click="OpenStartMeatWindow_Click"
                                                     Height="{StaticResource ButtonHeight}"
-                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                                                    Style="{StaticResource MainButtonStyle}"/>
 
                                             <Button Grid.Column="2"
                                                     Content="{loc:Loc Key=MEAT_BTN_OPEN_COMPLETE_WINDOW}"
                                                     Click="OpenCompleteMeatWindow_Click"
                                                     Height="{StaticResource ButtonHeight}"
-                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                                                    Style="{StaticResource MainButtonStyle}"/>
                                         </Grid>
                                     </Grid>
                                 </GroupBox>
@@ -209,7 +209,7 @@
                                                     Click="AddReading_Click"
                                                     Height="{StaticResource ButtonHeight}"
                                                     HorizontalAlignment="Left"
-                                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                                                    Style="{StaticResource MainButtonStyle}"/>
                                         </StackPanel>
 
                                         <!-- Разделитель и заголовок истории -->

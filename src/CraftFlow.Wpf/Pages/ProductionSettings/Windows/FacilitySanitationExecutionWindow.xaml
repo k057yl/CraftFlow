@@ -36,8 +36,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="StartButton" Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_BTN_START}" Click="Start_Click" Margin="0,0,8,0" Style="{StaticResource PrimaryButtonStyle}"/>
-                    <Button Grid.Column="1" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="90" Style="{StaticResource SecondaryButtonStyle}"/>
+                    <Button x:Name="StartButton" Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_FACILITY_BTN_START}" Click="Start_Click" Margin="0,0,8,0" Style="{StaticResource MainButtonStyle}"/>
+                    <Button Grid.Column="1" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="90" Style="{StaticResource CancelButtonStyle}"/>
                 </Grid>
             </StackPanel>
 
@@ -77,9 +77,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_ACCEPT}" Click="CompleteAndVerify_Click" Margin="0,0,4,0" Style="{StaticResource PrimaryButtonStyle}"/>
-                    <Button Grid.Column="1" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_REWASH}" Click="ReWash_Click" Margin="4,0,4,0" Style="{StaticResource SecondaryButtonStyle}"/>
-                    <Button Grid.Column="2" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="80" Margin="4,0,0,0" Style="{StaticResource SecondaryButtonStyle}"/>
+                    <Button Grid.Column="0" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_ACCEPT}" Click="CompleteAndVerify_Click" Margin="0,0,4,0" Style="{StaticResource MainButtonStyle}"/>
+                    <Button Grid.Column="1" Content="{loc:Loc Key=SETTINGS_SANITATION_BTN_REWASH}" Click="ReWash_Click" Margin="4,0,4,0" Style="{StaticResource CancelButtonStyle}"/>
+                    <Button Grid.Column="2" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Close_Click" Width="80" Margin="4,0,0,0" Style="{StaticResource CancelButtonStyle}"/>
                 </Grid>
             </StackPanel>
         </StackPanel>

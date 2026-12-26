@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
+    <!-- Отступы -->
     <Thickness x:Key="PagePadding">24</Thickness>
     <Thickness x:Key="CardPadding">20</Thickness>
     <Thickness x:Key="CompactCardPadding">12</Thickness>
@@ -14,16 +15,37 @@
     <Thickness x:Key="AlarmCardBorderThickness">4,1,1,1</Thickness>
     <Thickness x:Key="TabContentPadding">0,8,0,0</Thickness>
 
+    <!-- Скругления и рамки -->
     <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
     <CornerRadius x:Key="PillCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="BadgeCornerRadius">4</CornerRadius>
+    <Thickness x:Key="BorderThin">1</Thickness>
 
+    <!-- Типографика -->
+    <sys:Double x:Key="FontSizeMicro">9</sys:Double>
+    <sys:Double x:Key="FontSizeCaption">10</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">11</sys:Double>
+    <sys:Double x:Key="FontSizeBody">12</sys:Double>
+    <sys:Double x:Key="FontSizeSubheader">13</sys:Double>
+    <sys:Double x:Key="FontSizeCardHeader">14</sys:Double>
+
+    <!-- Прозрачности -->
+    <sys:Double x:Key="OpacityFull">1</sys:Double>
+    <sys:Double x:Key="OpacityDescription">0.75</sys:Double>
+    <sys:Double x:Key="OpacityTabInactive">0.7</sys:Double>
+    <sys:Double x:Key="OpacityMuted">0.65</sys:Double>
+    <sys:Double x:Key="OpacityDisabled">0.45</sys:Double>
+
+    <!-- Размеры элементов и сетки -->
     <sys:Double x:Key="ControlHeight">28</sys:Double>
     <sys:Double x:Key="ButtonHeight">32</sys:Double>
     <sys:Double x:Key="TabBarCardWidth">525</sys:Double>
     <sys:Double x:Key="TabBarCardHeight">46</sys:Double>
     <sys:Double x:Key="HeaderModuleArtHeight">242</sys:Double>
 
+    <GridLength x:Key="BookHalfColumnWidth">1*</GridLength>
+    <GridLength x:Key="FormLabelColumnWidth">150</GridLength>
     <GridLength x:Key="ColumnGap">20</GridLength>
     <GridLength x:Key="HalfColumnGap">10</GridLength>
     <GridLength x:Key="SidePanelWidth">380</GridLength>

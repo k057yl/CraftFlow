@@ -131,7 +131,7 @@
                 <Button Grid.Row="4"
                         Content="{loc:Loc Key=UI_BTN_CLOSE}"
                         Click="Close_Click"
-                        Style="{StaticResource PrimaryButtonStyle}"
+                        Style="{StaticResource MainButtonStyle}"
                         Padding="20,0"
                         Margin="0,14,0,0"
                         HorizontalAlignment="Right"/>

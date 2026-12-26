@@ -101,7 +101,7 @@
                                                                 ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_FULL_LOT}"
                                                                 Click="AddLotButton_Click"
                                                                 Tag="{Binding}"
-                                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                                Style="{StaticResource MainButtonStyle}"
                                                                 MinHeight="22"
                                                                 Height="22"
                                                                 Width="26"
@@ -179,7 +179,7 @@
                                                                                     ToolTip="{loc:Loc Key=SALES_TOOLTIP_ADD_SINGLE_UNIT}"
                                                                                     Click="AddSingleUnitToInvoice_Click"
                                                                                     Tag="{Binding}"
-                                                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                                                    Style="{StaticResource MainButtonStyle}"
                                                                                     MinHeight="20"
                                                                                     Height="20"
                                                                                     Width="24"
@@ -326,13 +326,13 @@
                                         <Button Grid.Column="0"
                                                 Content="{loc:Loc Key=SALES_BTN_CLEAR}"
                                                 Click="ClearInvoice_Click"
-                                                Style="{StaticResource SecondaryButtonStyle}"/>
+                                                Style="{StaticResource CancelButtonStyle}"/>
 
                                         <Button Grid.Column="2"
                                                 x:Name="ShipOrderButton"
                                                 Content="{loc:Loc Key=SALES_BTN_SHIP_ORDER}"
                                                 Click="ShipOrder_Click"
-                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                Style="{StaticResource MainButtonStyle}"
                                                 IsEnabled="False"/>
                                     </Grid>
                                 </Grid>
@@ -414,13 +414,13 @@
                                         <Button x:Name="SaveCustomerButton"
                                                 Content="{loc:Loc Key=SALES_BTN_CREATE_CUSTOMER}"
                                                 Click="SaveCustomer_Click"
-                                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                                Style="{StaticResource MainButtonStyle}"/>
 
                                         <Button x:Name="ResetCustomerFormButton"
                                                 Content="{loc:Loc Key=SALES_BTN_RESET}"
                                                 Visibility="Collapsed"
                                                 Click="ResetCustomerForm_Click"
-                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Style="{StaticResource CancelButtonStyle}"
                                                 Margin="8,0,0,0"/>
                                     </StackPanel>
                                 </StackPanel>

@@ -114,8 +114,8 @@
                     <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Style="{StaticResource SecondaryButtonStyle}"/>
-                <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_SAVE}" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                <Button Grid.Column="0" Content="{loc:Loc Key=UI_BTN_CANCEL}" Click="Cancel_Click" Style="{StaticResource CancelButtonStyle}"/>
+                <Button Grid.Column="2" Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_SAVE}" Click="Save_Click" Style="{StaticResource MainButtonStyle}"/>
             </Grid>
         </StackPanel>
     </Border>

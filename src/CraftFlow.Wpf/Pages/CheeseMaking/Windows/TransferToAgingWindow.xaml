@@ -82,14 +82,14 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Content="{loc:Loc Key=UI_BTN_CANCEL}"
                                 Click="Cancel_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
+                                Style="{StaticResource CancelButtonStyle}"
                                 Width="110"
                                 Margin="0,0,10,0"/>
 
                         <Button x:Name="TransferButton"
                                 Content="{loc:Loc Key=CHEESE_AGING_BTN_TRANSFER}"
                                 Click="Transfer_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
+                                Style="{StaticResource MainButtonStyle}"
                                 Width="190"/>
                     </StackPanel>
                 </DockPanel>

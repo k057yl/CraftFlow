@@ -56,13 +56,13 @@
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="SaveSupplierButton" 
                                 Content="{loc:Loc Key=WH_BTN_CREATE_SUPPLIER}" 
-                                Style="{StaticResource PrimaryButtonStyle}"
+                                Style="{StaticResource MainButtonStyle}"
                                 Click="SaveSupplier_Click"/>
 
                         <Button x:Name="ResetFormButton" 
                                 Content="{loc:Loc Key=WH_BTN_RESET}" 
                                 Visibility="Collapsed"
-                                Style="{StaticResource SecondaryButtonStyle}"
+                                Style="{StaticResource CancelButtonStyle}"
                                 Margin="8,0,0,0"
                                 Click="ResetSupplierForm_Click"/>
                     </StackPanel>

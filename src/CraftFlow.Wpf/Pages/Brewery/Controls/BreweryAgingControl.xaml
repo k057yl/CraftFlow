@@ -43,7 +43,7 @@
                             Click="ReleaseLot_Click"
                             Height="{StaticResource ButtonHeight}"
                             HorizontalAlignment="Stretch"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
+                            Style="{StaticResource MainButtonStyle}"/>
                 </Grid>
             </GroupBox>
 
@@ -103,7 +103,7 @@
                                 Click="AddAgingReading_Click"
                                 Height="{StaticResource ButtonHeight}"
                                 HorizontalAlignment="Left"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
                     </StackPanel>
 
                     <!-- Разделитель и заголовок истории -->

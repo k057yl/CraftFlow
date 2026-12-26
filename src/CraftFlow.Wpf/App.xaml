@@ -5,10 +5,10 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/Tokens.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/Sizes.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/LightTheme.xaml"/>
-                <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/Controls.xaml"/>
-                <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/Components.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/DefaultControls.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/CraftFlow.Wpf;component/Themes/AppStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <converters:SupplierStatusTextConverter x:Key="SupplierStatusTextConverter"/>

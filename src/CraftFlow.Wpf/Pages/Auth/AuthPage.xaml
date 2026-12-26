@@ -24,7 +24,7 @@
                             <CheckBox x:Name="RememberMeCheckBox" Content="{loc:Loc Key=AUTH_LABEL_REMEMBER_ME}" Margin="0,0,0,16"/>
 
                             <Button Content="{loc:Loc Key=AUTH_BTN_LOGIN}"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Style="{StaticResource MainButtonStyle}"
                                     Height="{StaticResource ButtonHeight}"
                                     Click="Login_Click"
                                     Margin="0,0,0,12"/>
@@ -51,7 +51,7 @@
                             <PasswordBox x:Name="RegisterPasswordBox" Margin="0,0,0,14"/>
 
                             <Button Content="{loc:Loc Key=AUTH_BTN_REGISTER_COMPANY}"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Style="{StaticResource MainButtonStyle}"
                                     Height="{StaticResource ButtonHeight}"
                                     Click="Register_Click"
                                     Margin="0,0,0,12"/>
@@ -74,7 +74,7 @@
                             <TextBox x:Name="OtpCodeTextBox" MaxLength="6" Margin="0,0,0,16"/>
 
                             <Button Content="{loc:Loc Key=AUTH_BTN_CONFIRM}"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Style="{StaticResource MainButtonStyle}"
                                     Height="{StaticResource ButtonHeight}"
                                     Click="VerifyOtp_Click"
                                     Margin="0,0,0,12"/>

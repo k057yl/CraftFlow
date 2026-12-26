@@ -40,7 +40,7 @@
                             Content="{loc:Loc Key=MEAT_AGING_BTN_RELEASE}"
                             Click="ReleaseLot_Click"
                             Height="{StaticResource ButtonHeight}"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
+                            Style="{StaticResource MainButtonStyle}"/>
                 </Grid>
             </GroupBox>
 
@@ -109,7 +109,7 @@
                                 Click="AddAgingReading_Click"
                                 Height="{StaticResource ButtonHeight}"
                                 HorizontalAlignment="Left"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
                     </StackPanel>
 
                     <!-- Разделитель и заголовок журнала -->

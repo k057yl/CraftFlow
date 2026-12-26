@@ -36,6 +36,14 @@
 	<data name="CHEESE_BREWHOUSE_MSG_BATCH_STARTED_SUCCESS" xml:space="preserve"><value>Новая варка успешно запущена.</value></data>
 	<data name="CHEESE_BREWHOUSE_MSG_BATCH_COMPLETED_SUCCESS" xml:space="preserve"><value>Варка завершена, сыр оприходован.</value></data>
 	<data name="CHEESE_BREWHOUSE_ERR_API_ACTIVE_BATCHES_FMT" xml:space="preserve"><value>Ошибка загрузки активных варок: {0}</value></data>
+	<data name="CHEESE_BREWHOUSE_GROUP_ADD_READING" xml:space="preserve"><value>Контрольный замер в котле</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_TEMP" xml:space="preserve"><value>Темп. (°C):</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_PH" xml:space="preserve"><value>pH:</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_ACIDITY" xml:space="preserve"><value>Кислотность (°Т):</value></data>
+	<data name="CHEESE_BREWHOUSE_CHECK_RENNET_CUT" xml:space="preserve"><value>Фермент / разрезка</value></data>
+	<data name="CHEESE_BREWHOUSE_LABEL_NOTES" xml:space="preserve"><value>Органолептика / заметки:</value></data>
+	<data name="CHEESE_BREWHOUSE_BTN_ADD_READING" xml:space="preserve"><value>+ Записать замер</value></data>
+	<data name="CHEESE_BREWHOUSE_GROUP_HISTORY" xml:space="preserve"><value>Журнал замеров варки</value></data>
 
 	<!-- Созревание и аффинаж (AgingControl) -->
 	<data name="CHEESE_AGING_GROUP_TRANSFER" xml:space="preserve"><value>Перемещение в камеру созревания</value></data>

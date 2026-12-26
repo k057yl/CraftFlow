@@ -99,7 +99,7 @@
                     Click="Cancel_Click" 
                     MinWidth="90" 
                     Margin="0,0,10,0" 
-                    Style="{StaticResource SecondaryButtonStyle}"/>
+                    Style="{StaticResource CancelButtonStyle}"/>
             <Button Content="{loc:Loc Key=WRITEOFF_BTN_CONFIRM}" 
                     Click="Confirm_Click" 
                     MinWidth="100" 

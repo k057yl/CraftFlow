@@ -78,7 +78,7 @@
             <Border Grid.Row="2" Style="{StaticResource ModalFooterCardStyle}">
                 <Button Content="{loc:Loc Key=UI_BTN_CLOSE}"
                         Click="Close_Click"
-                        Style="{StaticResource PrimaryButtonStyle}"
+                        Style="{StaticResource CancelButtonStyle}"
                         Width="120"
                         HorizontalAlignment="Right"/>
             </Border>

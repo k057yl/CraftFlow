@@ -2,12 +2,15 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Базовые -->
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F2F2F3"/>
+    <SolidColorBrush x:Key="HeaderSubCardBackgroundBrush" Color="#ECEEF0"/>
     <SolidColorBrush x:Key="AppForegroundBrush" Color="#18181B"/>
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FAFAFA"/>
     <SolidColorBrush x:Key="CardHoverBrush" Color="#E4E4E7"/>
     <SolidColorBrush x:Key="BorderBrush" Color="#D4D4D8"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#3B6E8C"/>
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CancelButtonBrush" Color="#58758A"/>
+    <SolidColorBrush x:Key="RefreshButtonBackgroundBrush" Color="#EBEDF0"/>
 
     <!-- Статусы (приглушённые, в тон тёмной теме) -->
     <SolidColorBrush x:Key="SuccessBrush" Color="#2E8B57"/>

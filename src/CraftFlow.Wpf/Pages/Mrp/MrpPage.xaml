@@ -13,263 +13,263 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
+            <TextBlock Grid.Row="0"
                    Text="{loc:Loc Key=MRP_PAGE_TITLE}"
                    Style="{StaticResource PageTitleTextStyle}"/>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
-                <ColumnDefinition Width="{StaticResource ColumnGap}"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- ЛЕВАЯ КОЛОНКА: ПЛАНИРОВАНИЕ И ПУЛ ЧЕРНОВИКОВ -->
-            <Grid Grid.Column="0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+                <!-- ЛЕВАЯ КОЛОНКА: ПЛАНИРОВАНИЕ И ПУЛ ЧЕРНОВИКОВ -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                <!-- Блок создания планируемой варки -->
-                <GroupBox Grid.Row="0"
+                    <!-- Блок создания планируемой варки -->
+                    <GroupBox Grid.Row="0"
                           Header="{loc:Loc Key=MRP_GROUP_PLAN_BATCH}"
                           Padding="{StaticResource CardPadding}"
                           Margin="{StaticResource CardMarginBottom}">
-                    <StackPanel>
-                        <TextBlock Text="{loc:Loc Key=MRP_LABEL_BATCH_CODE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <TextBox x:Name="PlanBatchNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Key=MRP_LABEL_BATCH_CODE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBox x:Name="PlanBatchNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
-                        <TextBlock Text="{loc:Loc Key=MRP_LABEL_SELECT_RECIPE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <ComboBox x:Name="PlanBatchRecipeComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="{StaticResource FieldRowMargin}"/>
+                            <TextBlock Text="{loc:Loc Key=MRP_LABEL_SELECT_RECIPE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="PlanBatchRecipeComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="{StaticResource FieldRowMargin}"/>
 
-                        <TextBlock Text="{loc:Loc Key=MRP_LABEL_RAW_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <ComboBox x:Name="PlanRawWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="{StaticResource FieldRowMargin}"/>
+                            <TextBlock Text="{loc:Loc Key=MRP_LABEL_RAW_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="PlanRawWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="{StaticResource FieldRowMargin}"/>
 
-                        <TextBlock Text="{loc:Loc Key=MRP_LABEL_DEST_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <ComboBox x:Name="PlanDestWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="{StaticResource FieldRowMargin}"/>
+                            <TextBlock Text="{loc:Loc Key=MRP_LABEL_DEST_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="PlanDestWarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="{StaticResource FieldRowMargin}"/>
 
-                        <TextBlock Text="{loc:Loc Key=MRP_LABEL_PLANNED_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                        <TextBox x:Name="PlanBatchQuantityTextBox" Text="10" Margin="{StaticResource FieldRowMargin}"/>
+                            <TextBlock Text="{loc:Loc Key=MRP_LABEL_PLANNED_OUTPUT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBox x:Name="PlanBatchQuantityTextBox" Text="10" Margin="{StaticResource FieldRowMargin}"/>
 
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="2*"/>
-                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                <ColumnDefinition Width="1*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="{loc:Loc Key=MRP_LABEL_SCHEDULED_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <DatePicker x:Name="PlanScheduledDatePicker"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Key=MRP_LABEL_SCHEDULED_TIME}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <TextBox x:Name="PlanScheduledTimeTextBox" Text="12:00"/>
-                            </StackPanel>
-                        </Grid>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="1*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{loc:Loc Key=MRP_LABEL_SCHEDULED_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <DatePicker x:Name="PlanScheduledDatePicker"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Key=MRP_LABEL_SCHEDULED_TIME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="PlanScheduledTimeTextBox" Text="12:00"/>
+                                </StackPanel>
+                            </Grid>
 
-                        <Button Content="{loc:Loc Key=MRP_BTN_PLAN_BATCH}"
+                            <Button Content="{loc:Loc Key=MRP_BTN_PLAN_BATCH}"
                                 Click="PlanBatch_Click"
                                 Visibility="{auth:HasPermission Permission=PRODUCTION_EXECUTE}"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
-                    </StackPanel>
-                </GroupBox>
+                                Style="{StaticResource MainButtonStyle}"/>
+                        </StackPanel>
+                    </GroupBox>
 
-                <!-- ЗОНА А: Черновики варок -->
-                <GroupBox Grid.Row="1" Padding="{StaticResource CompactCardPadding}">
-                    <GroupBox.Header>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right"
+                    <!-- ЗОНА А: Черновики варок -->
+                    <GroupBox Grid.Row="1" Padding="{StaticResource CompactCardPadding}">
+                        <GroupBox.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right"
                                     Content="➔➔"
                                     Click="MoveAllToMrp_Click"
                                     ToolTip="{loc:Loc Key=MRP_TOOLTIP_MOVE_TO_MRP}"
                                     Style="{StaticResource TableCellButtonStyle}"
                                     VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Loc Key=MRP_GROUP_PLANNED_BATCHES}" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </GroupBox.Header>
+                                <TextBlock Text="{loc:Loc Key=MRP_GROUP_PLANNED_BATCHES}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </GroupBox.Header>
 
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
 
-                        <!-- Фильтр по горизонту планирования -->
-                        <StackPanel Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
-                            <TextBlock Text="{loc:Loc Key=MRP_LABEL_FILTER_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="6"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <DatePicker x:Name="FilterFromDatePicker" Grid.Column="0" FontSize="11"/>
-                                <DatePicker x:Name="FilterToDatePicker" Grid.Column="2" FontSize="11"/>
-                                <Button Grid.Column="4"
+                            <!-- Фильтр по горизонту планирования -->
+                            <StackPanel Grid.Row="0" Margin="{StaticResource FieldRowMargin}">
+                                <TextBlock Text="{loc:Loc Key=MRP_LABEL_FILTER_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <DatePicker x:Name="FilterFromDatePicker" Grid.Column="0" FontSize="11"/>
+                                    <DatePicker x:Name="FilterToDatePicker" Grid.Column="2" FontSize="11"/>
+                                    <Button Grid.Column="4"
                                         Content="{loc:Loc Key=MRP_BTN_APPLY_FILTER}"
                                         Click="ApplyFilter_Click"
                                         Height="{StaticResource ControlHeight}"
                                         MinHeight="{StaticResource ControlHeight}"
                                         Padding="10,0"
                                         FontSize="11"
-                                        Style="{StaticResource SecondaryButtonStyle}"/>
-                            </Grid>
-                        </StackPanel>
+                                        Style="{StaticResource MainButtonStyle}"/>
+                                </Grid>
+                            </StackPanel>
 
-                        <!-- Список черновиков варок -->
-                        <DataGrid Grid.Row="1"
+                            <!-- Список черновиков варок -->
+                            <DataGrid Grid.Row="1"
                                   x:Name="PlannedBatchesDataGrid"
                                   ItemsSource="{Binding PlannedBatchesSummary, RelativeSource={RelativeSource AncestorType=Page}}"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
                                   IsReadOnly="True"
                                   Background="Transparent">
-                            <DataGrid.Columns>
-                                <DataGridTemplateColumn Width="38">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Content="➔"
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="38">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="➔"
                                                     Click="MoveToMrp_Click"
                                                     Tag="{Binding Id}"
                                                     ToolTip="{loc:Loc Key=MRP_TOOLTIP_MOVE_TO_MRP}"
                                                     Style="{StaticResource TableCellButtonStyle}"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_BATCH_CODE}" Binding="{Binding BatchName}" Width="90"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_RECIPE}" Binding="{Binding RecipeName}" Width="*"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_VOLUME}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F1}}" Width="52"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_BATCH_CODE}" Binding="{Binding BatchName}" Width="90"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_RECIPE}" Binding="{Binding RecipeName}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_VOLUME}" Binding="{Binding PlannedOutputQuantity, StringFormat={}{0:F1}}" Width="52"/>
 
-                                <DataGridTemplateColumn Header="{loc:Loc Key=MRP_COL_ACTIONS}" Width="64">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Button Content="▶"
+                                    <DataGridTemplateColumn Header="{loc:Loc Key=MRP_COL_ACTIONS}" Width="64">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Content="▶"
                                                         Click="StartDraftBatch_Click"
                                                         Tag="{Binding Id}"
                                                         ToolTip="{loc:Loc Key=MRP_TOOLTIP_START}"
                                                         Margin="0,0,4,0"
                                                         Style="{StaticResource TableCellButtonStyle}"/>
-                                                <Button Content="✕"
+                                                    <Button Content="✕"
                                                         Click="DeleteDraftBatch_Click"
                                                         Tag="{Binding Id}"
                                                         ToolTip="{loc:Loc Key=MRP_TOOLTIP_DELETE}"
                                                         Width="24"
                                                         Height="24"
                                                         Style="{StaticResource DangerButtonStyle}"/>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Grid>
-                </GroupBox>
-            </Grid>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </GroupBox>
+                </Grid>
 
-            <!-- ПРАВАЯ КОЛОНКА: РАСЧЁТ ПОТРЕБНОСТЕЙ И ЗАКАЗ ПОСТАВЩИКУ -->
-            <GroupBox Grid.Column="2" Header="{loc:Loc Key=MRP_GROUP_DETAILS}" Padding="{StaticResource CardPadding}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                <!-- ПРАВАЯ КОЛОНКА: РАСЧЁТ ПОТРЕБНОСТЕЙ И ЗАКАЗ ПОСТАВЩИКУ -->
+                <GroupBox Grid.Column="2" Header="{loc:Loc Key=MRP_GROUP_DETAILS}" Padding="{StaticResource CardPadding}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                    <!-- Шапка заказа поставщику -->
-                    <Border Grid.Row="0" Style="{StaticResource SubCardBorderStyle}" Margin="{StaticResource FieldRowMargin}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
+                        <!-- Шапка заказа поставщику -->
+                        <Border Grid.Row="0" Style="{StaticResource SubCardBorderStyle}" Margin="{StaticResource FieldRowMargin}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="{loc:Loc Key=MRP_LABEL_SUPPLIER}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <ComboBox x:Name="SupplierComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
-                            </StackPanel>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{loc:Loc Key=MRP_LABEL_SUPPLIER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="SupplierComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                                </StackPanel>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{loc:Loc Key=MRP_LABEL_RECEIVING_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                <ComboBox x:Name="WarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
-                            </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{loc:Loc Key=MRP_LABEL_RECEIVING_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="WarehouseComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                                </StackPanel>
 
-                            <Button Grid.Column="4"
+                                <Button Grid.Column="4"
                                     Content="{loc:Loc Key=MRP_BTN_CREATE_PURCHASE_ORDER}"
                                     Click="CreatePurchaseOrder_Click"
                                     VerticalAlignment="Bottom"
                                     Visibility="{auth:HasPermission Permission=PROCUREMENT_RECEIVE}"
-                                    Style="{StaticResource PrimaryButtonStyle}"/>
-                        </Grid>
-                    </Border>
+                                    Style="{StaticResource MainButtonStyle}"/>
+                            </Grid>
+                        </Border>
 
-                    <!-- ЗОНА Б: Дерево перенесённых варок и их ингредиентов -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl x:Name="MrpTreeViewer">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource SubCardBorderStyle}" Margin="0,0,0,10">
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                                <Button Content="🡄"
+                        <!-- ЗОНА Б: Дерево перенесённых варок и их ингредиентов -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="MrpTreeViewer">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource SubCardBorderStyle}" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <Button Content="🡄"
                                                         Click="RemoveFromMrp_Click"
                                                         Tag="{Binding BatchId}"
                                                         ToolTip="{loc:Loc Key=MRP_TOOLTIP_REMOVE_FROM_MRP}"
                                                         Style="{StaticResource DangerButtonStyle}"
                                                         Margin="0,0,8,0"/>
 
-                                                <TextBlock Text="{Binding BatchName}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="(" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding RecipeName}" FontWeight="SemiBold" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{loc:Loc Key=MRP_LABEL_VOLUME_INLINE}" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding PlannedOutputQuantity, StringFormat={}{0:N1}}" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Text=")" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding BatchName}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="(" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding RecipeName}" FontWeight="SemiBold" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{loc:Loc Key=MRP_LABEL_VOLUME_INLINE}" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding PlannedOutputQuantity, StringFormat={}{0:N1}}" FontWeight="Bold" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text=")" Foreground="{DynamicResource AppForegroundBrush}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <DataGrid ItemsSource="{Binding Ingredients}" AutoGenerateColumns="False" IsReadOnly="True">
+                                                    <DataGrid.Columns>
+                                                        <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_RAW_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
+                                                        <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_REQUIRED}" Binding="{Binding TotalRequiredQuantity, StringFormat={}{0:N2}}" Width="110"/>
+                                                        <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_STOCK}" Binding="{Binding CurrentStockQuantity, StringFormat={}{0:N2}}" Width="110"/>
+                                                        <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_SHORTAGE}" Binding="{Binding ShortageQuantity, StringFormat={}{0:N2}}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Width="110"/>
+                                                    </DataGrid.Columns>
+                                                </DataGrid>
                                             </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
 
-                                            <DataGrid ItemsSource="{Binding Ingredients}" AutoGenerateColumns="False" IsReadOnly="True">
-                                                <DataGrid.Columns>
-                                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_RAW_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
-                                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_REQUIRED}" Binding="{Binding TotalRequiredQuantity, StringFormat={}{0:N2}}" Width="110"/>
-                                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_STOCK}" Binding="{Binding CurrentStockQuantity, StringFormat={}{0:N2}}" Width="110"/>
-                                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_SHORTAGE}" Binding="{Binding ShortageQuantity, StringFormat={}{0:N2}}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Width="110"/>
-                                                </DataGrid.Columns>
-                                            </DataGrid>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                        <!-- ЗОНА С: Сводный дефицит по всем выбранным варкам -->
+                        <GroupBox Grid.Row="2" Header="{loc:Loc Key=MRP_GROUP_SUMMARY_SHORTAGE}" Margin="0,12,0,0" Padding="{StaticResource CompactCardPadding}">
+                            <DataGrid x:Name="MrpSummaryDataGrid" AutoGenerateColumns="False" IsReadOnly="True" Height="150">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_RAW_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_TOTAL_REQUIRED}" Binding="{Binding TotalRequiredQuantity, StringFormat={}{0:N2}}" Width="115"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_WAREHOUSE_STOCK}" Binding="{Binding CurrentStockQuantity, StringFormat={}{0:N2}}" Width="125"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_ON_ORDER}" Binding="{Binding OnOrderQuantity, StringFormat={}{0:N2}}" Width="125"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_PURCHASE_SHORTAGE}" Binding="{Binding ShortageQuantity, StringFormat={}{0:N2}}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Width="135"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </Grid>
+                </GroupBox>
+            </Grid>
 
-                    <!-- ЗОНА С: Сводный дефицит по всем выбранным варкам -->
-                    <GroupBox Grid.Row="2" Header="{loc:Loc Key=MRP_GROUP_SUMMARY_SHORTAGE}" Margin="0,12,0,0" Padding="{StaticResource CompactCardPadding}">
-                        <DataGrid x:Name="MrpSummaryDataGrid" AutoGenerateColumns="False" IsReadOnly="True" Height="150">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_RAW_MATERIAL}" Binding="{Binding RawMaterialName}" Width="*"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_TOTAL_REQUIRED}" Binding="{Binding TotalRequiredQuantity, StringFormat={}{0:N2}}" Width="115"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_WAREHOUSE_STOCK}" Binding="{Binding CurrentStockQuantity, StringFormat={}{0:N2}}" Width="125"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_ON_ORDER}" Binding="{Binding OnOrderQuantity, StringFormat={}{0:N2}}" Width="125"/>
-                                <DataGridTextColumn Header="{loc:Loc Key=MRP_COL_PURCHASE_SHORTAGE}" Binding="{Binding ShortageQuantity, StringFormat={}{0:N2}}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Width="135"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </GroupBox>
-                </Grid>
-            </GroupBox>
-        </Grid>
-
-        <TextBlock x:Name="StatusTextBlock"
+            <TextBlock x:Name="StatusTextBlock"
                    Grid.Row="2"
                    Text="{loc:Loc Key=MRP_STATUS_READY}"
                    Foreground="{DynamicResource SuccessBrush}"
                    FontWeight="SemiBold"
                    Margin="0,10,0,0"/>
-    </Grid>
+        </Grid>
     </Border>
 </Page>

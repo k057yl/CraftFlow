@@ -46,14 +46,14 @@
                                 Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
                                 Click="OpenStartBatchWindow_Click"
                                 Height="{StaticResource ButtonHeight}"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
 
                         <Button Grid.Column="2"
                                 x:Name="CompleteBatchButton"
                                 Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
                                 Click="CompleteBatch_Click"
                                 Height="{StaticResource ButtonHeight}"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
                     </Grid>
                 </Grid>
             </GroupBox>
@@ -116,7 +116,7 @@
                         <Button Content="{loc:Loc Key=FERM_BTN_ADD_READING}"
                                 Height="{StaticResource ButtonHeight}"
                                 HorizontalAlignment="Left"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
+                                Style="{StaticResource MainButtonStyle}"/>
                     </StackPanel>
 
                     <!-- Разделитель и заголовок истории -->

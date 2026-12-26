@@ -23,7 +23,7 @@
                     <Button DockPanel.Dock="Right"
                             Content="{loc:Loc Key=WH_BTN_REFRESH}"
                             Click="RefreshOrders_Click"
-                            Style="{StaticResource SecondaryButtonStyle}"/>
+                            Style="{StaticResource CancelButtonStyle}"/>
 
                     <CheckBox x:Name="OnlyActiveCheckBox"
                               Content="{loc:Loc Key=WH_CHECK_ONLY_ACTIVE_PO}"
@@ -102,19 +102,19 @@
                             Content="{loc:Loc Key=WH_BTN_PO_SAVE_DRAFT}"
                             Click="SaveDraft_Click"
                             Margin="0,0,8,0"
-                            Style="{StaticResource SecondaryButtonStyle}"/>
+                            Style="{StaticResource CancelButtonStyle}"/>
 
                     <Button x:Name="SubmitOrderButton"
                             Content="{loc:Loc Key=WH_BTN_PO_SUBMIT}"
                             Click="SubmitOrder_Click"
                             Margin="0,0,8,0"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
+                            Style="{StaticResource MainButtonStyle}"/>
 
                     <Button x:Name="ReceiveOrderButton"
                             Content="{loc:Loc Key=WH_BTN_PO_RECEIVE}"
                             Click="ReceiveOrder_Click"
                             Margin="0,0,8,0"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
+                            Style="{StaticResource MainButtonStyle}"/>
 
                     <Button x:Name="CancelOrderButton"
                             Content="{loc:Loc Key=WH_BTN_PO_CANCEL}"

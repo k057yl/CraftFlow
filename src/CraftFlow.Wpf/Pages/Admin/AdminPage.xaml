@@ -23,21 +23,28 @@
                                 <DataGridTextColumn Header="{loc:Loc Key=ADMIN_COL_ORGANIZATION}" Binding="{Binding OrganizationName}" Width="2*"/>
                                 <DataGridTextColumn Header="{loc:Loc Key=ADMIN_COL_PLAN_ADDON}" Binding="{Binding PlanCode}" Width="140"/>
                                 <DataGridTextColumn Header="{loc:Loc Key=ADMIN_COL_DAYS}" Binding="{Binding DaysRequested}" Width="60"/>
-                                <DataGridTemplateColumn Header="{loc:Loc Key=ADMIN_COL_ACTION}" Width="140">
+                                <DataGridTemplateColumn Header="{loc:Loc Key=ADMIN_COL_ACTION}" Width="150">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Button Content="{loc:Loc Key=ADMIN_BTN_APPROVE}"
                                                         Click="ApproveInvoice_Click"
                                                         Tag="{Binding Id}"
-                                                        Background="#16A34A" Foreground="White" FontWeight="Bold"
-                                                        Height="24" Padding="8,0" FontSize="11" Margin="0,0,6,0"/>
+                                                        Style="{StaticResource SuccessButtonStyle}"
+                                                        MinHeight="24"
+                                                        Height="24"
+                                                        Padding="8,0"
+                                                        FontSize="11"
+                                                        Margin="0,0,6,0"/>
 
                                                 <Button Content="{loc:Loc Key=ADMIN_BTN_REJECT}"
                                                         Click="RejectInvoice_Click"
                                                         Tag="{Binding Id}"
-                                                        Background="#DC2626" Foreground="White" FontWeight="Bold"
-                                                        Height="24" Padding="8,0" FontSize="11"/>
+                                                        Style="{StaticResource SolidDangerButtonStyle}"
+                                                        MinHeight="24"
+                                                        Height="24"
+                                                        Padding="8,0"
+                                                        FontSize="11"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>

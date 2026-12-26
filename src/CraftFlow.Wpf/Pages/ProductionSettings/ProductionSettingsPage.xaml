@@ -115,7 +115,7 @@
                             Content="✕"
                             Click="ToggleGuideBanner_Click"
                             ToolTip="{loc:Loc Key=SETTINGS_STORAGE_GUIDE_HIDE_TOOLTIP}"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                            Style="{StaticResource CancelButtonStyle}"
                             Width="22"
                             Height="22"
                             MinHeight="22"

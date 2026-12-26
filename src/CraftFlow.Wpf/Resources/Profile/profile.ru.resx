@@ -153,4 +153,15 @@
 	<data name="PROFILE_NAV_TEAM" xml:space="preserve"><value>Команда</value></data>
 	<data name="PROFILE_UI_SETTINGS_HEADER" xml:space="preserve"><value>Настройки интерфейса</value></data>
 	<data name="PROFILE_UI_CHK_LOGO_ANIMATION" xml:space="preserve"><value>Анимация логотипа в боковом меню</value></data>
+
+	<!-- Реквизиты оплаты подписки (PaymentRequisitesWindow) -->
+	<data name="PAY_REQ_TITLE" xml:space="preserve"><value>Оплата подписки</value></data>
+	<data name="PAY_REQ_HEADER" xml:space="preserve"><value>Реквизиты для оплаты</value></data>
+	<data name="PAY_REQ_SUBHEADER" xml:space="preserve"><value>Переведите сумму согласно выбранному тарифу по указанным реквизитам</value></data>
+	<data name="PAY_REQ_DETAILS_TITLE" xml:space="preserve"><value>Платёжные данные</value></data>
+	<data name="PAY_REQ_CARD_LABEL" xml:space="preserve"><value>Номер карты:</value></data>
+	<data name="PAY_REQ_PURPOSE_LABEL" xml:space="preserve"><value>Назначение платежа (комментарий):</value></data>
+	<data name="PAY_REQ_COMMENT_DEFAULT" xml:space="preserve"><value>Оплата подписки CraftFlow</value></data>
+	<data name="PAY_REQ_FOOTER_NOTE" xml:space="preserve"><value>* После зачисления средств доступ к выбранному модулю будет активирован автоматически или после подтверждения администратором.</value></data>
+	<data name="PAY_REQ_BTN_CLOSE" xml:space="preserve"><value>Закрыть</value></data>
 </root>
