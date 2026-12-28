@@ -77,6 +77,11 @@
 	<data name="SETTINGS_STORAGE_FILTER_STATUS_OK" xml:space="preserve"><value>Готово к работе</value></data>
 	<data name="SETTINGS_STORAGE_FILTER_STATUS_WARNING" xml:space="preserve"><value>Требуется мойка</value></data>
 	<data name="SETTINGS_STORAGE_FILTER_STATUS_OVERDUE" xml:space="preserve"><value>Мойка просрочена</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_FACILITY_ALL" xml:space="preserve"><value>Все помещения</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_TYPE_ALL" xml:space="preserve"><value>Все типы ёмкостей</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_STATUS_OCCUPIED" xml:space="preserve"><value>Занято</value></data>
+	<data name="SETTINGS_STORAGE_FILTER_STATUS_IN_PROGRESS" xml:space="preserve"><value>На санобработке</value></data>
+	<data name="SETTINGS_STORAGE_BTN_RESET_FILTERS" xml:space="preserve"><value>Сбросить</value></data>
 
 	<data name="SETTINGS_STORAGE_COL_EQUIPMENT_NAME" xml:space="preserve"><value>Наименование</value></data>
 	<data name="SETTINGS_STORAGE_COL_TYPE" xml:space="preserve"><value>Тип</value></data>
@@ -92,6 +97,10 @@
 	<data name="SETTINGS_STORAGE_LOCATION_TYPE_BARREL" xml:space="preserve"><value>Бочка / Кадка</value></data>
 	<data name="SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER" xml:space="preserve"><value>Контейнер / Ёмкость</value></data>
 	<data name="SETTINGS_STORAGE_LOCATION_TYPE_BREWING_VESSEL" xml:space="preserve"><value>Варочный порядок / ЦКТ</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_COLD_ROOM" xml:space="preserve"><value>Холодильная камера / Бокс</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_CRATE_BOX" xml:space="preserve"><value>Ящик / Контейнер-тара</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_KEG_DRUM" xml:space="preserve"><value>Кег / Барабан</value></data>
+	<data name="SETTINGS_STORAGE_LOCATION_TYPE_OTHER" xml:space="preserve"><value>Прочее оборудование</value></data>
 
 	<data name="SETTINGS_STORAGE_STATUS_OK" xml:space="preserve"><value>Чисто / Готово</value></data>
 	<data name="SETTINGS_STORAGE_STATUS_UNDER_SANITATION" xml:space="preserve"><value>На санобработке</value></data>
@@ -109,6 +118,8 @@
 	<data name="SETTINGS_STORAGE_MENU_SANITATION_HISTORY" xml:space="preserve"><value>История моек</value></data>
 	<data name="SETTINGS_STORAGE_MENU_WRITE_OFF" xml:space="preserve"><value>Списать остаток</value></data>
 	<data name="SETTINGS_STORAGE_MENU_DELETE" xml:space="preserve"><value>Удалить</value></data>
+	<data name="SETTINGS_STORAGE_MENU_COPY" xml:space="preserve"><value>Сделать копию</value></data>
+	<data name="SETTINGS_STORAGE_ERR_COPY_SAME_NAME" xml:space="preserve"><value>Измените наименование новой ёмкости - оно совпадает с исходным.</value></data>
 	<data name="SETTINGS_STORAGE_CONFIRM_DELETE_LOCATION" xml:space="preserve"><value>Удалить выбранную единицу оборудования?</value></data>
 	
 	<data name="SETTINGS_STORAGE_VOLUME_OCCUPIED_CAP_FMT" xml:space="preserve"><value>🔒 Занята партией (Ёмкость: {0:N0} {1})</value></data>

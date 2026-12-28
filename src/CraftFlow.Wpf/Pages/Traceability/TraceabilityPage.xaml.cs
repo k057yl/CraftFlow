@@ -1,4 +1,5 @@
-﻿using CraftFlow.SharedKernel.Constants.Endpoints;
+﻿using CraftFlow.SharedKernel.Constants;
+using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Traceability;
 using CraftFlow.SharedKernel.Enums;
@@ -26,18 +27,85 @@ public enum TraceLinkType
     Supplier
 }
 
+public enum TraceNodeKind
+{
+    RawMaterial,
+    Batch,
+    Aging,
+    Product,
+    Customer,
+    Discard
+}
+
 public sealed class TraceTreeNode
 {
+    private const string RES_SELECTION_OVERLAY = "SelectionOverlayBrush";
+    private const string RES_BADGE_INFO_BG = "BadgeInfoBackgroundBrush";
+    private const string RES_BADGE_INFO_BORDER = "BadgeInfoBorderBrush";
+    private const string RES_BADGE_INFO_FG = "BadgeInfoForegroundBrush";
+    private const string RES_BADGE_OCCUPIED_BG = "BadgeOccupiedBackgroundBrush";
+    private const string RES_BADGE_OCCUPIED_BORDER = "BadgeOccupiedBorderBrush";
+    private const string RES_BADGE_OCCUPIED_FG = "BadgeOccupiedForegroundBrush";
+    private const string RES_BADGE_SUCCESS_BG = "BadgeSuccessBackgroundBrush";
+    private const string RES_BADGE_SUCCESS_BORDER = "BadgeSuccessBorderBrush";
+    private const string RES_BADGE_SUCCESS_FG = "BadgeSuccessForegroundBrush";
+    private const string RES_BADGE_WARNING_BG = "BadgeWarningBackgroundBrush";
+    private const string RES_BADGE_WARNING_BORDER = "BadgeWarningBorderBrush";
+    private const string RES_BADGE_WARNING_FG = "BadgeWarningForegroundBrush";
+    private const string RES_BADGE_DANGER_BG = "BadgeDangerBackgroundBrush";
+    private const string RES_BADGE_DANGER_BORDER = "BadgeDangerBorderBrush";
+    private const string RES_BADGE_DANGER_FG = "BadgeDangerForegroundBrush";
+    private const string RES_BADGE_NEUTRAL_BG = "BadgeNeutralBackgroundBrush";
+    private const string RES_BADGE_NEUTRAL_BORDER = "BadgeNeutralBorderBrush";
+    private const string RES_BADGE_NEUTRAL_FG = "BadgeNeutralForegroundBrush";
+
+    public TraceNodeKind Kind { get; set; } = TraceNodeKind.RawMaterial;
     public string Icon { get; set; } = string.Empty;
+    public string StageBadge { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string PrefixDetails { get; set; } = string.Empty;
     public string LinkText { get; set; } = string.Empty;
     public string SuffixDetails { get; set; } = string.Empty;
+    public bool IsHighlighted { get; set; }
 
     public TraceLinkType LinkType { get; set; } = TraceLinkType.None;
     public Guid TargetId { get; set; }
 
     public bool HasLink => LinkType != TraceLinkType.None && !string.IsNullOrEmpty(LinkText);
+
+    public Brush HighlightBackground => IsHighlighted
+        ? (Brush)Application.Current.FindResource(RES_SELECTION_OVERLAY)
+        : Brushes.Transparent;
+
+    public Brush BadgeBackground => Kind switch
+    {
+        TraceNodeKind.Batch => (Brush)Application.Current.FindResource(RES_BADGE_INFO_BG),
+        TraceNodeKind.Aging => (Brush)Application.Current.FindResource(RES_BADGE_OCCUPIED_BG),
+        TraceNodeKind.Product => (Brush)Application.Current.FindResource(RES_BADGE_SUCCESS_BG),
+        TraceNodeKind.Customer => (Brush)Application.Current.FindResource(RES_BADGE_WARNING_BG),
+        TraceNodeKind.Discard => (Brush)Application.Current.FindResource(RES_BADGE_DANGER_BG),
+        _ => (Brush)Application.Current.FindResource(RES_BADGE_NEUTRAL_BG)
+    };
+
+    public Brush BadgeBorder => Kind switch
+    {
+        TraceNodeKind.Batch => (Brush)Application.Current.FindResource(RES_BADGE_INFO_BORDER),
+        TraceNodeKind.Aging => (Brush)Application.Current.FindResource(RES_BADGE_OCCUPIED_BORDER),
+        TraceNodeKind.Product => (Brush)Application.Current.FindResource(RES_BADGE_SUCCESS_BORDER),
+        TraceNodeKind.Customer => (Brush)Application.Current.FindResource(RES_BADGE_WARNING_BORDER),
+        TraceNodeKind.Discard => (Brush)Application.Current.FindResource(RES_BADGE_DANGER_BORDER),
+        _ => (Brush)Application.Current.FindResource(RES_BADGE_NEUTRAL_BORDER)
+    };
+
+    public Brush BadgeForeground => Kind switch
+    {
+        TraceNodeKind.Batch => (Brush)Application.Current.FindResource(RES_BADGE_INFO_FG),
+        TraceNodeKind.Aging => (Brush)Application.Current.FindResource(RES_BADGE_OCCUPIED_FG),
+        TraceNodeKind.Product => (Brush)Application.Current.FindResource(RES_BADGE_SUCCESS_FG),
+        TraceNodeKind.Customer => (Brush)Application.Current.FindResource(RES_BADGE_WARNING_FG),
+        TraceNodeKind.Discard => (Brush)Application.Current.FindResource(RES_BADGE_DANGER_FG),
+        _ => (Brush)Application.Current.FindResource(RES_BADGE_NEUTRAL_FG)
+    };
 
     public ObservableCollection<TraceTreeNode> Children { get; } = [];
 }
@@ -72,9 +140,115 @@ public partial class TraceabilityPage : Page
     private const int DEFAULT_JOURNAL_LOOKBACK_DAYS = 30;
     private const string QUERY_DATE_FORMAT = "yyyy-MM-dd";
     private const string DISPLAY_DATETIME_FORMAT = "dd.MM.yyyy HH:mm";
+    private const string DISPLAY_SHORT_DATETIME_FORMAT = "dd.MM HH:mm";
+    private const string DISPLAY_DATE_FORMAT = "dd.MM.yyyy";
     private const string EMPTY_DASH = "—";
     private const string PROP_DISPLAY = "Display";
     private const string PROP_VALUE = "Value";
+    private const string PART_EDITABLE_TEXTBOX = "PART_EditableTextBox";
+    private const string DOC_FONT_FAMILY = "Segoe UI";
+    private const string SEPARATOR_PIPE = " | ";
+    private const string COLON_SPACE = ": ";
+    private const string HASH_PREFIX = "#";
+
+    private const string RES_WARNING_BRUSH = "WarningBrush";
+    private const string RES_SUCCESS_BRUSH = "SuccessBrush";
+    private const string RES_ACCENT_BRUSH = "AccentBrush";
+
+    private const string LOC_BADGE_DIR_FORWARD = "TRACE_BADGE_DIR_FORWARD";
+    private const string LOC_BADGE_DIR_BACKWARD = "TRACE_BADGE_DIR_BACKWARD";
+    private const string LOC_BADGE_RAW = "TRACE_BADGE_RAW";
+    private const string LOC_BADGE_BATCH = "TRACE_BADGE_BATCH";
+    private const string LOC_BADGE_AGING = "TRACE_BADGE_AGING";
+    private const string LOC_BADGE_PRODUCT = "TRACE_BADGE_PRODUCT";
+    private const string LOC_BADGE_CUSTOMER = "TRACE_BADGE_CUSTOMER";
+    private const string LOC_BADGE_DISCARD = "TRACE_BADGE_DISCARD";
+    private const string LOC_BADGE_CO_INGREDIENT = "TRACE_BADGE_CO_INGREDIENT";
+    private const string LOC_BADGE_STORAGE = "TRACE_BADGE_STORAGE";
+    private const string LOC_BADGE_STOCK_IDLE = "TRACE_BADGE_STOCK_IDLE";
+
+    private const string LOC_CAP_SUPPLIER = "TRACE_CAP_SUPPLIER";
+    private const string LOC_CAP_ORIGIN = "TRACE_CAP_ORIGIN";
+    private const string LOC_CAP_QTY_RAW = "TRACE_CAP_QTY_RAW";
+    private const string LOC_CAP_QTY_PRODUCT = "TRACE_CAP_QTY_PRODUCT";
+    private const string LOC_CAP_WAREHOUSE_FMT = "TRACE_CAP_WAREHOUSE_FMT";
+
+    private const string LOC_STATUS_NOT_USED = "TRACE_STATUS_NOT_USED";
+    private const string LOC_STATUS_USED_BATCHES_FMT = "TRACE_STATUS_USED_BATCHES_FMT";
+    private const string LOC_STATUS_SHIPPED_FMT = "TRACE_STATUS_SHIPPED_FMT";
+    private const string LOC_STATUS_IN_WAREHOUSE = "TRACE_STATUS_IN_WAREHOUSE";
+
+    private const string LOC_EXPIRY_FMT = "TRACE_EXPIRY_FMT";
+    private const string LOC_EXPIRY_NONE = "TRACE_EXPIRY_NONE";
+    private const string LOC_DATE_RECEIVED_FMT = "TRACE_DATE_RECEIVED_FMT";
+    private const string LOC_DATE_CREATED_FMT = "TRACE_DATE_CREATED_FMT";
+    private const string LOC_ORIGIN_BATCH_FMT = "TRACE_ORIGIN_BATCH_FMT";
+    private const string LOC_ORIGIN_DIRECT = "TRACE_ORIGIN_DIRECT";
+    private const string LOC_INTERNAL_PRODUCTION = "TRACE_INTERNAL_PRODUCTION";
+
+    private const string LOC_NODE_QTY_FLOW_FMT = "TRACE_NODE_QTY_FLOW_FMT";
+    private const string LOC_NODE_WAREHOUSE_FMT = "TRACE_NODE_WAREHOUSE_FMT";
+    private const string LOC_NODE_DATE_FMT = "TRACE_NODE_DATE_FMT";
+    private const string LOC_NODE_SOURCE = "TRACE_NODE_SOURCE";
+    private const string LOC_NODE_FREE_STOCK_FMT = "TRACE_NODE_FREE_STOCK_FMT";
+    private const string LOC_NODE_USED_IN_BATCH_FMT = "TRACE_NODE_USED_IN_BATCH_FMT";
+    private const string LOC_NODE_SANITATION_CHAMBER_FMT = "TRACE_NODE_SANITATION_CHAMBER_FMT";
+    private const string LOC_NODE_SANITATION_OK_FMT = "TRACE_NODE_SANITATION_OK_FMT";
+    private const string LOC_NODE_SANITATION_WARN = "TRACE_NODE_SANITATION_WARN";
+    private const string LOC_NODE_EQUIPMENT_FMT = "TRACE_NODE_EQUIPMENT_FMT";
+    private const string LOC_NODE_TECHNOLOGIST_FMT = "TRACE_NODE_TECHNOLOGIST_FMT";
+    private const string LOC_NODE_DISCARD_TITLE = "TRACE_NODE_DISCARD_TITLE";
+    private const string LOC_NODE_SHIPPED_FMT = "TRACE_NODE_SHIPPED_FMT";
+    private const string LOC_NODE_NO_SHIPMENTS = "TRACE_NODE_NO_SHIPMENTS";
+
+    private const string LOC_PRINT_HEADER = "TRACE_PRINT_HEADER";
+    private const string LOC_PRINT_DATE_FMT = "TRACE_PRINT_DATE_FMT";
+    private const string LOC_PRINT_DOC_TITLE = "TRACE_PRINT_DOC_TITLE";
+
+    private const string LOC_LABEL_RAW_LOT = "TRACE_LABEL_RAW_LOT";
+    private const string LOC_LABEL_BATCH_COOK = "TRACE_LABEL_BATCH_COOK";
+    private const string LOC_LABEL_STARTED_AT = "TRACE_LABEL_STARTED_AT";
+    private const string LOC_LABEL_LOT = "TRACE_LABEL_LOT";
+    private const string LOC_LABEL_STOCK_REMAIN = "TRACE_LABEL_STOCK_REMAIN";
+    private const string LOC_LABEL_CUSTOMER = "TRACE_LABEL_CUSTOMER";
+    private const string LOC_LABEL_IN_STOCK = "TRACE_LABEL_IN_STOCK";
+    private const string LOC_LABEL_AGING = "TRACE_LABEL_AGING";
+    private const string LOC_LABEL_DAYS_IN_CHAMBER = "TRACE_LABEL_DAYS_IN_CHAMBER";
+    private const string LOC_LABEL_SHRINKAGE = "TRACE_LABEL_SHRINKAGE";
+    private const string LOC_LABEL_YIELD = "TRACE_LABEL_YIELD";
+    private const string LOC_LABEL_OF_PLAN = "TRACE_LABEL_OF_PLAN";
+    private const string LOC_LABEL_CONSUMPTION = "TRACE_LABEL_CONSUMPTION";
+
+    private const string LOC_DEFAULT_CUSTOMER = "TRACE_DEFAULT_CUSTOMER_PLACEHOLDER";
+    private const string LOC_DEFAULT_CHAMBER = "TRACE_DEFAULT_CHAMBER_PLACEHOLDER";
+    private const string LOC_MSG_NOT_FOUND = "TRACE_MSG_NOT_FOUND";
+    private const string LOC_MSG_CARD_DEV_FMT = "TRACE_MSG_CARD_IN_DEVELOPMENT_FMT";
+
+    private const string LOC_JRN_ALL_MODULES = "TRACE_JRN_OPT_ALL_MODULES";
+    private const string LOC_JRN_ALL_STATUSES = "TRACE_JRN_OPT_ALL_STATUSES";
+    private const string LOC_JRN_COMPLETED = "TRACE_JRN_STATUS_COMPLETED";
+    private const string LOC_JRN_DISCARDED = "TRACE_JRN_STATUS_DISCARDED";
+    private const string LOC_JRN_SUMMARY_COMPLETED_FMT = "TRACE_JRN_SUMMARY_COMPLETED_FMT";
+    private const string LOC_JRN_SUMMARY_DISCARDED_FMT = "TRACE_JRN_SUMMARY_DISCARDED_FMT";
+    private const string LOC_JRN_PLAN_SHORT = "TRACE_JRN_PLAN_SHORT";
+
+    private const string LOC_NAV_CHEESE = "NAV_CHEESE_MAKING";
+    private const string LOC_NAV_FERMENTATION = "NAV_FERMENTATION";
+    private const string LOC_NAV_BREWERY = "NAV_BREWERY";
+    private const string LOC_NAV_MEAT = "NAV_MEAT_PROCESSING";
+
+    private const string LOC_UI_READY = "UI_STATUS_READY";
+    private const string LOC_UI_LOADED = "UI_MSG_DATA_LOADED_SUCCESS";
+    private const string LOC_UI_ERR_LOAD = "UI_ERR_DATA_LOAD";
+    private const string LOC_UI_ERR_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
+    private const string LOC_UI_UNIT_KG = "UI_UNIT_KG";
+    private const string LOC_SALES_UNIT_PCS = "SALES_UNIT_PCS";
+    private const string LOC_ENTITY_CUSTOMER = "UI_ENTITY_CUSTOMER";
+    private const string LOC_ENTITY_SUPPLIER = "UI_ENTITY_SUPPLIER";
+
+    private const string ICON_DISCARD = "🗑️";
+    private const string ICON_TRUCK = "🚚";
+    private const string ICON_BOX = "📦";
 
     private List<LookupItem> _allRawLots = [];
     private List<LookupItem> _allProductLots = [];
@@ -117,9 +291,11 @@ public partial class TraceabilityPage : Page
 
         JournalModuleComboBox.ItemsSource = new[]
         {
-            new { Value = (AppModule?)null, Display = Get("TRACE_JRN_OPT_ALL_MODULES") },
-            new { Value = (AppModule?)AppModule.CHEESE_MAKING, Display = Get("NAV_CHEESE_MAKING") },
-            new { Value = (AppModule?)AppModule.FERMENTATION, Display = Get("NAV_FERMENTATION") }
+            new { Value = (AppModule?)null, Display = Get(LOC_JRN_ALL_MODULES) },
+            new { Value = (AppModule?)AppModule.CHEESE_MAKING, Display = Get(LOC_NAV_CHEESE) },
+            new { Value = (AppModule?)AppModule.BREWERY, Display = Get(LOC_NAV_BREWERY) },
+            new { Value = (AppModule?)AppModule.MEAT_PROCESSING, Display = Get(LOC_NAV_MEAT) },
+            new { Value = (AppModule?)AppModule.FERMENTATION, Display = Get(LOC_NAV_FERMENTATION) }
         };
         JournalModuleComboBox.DisplayMemberPath = PROP_DISPLAY;
         JournalModuleComboBox.SelectedValuePath = PROP_VALUE;
@@ -127,9 +303,9 @@ public partial class TraceabilityPage : Page
 
         JournalOutcomeComboBox.ItemsSource = new[]
         {
-            new { Value = (ProductionBatchOutcome?)null, Display = Get("TRACE_JRN_OPT_ALL_STATUSES") },
-            new { Value = (ProductionBatchOutcome?)ProductionBatchOutcome.COMPLETED, Display = Get("TRACE_JRN_STATUS_COMPLETED") },
-            new { Value = (ProductionBatchOutcome?)ProductionBatchOutcome.DISCARDED, Display = Get("TRACE_JRN_STATUS_DISCARDED") }
+            new { Value = (ProductionBatchOutcome?)null, Display = Get(LOC_JRN_ALL_STATUSES) },
+            new { Value = (ProductionBatchOutcome?)ProductionBatchOutcome.COMPLETED, Display = Get(LOC_JRN_COMPLETED) },
+            new { Value = (ProductionBatchOutcome?)ProductionBatchOutcome.DISCARDED, Display = Get(LOC_JRN_DISCARDED) }
         };
         JournalOutcomeComboBox.DisplayMemberPath = PROP_DISPLAY;
         JournalOutcomeComboBox.SelectedValuePath = PROP_VALUE;
@@ -189,8 +365,7 @@ public partial class TraceabilityPage : Page
             int completedCount = 0;
             int discardedCount = 0;
 
-            var unitsSuffix = Get("SALES_UNIT_PCS");
-            if (unitsSuffix == "SALES_UNIT_PCS") unitsSuffix = "шт";
+            var unitsSuffix = Get(LOC_SALES_UNIT_PCS);
 
             foreach (var item in items)
             {
@@ -201,7 +376,7 @@ public partial class TraceabilityPage : Page
                     completedCount++;
 
                 string outputText = isDiscarded
-                    ? $"{item.PlannedQuantity:N2} ({Get("TRACE_JRN_PLAN_SHORT")})"
+                    ? $"{item.PlannedQuantity:N2} ({Get(LOC_JRN_PLAN_SHORT)})"
                     : item.UnitsCount > 1
                         ? $"{item.ActualQuantity:N2} ({item.UnitsCount} {unitsSuffix})"
                         : $"{item.ActualQuantity:N2}";
@@ -214,8 +389,8 @@ public partial class TraceabilityPage : Page
                     ProductName = item.ProductName,
                     IsDiscarded = isDiscarded,
                     OutcomeDisplay = isDiscarded
-                        ? Get("TRACE_JRN_STATUS_DISCARDED")
-                        : Get("TRACE_JRN_STATUS_COMPLETED"),
+                        ? Get(LOC_JRN_DISCARDED)
+                        : Get(LOC_JRN_COMPLETED),
                     OutputDisplay = outputText,
                     DiscardReasonDisplay = !string.IsNullOrWhiteSpace(item.DiscardReason) ? item.DiscardReason : EMPTY_DASH,
                     ResponsibleUserDisplay = item.ResponsibleUserDisplay,
@@ -224,22 +399,22 @@ public partial class TraceabilityPage : Page
                 });
             }
 
-            JournalCompletedCountText.Text = string.Format(Get("TRACE_JRN_SUMMARY_COMPLETED_FMT"), completedCount);
-            JournalDiscardedCountText.Text = string.Format(Get("TRACE_JRN_SUMMARY_DISCARDED_FMT"), discardedCount);
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            JournalCompletedCountText.Text = string.Format(Get(LOC_JRN_SUMMARY_COMPLETED_FMT), completedCount);
+            JournalDiscardedCountText.Text = string.Format(Get(LOC_JRN_SUMMARY_DISCARDED_FMT), discardedCount);
+            SetStatus(LOC_UI_LOADED, Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get(LOC_UI_ERR_LOAD)}{COLON_SPACE}{ex.Message}", Brushes.Red);
         }
     }
 
     private static string GetModuleDisplayName(AppModule module) => module switch
     {
-        AppModule.CHEESE_MAKING => Get("NAV_CHEESE_MAKING"),
-        AppModule.FERMENTATION => Get("NAV_FERMENTATION"),
-        AppModule.BREWERY => Get("NAV_BREWERY"),
-        AppModule.MEAT_PROCESSING => Get("NAV_MEAT_PROCESSING"),
+        AppModule.CHEESE_MAKING => Get(LOC_NAV_CHEESE),
+        AppModule.FERMENTATION => Get(LOC_NAV_FERMENTATION),
+        AppModule.BREWERY => Get(LOC_NAV_BREWERY),
+        AppModule.MEAT_PROCESSING => Get(LOC_NAV_MEAT),
         _ => module.ToString()
     };
 
@@ -267,6 +442,7 @@ public partial class TraceabilityPage : Page
         ProductLotsComboBox.SelectedValue = productStockLotId;
 
         TreeNodes.Clear();
+        LotPassportCard.Visibility = Visibility.Collapsed;
         PrintPassportButton.IsEnabled = false;
         await RunBackwardTraceabilityAsync(productStockLotId);
     }
@@ -289,11 +465,11 @@ public partial class TraceabilityPage : Page
             if (FilteredRawLots.Count > 0) RawLotsComboBox.SelectedIndex = 0;
             if (FilteredProductLots.Count > 0) ProductLotsComboBox.SelectedIndex = 0;
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus(LOC_UI_LOADED, Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get(LOC_UI_ERR_LOAD)}{COLON_SPACE}{ex.Message}", Brushes.Red);
         }
     }
 
@@ -327,7 +503,7 @@ public partial class TraceabilityPage : Page
         if (!string.IsNullOrEmpty(trimmed))
         {
             combo.Text = query;
-            if (combo.Template.FindName("PART_EditableTextBox", combo) is TextBox tb)
+            if (combo.Template.FindName(PART_EDITABLE_TEXTBOX, combo) is TextBox tb)
                 tb.CaretIndex = tb.Text.Length;
 
             if (target.Count > 0)
@@ -354,11 +530,12 @@ public partial class TraceabilityPage : Page
         var stockLotId = ResolveSelectedLotId(RawLotsComboBox, _allRawLots);
         if (!stockLotId.HasValue)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(LOC_UI_ERR_INPUT, Brushes.Red);
             return;
         }
 
         TreeNodes.Clear();
+        LotPassportCard.Visibility = Visibility.Collapsed;
         PrintPassportButton.IsEnabled = false;
         await RunForwardTraceabilityAsync(stockLotId.Value);
     }
@@ -368,11 +545,12 @@ public partial class TraceabilityPage : Page
         var stockLotId = ResolveSelectedLotId(ProductLotsComboBox, _allProductLots);
         if (!stockLotId.HasValue)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(LOC_UI_ERR_INPUT, Brushes.Red);
             return;
         }
 
         TreeNodes.Clear();
+        LotPassportCard.Visibility = Visibility.Collapsed;
         PrintPassportButton.IsEnabled = false;
         await RunBackwardTraceabilityAsync(stockLotId.Value);
     }
@@ -386,42 +564,113 @@ public partial class TraceabilityPage : Page
 
             if (traceData != null && !string.IsNullOrEmpty(traceData.RawMaterialName))
             {
+                var uom = ResolveUnit(traceData.UnitOfMeasure);
+                var batchesCount = traceData.Batches?.Count ?? 0;
+                var sourceDisplay = ResolveForwardSourceDisplay(traceData);
+
+                PopulateForwardPassport(traceData, uom, batchesCount, sourceDisplay);
+
+                var rootDetails = new StringBuilder();
+                rootDetails.Append($"{Get(LOC_LABEL_RAW_LOT)}{COLON_SPACE}{traceData.RawMaterialBatchNumber}");
+                if (traceData.InitialQuantity > 0)
+                    rootDetails.Append($"{SEPARATOR_PIPE}{string.Format(Get(LOC_NODE_QTY_FLOW_FMT), $"{traceData.InitialQuantity:N2}", $"{traceData.CurrentStockQuantity:N2}", uom)}");
+                if (!string.IsNullOrWhiteSpace(traceData.WarehouseName) && traceData.WarehouseName != ClientConstants.NOT_AVAILABLE)
+                    rootDetails.Append($"{SEPARATOR_PIPE}{string.Format(Get(LOC_NODE_WAREHOUSE_FMT), traceData.WarehouseName)}");
+                if (traceData.ReceivedDate.HasValue)
+                    rootDetails.Append($"{SEPARATOR_PIPE}{string.Format(Get(LOC_NODE_DATE_FMT), traceData.ReceivedDate.Value.ToLocalTime().ToString(DISPLAY_DATE_FORMAT, CultureInfo.CurrentCulture))}");
+
+                bool hasClickableSupplier = traceData.SupplierId.HasValue
+                                            && traceData.SupplierId.Value != Guid.Empty
+                                            && !string.IsNullOrWhiteSpace(traceData.SupplierName)
+                                            && traceData.SupplierName != EMPTY_DASH
+                                            && traceData.SupplierName != ClientConstants.NOT_AVAILABLE;
+
+                if (!string.IsNullOrWhiteSpace(sourceDisplay) && sourceDisplay != EMPTY_DASH)
+                {
+                    rootDetails.Append($"{SEPARATOR_PIPE}{Get(LOC_NODE_SOURCE)}{COLON_SPACE}");
+                }
+
                 var rootNode = new TraceTreeNode
                 {
+                    Kind = TraceNodeKind.RawMaterial,
                     Icon = ClientConstants.Icons.RAW_MATERIAL,
+                    StageBadge = Get(LOC_BADGE_RAW),
                     Title = traceData.RawMaterialName,
-                    PrefixDetails = $"{Get("TRACE_LABEL_RAW_LOT")}: {traceData.RawMaterialBatchNumber}"
+                    PrefixDetails = rootDetails.ToString(),
+                    LinkText = !string.IsNullOrWhiteSpace(sourceDisplay) && sourceDisplay != EMPTY_DASH ? sourceDisplay : string.Empty,
+                    LinkType = hasClickableSupplier ? TraceLinkType.Supplier : TraceLinkType.None,
+                    TargetId = traceData.SupplierId ?? Guid.Empty
                 };
+
+                if (batchesCount == 0)
+                {
+                    rootNode.Children.Add(new TraceTreeNode
+                    {
+                        Kind = TraceNodeKind.RawMaterial,
+                        Icon = ICON_BOX,
+                        StageBadge = Get(LOC_BADGE_STOCK_IDLE),
+                        Title = Get(LOC_STATUS_NOT_USED),
+                        PrefixDetails = string.Format(Get(LOC_NODE_FREE_STOCK_FMT), $"{traceData.CurrentStockQuantity:N2}", uom)
+                    });
+                }
 
                 foreach (var batch in traceData.Batches ?? [])
                 {
-                    var batchNode = BuildBatchNode(batch);
+                    var trackedIngredient = (batch.ConsumedIngredients ?? [])
+                        .FirstOrDefault(i => i.RawMaterialStockLotId == stockLotId);
+
+                    var extraPrefix = trackedIngredient != null
+                        ? string.Format(Get(LOC_NODE_USED_IN_BATCH_FMT), $"{trackedIngredient.QuantityUsed:N2}", ResolveUnit(trackedIngredient.UnitOfMeasure))
+                        : null;
+
+                    var batchNode = BuildBatchNode(batch, extraPrefix);
+
+                    foreach (var ing in batch.ConsumedIngredients ?? [])
+                    {
+                        if (ing.RawMaterialStockLotId == stockLotId)
+                            continue;
+
+                        var ingUom = !string.IsNullOrEmpty(ing.UnitOfMeasure) ? $" {ing.UnitOfMeasure}" : string.Empty;
+
+                        batchNode.Children.Add(new TraceTreeNode
+                        {
+                            Kind = TraceNodeKind.RawMaterial,
+                            Icon = ClientConstants.Icons.RAW_MATERIAL,
+                            StageBadge = Get(LOC_BADGE_CO_INGREDIENT),
+                            Title = ing.RawMaterialName,
+                            PrefixDetails = $"{Get(LOC_LABEL_LOT)}{COLON_SPACE}{ing.BatchNumber}{SEPARATOR_PIPE}{Get(LOC_LABEL_CONSUMPTION)}{COLON_SPACE}{ing.QuantityUsed:N2}{ingUom}"
+                        });
+                    }
 
                     foreach (var outLot in batch.OutputProductLots ?? [])
                     {
-                        var uom = ResolveUnit(outLot.UnitOfMeasure);
+                        var outUom = ResolveUnit(outLot.UnitOfMeasure);
                         var lotNode = new TraceTreeNode
                         {
+                            Kind = TraceNodeKind.Product,
                             Icon = ClientConstants.Icons.FINISHED_PRODUCT,
+                            StageBadge = Get(LOC_BADGE_PRODUCT),
                             Title = outLot.ProductName,
-                            PrefixDetails = $"{Get("TRACE_LABEL_LOT")}: {outLot.BatchNumber} | {Get("TRACE_LABEL_STOCK_REMAIN")}: {outLot.CurrentStockQuantity:N2} {uom}"
+                            PrefixDetails = $"{Get(LOC_LABEL_LOT)}{COLON_SPACE}{outLot.BatchNumber}{SEPARATOR_PIPE}{Get(LOC_LABEL_STOCK_REMAIN)}{COLON_SPACE}{outLot.CurrentStockQuantity:N2} {outUom}"
                         };
 
-                        if (outLot.AgingDaysTotal > 0 || !string.IsNullOrWhiteSpace(outLot.StorageChamberName))
+                        if (IsRealAging(outLot.AgingDaysTotal, outLot.StorageChamberName))
                         {
                             var lossInfo = outLot.AgingLossPercentage > 0
-                                ? $" | {Get("TRACE_LABEL_SHRINKAGE")}: {outLot.AgingLossPercentage:N2}%"
+                                ? $"{SEPARATOR_PIPE}{Get(LOC_LABEL_SHRINKAGE)}{COLON_SPACE}{outLot.AgingLossPercentage:N2}%"
                                 : string.Empty;
 
                             lotNode.Children.Add(new TraceTreeNode
                             {
+                                Kind = TraceNodeKind.Aging,
                                 Icon = ClientConstants.Icons.AGING_LOT,
-                                Title = $"{Get("TRACE_LABEL_AGING")}: {outLot.StorageChamberName}",
-                                PrefixDetails = $"{Get("TRACE_LABEL_DAYS_IN_CHAMBER")}: {outLot.AgingDaysTotal}{lossInfo}"
+                                StageBadge = Get(LOC_BADGE_AGING),
+                                Title = $"{Get(LOC_LABEL_AGING)}{COLON_SPACE}{outLot.StorageChamberName}",
+                                PrefixDetails = $"{Get(LOC_LABEL_DAYS_IN_CHAMBER)}{COLON_SPACE}{outLot.AgingDaysTotal}{lossInfo}"
                             });
                         }
 
-                        AppendCustomerNodes(lotNode, outLot.Customers, uom, null);
+                        AppendCustomerNodes(lotNode, outLot.Customers, outUom, null);
                         batchNode.Children.Add(lotNode);
                     }
 
@@ -430,16 +679,16 @@ public partial class TraceabilityPage : Page
 
                 TreeNodes.Add(rootNode);
                 PrintPassportButton.IsEnabled = true;
-                SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+                SetStatus(LOC_UI_LOADED, Brushes.Green);
             }
             else
             {
-                SetStatus("TRACE_MSG_NOT_FOUND", Brushes.OrangeRed);
+                SetStatus(LOC_MSG_NOT_FOUND, Brushes.OrangeRed);
             }
         }
         catch (Exception ex)
         {
-            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get(LOC_UI_ERR_LOAD)}{COLON_SPACE}{ex.Message}", Brushes.Red);
         }
     }
 
@@ -453,37 +702,38 @@ public partial class TraceabilityPage : Page
             if (traceData != null)
             {
                 var uom = ResolveUnit(traceData.UnitOfMeasure);
+                PopulateBackwardPassport(traceData, uom);
 
                 var rootNode = new TraceTreeNode
                 {
+                    Kind = TraceNodeKind.Product,
                     Icon = ClientConstants.Icons.FINISHED_PRODUCT,
+                    StageBadge = Get(LOC_BADGE_PRODUCT),
                     Title = traceData.ProductName,
-                    PrefixDetails = $"{Get("TRACE_LABEL_LOT")}: {traceData.ProductBatchNumber} | {Get("TRACE_LABEL_STOCK_REMAIN")}: {traceData.CurrentStockQuantity:N2} {uom}"
+                    PrefixDetails = $"{Get(LOC_LABEL_LOT)}{COLON_SPACE}{traceData.ProductBatchNumber}{SEPARATOR_PIPE}{Get(LOC_LABEL_STOCK_REMAIN)}{COLON_SPACE}{traceData.CurrentStockQuantity:N2} {uom}"
                 };
 
                 AppendCustomerNodes(rootNode, traceData.Customers, uom, traceData.CustomerName);
 
                 TraceTreeNode parentForBatch = rootNode;
 
-                bool hasRealAging = traceData.AgingDaysTotal > 0 ||
-                    (!string.IsNullOrWhiteSpace(traceData.StorageChamberName)
-                     && traceData.StorageChamberName != Get("TRACE_DEFAULT_CHAMBER_PLACEHOLDER"));
-
-                if (hasRealAging)
+                if (IsRealAging(traceData.AgingDaysTotal, traceData.StorageChamberName))
                 {
                     var agingLossInfo = traceData.AgingLossPercentage > 0
-                        ? $" | {Get("TRACE_LABEL_SHRINKAGE")}: {traceData.AgingLossPercentage:N2}%"
+                        ? $"{SEPARATOR_PIPE}{Get(LOC_LABEL_SHRINKAGE)}{COLON_SPACE}{traceData.AgingLossPercentage:N2}%"
                         : string.Empty;
 
                     var chamberSanitation = traceData.ChamberLastSanitationAt.HasValue
-                        ? $" | Санитария камеры: {traceData.ChamberLastSanitationAt.Value.ToLocalTime():dd.MM.yyyy}"
+                        ? $"{SEPARATOR_PIPE}{string.Format(Get(LOC_NODE_SANITATION_CHAMBER_FMT), traceData.ChamberLastSanitationAt.Value.ToLocalTime().ToString(DISPLAY_DATE_FORMAT, CultureInfo.CurrentCulture))}"
                         : string.Empty;
 
                     var agingNode = new TraceTreeNode
                     {
+                        Kind = TraceNodeKind.Aging,
                         Icon = ClientConstants.Icons.AGING_LOT,
-                        Title = $"{Get("TRACE_LABEL_AGING")}: {traceData.StorageChamberName}",
-                        PrefixDetails = $"{Get("TRACE_LABEL_DAYS_IN_CHAMBER")}: {traceData.AgingDaysTotal}{agingLossInfo}{chamberSanitation}"
+                        StageBadge = Get(LOC_BADGE_AGING),
+                        Title = $"{Get(LOC_LABEL_AGING)}{COLON_SPACE}{traceData.StorageChamberName}",
+                        PrefixDetails = $"{Get(LOC_LABEL_DAYS_IN_CHAMBER)}{COLON_SPACE}{traceData.AgingDaysTotal}{agingLossInfo}{chamberSanitation}"
                     };
 
                     rootNode.Children.Add(agingNode);
@@ -501,9 +751,11 @@ public partial class TraceabilityPage : Page
 
                         batchNode.Children.Add(new TraceTreeNode
                         {
+                            Kind = TraceNodeKind.RawMaterial,
                             Icon = ClientConstants.Icons.RAW_MATERIAL,
+                            StageBadge = Get(LOC_BADGE_RAW),
                             Title = ing.RawMaterialName,
-                            PrefixDetails = $"{Get("TRACE_LABEL_LOT")}: {ing.BatchNumber} | {Get("TRACE_LABEL_CONSUMPTION")}: {ing.QuantityUsed:N2}{ingUom}" + (hasSupplier ? $" | {Get("TRACE_LABEL_SUPPLIER")}: " : string.Empty),
+                            PrefixDetails = $"{Get(LOC_LABEL_LOT)}{COLON_SPACE}{ing.BatchNumber}{SEPARATOR_PIPE}{Get(LOC_LABEL_CONSUMPTION)}{COLON_SPACE}{ing.QuantityUsed:N2}{ingUom}" + (hasSupplier ? $"{SEPARATOR_PIPE}{Get(LOC_NODE_SOURCE)}{COLON_SPACE}" : string.Empty),
                             LinkText = hasSupplier ? ing.SupplierName : string.Empty,
                             LinkType = hasSupplier && ing.SupplierId.HasValue ? TraceLinkType.Supplier : TraceLinkType.None,
                             TargetId = ing.SupplierId ?? Guid.Empty
@@ -515,46 +767,138 @@ public partial class TraceabilityPage : Page
 
                 TreeNodes.Add(rootNode);
                 PrintPassportButton.IsEnabled = true;
-                SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+                SetStatus(LOC_UI_LOADED, Brushes.Green);
             }
             else
             {
-                SetStatus("TRACE_MSG_NOT_FOUND", Brushes.OrangeRed);
+                SetStatus(LOC_MSG_NOT_FOUND, Brushes.OrangeRed);
             }
         }
         catch (Exception ex)
         {
-            SetStatusRaw($"{Get("UI_ERR_DATA_LOAD")}: {ex.Message}", Brushes.Red);
+            SetStatusRaw($"{Get(LOC_UI_ERR_LOAD)}{COLON_SPACE}{ex.Message}", Brushes.Red);
         }
     }
 
-    private static TraceTreeNode BuildBatchNode(TraceabilityProductionBatchDto batch)
+    private static string ResolveForwardSourceDisplay(ForwardTraceabilityDto data)
+    {
+        if (!string.IsNullOrWhiteSpace(data.SupplierName)
+            && data.SupplierName != EMPTY_DASH
+            && data.SupplierName != ClientConstants.NOT_AVAILABLE)
+        {
+            return data.SupplierName;
+        }
+
+        if (data.IsSemiFinished)
+            return Get(LOC_INTERNAL_PRODUCTION);
+
+        return EMPTY_DASH;
+    }
+
+    private void PopulateForwardPassport(ForwardTraceabilityDto data, string uom, int batchesCount, string sourceDisplay)
+    {
+        PassportDirectionBadgeText.Text = Get(LOC_BADGE_DIR_FORWARD);
+        PassportBatchText.Text = $"{HASH_PREFIX}{data.RawMaterialBatchNumber}";
+        PassportTitleText.Text = data.RawMaterialName;
+
+        PassportSourceCaptionText.Text = Get(LOC_CAP_SUPPLIER);
+        PassportSourceValueText.Text = sourceDisplay;
+        PassportWarehouseText.Text = string.Format(Get(LOC_CAP_WAREHOUSE_FMT), data.WarehouseName);
+
+        PassportQuantityCaptionText.Text = Get(LOC_CAP_QTY_RAW);
+        var initialQty = data.InitialQuantity > 0 ? data.InitialQuantity : data.CurrentStockQuantity;
+        PassportQuantityText.Text = $"{initialQty:N2} → {data.CurrentStockQuantity:N2} {uom}";
+        PassportDatesText.Text = data.ReceivedDate.HasValue
+            ? string.Format(Get(LOC_DATE_RECEIVED_FMT), data.ReceivedDate.Value.ToLocalTime().ToString(DISPLAY_DATE_FORMAT, CultureInfo.CurrentCulture))
+            : string.Empty;
+
+        if (batchesCount == 0)
+        {
+            PassportMovementStatusText.Text = Get(LOC_STATUS_NOT_USED);
+            PassportMovementStatusText.Foreground = (Brush)Application.Current.FindResource(RES_WARNING_BRUSH);
+        }
+        else
+        {
+            PassportMovementStatusText.Text = string.Format(Get(LOC_STATUS_USED_BATCHES_FMT), batchesCount);
+            PassportMovementStatusText.Foreground = (Brush)Application.Current.FindResource(RES_SUCCESS_BRUSH);
+        }
+
+        PassportExpiryText.Text = data.ExpirationDate.HasValue
+            ? string.Format(Get(LOC_EXPIRY_FMT), data.ExpirationDate.Value.ToLocalTime().ToString(DISPLAY_DATE_FORMAT, CultureInfo.CurrentCulture))
+            : Get(LOC_EXPIRY_NONE);
+
+        LotPassportCard.Visibility = Visibility.Visible;
+    }
+
+    private void PopulateBackwardPassport(BackwardTraceabilityDto data, string uom)
+    {
+        PassportDirectionBadgeText.Text = Get(LOC_BADGE_DIR_BACKWARD);
+        PassportBatchText.Text = $"{HASH_PREFIX}{data.ProductBatchNumber}";
+        PassportTitleText.Text = data.ProductName;
+
+        PassportSourceCaptionText.Text = Get(LOC_CAP_ORIGIN);
+        PassportSourceValueText.Text = data.OriginBatch != null
+            ? string.Format(Get(LOC_ORIGIN_BATCH_FMT), data.OriginBatch.BatchName)
+            : Get(LOC_ORIGIN_DIRECT);
+        PassportWarehouseText.Text = string.Format(Get(LOC_CAP_WAREHOUSE_FMT), data.WarehouseName);
+
+        PassportQuantityCaptionText.Text = Get(LOC_CAP_QTY_PRODUCT);
+        var initialQty = data.InitialQuantity > 0 ? data.InitialQuantity : data.CurrentStockQuantity;
+        PassportQuantityText.Text = $"{initialQty:N2} → {data.CurrentStockQuantity:N2} {uom}";
+        PassportDatesText.Text = data.CreatedDate.HasValue
+            ? string.Format(Get(LOC_DATE_CREATED_FMT), data.CreatedDate.Value.ToLocalTime().ToString(DISPLAY_DATE_FORMAT, CultureInfo.CurrentCulture))
+            : string.Empty;
+
+        if (data.Customers != null && data.Customers.Count > 0)
+        {
+            PassportMovementStatusText.Text = string.Format(Get(LOC_STATUS_SHIPPED_FMT), data.Customers.Count);
+            PassportMovementStatusText.Foreground = (Brush)Application.Current.FindResource(RES_SUCCESS_BRUSH);
+        }
+        else
+        {
+            PassportMovementStatusText.Text = Get(LOC_STATUS_IN_WAREHOUSE);
+            PassportMovementStatusText.Foreground = (Brush)Application.Current.FindResource(RES_ACCENT_BRUSH);
+        }
+
+        PassportExpiryText.Text = data.ExpirationDate.HasValue
+            ? string.Format(Get(LOC_EXPIRY_FMT), data.ExpirationDate.Value.ToLocalTime().ToString(DISPLAY_DATE_FORMAT, CultureInfo.CurrentCulture))
+            : Get(LOC_EXPIRY_NONE);
+
+        LotPassportCard.Visibility = Visibility.Visible;
+    }
+
+    private static TraceTreeNode BuildBatchNode(TraceabilityProductionBatchDto batch, string? trackedUsagePrefix = null)
     {
         var batchCode = !string.IsNullOrWhiteSpace(batch.BatchName)
             ? batch.BatchName
             : batch.ProductionBatchId.ToString()[..8].ToUpperInvariant();
 
         var sb = new StringBuilder();
-        sb.Append($"{Get("TRACE_LABEL_STARTED_AT")}: {batch.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm}");
+        if (!string.IsNullOrWhiteSpace(trackedUsagePrefix))
+            sb.Append($"{trackedUsagePrefix}{SEPARATOR_PIPE}");
+
+        sb.Append($"{Get(LOC_LABEL_STARTED_AT)}{COLON_SPACE}{batch.StartedAt.ToLocalTime().ToString(DISPLAY_DATETIME_FORMAT, CultureInfo.CurrentCulture)}");
 
         if (batch.OutputYieldPercentage > 0)
-            sb.Append($" | {Get("TRACE_LABEL_YIELD")}: {batch.ActualOutputQuantity:N2} ({batch.OutputYieldPercentage:N1}% {Get("TRACE_LABEL_OF_PLAN")})");
+            sb.Append($"{SEPARATOR_PIPE}{Get(LOC_LABEL_YIELD)}{COLON_SPACE}{batch.ActualOutputQuantity:N2} ({batch.OutputYieldPercentage:N1}% {Get(LOC_LABEL_OF_PLAN)})");
 
         if (!string.IsNullOrWhiteSpace(batch.EquipmentName))
         {
             var sanStatus = batch.LastSanitationAt.HasValue
-                ? $"✅ мойка {batch.LastSanitationAt.Value.ToLocalTime():dd.MM HH:mm}"
-                : "⚠️ нет подтверждённой мойки до варки";
-            sb.Append($" | Оборудование: {batch.EquipmentName} ({sanStatus})");
+                ? string.Format(Get(LOC_NODE_SANITATION_OK_FMT), batch.LastSanitationAt.Value.ToLocalTime().ToString(DISPLAY_SHORT_DATETIME_FORMAT, CultureInfo.CurrentCulture))
+                : Get(LOC_NODE_SANITATION_WARN);
+            sb.Append($"{SEPARATOR_PIPE}{string.Format(Get(LOC_NODE_EQUIPMENT_FMT), batch.EquipmentName, sanStatus)}");
         }
 
         if (!string.IsNullOrWhiteSpace(batch.ResponsibleUserEmail))
-            sb.Append($" | Технолог: {batch.ResponsibleUserEmail}");
+            sb.Append($"{SEPARATOR_PIPE}{string.Format(Get(LOC_NODE_TECHNOLOGIST_FMT), batch.ResponsibleUserEmail)}");
 
         var node = new TraceTreeNode
         {
+            Kind = TraceNodeKind.Batch,
             Icon = ClientConstants.Icons.PRODUCTION_BATCH,
-            Title = $"{Get("TRACE_LABEL_BATCH_COOK")} #{batchCode}",
+            StageBadge = Get(LOC_BADGE_BATCH),
+            Title = $"{Get(LOC_LABEL_BATCH_COOK)} {HASH_PREFIX}{batchCode}",
             PrefixDetails = sb.ToString()
         };
 
@@ -562,13 +906,27 @@ public partial class TraceabilityPage : Page
         {
             node.Children.Add(new TraceTreeNode
             {
-                Icon = "🗑️",
-                Title = "Брак / списание партии",
+                Kind = TraceNodeKind.Discard,
+                Icon = ICON_DISCARD,
+                StageBadge = Get(LOC_BADGE_DISCARD),
+                Title = Get(LOC_NODE_DISCARD_TITLE),
                 PrefixDetails = batch.DiscardReason
             });
         }
 
         return node;
+    }
+
+    private static bool IsRealAging(int agingDaysTotal, string? storageChamberName)
+    {
+        if (agingDaysTotal > 0)
+            return true;
+
+        if (string.IsNullOrWhiteSpace(storageChamberName))
+            return false;
+
+        return !storageChamberName.Equals(DomainConstants.Defaults.DEFAULT_CHAMBER_NAME, StringComparison.OrdinalIgnoreCase)
+               && !storageChamberName.Equals(Get(LOC_DEFAULT_CHAMBER), StringComparison.OrdinalIgnoreCase);
     }
 
     private static void AppendCustomerNodes(
@@ -583,27 +941,37 @@ public partial class TraceabilityPage : Page
             {
                 parent.Children.Add(new TraceTreeNode
                 {
-                    Icon = "🚚",
-                    Title = Get("TRACE_LABEL_CUSTOMER"),
-                    PrefixDetails = ": ",
+                    Kind = TraceNodeKind.Customer,
+                    Icon = ICON_TRUCK,
+                    StageBadge = Get(LOC_BADGE_CUSTOMER),
+                    Title = Get(LOC_LABEL_CUSTOMER),
+                    PrefixDetails = COLON_SPACE,
                     LinkText = c.CustomerName,
                     LinkType = TraceLinkType.Customer,
                     TargetId = c.CustomerId,
-                    SuffixDetails = c.QuantityShipped > 0 ? $" — отгружено {c.QuantityShipped:N2} {uom}" : string.Empty
+                    SuffixDetails = c.QuantityShipped > 0
+                        ? string.Format(Get(LOC_NODE_SHIPPED_FMT), $"{c.QuantityShipped:N2}", uom)
+                        : string.Empty
                 });
             }
             return;
         }
 
-        var inStockText = !string.IsNullOrWhiteSpace(fallbackName) && fallbackName != Get("TRACE_DEFAULT_CUSTOMER_PLACEHOLDER")
-            ? fallbackName
-            : Get("TRACE_LABEL_IN_STOCK");
+        bool isDefaultPlaceholder = string.IsNullOrWhiteSpace(fallbackName)
+            || fallbackName.Equals(DomainConstants.Defaults.DEFAULT_CUSTOMER_NAME, StringComparison.OrdinalIgnoreCase)
+            || fallbackName.Equals(Get(LOC_DEFAULT_CUSTOMER), StringComparison.OrdinalIgnoreCase);
+
+        var inStockText = isDefaultPlaceholder
+            ? Get(LOC_LABEL_IN_STOCK)
+            : fallbackName!;
 
         parent.Children.Add(new TraceTreeNode
         {
-            Icon = "📦",
-            Title = Get("TRACE_LABEL_CUSTOMER"),
-            PrefixDetails = $": {inStockText}"
+            Kind = TraceNodeKind.Product,
+            Icon = ICON_BOX,
+            StageBadge = Get(LOC_BADGE_STORAGE),
+            Title = inStockText,
+            PrefixDetails = Get(LOC_NODE_NO_SHIPMENTS)
         });
     }
 
@@ -612,8 +980,7 @@ public partial class TraceabilityPage : Page
         if (!string.IsNullOrWhiteSpace(uom))
             return uom;
 
-        var localized = Get("UI_UNIT_KG");
-        return localized == "UI_UNIT_KG" ? "кг" : localized;
+        return Get(LOC_UI_UNIT_KG);
     }
 
     private void PrintPassport_Click(object sender, RoutedEventArgs e)
@@ -622,19 +989,19 @@ public partial class TraceabilityPage : Page
 
         var doc = new FlowDocument
         {
-            FontFamily = new FontFamily("Segoe UI"),
+            FontFamily = new FontFamily(DOC_FONT_FAMILY),
             FontSize = 12,
             PagePadding = new Thickness(40)
         };
 
-        doc.Blocks.Add(new Paragraph(new Run("ПАСПОРТ ПРОСЛЕЖИВАЕМОСТИ ПАРТИИ (CRAFTFLOW)"))
+        doc.Blocks.Add(new Paragraph(new Run(Get(LOC_PRINT_HEADER)))
         {
             FontSize = 16,
             FontWeight = FontWeights.Bold,
             Margin = new Thickness(0, 0, 0, 4)
         });
 
-        doc.Blocks.Add(new Paragraph(new Run($"Дата формирования: {DateTime.Now:dd.MM.yyyy HH:mm}"))
+        doc.Blocks.Add(new Paragraph(new Run(string.Format(Get(LOC_PRINT_DATE_FMT), DateTime.Now.ToString(DISPLAY_DATETIME_FORMAT, CultureInfo.CurrentCulture))))
         {
             FontSize = 11,
             Foreground = Brushes.Gray,
@@ -649,7 +1016,7 @@ public partial class TraceabilityPage : Page
         {
             doc.PageWidth = printDialog.PrintableAreaWidth;
             doc.ColumnWidth = printDialog.PrintableAreaWidth;
-            printDialog.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator, "Паспорт партии CraftFlow");
+            printDialog.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator, Get(LOC_PRINT_DOC_TITLE));
         }
     }
 
@@ -660,7 +1027,7 @@ public partial class TraceabilityPage : Page
             Margin = new Thickness(level * 20, 3, 0, 3)
         };
 
-        p.Inlines.Add(new Run($"{node.Icon} {node.Title} ") { FontWeight = FontWeights.Bold });
+        p.Inlines.Add(new Run($"{node.Icon} [{node.StageBadge}] {node.Title} ") { FontWeight = FontWeights.Bold });
         p.Inlines.Add(new Run($"{node.PrefixDetails}{node.LinkText}{node.SuffixDetails}"));
         doc.Blocks.Add(p);
 
@@ -672,8 +1039,8 @@ public partial class TraceabilityPage : Page
     {
         if (sender is Hyperlink link && link.DataContext is TraceTreeNode node)
         {
-            string entityType = node.LinkType == TraceLinkType.Customer ? Get("UI_ENTITY_CUSTOMER") : Get("UI_ENTITY_SUPPLIER");
-            var msgFormat = Get("TRACE_MSG_CARD_IN_DEVELOPMENT_FMT");
+            string entityType = node.LinkType == TraceLinkType.Customer ? Get(LOC_ENTITY_CUSTOMER) : Get(LOC_ENTITY_SUPPLIER);
+            var msgFormat = Get(LOC_MSG_CARD_DEV_FMT);
             AlertWindow.ShowSuccess(Window.GetWindow(this), string.Format(msgFormat, entityType, node.LinkText, node.TargetId));
         }
     }

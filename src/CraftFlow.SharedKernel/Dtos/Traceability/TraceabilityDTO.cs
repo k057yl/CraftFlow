@@ -17,14 +17,28 @@ public sealed record BackwardTraceabilityDto(
     decimal AgingLossPercentage,
     string StorageChamberName,
     DateTime? ChamberLastSanitationAt,
-    TraceabilityProductionBatchDto? OriginBatch
+    TraceabilityProductionBatchDto? OriginBatch,
+    decimal InitialQuantity = 0m,
+    int UnitsCount = 0,
+    string WarehouseName = "",
+    DateTime? CreatedDate = null,
+    DateTime? ExpirationDate = null
 );
 
 public sealed record ForwardTraceabilityDto(
     Guid RawMaterialStockLotId,
     string RawMaterialBatchNumber,
     string RawMaterialName,
-    List<TraceabilityProductionBatchDto> Batches
+    List<TraceabilityProductionBatchDto> Batches,
+    decimal InitialQuantity = 0m,
+    decimal CurrentStockQuantity = 0m,
+    string UnitOfMeasure = "",
+    Guid? SupplierId = null,
+    string SupplierName = "",
+    string WarehouseName = "",
+    DateTime? ReceivedDate = null,
+    DateTime? ExpirationDate = null,
+    bool IsSemiFinished = false
 );
 
 public record ProductionBatchHistoryItemDto(

@@ -45,6 +45,23 @@ public partial class StorageControl : UserControl
     private const string RES_BADGE_NEUTRAL_BG = "BadgeNeutralBackgroundBrush";
     private const string RES_BADGE_NEUTRAL_BORDER = "BadgeNeutralBorderBrush";
 
+    private const string KEY_TYPE_VAT_TANK = "SETTINGS_STORAGE_LOCATION_TYPE_VAT_TANK";
+    private const string KEY_TYPE_RACK_SHELF = "SETTINGS_STORAGE_LOCATION_TYPE_RACK_SHELF";
+    private const string KEY_TYPE_BARREL = "SETTINGS_STORAGE_LOCATION_TYPE_BARREL";
+    private const string KEY_TYPE_CONTAINER = "SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER";
+    private const string KEY_TYPE_BREWING_VESSEL = "SETTINGS_STORAGE_LOCATION_TYPE_BREWING_VESSEL";
+    private const string KEY_TYPE_COLD_ROOM = "SETTINGS_STORAGE_LOCATION_TYPE_COLD_ROOM";
+    private const string KEY_TYPE_CRATE_BOX = "SETTINGS_STORAGE_LOCATION_TYPE_CRATE_BOX";
+    private const string KEY_TYPE_KEG_DRUM = "SETTINGS_STORAGE_LOCATION_TYPE_KEG_DRUM";
+    private const string KEY_TYPE_OTHER = "SETTINGS_STORAGE_LOCATION_TYPE_OTHER";
+
+    private const string KEY_FILTER_FACILITY_ALL = "SETTINGS_STORAGE_FILTER_FACILITY_ALL";
+    private const string KEY_FILTER_TYPE_ALL = "SETTINGS_STORAGE_FILTER_TYPE_ALL";
+    private const string KEY_MENU_COPY = "SETTINGS_STORAGE_MENU_COPY";
+
+    private const string PREFIX_WAREHOUSE = "🏠 ";
+    private const string PREFIX_CHAMBER = "❄ ";
+
     private const string STATUS_CODE_OK = "OK";
     private const string STATUS_CODE_IN_PROGRESS = "IN_PROGRESS";
     private const string STATUS_CODE_WARNING = "WARNING";
@@ -60,6 +77,7 @@ public partial class StorageControl : UserControl
     public event Action<bool>? GuideBannerVisibilityChanged;
 
     private List<StorageLocationViewItem> _allStorageLocations = [];
+    private bool _isResettingFilters;
 
     public bool IsGuideManuallyToggled { get; set; }
 
@@ -115,11 +133,15 @@ public partial class StorageControl : UserControl
 
     private static string GetLocationTypeDisplay(StorageLocationType type) => type switch
     {
-        StorageLocationType.VAT_TANK => Get("SETTINGS_STORAGE_LOCATION_TYPE_VAT_TANK"),
-        StorageLocationType.RACK_SHELF => Get("SETTINGS_STORAGE_LOCATION_TYPE_RACK_SHELF"),
-        StorageLocationType.BARREL => Get("SETTINGS_STORAGE_LOCATION_TYPE_BARREL"),
-        StorageLocationType.CONTAINER => Get("SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER"),
-        StorageLocationType.BREWING_VESSEL => Get("SETTINGS_STORAGE_LOCATION_TYPE_BREWING_VESSEL"),
+        StorageLocationType.VAT_TANK => Get(KEY_TYPE_VAT_TANK),
+        StorageLocationType.RACK_SHELF => Get(KEY_TYPE_RACK_SHELF),
+        StorageLocationType.BARREL => Get(KEY_TYPE_BARREL),
+        StorageLocationType.CONTAINER => Get(KEY_TYPE_CONTAINER),
+        StorageLocationType.BREWING_VESSEL => Get(KEY_TYPE_BREWING_VESSEL),
+        StorageLocationType.COLD_ROOM => Get(KEY_TYPE_COLD_ROOM),
+        StorageLocationType.CRATE_BOX => Get(KEY_TYPE_CRATE_BOX),
+        StorageLocationType.KEG_DRUM => Get(KEY_TYPE_KEG_DRUM),
+        StorageLocationType.OTHER => Get(KEY_TYPE_OTHER),
         _ => type.ToString()
     };
 
@@ -240,8 +262,8 @@ public partial class StorageControl : UserControl
             locations?.ForEach(l =>
             {
                 string parentName = !string.IsNullOrWhiteSpace(l.WarehouseName)
-                    ? $"🏠 {l.WarehouseName}"
-                    : (!string.IsNullOrWhiteSpace(l.ChamberName) ? $"❄ {l.ChamberName}" : EMPTY_PLACEHOLDER);
+                    ? $"{PREFIX_WAREHOUSE}{l.WarehouseName}"
+                    : (!string.IsNullOrWhiteSpace(l.ChamberName) ? $"{PREFIX_CHAMBER}{l.ChamberName}" : EMPTY_PLACEHOLDER);
 
                 string statusText = Get("SETTINGS_STORAGE_STATUS_OK");
                 var palette = GetBadgePalette(RES_BADGE_SUCCESS_FG, RES_BADGE_SUCCESS_BG, RES_BADGE_SUCCESS_BORDER);
@@ -284,11 +306,15 @@ public partial class StorageControl : UserControl
                 _allStorageLocations.Add(new StorageLocationViewItem
                 {
                     Id = l.Id,
+                    WarehouseId = l.WarehouseId,
+                    ChamberId = l.ChamberId,
                     Name = l.Name,
                     LocationType = l.LocationType,
                     LocationStatus = l.Status,
                     IsOccupied = l.IsOccupied,
                     LocationTypeDisplay = GetLocationTypeDisplay(l.LocationType),
+                    Capacity = l.Capacity,
+                    UnitOfMeasure = l.UnitOfMeasure,
                     CurrentVolume = l.CurrentVolume,
                     VolumeInfo = FormatVolumeInfo(l),
                     ParentName = parentName,
@@ -311,7 +337,7 @@ public partial class StorageControl : UserControl
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
-            ApplyFilters();
+            PopulateFilterDropdowns();
             UpdateSanitationCounters();
 
             SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
@@ -355,6 +381,20 @@ public partial class StorageControl : UserControl
     private async void OpenCreateStorageLocationModal_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new CreateStorageLocationWindow
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadDataAsync();
+            SetStatus("SETTINGS_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
+        }
+    }
+
+    private async void OpenCopyStorageLocationModal(StorageLocationViewItem item)
+    {
+        var dialog = new CreateStorageLocationWindow(copyFrom: item)
         {
             Owner = Window.GetWindow(this)
         };
@@ -486,6 +526,9 @@ public partial class StorageControl : UserControl
             var historyItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_SANITATION_HISTORY") };
             historyItem.Click += (s, args) => OpenLocationHistory(item);
 
+            var copyItem = new MenuItem { Header = Get(KEY_MENU_COPY) };
+            copyItem.Click += (s, args) => OpenCopyStorageLocationModal(item);
+
             var writeOffItem = new MenuItem { Header = Get("SETTINGS_STORAGE_MENU_WRITE_OFF") };
             writeOffItem.Click += (s, args) => OpenLocationWriteOff(item);
 
@@ -499,10 +542,11 @@ public partial class StorageControl : UserControl
             menu.Items.Add(planItem);
             menu.Items.Add(executeItem);
             menu.Items.Add(historyItem);
+            menu.Items.Add(new Separator());
+            menu.Items.Add(copyItem);
 
             if (item.CurrentVolume > 0)
             {
-                menu.Items.Add(new Separator());
                 menu.Items.Add(writeOffItem);
             }
 
@@ -700,9 +744,68 @@ public partial class StorageControl : UserControl
 
     #endregion
 
+    private sealed record FacilityFilterOption(Guid? Id, bool? IsChamber, string DisplayName);
+    private sealed record LocationTypeFilterOption(StorageLocationType? Type, string DisplayName);
+
+    private void PopulateFilterDropdowns()
+    {
+        var previousFacility = FacilityFilterComboBox?.SelectedItem as FacilityFilterOption;
+        var previousType = TypeFilterComboBox?.SelectedItem as LocationTypeFilterOption;
+
+        var facilityOptions = new List<FacilityFilterOption>
+        {
+            new(null, null, Get(KEY_FILTER_FACILITY_ALL))
+        };
+
+        foreach (var w in Warehouses)
+        {
+            facilityOptions.Add(new(w.Id, false, $"{PREFIX_WAREHOUSE}{w.Name}"));
+        }
+
+        foreach (var c in Chambers)
+        {
+            facilityOptions.Add(new(c.Id, true, $"{PREFIX_CHAMBER}{c.Name}"));
+        }
+
+        var typeOptions = new List<LocationTypeFilterOption>
+        {
+            new(null, Get(KEY_FILTER_TYPE_ALL))
+        };
+
+        foreach (var type in Enum.GetValues<StorageLocationType>())
+        {
+            typeOptions.Add(new(type, GetLocationTypeDisplay(type)));
+        }
+
+        _isResettingFilters = true;
+        try
+        {
+            FacilityFilterComboBox.ItemsSource = facilityOptions;
+            FacilityFilterComboBox.SelectedItem = previousFacility != null
+                ? facilityOptions.FirstOrDefault(x => x.Id == previousFacility.Id && x.IsChamber == previousFacility.IsChamber) ?? facilityOptions[0]
+                : facilityOptions[0];
+
+            TypeFilterComboBox.ItemsSource = typeOptions;
+            TypeFilterComboBox.SelectedItem = previousType != null
+                ? typeOptions.FirstOrDefault(x => x.Type == previousType.Type) ?? typeOptions[0]
+                : typeOptions[0];
+        }
+        finally
+        {
+            _isResettingFilters = false;
+        }
+
+        ApplyFilters();
+    }
+
     private void ApplyFilters()
     {
+        if (_isResettingFilters)
+            return;
+
         var searchText = SearchFilterTextBox?.Text?.Trim().ToLower() ?? string.Empty;
+        var selectedFacility = FacilityFilterComboBox?.SelectedItem as FacilityFilterOption;
+        var selectedType = TypeFilterComboBox?.SelectedItem as LocationTypeFilterOption;
         var selectedStatusIndex = StatusFilterComboBox?.SelectedIndex ?? 0;
 
         var filtered = _allStorageLocations.Where(item =>
@@ -712,19 +815,39 @@ public partial class StorageControl : UserControl
                                 item.LocationTypeDisplay.ToLower().Contains(searchText) ||
                                 item.ParentName.ToLower().Contains(searchText);
 
+            var matchesFacility = selectedFacility?.Id == null ||
+                                  (selectedFacility.IsChamber == true
+                                      ? item.ChamberId == selectedFacility.Id
+                                      : item.WarehouseId == selectedFacility.Id);
+
+            var matchesType = selectedType?.Type == null ||
+                              item.LocationType == selectedType.Type.Value;
+
             var matchesStatus = selectedStatusIndex switch
             {
                 1 => item.SanitationStatusCode == STATUS_CODE_OK,
-                2 => item.SanitationStatusCode == STATUS_CODE_WARNING,
-                3 => item.SanitationStatusCode == STATUS_CODE_OVERDUE,
+                2 => item.SanitationStatusCode == STATUS_CODE_OCCUPIED,
+                3 => item.SanitationStatusCode == STATUS_CODE_IN_PROGRESS,
+                4 => item.SanitationStatusCode == STATUS_CODE_WARNING,
+                5 => item.SanitationStatusCode == STATUS_CODE_OVERDUE,
                 _ => true
             };
 
-            return matchesSearch && matchesStatus;
+            return matchesSearch && matchesFacility && matchesType && matchesStatus;
         }).ToList();
 
         StorageLocations.Clear();
         filtered.ForEach(StorageLocations.Add);
+
+        if (ResetFiltersButton != null)
+        {
+            bool hasActiveFilters = !string.IsNullOrEmpty(searchText)
+                                    || selectedFacility?.Id != null
+                                    || selectedType?.Type != null
+                                    || selectedStatusIndex > 0;
+
+            ResetFiltersButton.Visibility = hasActiveFilters ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     private void UpdateSanitationCounters()
@@ -736,6 +859,24 @@ public partial class StorageControl : UserControl
 
     private void FilterChanged(object sender, RoutedEventArgs e)
     {
+        ApplyFilters();
+    }
+
+    private void ResetFilters_Click(object sender, RoutedEventArgs e)
+    {
+        _isResettingFilters = true;
+        try
+        {
+            SearchFilterTextBox.Text = string.Empty;
+            if (FacilityFilterComboBox.Items.Count > 0) FacilityFilterComboBox.SelectedIndex = 0;
+            if (TypeFilterComboBox.Items.Count > 0) TypeFilterComboBox.SelectedIndex = 0;
+            StatusFilterComboBox.SelectedIndex = 0;
+        }
+        finally
+        {
+            _isResettingFilters = false;
+        }
+
         ApplyFilters();
     }
 

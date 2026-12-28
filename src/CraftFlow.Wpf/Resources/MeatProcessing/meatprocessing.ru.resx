@@ -15,7 +15,7 @@
 
 	<!-- Заголовки и вкладки -->
 	<data name="MEAT_TITLE_PAGE" xml:space="preserve"><value>Мясопереработка и вяление</value></data>
-	<data name="MEAT_PAGE_HEADER" xml:space="preserve"><value>Мясной цех — посол, копчение и выдержка</value></data>
+	<data name="MEAT_PAGE_HEADER" xml:space="preserve"><value>Мясной цех</value></data>
 	<data name="MEAT_TAB_LOG" xml:space="preserve"><value>Закладка и журнал партий</value></data>
 	<data name="MEAT_TAB_AGING" xml:space="preserve"><value>Камера аффинажа</value></data>
 	<data name="MEAT_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>

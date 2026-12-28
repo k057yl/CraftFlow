@@ -15,7 +15,7 @@
 
 	<!-- Заголовки и вкладки -->
 	<data name="FERM_TITLE_PAGE" xml:space="preserve"><value>Ферментация и заквашивание</value></data>
-	<data name="FERM_PAGE_HEADER" xml:space="preserve"><value>Ферментация — журнал брожения и фасовка</value></data>
+	<data name="FERM_PAGE_HEADER" xml:space="preserve"><value>Ферментация</value></data>
 	<data name="FERM_TAB_LOG" xml:space="preserve"><value>Закладка и журнал брожения</value></data>
 	<data name="FERM_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
 	<data name="FERM_BTN_GO_EQUIPMENT" xml:space="preserve"><value>Мойка</value></data>

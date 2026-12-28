@@ -52,6 +52,56 @@
 	<data name="TRACE_BTN_PRINT_PASSPORT" xml:space="preserve"><value>🖨 Паспорт партии</value></data>
 	<data name="UI_UNIT_KG" xml:space="preserve"><value>кг</value></data>
 
+	<!-- Паспортная карточка и детали узлов дерева -->
+	<data name="TRACE_CARD_MOVEMENT_STATUS" xml:space="preserve"><value>Статус движения</value></data>
+	<data name="TRACE_BADGE_DIR_FORWARD" xml:space="preserve"><value>ПРЯМАЯ • ОТ СЫРЬЯ</value></data>
+	<data name="TRACE_BADGE_DIR_BACKWARD" xml:space="preserve"><value>ОБРАТНАЯ • ОТ ПРОДУКТА</value></data>
+	<data name="TRACE_BADGE_RAW" xml:space="preserve"><value>СЫРЬЁ / ПФ</value></data>
+	<data name="TRACE_BADGE_BATCH" xml:space="preserve"><value>ЗАМЕС / ВАРКА</value></data>
+	<data name="TRACE_BADGE_AGING" xml:space="preserve"><value>АФФИНАЖ</value></data>
+	<data name="TRACE_BADGE_PRODUCT" xml:space="preserve"><value>ВЫПУСК</value></data>
+	<data name="TRACE_BADGE_CUSTOMER" xml:space="preserve"><value>РЕАЛИЗАЦИЯ</value></data>
+	<data name="TRACE_BADGE_DISCARD" xml:space="preserve"><value>БРАК</value></data>
+	<data name="TRACE_BADGE_CO_INGREDIENT" xml:space="preserve"><value>СОСТАВ ЗАМЕСА</value></data>
+	<data name="TRACE_BADGE_STORAGE" xml:space="preserve"><value>ХРАНЕНИЕ</value></data>
+	<data name="TRACE_BADGE_STOCK_IDLE" xml:space="preserve"><value>ОСТАТОК НА СКЛАДЕ</value></data>
+
+	<data name="TRACE_CAP_SUPPLIER" xml:space="preserve"><value>Поставщик / Источник</value></data>
+	<data name="TRACE_CAP_ORIGIN" xml:space="preserve"><value>Происхождение</value></data>
+	<data name="TRACE_CAP_QTY_RAW" xml:space="preserve"><value>Было → Остаток</value></data>
+	<data name="TRACE_CAP_QTY_PRODUCT" xml:space="preserve"><value>Выпуск → Остаток</value></data>
+	<data name="TRACE_CAP_WAREHOUSE_FMT" xml:space="preserve"><value>Склад: {0}</value></data>
+	<data name="TRACE_STATUS_NOT_USED" xml:space="preserve"><value>Не использовано в производстве (лежит на складе)</value></data>
+	<data name="TRACE_STATUS_USED_BATCHES_FMT" xml:space="preserve"><value>Использовано в партиях: {0}</value></data>
+	<data name="TRACE_STATUS_SHIPPED_FMT" xml:space="preserve"><value>Отгружено клиентам ({0})</value></data>
+	<data name="TRACE_STATUS_IN_WAREHOUSE" xml:space="preserve"><value>На складе готовой продукции</value></data>
+	<data name="TRACE_EXPIRY_FMT" xml:space="preserve"><value>Годен до: {0}</value></data>
+	<data name="TRACE_EXPIRY_NONE" xml:space="preserve"><value>Срок годности не задан</value></data>
+	<data name="TRACE_DATE_RECEIVED_FMT" xml:space="preserve"><value>Приход: {0}</value></data>
+	<data name="TRACE_DATE_CREATED_FMT" xml:space="preserve"><value>Выпуск: {0}</value></data>
+	<data name="TRACE_ORIGIN_BATCH_FMT" xml:space="preserve"><value>Партия {0}</value></data>
+	<data name="TRACE_ORIGIN_DIRECT" xml:space="preserve"><value>Прямой приход / выпуск ПФ</value></data>
+	<data name="TRACE_INTERNAL_PRODUCTION" xml:space="preserve"><value>Собственное производство (ПФ)</value></data>
+
+	<data name="TRACE_NODE_QTY_FLOW_FMT" xml:space="preserve"><value>Было: {0} {2} | Остаток: {1} {2}</value></data>
+	<data name="TRACE_NODE_WAREHOUSE_FMT" xml:space="preserve"><value>Склад: {0}</value></data>
+	<data name="TRACE_NODE_DATE_FMT" xml:space="preserve"><value>Дата: {0}</value></data>
+	<data name="TRACE_NODE_SOURCE" xml:space="preserve"><value>Источник</value></data>
+	<data name="TRACE_NODE_FREE_STOCK_FMT" xml:space="preserve"><value>Свободный остаток: {0} {1}</value></data>
+	<data name="TRACE_NODE_USED_IN_BATCH_FMT" xml:space="preserve"><value>Списано в партию: {0} {1}</value></data>
+	<data name="TRACE_NODE_SANITATION_CHAMBER_FMT" xml:space="preserve"><value>Санитария камеры: {0}</value></data>
+	<data name="TRACE_NODE_SANITATION_OK_FMT" xml:space="preserve"><value>✅ мойка {0}</value></data>
+	<data name="TRACE_NODE_SANITATION_WARN" xml:space="preserve"><value>⚠️ нет подтверждённой мойки до варки</value></data>
+	<data name="TRACE_NODE_EQUIPMENT_FMT" xml:space="preserve"><value>Оборудование: {0} ({1})</value></data>
+	<data name="TRACE_NODE_TECHNOLOGIST_FMT" xml:space="preserve"><value>Технолог: {0}</value></data>
+	<data name="TRACE_NODE_DISCARD_TITLE" xml:space="preserve"><value>Брак / списание партии</value></data>
+	<data name="TRACE_NODE_SHIPPED_FMT" xml:space="preserve"><value> — отгружено {0} {1}</value></data>
+	<data name="TRACE_NODE_NO_SHIPMENTS" xml:space="preserve"><value>Отгрузок клиентам по данной партии не было</value></data>
+
+	<data name="TRACE_PRINT_HEADER" xml:space="preserve"><value>ПАСПОРТ ПРОСЛЕЖИВАЕМОСТИ ПАРТИИ (CRAFTFLOW)</value></data>
+	<data name="TRACE_PRINT_DATE_FMT" xml:space="preserve"><value>Дата формирования: {0}</value></data>
+	<data name="TRACE_PRINT_DOC_TITLE" xml:space="preserve"><value>Паспорт партии CraftFlow</value></data>
+
 	<!-- Подменю и журнал партий / брака -->
 	<data name="TRACE_NAV_CHAIN" xml:space="preserve"><value>Трассировка</value></data>
 	<data name="TRACE_NAV_JOURNAL" xml:space="preserve"><value>Журнал партий и брака</value></data>

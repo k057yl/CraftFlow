@@ -268,17 +268,49 @@
                 <Grid Grid.Row="1" Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBox x:Name="SearchFilterTextBox" Grid.Column="0" Margin="0,0,10,0" TextChanged="FilterChanged" ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_SEARCH}"/>
+                    <TextBox x:Name="SearchFilterTextBox"
+                             Grid.Column="0"
+                             Margin="0,0,8,0"
+                             TextChanged="FilterChanged"
+                             ToolTip="{loc:Loc Key=SETTINGS_STORAGE_TOOLTIP_SEARCH}"/>
 
-                    <ComboBox x:Name="StatusFilterComboBox" Grid.Column="1" SelectedIndex="0" SelectionChanged="FilterChanged">
+                    <ComboBox x:Name="FacilityFilterComboBox"
+                              Grid.Column="1"
+                              Margin="0,0,8,0"
+                              DisplayMemberPath="DisplayName"
+                              SelectionChanged="FilterChanged"/>
+
+                    <ComboBox x:Name="TypeFilterComboBox"
+                              Grid.Column="2"
+                              Margin="0,0,8,0"
+                              DisplayMemberPath="DisplayName"
+                              SelectionChanged="FilterChanged"/>
+
+                    <ComboBox x:Name="StatusFilterComboBox"
+                              Grid.Column="3"
+                              Margin="0,0,8,0"
+                              SelectedIndex="0"
+                              SelectionChanged="FilterChanged">
                         <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_ALL}"/>
                         <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OK}"/>
+                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OCCUPIED}"/>
+                        <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_IN_PROGRESS}"/>
                         <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_WARNING}"/>
                         <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_FILTER_STATUS_OVERDUE}"/>
                     </ComboBox>
+
+                    <Button x:Name="ResetFiltersButton"
+                            Grid.Column="4"
+                            Content="{loc:Loc Key=SETTINGS_STORAGE_BTN_RESET_FILTERS}"
+                            Click="ResetFilters_Click"
+                            Style="{StaticResource CancelButtonStyle}"
+                            Visibility="Collapsed"/>
                 </Grid>
 
                 <!-- Таблица + Empty State -->

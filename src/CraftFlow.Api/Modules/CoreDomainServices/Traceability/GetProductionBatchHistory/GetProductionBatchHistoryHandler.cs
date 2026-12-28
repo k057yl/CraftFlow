@@ -5,6 +5,7 @@ using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Brewery;
 using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
+using CraftFlow.SharedKernel.Enums.MeatProcessing;
 using CraftFlow.SharedKernel.Enums.Traceability;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -110,7 +111,6 @@ public sealed class GetProductionBatchHistoryHandler
                 ));
             }
 
-            // Брак отдельных голов и лотов на этапе созревания (аффинажа)
             if (request.Outcome != ProductionBatchOutcome.COMPLETED)
             {
                 var discardedAgingItems = await (
@@ -216,6 +216,108 @@ public sealed class GetProductionBatchHistoryHandler
                     RecipeName: b.RecipeName,
                     Outcome: outcome,
                     PlannedQuantity: b.PlannedVolumeLiters,
+                    ActualQuantity: b.ActualOutputQuantity,
+                    UnitsCount: b.UnitsCount,
+                    StartedAtUtc: b.StartedAt,
+                    FinishedAtUtc: finishedAt,
+                    DiscardReason: b.DiscardReason,
+                    ResponsibleUserDisplay: responsible,
+                    OutputStockLotId: outcome == ProductionBatchOutcome.COMPLETED
+                        ? batchToStockLot.GetValueOrDefault(b.Id)
+                        : null
+                ));
+            }
+        }
+
+        if (!request.Module.HasValue || request.Module.Value == AppModule.NONE || request.Module.Value == AppModule.FERMENTATION)
+        {
+            var fermQuery = _dbContext.FermentationBatches
+                .AsNoTracking()
+                .Where(b => b.Stage == FermentationStage.COMPLETED || b.Stage == FermentationStage.DISCARDED);
+
+            if (request.Outcome == ProductionBatchOutcome.COMPLETED)
+                fermQuery = fermQuery.Where(b => b.Stage == FermentationStage.COMPLETED);
+            else if (request.Outcome == ProductionBatchOutcome.DISCARDED)
+                fermQuery = fermQuery.Where(b => b.Stage == FermentationStage.DISCARDED);
+
+            var fermBatches = await fermQuery
+                .Where(b => (b.DiscardedAt ?? b.CompletedAt ?? b.StartedAt) >= fromUtc
+                         && (b.DiscardedAt ?? b.CompletedAt ?? b.StartedAt) <= toUtc)
+                .ToListAsync(cancellationToken);
+
+            foreach (var b in fermBatches)
+            {
+                var outcome = b.Stage == FermentationStage.DISCARDED
+                    ? ProductionBatchOutcome.DISCARDED
+                    : ProductionBatchOutcome.COMPLETED;
+
+                var finishedAt = outcome == ProductionBatchOutcome.DISCARDED
+                    ? (b.DiscardedAt ?? b.StartedAt)
+                    : (b.CompletedAt ?? b.StartedAt);
+
+                var responsible = b.ResponsibleUserId.HasValue
+                    ? userNames.GetValueOrDefault(b.ResponsibleUserId.Value, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME)
+                    : DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME;
+
+                result.Add(new ProductionBatchHistoryItemDto(
+                    BatchId: b.Id,
+                    BatchNumber: b.BatchNumber,
+                    Module: AppModule.FERMENTATION,
+                    ProductName: productNames.GetValueOrDefault(b.TargetProductId, b.RecipeName),
+                    RecipeName: b.RecipeName,
+                    Outcome: outcome,
+                    PlannedQuantity: b.SubstrateWeightKg,
+                    ActualQuantity: b.ActualOutputQuantity,
+                    UnitsCount: b.UnitsCount,
+                    StartedAtUtc: b.StartedAt,
+                    FinishedAtUtc: finishedAt,
+                    DiscardReason: b.DiscardReason,
+                    ResponsibleUserDisplay: responsible,
+                    OutputStockLotId: outcome == ProductionBatchOutcome.COMPLETED
+                        ? batchToStockLot.GetValueOrDefault(b.Id)
+                        : null
+                ));
+            }
+        }
+
+        if (!request.Module.HasValue || request.Module.Value == AppModule.NONE || request.Module.Value == AppModule.MEAT_PROCESSING)
+        {
+            var meatQuery = _dbContext.MeatBatches
+                .AsNoTracking()
+                .Where(b => b.Stage == MeatBatchStage.COMPLETED || b.Stage == MeatBatchStage.DISCARDED);
+
+            if (request.Outcome == ProductionBatchOutcome.COMPLETED)
+                meatQuery = meatQuery.Where(b => b.Stage == MeatBatchStage.COMPLETED);
+            else if (request.Outcome == ProductionBatchOutcome.DISCARDED)
+                meatQuery = meatQuery.Where(b => b.Stage == MeatBatchStage.DISCARDED);
+
+            var meatBatches = await meatQuery
+                .Where(b => (b.DiscardedAt ?? b.CompletedAt ?? b.StartedAt) >= fromUtc
+                         && (b.DiscardedAt ?? b.CompletedAt ?? b.StartedAt) <= toUtc)
+                .ToListAsync(cancellationToken);
+
+            foreach (var b in meatBatches)
+            {
+                var outcome = b.Stage == MeatBatchStage.DISCARDED
+                    ? ProductionBatchOutcome.DISCARDED
+                    : ProductionBatchOutcome.COMPLETED;
+
+                var finishedAt = outcome == ProductionBatchOutcome.DISCARDED
+                    ? (b.DiscardedAt ?? b.StartedAt)
+                    : (b.CompletedAt ?? b.StartedAt);
+
+                var responsible = b.ResponsibleUserId.HasValue
+                    ? userNames.GetValueOrDefault(b.ResponsibleUserId.Value, DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME)
+                    : DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME;
+
+                result.Add(new ProductionBatchHistoryItemDto(
+                    BatchId: b.Id,
+                    BatchNumber: b.BatchNumber,
+                    Module: AppModule.MEAT_PROCESSING,
+                    ProductName: productNames.GetValueOrDefault(b.TargetProductId, b.RecipeName),
+                    RecipeName: b.RecipeName,
+                    Outcome: outcome,
+                    PlannedQuantity: b.RawMeatWeightKg,
                     ActualQuantity: b.ActualOutputQuantity,
                     UnitsCount: b.UnitsCount,
                     StartedAtUtc: b.StartedAt,

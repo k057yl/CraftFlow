@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.CheeseMaking.Aging;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.SharedKernel.Enums.Sanitation;
+using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Globalization;
@@ -14,12 +15,20 @@ namespace CraftFlow.Wpf.Pages.ProductionSettings.Controls.Windows;
 
 public partial class CreateStorageLocationWindow : Window
 {
-    private readonly Guid? _defaultWarehouseId;
+    private const string KEY_ERR_NAME_AND_PARENT_REQUIRED = "SETTINGS_STORAGE_ERR_NAME_AND_PARENT_REQUIRED";
+    private const string KEY_ERR_COPY_SAME_NAME = "SETTINGS_STORAGE_ERR_COPY_SAME_NAME";
+    private const string KEY_ERR_INVALID_INPUT_FIELDS = "SETTINGS_ERR_INVALID_INPUT_FIELDS";
+    private const string KEY_SANITATION_RULE_MSG_ERROR = "SETTINGS_SANITATION_RULE_MSG_ERROR";
+    private const string DEFAULT_UOM = "l";
 
-    public CreateStorageLocationWindow(Guid? defaultWarehouseId = null)
+    private readonly Guid? _defaultWarehouseId;
+    private readonly StorageLocationViewItem? _copyFrom;
+
+    public CreateStorageLocationWindow(Guid? defaultWarehouseId = null, StorageLocationViewItem? copyFrom = null)
     {
         InitializeComponent();
         _defaultWarehouseId = defaultWarehouseId;
+        _copyFrom = copyFrom;
 
         if (ScheduledDatePicker != null)
             ScheduledDatePicker.SelectedDate = DateTime.Today.AddDays(7);
@@ -34,18 +43,65 @@ public partial class CreateStorageLocationWindow : Window
             var warehouses = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Inventory.WAREHOUSES) ?? [];
             WarehouseComboBox.ItemsSource = warehouses;
 
-            if (_defaultWarehouseId.HasValue && _defaultWarehouseId.Value != Guid.Empty)
+            var chambers = await ApiService.Instance.GetAsync<List<AgingChamberDto>>(ApiEndpoints.CheeseMaking.AGING_CHAMBERS) ?? [];
+            ChamberComboBox.ItemsSource = chambers;
+
+            if (_copyFrom != null)
+            {
+                ApplyCopySource(_copyFrom);
+            }
+            else if (_defaultWarehouseId.HasValue && _defaultWarehouseId.Value != Guid.Empty)
             {
                 WarehouseComboBox.SelectedValue = _defaultWarehouseId.Value;
             }
-
-            var chambers = await ApiService.Instance.GetAsync<List<AgingChamberDto>>(ApiEndpoints.CheeseMaking.AGING_CHAMBERS) ?? [];
-            ChamberComboBox.ItemsSource = chambers;
         }
         catch (Exception ex)
         {
             AlertWindow.ShowError(this, ex.Message);
         }
+    }
+
+    private void ApplyCopySource(StorageLocationViewItem source)
+    {
+        NameTextBox.Text = source.Name;
+
+        var targetTypeTag = source.LocationType.ToString();
+        foreach (ComboBoxItem item in LocationTypeComboBox.Items)
+        {
+            if (string.Equals(item.Tag?.ToString(), targetTypeTag, StringComparison.OrdinalIgnoreCase))
+            {
+                LocationTypeComboBox.SelectedItem = item;
+                break;
+            }
+        }
+
+        if (source.WarehouseId.HasValue && source.WarehouseId.Value != Guid.Empty)
+        {
+            WarehouseComboBox.SelectedValue = source.WarehouseId.Value;
+        }
+        else if (source.ChamberId.HasValue && source.ChamberId.Value != Guid.Empty)
+        {
+            ChamberComboBox.SelectedValue = source.ChamberId.Value;
+        }
+
+        CapacityTextBox.Text = source.Capacity.HasValue && source.Capacity.Value > 0
+            ? source.Capacity.Value.ToString("0.##", CultureInfo.InvariantCulture)
+            : string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(source.UnitOfMeasure))
+        {
+            foreach (ComboBoxItem item in UnitOfMeasureComboBox.Items)
+            {
+                if (string.Equals(item.Tag?.ToString(), source.UnitOfMeasure, StringComparison.OrdinalIgnoreCase))
+                {
+                    UnitOfMeasureComboBox.SelectedItem = item;
+                    break;
+                }
+            }
+        }
+
+        NameTextBox.Focus();
+        NameTextBox.SelectAll();
     }
 
     private void Warehouse_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -106,7 +162,15 @@ public partial class CreateStorageLocationWindow : Window
 
         if (string.IsNullOrWhiteSpace(name) || (!warehouseId.HasValue && !chamberId.HasValue))
         {
-            AlertWindow.ShowError(this, Get("SETTINGS_STORAGE_ERR_NAME_AND_PARENT_REQUIRED"));
+            AlertWindow.ShowError(this, Get(KEY_ERR_NAME_AND_PARENT_REQUIRED));
+            return;
+        }
+
+        if (_copyFrom != null && string.Equals(name, _copyFrom.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            AlertWindow.ShowError(this, Get(KEY_ERR_COPY_SAME_NAME));
+            NameTextBox.Focus();
+            NameTextBox.SelectAll();
             return;
         }
 
@@ -132,7 +196,7 @@ public partial class CreateStorageLocationWindow : Window
 
             if (string.IsNullOrWhiteSpace(chemicals) || invalidBatch || invalidDays || invalidDate)
             {
-                AlertWindow.ShowError(this, Get("SETTINGS_ERR_INVALID_INPUT_FIELDS"));
+                AlertWindow.ShowError(this, Get(KEY_ERR_INVALID_INPUT_FIELDS));
                 return;
             }
         }
@@ -145,7 +209,7 @@ public partial class CreateStorageLocationWindow : Window
         }
 
         var selectedUnitItem = UnitOfMeasureComboBox.SelectedItem as ComboBoxItem;
-        var unitOfMeasure = selectedUnitItem?.Tag?.ToString() ?? "l";
+        var unitOfMeasure = selectedUnitItem?.Tag?.ToString() ?? DEFAULT_UOM;
 
         var payload = new
         {
@@ -182,7 +246,7 @@ public partial class CreateStorageLocationWindow : Window
             var ruleResult = await ApiService.Instance.PostAndReadAsync("api/sanitation/rules", rulePayload);
             if (!ruleResult.IsSuccess)
             {
-                AlertWindow.ShowError(this, $"{Get("SETTINGS_SANITATION_RULE_MSG_ERROR")}: {ruleResult.ContentOrError}");
+                AlertWindow.ShowError(this, $"{Get(KEY_SANITATION_RULE_MSG_ERROR)}: {ruleResult.ContentOrError}");
                 return;
             }
         }

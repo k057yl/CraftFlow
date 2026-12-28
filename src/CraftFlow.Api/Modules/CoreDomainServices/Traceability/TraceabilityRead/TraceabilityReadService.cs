@@ -131,7 +131,16 @@ public sealed class TraceabilityReadService
             header.RawMaterialStockLotId,
             header.RawMaterialBatchNumber,
             header.RawMaterialName,
-            batches
+            batches,
+            header.InitialQuantity,
+            header.CurrentStockQuantity,
+            header.UnitOfMeasure,
+            header.SupplierId,
+            header.SupplierName,
+            header.WarehouseName,
+            header.ReceivedDate,
+            header.ExpirationDate,
+            header.IsSemiFinished
         );
     }
 
@@ -220,7 +229,12 @@ public sealed class TraceabilityReadService
             agingLossPercentage,
             displayLocation,
             header.ChamberLastSanitationAt,
-            originBatch
+            originBatch,
+            receivedQty,
+            header.UnitsCount,
+            header.WarehouseName,
+            header.CreatedDate,
+            header.ExpirationDate
         );
     }
 

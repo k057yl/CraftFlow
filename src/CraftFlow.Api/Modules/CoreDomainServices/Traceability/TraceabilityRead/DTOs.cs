@@ -1,4 +1,5 @@
 ﻿namespace CraftFlow.Api.Modules.CoreDomainServices.Traceability.TraceabilityRead;
+
 internal sealed class LotLookupRow
 {
     public Guid Id { get; set; }
@@ -10,6 +11,15 @@ internal sealed class ForwardTraceabilityHeader
     public Guid RawMaterialStockLotId { get; set; }
     public string RawMaterialBatchNumber { get; set; } = string.Empty;
     public string RawMaterialName { get; set; } = string.Empty;
+    public decimal InitialQuantity { get; set; }
+    public decimal CurrentStockQuantity { get; set; }
+    public string UnitOfMeasure { get; set; } = string.Empty;
+    public Guid? SupplierId { get; set; }
+    public string SupplierName { get; set; } = string.Empty;
+    public string WarehouseName { get; set; } = string.Empty;
+    public DateTime? ReceivedDate { get; set; }
+    public DateTime? ExpirationDate { get; set; }
+    public bool IsSemiFinished { get; set; }
 }
 
 internal sealed class ForwardBatchRow
@@ -46,6 +56,10 @@ internal sealed class BackwardHeaderRow
     public string? ProductBatchNumber { get; set; }
     public string? ProductName { get; set; }
     public decimal CurrentStockQuantity { get; set; }
+    public int UnitsCount { get; set; }
+    public DateTime? CreatedDate { get; set; }
+    public DateTime? ExpirationDate { get; set; }
+    public string WarehouseName { get; set; } = string.Empty;
     public string? UnitOfMeasure { get; set; }
     public decimal ReceivedQuantity { get; set; }
     public Guid? ProductionBatchId { get; set; }

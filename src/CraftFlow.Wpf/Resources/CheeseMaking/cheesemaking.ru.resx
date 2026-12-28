@@ -15,7 +15,7 @@
 
 	<!-- Главная страница и вкладки -->
 	<data name="CHEESE_TITLE_PRODUCTION" xml:space="preserve"><value>Сыроварение и производство</value></data>
-	<data name="CHEESE_PRODUCTION_HEADER" xml:space="preserve"><value>Сыроварение — управление производством</value></data>
+	<data name="CHEESE_PRODUCTION_HEADER" xml:space="preserve"><value>Сыроварение</value></data>
 	<data name="CHEESE_TAB_BREWHOUSE" xml:space="preserve"><value>Варочный цех</value></data>
 	<data name="CHEESE_TAB_AGING" xml:space="preserve"><value>Созревание и аффинаж</value></data>
 	<data name="CHEESE_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>

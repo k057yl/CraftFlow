@@ -42,7 +42,7 @@
 
 	<!-- Пивоварня: Заголовки и вкладки -->
 	<data name="BREW_TITLE_PAGE" xml:space="preserve"><value>Пивоварня</value></data>
-	<data name="BREW_PAGE_HEADER" xml:space="preserve"><value>Пивоварня — журнал варок, ЦКТ и розлив</value></data>
+	<data name="BREW_PAGE_HEADER" xml:space="preserve"><value>Пивоварня</value></data>
 	<data name="BREW_TAB_LOG" xml:space="preserve"><value>Варки и журнал ЦКТ</value></data>
 	<data name="BREW_TAB_DISCARD_ACTS" xml:space="preserve"><value>Брак и списание</value></data>
 	<data name="BREW_BTN_GO_EQUIPMENT" xml:space="preserve"><value>Мойка</value></data>

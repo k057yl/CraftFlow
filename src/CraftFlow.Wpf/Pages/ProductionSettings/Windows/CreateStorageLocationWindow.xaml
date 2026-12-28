@@ -21,6 +21,10 @@
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_RACK_SHELF}" Tag="RACK_SHELF"/>
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_BARREL}" Tag="BARREL"/>
                 <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_CONTAINER}" Tag="CONTAINER"/>
+                <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_COLD_ROOM}" Tag="COLD_ROOM"/>
+                <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_CRATE_BOX}" Tag="CRATE_BOX"/>
+                <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_KEG_DRUM}" Tag="KEG_DRUM"/>
+                <ComboBoxItem Content="{loc:Loc Key=SETTINGS_STORAGE_LOCATION_TYPE_OTHER}" Tag="OTHER"/>
             </ComboBox>
 
             <Grid Margin="{StaticResource FieldRowMargin}">

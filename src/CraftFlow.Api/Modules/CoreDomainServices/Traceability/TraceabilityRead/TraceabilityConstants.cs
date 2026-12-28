@@ -11,14 +11,23 @@ public static class TraceabilityConstants
     public const string SQL_GET_TRACEABILITY_RAW_LOTS = $"""
         SELECT 
             sl."Id" AS Id,
-            COALESCE(rm."Name", '{DEFAULT_MATERIAL_NAME}') || 
+            COALESCE(rm."Name", p."Name", '{DEFAULT_MATERIAL_NAME}') || 
             ' — ' || COALESCE(sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') || 
-            ' (' || TO_CHAR(sl."CreatedDate", 'DD.MM.YYYY') || ', ' || ROUND(sl."Quantity", 2)::text || ' ' || COALESCE(uom."Code", '') || ')' AS Name
+            ' (' || TO_CHAR(sl."CreatedDate", 'DD.MM.YYYY') || ', ' || ROUND(sl."Quantity", 2)::text || ' ' || COALESCE(uom."Code", '') || ')' AS Name,
+            sl."CreatedDate" AS SortDate
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} sl
-        JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = sl."ItemId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = sl."ItemId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = sl."ItemId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = sl."UnitOfMeasureId"
         WHERE sl."TenantId" = @TenantId
-        ORDER BY sl."CreatedDate" DESC;
+          AND (
+              rm."Id" IS NOT NULL
+              OR EXISTS (SELECT 1 FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_CONSUMED_INGREDIENTS} ci WHERE ci."StockLotId" = sl."Id")
+              OR EXISTS (SELECT 1 FROM {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_CONSUMED_INGREDIENTS} fci WHERE fci."StockLotId" = sl."Id")
+              OR EXISTS (SELECT 1 FROM {DbSchemas.BREWERY}.{DbTables.BREW_CONSUMED_INGREDIENTS} bci WHERE bci."StockLotId" = sl."Id")
+              OR EXISTS (SELECT 1 FROM {DbSchemas.MEAT_PROCESSING}.{DbTables.MEAT_CONSUMED_INGREDIENTS} mci WHERE mci."StockLotId" = sl."Id")
+          )
+        ORDER BY SortDate DESC;
         """;
 
     public const string SQL_GET_TRACEABILITY_PRODUCT_LOTS = $"""
@@ -38,10 +47,39 @@ public static class TraceabilityConstants
         SELECT 
             sl."Id" AS RawMaterialStockLotId,
             COALESCE(sl."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS RawMaterialBatchNumber,
-            COALESCE(rm."Name", p."Name", @DefaultMaterialName) AS RawMaterialName
+            COALESCE(rm."Name", p."Name", @DefaultMaterialName) AS RawMaterialName,
+            sl."Quantity" AS CurrentStockQuantity,
+            COALESCE(
+                NULLIF((
+                    SELECT SUM(sli."CurrentWeight")
+                    FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOT_ITEMS} sli
+                    WHERE sli."StockLotId" = sl."Id"
+                ), 0),
+                sl."Quantity" + COALESCE((
+                    SELECT SUM(q) FROM (
+                        SELECT "Quantity" AS q FROM {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_CONSUMED_INGREDIENTS} WHERE "StockLotId" = sl."Id"
+                        UNION ALL
+                        SELECT "Quantity" AS q FROM {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_CONSUMED_INGREDIENTS} WHERE "StockLotId" = sl."Id"
+                        UNION ALL
+                        SELECT "Quantity" AS q FROM {DbSchemas.BREWERY}.{DbTables.BREW_CONSUMED_INGREDIENTS} WHERE "StockLotId" = sl."Id"
+                        UNION ALL
+                        SELECT "Quantity" AS q FROM {DbSchemas.MEAT_PROCESSING}.{DbTables.MEAT_CONSUMED_INGREDIENTS} WHERE "StockLotId" = sl."Id"
+                    ) used_all
+                ), 0)
+            ) AS InitialQuantity,
+            COALESCE(uom."Code", '') AS UnitOfMeasure,
+            sup."Id" AS SupplierId,
+            COALESCE(sup."Name", '{NOT_AVAILABLE}') AS SupplierName,
+            COALESCE(w."Name", '{NOT_AVAILABLE}') AS WarehouseName,
+            sl."CreatedDate" AS ReceivedDate,
+            sl."ExpirationDate" AS ExpirationDate,
+            (sl."ProductionBatchId" IS NOT NULL OR (rm."Id" IS NULL AND p."Id" IS NOT NULL)) AS IsSemiFinished
         FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS} sl
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.RAW_MATERIALS} rm ON rm."Id" = sl."ItemId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.PRODUCTS} p ON p."Id" = sl."ItemId"
+        LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = sl."UnitOfMeasureId"
+        LEFT JOIN {DbSchemas.PURCHASING}.{DbTables.SUPPLIERS} sup ON sup."Id" = sl."SupplierId"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.WAREHOUSES} w ON w."Id" = sl."WarehouseId"
         WHERE sl."Id" = @StockLotId AND sl."TenantId" = @TenantId
         LIMIT 1;
         """;
@@ -88,7 +126,7 @@ public static class TraceabilityConstants
             COALESCE(fb."SubstrateWeightKg", 0) AS PlannedQuantity,
             COALESCE(fb."ActualOutputQuantity", 0) AS ActualQuantity,
             sloc."Name" AS EquipmentName,
-            NULL::text AS ResponsibleUserEmail,
+            u."Email" AS ResponsibleUserEmail,
             fb."DiscardReason" AS DiscardReason,
             (
                 SELECT MAX(slog."CompletedAt")
@@ -101,6 +139,7 @@ public static class TraceabilityConstants
         FROM {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_CONSUMED_INGREDIENTS} fci
         JOIN {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_BATCHES} fb ON fb."Id" = fci."FermentationBatchId"
         LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.STORAGE_LOCATIONS} sloc ON sloc."Id" = fb."EquipmentLocationId"
+        LEFT JOIN {DbSchemas.ACCOUNTS}.{DbTables.USERS} u ON u."Id" = fb."ResponsibleUserId"
         WHERE (fci."StockLotId" = @StockLotId OR fci."RawMaterialId" = @StockLotId)
           AND fb."TenantId" = @TenantId
 
@@ -215,7 +254,7 @@ public static class TraceabilityConstants
 
     public const string SQL_GET_BACKWARD_HEADER = $"""
         WITH target_lot AS (
-            SELECT "Id", "TenantId", "ItemId", "UnitOfMeasureId", "ProductionBatchId", "BatchNumber", "Quantity"
+            SELECT "Id", "TenantId", "WarehouseId", "ItemId", "UnitOfMeasureId", "ProductionBatchId", "BatchNumber", "Quantity", "UnitsCount", "CreatedDate", "ExpirationDate"
             FROM {DbSchemas.INVENTORY}.{DbTables.STOCK_LOTS}
             WHERE "Id" = @ProductStockLotId AND "TenantId" = @TenantId
         ),
@@ -242,11 +281,16 @@ public static class TraceabilityConstants
             COALESCE(tl."BatchNumber", pb."Name", fb."BatchNumber", bb."BatchNumber", mb."BatchNumber", '{DEFAULT_BATCH_NUMBER}') AS ProductBatchNumber,
             COALESCE(p."Name", '{DEFAULT_MATERIAL_NAME}') AS ProductName,
             tl."Quantity" AS CurrentStockQuantity,
+            tl."UnitsCount" AS UnitsCount,
+            tl."CreatedDate" AS CreatedDate,
+            tl."ExpirationDate" AS ExpirationDate,
+            COALESCE(w."Name", '{NOT_AVAILABLE}') AS WarehouseName,
             COALESCE(uom."Code", '') AS UnitOfMeasure,
             CASE 
                 WHEN COALESCE(lit.InitialReceivedWeight, 0) > 0 THEN lit.InitialReceivedWeight
-                WHEN tl."Quantity" > 0 THEN tl."Quantity"
-                ELSE COALESCE(pb."ActualOutputQuantity", fb."ActualOutputQuantity", bb."ActualOutputQuantity", mb."ActualOutputQuantity", 0)
+                WHEN COALESCE(pb."ActualOutputQuantity", fb."ActualOutputQuantity", bb."ActualOutputQuantity", mb."ActualOutputQuantity", 0) > 0
+                    THEN COALESCE(pb."ActualOutputQuantity", fb."ActualOutputQuantity", bb."ActualOutputQuantity", mb."ActualOutputQuantity", 0)
+                ELSE tl."Quantity"
             END AS ReceivedQuantity,
             COALESCE(pb."Id", fb."Id", bb."Id", mb."Id") AS ProductionBatchId,
             COALESCE(pb."Name", fb."BatchNumber", bb."BatchNumber", mb."BatchNumber", UPPER(LEFT(COALESCE(pb."Id", fb."Id", bb."Id", mb."Id")::text, 8))) AS BatchName,
@@ -307,6 +351,7 @@ public static class TraceabilityConstants
         FROM target_lot tl
         LEFT JOIN lot_items_total lit ON lit."StockLotId" = tl."Id"
         LEFT JOIN lot_sales ls ON ls."StockLotId" = tl."Id"
+        LEFT JOIN {DbSchemas.INVENTORY}.{DbTables.WAREHOUSES} w ON w."Id" = tl."WarehouseId"
         LEFT JOIN {DbSchemas.CATALOG}.{DbTables.UNITS_OF_MEASURE} uom ON uom."Id" = tl."UnitOfMeasureId"
         LEFT JOIN {DbSchemas.CHEESE_MAKING}.{DbTables.CHEESE_BATCHES} pb ON pb."Id" = tl."ProductionBatchId"
         LEFT JOIN {DbSchemas.FERMENTATION}.{DbTables.FERMENTATION_BATCHES} fb ON fb."Id" = tl."ProductionBatchId"
