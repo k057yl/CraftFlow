@@ -21,6 +21,7 @@ public class RecipeGridItem
     public RecipeDto Recipe { get; init; } = null!;
     public string Name { get => Recipe.Name; set { } }
     public string TargetModuleDisplay { get; init; } = string.Empty;
+    public bool IsArchived { get; init; }
 }
 
 public partial class RecipesControl : UserControl
@@ -50,6 +51,7 @@ public partial class RecipesControl : UserControl
 
     public ObservableCollection<LookupItem> UnitsOfMeasure { get; } = [];
     public ObservableCollection<LookupItem> RawMaterials { get; } = [];
+    public ObservableCollection<LookupItem> ActiveRawMaterials { get; } = [];
     public ObservableCollection<ProductDto> SemiFinishedProducts { get; } = [];
     public ObservableCollection<RecipeGridItem> Recipes { get; } = [];
     public ObservableCollection<LookupItem> AvailableModules { get; } = [];
@@ -129,18 +131,36 @@ public partial class RecipesControl : UserControl
             UnitsOfMeasure.Clear();
             uoms?.ForEach(u => UnitsOfMeasure.Add(new LookupItem(u.Id, u.Name, u.Code)));
 
-            bool showRawArchived = ShowArchivedRawCheckBox.IsChecked ?? false;
-            var rawUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RAW_MATERIALS, showRawArchived);
-            var raw = await ApiService.Instance.GetAsync<List<RawMaterialDto>>(rawUrl);
+            var activeRawUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RAW_MATERIALS, false);
+            var activeRaw = await ApiService.Instance.GetAsync<List<RawMaterialDto>>(activeRawUrl) ?? [];
 
-            RawMaterials.Clear();
-            raw?.ForEach(r =>
+            ActiveRawMaterials.Clear();
+            foreach (var r in activeRaw)
             {
-                var displayName = !string.IsNullOrWhiteSpace(r.UnitOfMeasureCode)
-                    ? string.Format(DISPLAY_WITH_UOM_FMT, r.Name, r.UnitOfMeasureCode)
-                    : r.Name;
-                RawMaterials.Add(new LookupItem(r.Id, displayName, r.UnitOfMeasureCode) { IsArchived = r.IsArchived });
-            });
+                ActiveRawMaterials.Add(CreateRawLookupItem(r, isArchived: false));
+            }
+
+            bool showOnlyArchivedRaw = ShowArchivedRawCheckBox.IsChecked ?? false;
+            RawMaterials.Clear();
+
+            if (showOnlyArchivedRaw)
+            {
+                var allRawUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RAW_MATERIALS, true);
+                var allRaw = await ApiService.Instance.GetAsync<List<RawMaterialDto>>(allRawUrl) ?? [];
+                var activeRawIds = activeRaw.Select(r => r.Id).ToHashSet();
+
+                foreach (var r in allRaw.Where(r => r.IsArchived || !activeRawIds.Contains(r.Id)))
+                {
+                    RawMaterials.Add(CreateRawLookupItem(r, isArchived: true));
+                }
+            }
+            else
+            {
+                foreach (var item in ActiveRawMaterials)
+                {
+                    RawMaterials.Add(item);
+                }
+            }
 
             var products = await ApiService.Instance.GetAsync<List<ProductDto>>(ApiEndpoints.Catalog.PRODUCTS);
             SemiFinishedProducts.Clear();
@@ -152,16 +172,40 @@ public partial class RecipesControl : UserControl
                 }
             }
 
-            bool showRecipesArchived = ShowArchivedRecipesCheckBox.IsChecked ?? false;
-            var recipesUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RECIPES, showRecipesArchived);
-            var recs = await ApiService.Instance.GetAsync<List<RecipeDto>>(recipesUrl);
+            bool showOnlyArchivedRecipes = ShowArchivedRecipesCheckBox.IsChecked ?? false;
+            var activeRecipesUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RECIPES, false);
+            var activeRecipes = await ApiService.Instance.GetAsync<List<RecipeDto>>(activeRecipesUrl) ?? [];
 
             Recipes.Clear();
-            recs?.ForEach(r => Recipes.Add(new RecipeGridItem
+
+            if (showOnlyArchivedRecipes)
             {
-                Recipe = r,
-                TargetModuleDisplay = GetModuleDisplayName(r.TargetModule)
-            }));
+                var allRecipesUrl = string.Format(INCLUDE_ARCHIVED_QUERY_FMT, ApiEndpoints.Catalog.RECIPES, true);
+                var allRecipes = await ApiService.Instance.GetAsync<List<RecipeDto>>(allRecipesUrl) ?? [];
+                var activeRecipeIds = activeRecipes.Select(r => r.Id).ToHashSet();
+
+                foreach (var r in allRecipes.Where(r => r.IsArchived || !activeRecipeIds.Contains(r.Id)))
+                {
+                    Recipes.Add(new RecipeGridItem
+                    {
+                        Recipe = r,
+                        TargetModuleDisplay = GetModuleDisplayName(r.TargetModule),
+                        IsArchived = true
+                    });
+                }
+            }
+            else
+            {
+                foreach (var r in activeRecipes)
+                {
+                    Recipes.Add(new RecipeGridItem
+                    {
+                        Recipe = r,
+                        TargetModuleDisplay = GetModuleDisplayName(r.TargetModule),
+                        IsArchived = false
+                    });
+                }
+            }
 
             SetStatus(KEY_DATA_LOADED, Brushes.Green);
         }
@@ -171,11 +215,23 @@ public partial class RecipesControl : UserControl
         }
     }
 
+    private static LookupItem CreateRawLookupItem(RawMaterialDto raw, bool isArchived)
+    {
+        var displayName = !string.IsNullOrWhiteSpace(raw.UnitOfMeasureCode)
+            ? string.Format(DISPLAY_WITH_UOM_FMT, raw.Name, raw.UnitOfMeasureCode)
+            : raw.Name;
+
+        return new LookupItem(raw.Id, displayName, raw.UnitOfMeasureCode)
+        {
+            IsArchived = isArchived
+        };
+    }
+
     private async void OpenCreateRecipeModal_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new CreateRecipeWindow(
             UnitsOfMeasure,
-            RawMaterials,
+            ActiveRawMaterials,
             AvailableModules,
             semiFinishedProducts: SemiFinishedProducts,
             isSemiFinished: false)
@@ -193,7 +249,7 @@ public partial class RecipesControl : UserControl
     {
         var dialog = new CreateRecipeWindow(
             UnitsOfMeasure,
-            RawMaterials,
+            ActiveRawMaterials,
             AvailableModules,
             semiFinishedProducts: SemiFinishedProducts,
             isSemiFinished: true)
@@ -222,7 +278,7 @@ public partial class RecipesControl : UserControl
             menuItem.Click += async (s, args) =>
             {
                 var confirmKey = isArchived ? KEY_CONFIRM_RESTORE_RAW : KEY_CONFIRM_ARCHIVE_RAW;
-                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, KEY_CONFIRM_ACTION_TITLE);
+                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, KEY_CONFIRM_ACTION_TITLE, isSuccess: isArchived);
                 if (!confirmed) return;
 
                 if (isArchived)
@@ -248,7 +304,7 @@ public partial class RecipesControl : UserControl
         {
             var recipe = item.Recipe;
             var menu = new ContextMenu();
-            var isArchived = recipe.IsArchived;
+            var isArchived = item.IsArchived;
 
             var newVersionItem = new MenuItem { Header = Get(KEY_MENU_NEW_VERSION) };
             newVersionItem.Click += async (s, args) =>
@@ -257,7 +313,7 @@ public partial class RecipesControl : UserControl
 
                 var dialog = new CreateRecipeWindow(
                     UnitsOfMeasure,
-                    RawMaterials,
+                    ActiveRawMaterials,
                     AvailableModules,
                     templateRecipe: recipe,
                     semiFinishedProducts: SemiFinishedProducts,
@@ -280,7 +336,7 @@ public partial class RecipesControl : UserControl
             menuItem.Click += async (s, args) =>
             {
                 var confirmKey = isArchived ? KEY_CONFIRM_RESTORE_RECIPE : KEY_CONFIRM_ARCHIVE_RECIPE;
-                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, KEY_CONFIRM_ACTION_TITLE);
+                bool confirmed = ConfirmWindow.Show(Window.GetWindow(this), confirmKey, KEY_CONFIRM_ACTION_TITLE, isSuccess: isArchived);
                 if (!confirmed) return;
 
                 if (isArchived)

@@ -9,15 +9,23 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Левый див: Управление партиями + Контроль и журнал замеров -->
+        <!-- Левый див: Кнопка запуска + Завершение варки + Контроль и журнал замеров -->
         <Grid Grid.Column="0">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="{StaticResource BatchManagementRowHeight}"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Объединённый блок: Запуск и завершение варки -->
-            <GroupBox Grid.Row="0"
+            <Button Grid.Row="0"
+                    Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
+                    Click="OpenStartBatchWindow_Click"
+                    Height="{StaticResource TabBarCardHeight}"
+                    Margin="{StaticResource CardMarginBottom}"
+                    Style="{StaticResource StartBatchButtonStyle}"/>
+
+            <!-- Блок завершения варки -->
+            <GroupBox Grid.Row="1"
                       Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_COMPLETE_BATCH}"
                       Margin="{StaticResource CardMarginBottom}">
                 <Grid VerticalAlignment="Bottom">
@@ -35,31 +43,17 @@
                                   Height="{StaticResource ControlHeight}"/>
                     </StackPanel>
 
-                    <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Button Grid.Column="0"
-                                Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
-                                Click="OpenStartBatchWindow_Click"
-                                Height="{StaticResource ButtonHeight}"
-                                Style="{StaticResource MainButtonStyle}"/>
-
-                        <Button Grid.Column="2"
-                                x:Name="CompleteBatchButton"
-                                Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
-                                Click="CompleteBatch_Click"
-                                Height="{StaticResource ButtonHeight}"
-                                Style="{StaticResource MainButtonStyle}"/>
-                    </Grid>
+                    <Button Grid.Row="1"
+                            x:Name="CompleteBatchButton"
+                            Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_COMPLETE_WINDOW}"
+                            Click="CompleteBatch_Click"
+                            Height="{StaticResource ButtonHeight}"
+                            Style="{StaticResource MainButtonStyle}"/>
                 </Grid>
             </GroupBox>
 
             <!-- Объединённый блок: Контрольный замер и история -->
-            <GroupBox Grid.Row="1" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}">
+            <GroupBox Grid.Row="2" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -144,11 +138,12 @@
         <!-- Правый див: Место под фото -> Активные варки на всю высоту -->
         <Grid Grid.Column="2">
             <Grid.RowDefinitions>
-                <RowDefinition Height="{StaticResource RightArtOffsetRowHeight}"/>
+                <RowDefinition Height="242"/>
+                <RowDefinition Height="14"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <GroupBox Grid.Row="1" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES}">
+            <GroupBox Grid.Row="2" Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_ACTIVE_BATCHES}">
                 <DataGrid x:Name="ActiveBatchesDataGrid"
                           ItemsSource="{Binding ActiveBatchesSummary, RelativeSource={RelativeSource AncestorType=UserControl}}"
                           AutoGenerateColumns="False"

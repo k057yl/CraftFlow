@@ -139,6 +139,10 @@
         <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
     </Style>
 
+    <Style x:Key="StartBatchButtonStyle" TargetType="Button" BasedOn="{StaticResource MainButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource StartBatchButtonBrush}"/>
+    </Style>
+
     <Style x:Key="CancelButtonStyle" TargetType="Button" BasedOn="{StaticResource MainButtonStyle}">
         <Setter Property="Background" Value="{DynamicResource CancelButtonBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}"/>

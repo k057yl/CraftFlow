@@ -9,6 +9,7 @@
     <SolidColorBrush x:Key="BorderBrush" Color="#D4D4D8"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#3B6E8C"/>
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="StartBatchButtonBrush" Color="#2E8B57"/>
     <SolidColorBrush x:Key="CancelButtonBrush" Color="#58758A"/>
     <SolidColorBrush x:Key="RefreshButtonBackgroundBrush" Color="#EBEDF0"/>
 

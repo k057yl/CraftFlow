@@ -14,15 +14,23 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- 1. Верхний див: заголовок -->
-            <TextBlock Grid.Row="0"
-                       Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}"
-                       Style="{StaticResource PageTitleTextStyle}"/>
+            <!-- 1. Верхний див: заголовок слева -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                    <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- 2. Основной див -->
-            <Grid Grid.Row="1">
+                <TextBlock Grid.Column="0"
+                           Text="{loc:Loc Key=CHEESE_PRODUCTION_HEADER}"
+                           Style="{StaticResource PageTitleTextStyle}"/>
+            </Grid>
+
+            <!-- 2. Основной див: вкладки в шапке справа + контент -->
+            <Grid Grid.Row="0" Grid.RowSpan="2">
                 <!-- Фото в правой колонке -->
-                <Grid Panel.ZIndex="1">
+                <Grid Panel.ZIndex="1" Margin="0,60,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
                         <ColumnDefinition Width="{StaticResource ColumnGap}"/>
@@ -100,21 +108,30 @@
                         <ControlTemplate TargetType="TabControl">
                             <Grid KeyboardNavigation.TabNavigation="Local">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="60"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <Border Grid.Row="0"
-                                        Width="{StaticResource TabBarCardWidth}"
-                                        HorizontalAlignment="Left"
-                                        Height="{StaticResource TabBarCardHeight}"
-                                        Margin="{StaticResource CardMarginBottom}"
-                                        Padding="{StaticResource TabBarCardPadding}"
-                                        CornerRadius="{StaticResource CardCornerRadius}"
-                                        Background="{DynamicResource CardBackgroundBrush}"
-                                        BorderBrush="{DynamicResource BorderBrush}"
-                                        BorderThickness="1">
-                                    <UniformGrid Rows="1" IsItemsHost="True"/>
-                                </Border>
+
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{StaticResource BrewLeftPanelWidth}"/>
+                                        <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="2"
+                                            Height="{StaticResource TabBarCardHeight}"
+                                            VerticalAlignment="Top"
+                                            Margin="{StaticResource CardMarginBottom}"
+                                            Padding="{StaticResource TabBarCardPadding}"
+                                            CornerRadius="{StaticResource CardCornerRadius}"
+                                            Background="{DynamicResource CardBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1">
+                                        <UniformGrid Rows="1" IsItemsHost="True"/>
+                                    </Border>
+                                </Grid>
+
                                 <ContentPresenter Grid.Row="1"
                                                   ContentSource="SelectedContent"/>
                             </Grid>

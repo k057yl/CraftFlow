@@ -5,11 +5,19 @@ namespace CraftFlow.Wpf.Windows;
 
 public partial class ConfirmWindow : Window
 {
-    public ConfirmWindow(string title, string message)
+    private const string KEY_DEFAULT_TITLE = "UI_CONFIRM_ACTION_TITLE";
+    private const string STYLE_SUCCESS_BUTTON = "SuccessButtonStyle";
+
+    public ConfirmWindow(string title, string message, bool isSuccess = false)
     {
         InitializeComponent();
         TitleTextBlock.Text = title;
         MessageTextBlock.Text = message;
+
+        if (isSuccess && TryFindResource(STYLE_SUCCESS_BUTTON) is Style successStyle)
+        {
+            ConfirmButton.Style = successStyle;
+        }
     }
 
     private void Confirm_Click(object sender, RoutedEventArgs e)
@@ -24,12 +32,12 @@ public partial class ConfirmWindow : Window
         Close();
     }
 
-    public static bool Show(Window owner, string messageKeyOrRaw, string? titleKeyOrRaw = null)
+    public static bool Show(Window owner, string messageKeyOrRaw, string? titleKeyOrRaw = null, bool isSuccess = false)
     {
-        var title = titleKeyOrRaw != null ? Get(titleKeyOrRaw) : Get("UI_CONFIRM_ACTION_TITLE");
+        var title = titleKeyOrRaw != null ? Get(titleKeyOrRaw) : Get(KEY_DEFAULT_TITLE);
         var message = Get(messageKeyOrRaw);
 
-        var win = new ConfirmWindow(title, message) { Owner = owner };
+        var win = new ConfirmWindow(title, message, isSuccess) { Owner = owner };
         return win.ShowDialog() == true;
     }
 }
