@@ -21,20 +21,29 @@ public sealed class DiscardMeatBatchHandler : IRequestHandler<DiscardMeatBatchCo
             .FirstOrDefaultAsync(b => b.Id == command.BatchId, cancellationToken);
 
         if (batch is null)
-            return Result.Failure(ErrorCodes.MeatProcessing.BATCH_NOT_FOUND);
+            return Result.Failure(Error.NotFound(ErrorCodes.MeatProcessing.BATCH_NOT_FOUND));
 
         if (string.IsNullOrWhiteSpace(command.Request.Reason))
-            return Result.Failure(ErrorCodes.General.VALUE_REQUIRED);
+            return Result.Failure(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
 
         try
         {
             batch.Discard(command.Request.Reason.Trim());
+
+            if (batch.EquipmentLocationId != Guid.Empty)
+            {
+                var equipmentLocation = await _dbContext.StorageLocations
+                    .FirstOrDefaultAsync(l => l.Id == batch.EquipmentLocationId, cancellationToken);
+
+                equipmentLocation?.ReleaseFromDiscard();
+            }
+
             await _dbContext.SaveChangesAsync(cancellationToken);
             return Result.Success();
         }
         catch (InvalidOperationException ex)
         {
-            return Result.Failure(ex.Message);
+            return Result.Failure(Error.Validation(ex.Message));
         }
     }
 }

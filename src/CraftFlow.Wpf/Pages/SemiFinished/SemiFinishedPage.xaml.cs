@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Pages;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
@@ -22,6 +23,9 @@ public partial class SemiFinishedPage : Page
     private const string WAREHOUSE_LOCATIONS_FMT = "{0}?warehouseId={1}";
     private const string BATCH_PREFIX = "SF-";
     private const string BATCH_DATE_FORMAT = "ddMMyy";
+
+    private const string KEY_MSG_WRITEOFF_SUCCESS = "WRITEOFF_MSG_LOT_SUCCESS";
+    private const string KEY_ERR_INVALID_INPUT = "UI_MSG_INVALID_INPUT_FIELDS";
 
     private const string CODE_GRAM = "g";
     private const string CODE_MILLILITER = "ml";
@@ -162,7 +166,7 @@ public partial class SemiFinishedPage : Page
                     loc.Id,
                     $"{loc.Name}{capText}",
                     free,
-                    loc.UnitOfMeasure));
+                    loc.UnitOfMeasure ?? string.Empty));
             }
         }
 
@@ -178,12 +182,13 @@ public partial class SemiFinishedPage : Page
 
     private async Task LoadSemiFinishedLotsAsync()
     {
+        var selectedId = (SemiFinishedLotsDataGrid.SelectedItem as StockLotDto)?.Id;
         var url = string.Format(SEMI_FINISHED_LOTS_ENDPOINT_FMT, ApiEndpoints.Inventory.STOCK_LOTS);
         _allSemiFinishedLots = await ApiService.Instance.GetAsync<List<StockLotDto>>(url) ?? [];
-        ApplyWarehouseFilter();
+        ApplyWarehouseFilter(selectedId);
     }
 
-    private void ApplyWarehouseFilter()
+    private void ApplyWarehouseFilter(Guid? preserveSelectedId = null)
     {
         SemiFinishedLots.Clear();
         var selectedFilter = FilterWarehouseComboBox.SelectedItem as LookupItem;
@@ -196,6 +201,13 @@ public partial class SemiFinishedPage : Page
         {
             SemiFinishedLots.Add(lot);
         }
+
+        if (preserveSelectedId.HasValue)
+        {
+            SemiFinishedLotsDataGrid.SelectedItem = SemiFinishedLots.FirstOrDefault(l => l.Id == preserveSelectedId.Value);
+        }
+
+        UpdateWriteOffButtonState();
     }
 
     private async Task RefreshSourceWarehouseLotsAndPreviewAsync()
@@ -288,7 +300,6 @@ public partial class SemiFinishedPage : Page
             bool isEnough = availableInIngUom + QUANTITY_EPSILON >= requiredInIngUom;
             if (!isEnough) hasEnoughStock = false;
 
-            // Оценка себестоимости по FIFO с учётом единицы хранения партии на складе
             decimal remainingInIngUom = requiredInIngUom;
             foreach (var lot in matchingLots)
             {
@@ -397,7 +408,7 @@ public partial class SemiFinishedPage : Page
             DestinationWarehouseComboBox.SelectedValue is not Guid destWarehouseId || destWarehouseId == Guid.Empty ||
             !TryParseDecimal(OutputQuantityTextBox.Text, out var outputQty) || outputQty <= 0m)
         {
-            SetStatus(Get("UI_MSG_INVALID_INPUT_FIELDS"), Brushes.Red);
+            SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
             return;
         }
 
@@ -433,6 +444,64 @@ public partial class SemiFinishedPage : Page
             AlertWindow.ShowSuccess(Window.GetWindow(this), msg);
 
             BatchNumberTextBox.Text = GenerateDefaultBatchNumber();
+            await LoadSemiFinishedLotsAsync();
+            await LoadDestinationLocationsAsync();
+            await RefreshSourceWarehouseLotsAndPreviewAsync();
+        }
+        else
+        {
+            SetStatus(response, Brushes.Red);
+            AlertWindow.ShowError(Window.GetWindow(this), response);
+        }
+    }
+
+    private void SemiFinishedLotsDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateWriteOffButtonState();
+    }
+
+    private void UpdateWriteOffButtonState()
+    {
+        if (WriteOffButton == null) return;
+        WriteOffButton.IsEnabled = SemiFinishedLotsDataGrid.SelectedItem is StockLotDto lot && lot.Quantity > 0m;
+    }
+
+    private async void WriteOff_Click(object sender, RoutedEventArgs e)
+    {
+        if (SemiFinishedLotsDataGrid.SelectedItem is not StockLotDto selectedLot || selectedLot.Quantity <= 0m)
+        {
+            SetStatus(Get(KEY_ERR_INVALID_INPUT), Brushes.Red);
+            return;
+        }
+
+        var lotTitle = string.IsNullOrWhiteSpace(selectedLot.BatchNumber)
+            ? selectedLot.ItemName
+            : $"{selectedLot.BatchNumber} — {selectedLot.ItemName}";
+
+        var locationTitle = string.IsNullOrWhiteSpace(selectedLot.StorageLocationsInfo)
+            ? selectedLot.WarehouseName
+            : $"{selectedLot.WarehouseName} / {selectedLot.StorageLocationsInfo}";
+
+        var dialog = new WriteOffDialog(lotTitle, locationTitle, selectedLot.Quantity)
+        {
+            Owner = Window.GetWindow(this)
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        var (isSuccess, response) = await ApiService.Instance.PostAndReadAsync(
+            ApiEndpoints.Inventory.STOCK_LOTS_WRITE_OFF,
+            new
+            {
+                StockLotId = selectedLot.Id,
+                QuantityToWriteOff = dialog.QuantityToWriteOff,
+                Reason = dialog.Reason
+            });
+
+        if (isSuccess)
+        {
+            SetStatus(Get(KEY_MSG_WRITEOFF_SUCCESS), Brushes.OrangeRed);
             await LoadSemiFinishedLotsAsync();
             await LoadDestinationLocationsAsync();
             await RefreshSourceWarehouseLotsAndPreviewAsync();

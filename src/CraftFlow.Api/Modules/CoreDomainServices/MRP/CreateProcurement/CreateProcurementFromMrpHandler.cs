@@ -7,7 +7,7 @@ using MediatR;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.MRP.CreateProcurement;
 
-public class CreateProcurementFromMrpHandler : IRequestHandler<CreateProcurementFromMrpCommand, Result<Guid>>
+public sealed class CreateProcurementFromMrpHandler : IRequestHandler<CreateProcurementFromMrpCommand, Result<int>>
 {
     private readonly AppDbContext _dbContext;
     private readonly ITenantContext _tenantContext;
@@ -18,25 +18,37 @@ public class CreateProcurementFromMrpHandler : IRequestHandler<CreateProcurement
         _tenantContext = tenantContext;
     }
 
-    public async Task<Result<Guid>> Handle(CreateProcurementFromMrpCommand request, CancellationToken cancellationToken)
+    public async Task<Result<int>> Handle(CreateProcurementFromMrpCommand request, CancellationToken cancellationToken)
     {
-        if (request.SupplierId == Guid.Empty || request.WarehouseId == Guid.Empty || request.Items.Count == 0)
+        if (request.WarehouseId == Guid.Empty || request.SupplierOrders == null || request.SupplierOrders.Count == 0)
         {
-            return Result.Failure<Guid>(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
+            return Result.Failure<int>(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
         }
 
-        var purchaseOrder = PurchaseOrder.Create(_tenantContext.TenantId, request.SupplierId, request.WarehouseId);
+        var createdOrdersCount = 0;
 
-        foreach (var item in request.Items.Where(i => i.Quantity > 0))
+        foreach (var group in request.SupplierOrders.Where(g => g.SupplierId != Guid.Empty))
         {
-            const decimal defaultUnitPrice = 0m;
+            var validItems = group.Items.Where(i => i.RawMaterialId != Guid.Empty && i.Quantity > 0m).ToList();
+            if (validItems.Count == 0) continue;
 
-            purchaseOrder.AddItem(item.RawMaterialId, item.Quantity, defaultUnitPrice);
+            var purchaseOrder = PurchaseOrder.Create(_tenantContext.TenantId, group.SupplierId, request.WarehouseId);
+
+            foreach (var item in validItems)
+            {
+                purchaseOrder.AddItem(item.RawMaterialId, item.Quantity, Math.Max(0m, item.UnitPrice));
+            }
+
+            _dbContext.PurchaseOrders.Add(purchaseOrder);
+            createdOrdersCount++;
         }
 
-        _dbContext.PurchaseOrders.Add(purchaseOrder);
+        if (createdOrdersCount == 0)
+        {
+            return Result.Failure<int>(Error.Validation(ErrorCodes.General.VALUE_REQUIRED));
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
-
-        return Result.Success(purchaseOrder.Id);
+        return Result.Success(createdOrdersCount);
     }
 }

@@ -2,16 +2,16 @@
 {
     public enum OrderState
     {
-        Draft = 1,
-        Confirmed = 2,
-        Shipped = 3,
-        Cancelled = 4
+        DRAFT = 1,
+        CONFIRMED = 2,
+        SHIPPED = 3,
+        CANCELLED = 4
     }
 
     public enum OrderTrigger
     {
-        Confirm = 1,
-        Ship = 2,
-        Cancel = 3
+        CONFIRM = 1,
+        SHIP = 2,
+        CANCEL = 3
     }
 }

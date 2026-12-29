@@ -21,9 +21,12 @@ namespace CraftFlow.Wpf.Pages.Fermentation;
 
 public sealed class PackagingUnitRow : INotifyPropertyChanged
 {
-    private string _weightText = "0";
+    private const string DEFAULT_WEIGHT_TEXT = "0";
+    private const string KEY_UNIT_ROW_LABEL_FMT = "FERM_UNIT_ROW_LABEL_FMT";
+
+    private string _weightText = DEFAULT_WEIGHT_TEXT;
     public int Index { get; init; }
-    public string Label => string.Format(Get("FERM_UNIT_ROW_LABEL_FMT"), Index);
+    public string Label => string.Format(Get(KEY_UNIT_ROW_LABEL_FMT), Index);
 
     public string WeightText
     {
@@ -43,6 +46,19 @@ public sealed class PackagingUnitRow : INotifyPropertyChanged
 
 public partial class FermentationPage : Page
 {
+    private const string KEY_DATA_LOADED = "UI_MSG_DATA_LOADED_SUCCESS";
+    private const string KEY_DATA_LOAD_ERR = "UI_ERR_DATA_LOAD_FMT";
+    private const string KEY_INVALID_INPUT = "UI_ERR_INVALID_INPUT_FIELDS";
+    private const string KEY_MSG_CREATED = "FERM_MSG_PASSPORT_CREATED";
+    private const string KEY_MSG_COMPLETED = "FERM_MSG_COMPLETED";
+    private const string KEY_MSG_READING_ADDED = "FERM_MSG_READING_ADDED";
+    private const string KEY_MSG_MOVED_COLD = "FERM_MSG_MOVED_COLD";
+    private const string DATE_FMT = "dd.MM HH:mm";
+    private const string READING_SEP = " | ";
+    private const string ACTION_SEP = ", ";
+    private const string TAG_DEGASSED = "CO2";
+    private const string TAG_BRINE = "+Brine";
+
     public ObservableCollection<LookupItem> RawMaterialWarehouses { get; } = [];
     public ObservableCollection<LookupItem> WorkshopWarehouses { get; } = [];
     public ObservableCollection<LookupItem> DestinationWarehouses { get; } = [];
@@ -63,6 +79,10 @@ public partial class FermentationPage : Page
         FermentationDiscardView.StatusTextBlock = StatusTextBlock;
         FermentationDiscardView.ActiveBatches = ActiveProductionBatches;
         FermentationDiscardView.OnDataChangedAsync = LoadDataAsync;
+        FermentationDiscardView.DiscardBatchAsync = (batchId, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                $"{ApiEndpoints.Fermentation.BATCHES}/{batchId}/{ApiEndpoints.Fermentation.DISCARD}",
+                new { FermentationBatchId = batchId, Reason = reason });
 
         Loaded += async (s, e) => await LoadDataAsync();
     }
@@ -143,11 +163,11 @@ public partial class FermentationPage : Page
                 SelectedBatchReadings.Clear();
             }
 
-            SetStatus("UI_MSG_DATA_LOADED_SUCCESS", Brushes.Green);
+            SetStatus(KEY_DATA_LOADED, Brushes.Green);
         }
         catch (Exception ex)
         {
-            SetStatusFormatted("UI_ERR_DATA_LOAD_FMT", Brushes.Red, ex.Message);
+            SetStatusFormatted(KEY_DATA_LOAD_ERR, Brushes.Red, ex.Message);
         }
     }
 
@@ -165,7 +185,7 @@ public partial class FermentationPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            SetStatus("FERM_MSG_PASSPORT_CREATED", Brushes.Green);
+            SetStatus(KEY_MSG_CREATED, Brushes.Green);
         }
     }
 
@@ -173,7 +193,7 @@ public partial class FermentationPage : Page
     {
         if (ActiveFermentationComboBox.SelectedValue is not Guid batchId || batchId == Guid.Empty)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_INVALID_INPUT, Brushes.Red);
             return;
         }
 
@@ -201,7 +221,7 @@ public partial class FermentationPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            SetStatus("FERM_MSG_COMPLETED", Brushes.Green);
+            SetStatus(KEY_MSG_COMPLETED, Brushes.Green);
         }
     }
 
@@ -232,13 +252,13 @@ public partial class FermentationPage : Page
 
         foreach (var r in selected.Readings)
         {
-            var dateStr = r.RecordedAt.ToLocalTime().ToString("dd.MM HH:mm");
+            var dateStr = r.RecordedAt.ToLocalTime().ToString(DATE_FMT);
             var phStr = r.Ph.HasValue ? $"pH {r.Ph.Value:0.00}" : string.Empty;
             var tempStr = r.Temperature.HasValue ? $"{r.Temperature.Value:0.#}°C" : string.Empty;
-            var actions = string.Join(", ", new[]
+            var actions = string.Join(ACTION_SEP, new[]
             {
-                r.DegassedOrBurped ? "CO2" : null,
-                r.BrineToppedUp ? "+Brine" : null
+                r.DegassedOrBurped ? TAG_DEGASSED : null,
+                r.BrineToppedUp ? TAG_BRINE : null
             }.Where(x => x != null));
 
             var parts = new[] { dateStr, phStr, tempStr, actions, r.SensoryNotes }
@@ -246,7 +266,7 @@ public partial class FermentationPage : Page
 
             SelectedBatchReadings.Add(new FermentationReadingUiModel
             {
-                Summary = string.Join(" | ", parts)
+                Summary = string.Join(READING_SEP, parts)
             });
         }
     }
@@ -255,7 +275,7 @@ public partial class FermentationPage : Page
     {
         if (FermentationBatchesDataGrid.SelectedItem is not FermentationBatchUiModel selected)
         {
-            SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+            SetStatus(KEY_INVALID_INPUT, Brushes.Red);
             return;
         }
 
@@ -264,7 +284,7 @@ public partial class FermentationPage : Page
         {
             if (!TryParseDecimal(ReadingPhTextBox.Text, out var parsedPh) || parsedPh <= 0 || parsedPh > 14)
             {
-                SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+                SetStatus(KEY_INVALID_INPUT, Brushes.Red);
                 return;
             }
             ph = parsedPh;
@@ -275,7 +295,7 @@ public partial class FermentationPage : Page
         {
             if (!TryParseDecimal(ReadingTempTextBox.Text, out var parsedTemp))
             {
-                SetStatus("UI_ERR_INVALID_INPUT_FIELDS", Brushes.Red);
+                SetStatus(KEY_INVALID_INPUT, Brushes.Red);
                 return;
             }
             temp = parsedTemp;
@@ -300,7 +320,7 @@ public partial class FermentationPage : Page
             SensoryNotesTextBox.Clear();
 
             await LoadDataAsync();
-            SetStatus("FERM_MSG_READING_ADDED", Brushes.Green);
+            SetStatus(KEY_MSG_READING_ADDED, Brushes.Green);
         }
         else
         {
@@ -318,7 +338,7 @@ public partial class FermentationPage : Page
         if (isSuccess)
         {
             await LoadDataAsync();
-            SetStatus("FERM_MSG_MOVED_COLD", Brushes.Green);
+            SetStatus(KEY_MSG_MOVED_COLD, Brushes.Green);
         }
         else
         {

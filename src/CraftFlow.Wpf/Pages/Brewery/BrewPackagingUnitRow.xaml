@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.Brewery.Controls"
+      xmlns:shared="clr-namespace:CraftFlow.Wpf.Pages.Windows"
       Foreground="{DynamicResource AppForegroundBrush}"
       Title="{loc:Loc Key=BREW_TITLE_PAGE}">
 
@@ -288,7 +289,7 @@
 
                     <!-- Вкладка 3: Брак и списание -->
                     <TabItem x:Name="BrewDiscardTabItem" Header="{loc:Loc Key=BREW_TAB_DISCARD_ACTS}">
-                        <controls:BreweryDiscardControl x:Name="BreweryDiscardView"/>
+                        <shared:BatchDiscardControl x:Name="BreweryDiscardView"/>
                     </TabItem>
                 </TabControl>
             </Grid>

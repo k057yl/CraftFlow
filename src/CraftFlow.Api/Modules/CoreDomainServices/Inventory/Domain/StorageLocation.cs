@@ -135,7 +135,7 @@ public sealed class StorageLocation : AggregateRoot, ITenantEntity
     {
         CurrentProductionBatchId = null;
         CurrentVolume = 0;
-        Status = StorageLocationStatus.AVAILABLE;
+        Status = StorageLocationStatus.SANITATION_REQUIRED;
     }
 
     public void StartSanitation()

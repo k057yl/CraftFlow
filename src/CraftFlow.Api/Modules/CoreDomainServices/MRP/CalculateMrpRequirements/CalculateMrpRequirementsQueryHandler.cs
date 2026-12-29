@@ -1,204 +1,356 @@
-﻿using CraftFlow.Api.Core.MultiTenancy;
-using CraftFlow.Api.Modules.CoreDomainServices.Subscriptions.Services;
-using CraftFlow.SharedKernel.Constants;
+﻿using CraftFlow.Api.Core.Persistence;
+using CraftFlow.Api.Modules.CoreDomainServices.Catalog.Domain;
+using CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.SharedKernel.Dtos.MRP;
-using CraftFlow.SharedKernel.Enums;
+using CraftFlow.SharedKernel.Enums.Brewery;
+using CraftFlow.SharedKernel.Enums.Fermrntation;
 using CraftFlow.SharedKernel.Enums.Inventory;
-using CraftFlow.SharedKernel.Enums.Subscription;
+using CraftFlow.SharedKernel.Enums.MeatProcessing;
 using CraftFlow.SharedKernel.Result;
-using Dapper;
 using MediatR;
-using System.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace CraftFlow.Api.Modules.CoreDomainServices.MRP.CalculateMrpRequirements;
 
 public sealed class CalculateMrpRequirementsQueryHandler : IRequestHandler<CalculateMrpRequirementsQuery, Result<MrpReportDto>>
 {
-    private const int DRAFT_STATE = (int)BatchState.DRAFT;
-    private const int PO_STATUS_DRAFT = 1;
-    private const int PO_STATUS_SUBMITTED = 2;
+    private const decimal DEFAULT_CONVERSION_FACTOR = 1.0m;
+    private const decimal QUANTITY_EPSILON = 0.0001m;
+    private const int MAX_RECIPE_DEPTH = 5;
+    private const int ROUNDING_DECIMALS = 3;
 
-    private static readonly AppModule[] AllModules =
-    [
-        AppModule.CHEESE_MAKING,
-        AppModule.BREWERY,
-        AppModule.MEAT_PROCESSING,
-        AppModule.FERMENTATION
-    ];
+    private readonly AppDbContext _dbContext;
 
-    private readonly IDbConnection _dbConnection;
-    private readonly ITenantContext _tenantContext;
-    private readonly ITenantEntitlementService _entitlementService;
-
-    public CalculateMrpRequirementsQueryHandler(
-        IDbConnection dbConnection,
-        ITenantContext tenantContext,
-        ITenantEntitlementService entitlementService)
+    public CalculateMrpRequirementsQueryHandler(AppDbContext dbContext)
     {
-        _dbConnection = dbConnection;
-        _tenantContext = tenantContext;
-        _entitlementService = entitlementService;
+        _dbContext = dbContext;
     }
 
     public async Task<Result<MrpReportDto>> Handle(CalculateMrpRequirementsQuery request, CancellationToken cancellationToken)
     {
-        if (request.BatchIds == null || request.BatchIds.Count == 0)
-        {
-            return Result.Success(new MrpReportDto(DateTime.UtcNow, [], []));
-        }
+        var nowUtc = DateTime.UtcNow;
 
-        var hasMrpAccess = false;
-        foreach (var module in AllModules)
+        var products = await _dbContext.Products
+            .AsNoTracking()
+            .Include(p => p.UnitOfMeasure)
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+
+        var rawMaterials = await _dbContext.RawMaterials
+            .AsNoTracking()
+            .Include(rm => rm.UnitOfMeasure)
+            .ToDictionaryAsync(rm => rm.Id, cancellationToken);
+
+        var recipes = await _dbContext.Recipes
+            .AsNoTracking()
+            .Include(r => r.Ingredients)
+            .Where(r => r.IsActive)
+            .ToListAsync(cancellationToken);
+
+        var primaryRecipeByProductId = recipes
+            .GroupBy(r => r.ProductId)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        var validStockLots = await _dbContext.StockLots
+            .AsNoTracking()
+            .Where(sl => sl.Quantity > 0m && (sl.ExpirationDate == null || sl.ExpirationDate >= nowUtc))
+            .ToListAsync(cancellationToken);
+
+        var stockByItemId = validStockLots
+            .GroupBy(sl => sl.ItemId)
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
+
+        var recipesById = recipes.ToDictionary(r => r.Id);
+        var inProductionByProductId = await LoadInProductionQuantitiesAsync(recipesById, cancellationToken);
+
+        var orderedByProductId = new Dictionary<Guid, decimal>();
+        if (request.IncludeCustomerOrders)
         {
-            if (await _entitlementService.HasModuleFeatureAsync(module, PlanFeatures.MRP_PLANNING, cancellationToken))
+            var ordersQuery = _dbContext.SalesOrders
+                .AsNoTracking()
+                .Include(o => o.Items)
+                .Where(o => o.Status == OrderState.DRAFT || o.Status == OrderState.CONFIRMED);
+
+            if (request.OrdersFromUtc.HasValue)
+                ordersQuery = ordersQuery.Where(o => o.CreatedAt >= request.OrdersFromUtc.Value);
+
+            if (request.OrdersToUtc.HasValue)
+                ordersQuery = ordersQuery.Where(o => o.CreatedAt <= request.OrdersToUtc.Value);
+
+            var activeOrders = await ordersQuery.ToListAsync(cancellationToken);
+            var orderItems = activeOrders.SelectMany(o => o.Items).ToList();
+
+            if (orderItems.Count > 0)
             {
-                hasMrpAccess = true;
-                break;
+                var lotIds = orderItems.Select(i => i.StockLotId).Distinct().ToList();
+                var lotToItemMap = await _dbContext.StockLots
+                    .AsNoTracking()
+                    .Where(sl => lotIds.Contains(sl.Id))
+                    .ToDictionaryAsync(sl => sl.Id, sl => sl.ItemId, cancellationToken);
+
+                foreach (var item in orderItems)
+                {
+                    if (!lotToItemMap.TryGetValue(item.StockLotId, out var productId))
+                        continue;
+
+                    orderedByProductId[productId] = orderedByProductId.GetValueOrDefault(productId) + item.Quantity;
+                }
             }
         }
 
-        if (!hasMrpAccess)
+        var productDemands = new List<ProductDemandSummaryDto>();
+        var productionPlanByRecipeId = new Dictionary<Guid, decimal>();
+
+        foreach (var (productId, orderedQty) in orderedByProductId.OrderBy(x => products.GetValueOrDefault(x.Key)?.Name))
         {
-            return Result.Failure<MrpReportDto>(Error.Forbidden(ErrorCodes.Saas.FEATURE_NOT_AVAILABLE));
+            if (!products.TryGetValue(productId, out var product))
+                continue;
+
+            var inStockQty = stockByItemId.GetValueOrDefault(productId);
+            var inProdQty = inProductionByProductId.GetValueOrDefault(productId);
+            var shortageToProduce = Math.Max(0m, orderedQty - inStockQty - inProdQty);
+
+            primaryRecipeByProductId.TryGetValue(productId, out var recipe);
+
+            productDemands.Add(new ProductDemandSummaryDto(
+                ProductId: productId,
+                ProductName: product.Name,
+                UnitCode: product.UnitOfMeasure?.Code ?? string.Empty,
+                OrderedQuantity: Math.Round(orderedQty, ROUNDING_DECIMALS),
+                InStockQuantity: Math.Round(inStockQty, ROUNDING_DECIMALS),
+                InProductionQuantity: Math.Round(inProdQty, ROUNDING_DECIMALS),
+                ShortageToProduceQuantity: Math.Round(shortageToProduce, ROUNDING_DECIMALS)
+            ));
+
+            if (shortageToProduce > QUANTITY_EPSILON && recipe != null)
+            {
+                productionPlanByRecipeId[recipe.Id] = productionPlanByRecipeId.GetValueOrDefault(recipe.Id) + shortageToProduce;
+            }
         }
 
-        const string sql = """
-            WITH batch_needs AS (
-                SELECT 
-                    cb."Id" AS BatchId,
-                    cb."Name" AS BatchName,
-                    r."Name" AS RecipeName,
-                    cb."PlannedOutputQuantity" AS PlannedOutputQuantity,
-                    cb."StartedAt" AS ScheduledAt,
-                    ri."RawMaterialId" AS RawMaterialId,
-                    COALESCE(rm."Name", @UnknownMaterialName) AS RawMaterialName,
-                    SUM(
-                        ri."Quantity" * (
-                            CASE 
-                                WHEN r."TargetOutputQuantity" > 0 THEN cb."PlannedOutputQuantity" / r."TargetOutputQuantity"
-                                ELSE 1.0
-                            END
-                        )
-                    ) AS RequiredQuantity
-                FROM cheese_making.cheese_batches cb
-                JOIN catalog.recipes r ON r."Id" = cb."RecipeId"
-                JOIN catalog.recipe_ingredients ri ON ri."RecipeId" = r."Id"
-                LEFT JOIN catalog.raw_materials rm ON rm."Id" = ri."RawMaterialId"
-                WHERE cb."TenantId" = @TenantId
-                  AND cb."State" = @DraftState
-                  AND cb."Id" = ANY(@BatchIds)
-                GROUP BY cb."Id", cb."Name", r."Name", cb."PlannedOutputQuantity", cb."StartedAt", ri."RawMaterialId", rm."Name"
-            ),
-            material_horizon AS (
-                SELECT 
-                    RawMaterialId,
-                    MIN(ScheduledAt) AS EarliestScheduledAt
-                FROM batch_needs
-                GROUP BY RawMaterialId
-            ),
-            stock_summary AS (
-                SELECT 
-                    sl."ItemId" AS RawMaterialId,
-                    SUM(sl."Quantity") AS CurrentStockQuantity
-                FROM inventory.stock_lots sl
-                JOIN material_horizon mh ON mh.RawMaterialId = sl."ItemId"
-                WHERE sl."Quantity" > 0 
-                  AND sl."TenantId" = @TenantId
-                  AND (sl."ExpirationDate" IS NULL OR sl."ExpirationDate" >= GREATEST(mh.EarliestScheduledAt, NOW()))
-                GROUP BY sl."ItemId"
-            ),
-            on_order_summary AS (
-                SELECT 
-                    poi."RawMaterialId" AS RawMaterialId,
-                    SUM(poi."Quantity") AS OnOrderQuantity
-                FROM procurement.purchase_orders po
-                JOIN procurement.purchase_order_items poi ON poi."PurchaseOrderId" = po."Id"
-                WHERE po."TenantId" = @TenantId
-                  AND po."Status" IN (@PoDraftStatus, @PoSubmittedStatus)
-                GROUP BY poi."RawMaterialId"
-            )
-            SELECT 
-                bn.BatchId AS BatchId,
-                bn.BatchName AS BatchName,
-                bn.RecipeName AS RecipeName,
-                bn.PlannedOutputQuantity AS PlannedOutputQuantity,
-                bn.ScheduledAt AS ScheduledAt,
-                bn.RawMaterialId AS RawMaterialId,
-                bn.RawMaterialName AS RawMaterialName,
-                bn.RequiredQuantity AS RequiredQuantity,
-                COALESCE(ss.CurrentStockQuantity, 0.0) AS CurrentStockQuantity,
-                COALESCE(oos.OnOrderQuantity, 0.0) AS OnOrderQuantity
-            FROM batch_needs bn
-            LEFT JOIN stock_summary ss ON ss.RawMaterialId = bn.RawMaterialId
-            LEFT JOIN on_order_summary oos ON oos.RawMaterialId = bn.RawMaterialId;
-            """;
-
-        var command = new CommandDefinition(
-            sql,
-            new
-            {
-                TenantId = _tenantContext.TenantId,
-                UnknownMaterialName = DomainConstants.Catalog.UNKNOWN_MATERIAL_NAME,
-                DraftState = DRAFT_STATE,
-                PoDraftStatus = PO_STATUS_DRAFT,
-                PoSubmittedStatus = PO_STATUS_SUBMITTED,
-                BatchIds = request.BatchIds.ToArray()
-            },
-            cancellationToken: cancellationToken
-        );
-
-        var rows = (await _dbConnection.QueryAsync<FlatMrpRequirementRow>(command)).ToList();
-
-        if (rows.Count == 0)
+        if (request.ManualPlans != null)
         {
-            return Result.Success(new MrpReportDto(DateTime.UtcNow, [], []));
+            foreach (var manual in request.ManualPlans.Where(m => m.RecipeId != Guid.Empty && m.PlannedQuantity > 0m))
+            {
+                productionPlanByRecipeId[manual.RecipeId] = productionPlanByRecipeId.GetValueOrDefault(manual.RecipeId) + manual.PlannedQuantity;
+            }
         }
 
-        var batchGroups = rows
-            .GroupBy(r => r.BatchId)
-            .Select(g =>
+        if (productionPlanByRecipeId.Count == 0)
+        {
+            return Result.Success(new MrpReportDto(nowUtc, productDemands, []));
+        }
+
+        var rawRequirements = new Dictionary<Guid, decimal>();
+        var availableSemiFinishedStock = stockByItemId
+            .Where(kv => products.TryGetValue(kv.Key, out var p) && p.IsSemiFinished)
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        foreach (var (recipeId, plannedOutput) in productionPlanByRecipeId)
+        {
+            if (!recipesById.TryGetValue(recipeId, out var recipe))
+                continue;
+
+            ExplodeRecipe(
+                recipe,
+                plannedOutput,
+                primaryRecipeByProductId,
+                rawMaterials,
+                products,
+                availableSemiFinishedStock,
+                rawRequirements,
+                depth: 0);
+        }
+
+        var onOrderByRawId = await _dbContext.PurchaseOrders
+            .AsNoTracking()
+            .Where(po => po.Status == PurchaseOrderStatus.DRAFT || po.Status == PurchaseOrderStatus.SUBMITTED)
+            .SelectMany(po => po.Items)
+            .GroupBy(i => i.RawMaterialId)
+            .Select(g => new { RawMaterialId = g.Key, Qty = g.Sum(x => x.Quantity) })
+            .ToDictionaryAsync(x => x.RawMaterialId, x => x.Qty, cancellationToken);
+
+        var lastPurchaseHints = await LoadLastSupplierHintsAsync(rawRequirements.Keys, cancellationToken);
+
+        var summary = new List<SummaryRequirementDto>();
+        foreach (var (rawMaterialId, requiredQty) in rawRequirements.OrderBy(x => rawMaterials.GetValueOrDefault(x.Key)?.Name))
+        {
+            if (!rawMaterials.TryGetValue(rawMaterialId, out var rm))
+                continue;
+
+            var stockQty = stockByItemId.GetValueOrDefault(rawMaterialId);
+            var onOrderQty = onOrderByRawId.GetValueOrDefault(rawMaterialId);
+            var shortageQty = Math.Max(0m, requiredQty - stockQty - onOrderQty);
+
+            lastPurchaseHints.TryGetValue(rawMaterialId, out var hint);
+
+            summary.Add(new SummaryRequirementDto(
+                RawMaterialId: rawMaterialId,
+                RawMaterialName: rm.Name,
+                UnitCode: rm.UnitOfMeasure?.Code ?? string.Empty,
+                TotalRequiredQuantity: Math.Round(requiredQty, ROUNDING_DECIMALS),
+                CurrentStockQuantity: Math.Round(stockQty, ROUNDING_DECIMALS),
+                OnOrderQuantity: Math.Round(onOrderQty, ROUNDING_DECIMALS),
+                ShortageQuantity: Math.Round(shortageQty, ROUNDING_DECIMALS),
+                SuggestedSupplierId: hint?.SupplierId,
+                SuggestedUnitPrice: hint?.UnitPrice ?? 0m
+            ));
+        }
+
+        return Result.Success(new MrpReportDto(nowUtc, productDemands, summary));
+    }
+
+    private static void ExplodeRecipe(
+        Recipe recipe,
+        decimal plannedOutput,
+        IReadOnlyDictionary<Guid, Recipe> primaryRecipeByProductId,
+        IReadOnlyDictionary<Guid, RawMaterial> rawMaterials,
+        IReadOnlyDictionary<Guid, Product> products,
+        Dictionary<Guid, decimal> availableSemiFinishedStock,
+        Dictionary<Guid, decimal> rawRequirements,
+        int depth)
+    {
+        if (depth > MAX_RECIPE_DEPTH || recipe.TargetOutputQuantity <= 0m || plannedOutput <= 0m)
+            return;
+
+        var multiplier = plannedOutput / recipe.TargetOutputQuantity;
+
+        foreach (var ingredient in recipe.Ingredients)
+        {
+            if (ingredient.RawMaterialId.HasValue)
             {
-                var first = g.First();
-                return new BatchMrpGroupDto(
-                    BatchId: g.Key,
-                    BatchName: first.BatchName,
-                    RecipeName: first.RecipeName,
-                    PlannedOutputQuantity: first.PlannedOutputQuantity,
-                    ScheduledAt: first.ScheduledAt,
-                    Ingredients: g.Select(i =>
-                    {
-                        var availableTotal = i.CurrentStockQuantity + i.OnOrderQuantity;
-                        return new BatchMaterialRequirementDto(
-                            RawMaterialId: i.RawMaterialId,
-                            RawMaterialName: i.RawMaterialName,
-                            TotalRequiredQuantity: i.RequiredQuantity,
-                            CurrentStockQuantity: i.CurrentStockQuantity,
-                            ShortageQuantity: Math.Max(0m, i.RequiredQuantity - availableTotal)
-                        );
-                    }).ToList()
-                );
-            }).ToList();
+                var rmId = ingredient.RawMaterialId.Value;
+                if (!rawMaterials.TryGetValue(rmId, out var rm))
+                    continue;
 
-        var summary = rows
-            .GroupBy(r => r.RawMaterialId)
-            .Select(g =>
+                var factor = rm.UnitOfMeasure?.ConversionFactor ?? DEFAULT_CONVERSION_FACTOR;
+                if (factor <= 0m) factor = DEFAULT_CONVERSION_FACTOR;
+
+                rawRequirements[rmId] = rawRequirements.GetValueOrDefault(rmId) + (ingredient.Quantity * multiplier * factor);
+            }
+            else if (ingredient.ProductId.HasValue)
             {
-                var first = g.First();
-                var totalReq = g.Sum(x => x.RequiredQuantity);
-                var stock = first.CurrentStockQuantity;
-                var onOrder = first.OnOrderQuantity;
-                var availableTotal = stock + onOrder;
+                var sfProductId = ingredient.ProductId.Value;
+                if (!products.TryGetValue(sfProductId, out var sfProduct))
+                    continue;
 
-                return new SummaryRequirementDto(
-                    RawMaterialId: g.Key,
-                    RawMaterialName: first.RawMaterialName,
-                    TotalRequiredQuantity: totalReq,
-                    CurrentStockQuantity: stock,
-                    ShortageQuantity: Math.Max(0m, totalReq - availableTotal),
-                    OnOrderQuantity: onOrder
-                );
-            }).ToList();
+                var factor = sfProduct.UnitOfMeasure?.ConversionFactor ?? DEFAULT_CONVERSION_FACTOR;
+                if (factor <= 0m) factor = DEFAULT_CONVERSION_FACTOR;
 
-        return Result.Success(new MrpReportDto(DateTime.UtcNow, batchGroups, summary));
+                var reqSfQty = ingredient.Quantity * multiplier * factor;
+                var inStockSf = availableSemiFinishedStock.GetValueOrDefault(sfProductId);
+                var usedFromStock = Math.Min(inStockSf, reqSfQty);
+
+                if (usedFromStock > 0m)
+                {
+                    availableSemiFinishedStock[sfProductId] = inStockSf - usedFromStock;
+                }
+
+                var sfToProduce = reqSfQty - usedFromStock;
+                if (sfToProduce > QUANTITY_EPSILON && primaryRecipeByProductId.TryGetValue(sfProductId, out var sfRecipe))
+                {
+                    ExplodeRecipe(
+                        sfRecipe,
+                        sfToProduce,
+                        primaryRecipeByProductId,
+                        rawMaterials,
+                        products,
+                        availableSemiFinishedStock,
+                        rawRequirements,
+                        depth + 1);
+                }
+            }
+        }
+    }
+
+    private async Task<Dictionary<Guid, decimal>> LoadInProductionQuantitiesAsync(
+        IReadOnlyDictionary<Guid, Recipe> recipesById,
+        CancellationToken ct)
+    {
+        var result = new Dictionary<Guid, decimal>();
+
+        void AddByRecipe(Guid recipeId, decimal qty)
+        {
+            if (qty <= 0m || !recipesById.TryGetValue(recipeId, out var r)) return;
+            result[r.ProductId] = result.GetValueOrDefault(r.ProductId) + qty;
+        }
+
+        var cheeseBatches = await _dbContext.CheeseBatches
+            .AsNoTracking()
+            .Where(b => b.State != BatchState.COMPLETED && b.State != BatchState.DISCARDED && b.State != BatchState.DRAFT)
+            .Select(b => new { b.RecipeId, b.PlannedOutputQuantity })
+            .ToListAsync(ct);
+        foreach (var b in cheeseBatches) AddByRecipe(b.RecipeId, b.PlannedOutputQuantity);
+
+        var brewBatches = await _dbContext.BrewBatches
+            .AsNoTracking()
+            .Where(b => b.Stage == BrewStage.BREWING_AND_PRIMARY || b.Stage == BrewStage.IN_AGING)
+            .Select(b => new { b.RecipeId, b.PlannedVolumeLiters })
+            .ToListAsync(ct);
+        foreach (var b in brewBatches) AddByRecipe(b.RecipeId, b.PlannedVolumeLiters);
+
+        var meatBatches = await _dbContext.MeatBatches
+            .AsNoTracking()
+            .Where(b => b.Stage == MeatBatchStage.CURING_SALTING || b.Stage == MeatBatchStage.IN_AGING)
+            .Select(b => new { b.RecipeId, b.RawMeatWeightKg })
+            .ToListAsync(ct);
+        foreach (var b in meatBatches) AddByRecipe(b.RecipeId, b.RawMeatWeightKg);
+
+        var fermBatches = await _dbContext.FermentationBatches
+            .AsNoTracking()
+            .Where(b => b.Stage == FermentationStage.ACTIVE_WARM || b.Stage == FermentationStage.COLD_RETARDATION)
+            .Select(b => new { b.RecipeId, b.SubstrateWeightKg })
+            .ToListAsync(ct);
+        foreach (var b in fermBatches) AddByRecipe(b.RecipeId, b.SubstrateWeightKg);
+
+        return result;
+    }
+
+    private sealed record SupplierPriceHint(Guid SupplierId, decimal UnitPrice);
+
+    private async Task<Dictionary<Guid, SupplierPriceHint>> LoadLastSupplierHintsAsync(
+        IEnumerable<Guid> rawMaterialIds,
+        CancellationToken ct)
+    {
+        var ids = rawMaterialIds.Distinct().ToList();
+        if (ids.Count == 0) return [];
+
+        var recentPoLines = await (
+            from po in _dbContext.PurchaseOrders.AsNoTracking()
+            from item in po.Items
+            where ids.Contains(item.RawMaterialId) && po.Status != PurchaseOrderStatus.CANCELLED
+            orderby po.CreatedAt descending
+            select new { item.RawMaterialId, po.SupplierId, item.UnitPrice }
+        ).ToListAsync(ct);
+
+        var hints = new Dictionary<Guid, SupplierPriceHint>();
+        foreach (var line in recentPoLines)
+        {
+            if (!hints.ContainsKey(line.RawMaterialId))
+            {
+                hints[line.RawMaterialId] = new SupplierPriceHint(line.SupplierId, line.UnitPrice);
+            }
+        }
+
+        var missingIds = ids.Where(id => !hints.ContainsKey(id)).ToList();
+        if (missingIds.Count > 0)
+        {
+            var recentLots = await _dbContext.StockLots
+                .AsNoTracking()
+                .Where(sl => missingIds.Contains(sl.ItemId) && sl.SupplierId != null)
+                .OrderByDescending(sl => sl.CreatedDate)
+                .Select(sl => new { sl.ItemId, SupplierId = sl.SupplierId!.Value, sl.UnitPrice })
+                .ToListAsync(ct);
+
+            foreach (var lot in recentLots)
+            {
+                if (!hints.ContainsKey(lot.ItemId))
+                {
+                    hints[lot.ItemId] = new SupplierPriceHint(lot.SupplierId, lot.UnitPrice);
+                }
+            }
+        }
+
+        return hints;
     }
 }

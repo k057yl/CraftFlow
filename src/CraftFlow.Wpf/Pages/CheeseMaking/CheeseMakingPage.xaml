@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.CheeseMaking.Controls"
+      xmlns:shared="clr-namespace:CraftFlow.Wpf.Pages.Windows"
       Foreground="{DynamicResource AppForegroundBrush}"
       Title="{loc:Loc Key=CHEESE_TITLE_PRODUCTION}">
 
@@ -65,40 +66,12 @@
                         </Border.Style>
 
                         <Rectangle Fill="{DynamicResource CheeseArtBrush}" Opacity="0.28">
-                            <Rectangle.Style>
-                                <Style TargetType="Rectangle">
-                                    <Setter Property="OpacityMask">
-                                        <Setter.Value>
-                                            <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
-                                                        Stretch="UniformToFill"
-                                                        AlignmentX="Center"
-                                                        AlignmentY="Center"/>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseAgingTabItem}" Value="True">
-                                            <Setter Property="OpacityMask">
-                                                <Setter.Value>
-                                                    <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
-                                                                Stretch="UniformToFill"
-                                                                AlignmentX="Center"
-                                                                AlignmentY="Center"/>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding IsSelected, ElementName=CheeseDiscardTabItem}" Value="True">
-                                            <Setter Property="OpacityMask">
-                                                <Setter.Value>
-                                                    <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
-                                                                Stretch="UniformToFill"
-                                                                AlignmentX="Center"
-                                                                AlignmentY="Center"/>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Rectangle.Style>
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="pack://application:,,,/CraftFlow.Wpf;component/Assets/V1/CheeseBG.png"
+                                            Stretch="UniformToFill"
+                                            AlignmentX="Center"
+                                            AlignmentY="Center"/>
+                            </Rectangle.OpacityMask>
                         </Rectangle>
                     </Border>
                 </Grid>
@@ -147,7 +120,7 @@
                     </TabItem>
 
                     <TabItem x:Name="CheeseDiscardTabItem" Header="{loc:Loc Key=CHEESE_TAB_DISCARD_ACTS}">
-                        <controls:DiscardActsControl x:Name="DiscardView"/>
+                        <shared:BatchDiscardControl x:Name="DiscardView"/>
                     </TabItem>
                 </TabControl>
             </Grid>

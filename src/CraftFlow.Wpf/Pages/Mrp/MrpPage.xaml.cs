@@ -1,32 +1,82 @@
-﻿using CraftFlow.SharedKernel.Constants;
-using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.CheeseMaking;
+﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.MRP;
 using CraftFlow.SharedKernel.Enums.Identity;
-using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace CraftFlow.Wpf.Pages.Mrp;
 
-public sealed record MrpPurchaseItemRequestDto(
-    Guid RawMaterialId,
+public sealed record MrpManualPlanRow(
+    Guid RowId,
+    Guid RecipeId,
+    string RecipeName,
     decimal Quantity
 );
 
-public sealed record CreateProcurementFromMrpCommand(
-    Guid SupplierId,
-    Guid WarehouseId,
-    List<MrpPurchaseItemRequestDto> Items
-);
+public sealed class MrpRequirementRow : INotifyPropertyChanged
+{
+    private decimal _shortageQuantity;
+    private Guid? _selectedSupplierId;
+    private decimal _unitPrice;
+
+    public Guid RawMaterialId { get; init; }
+    public string RawMaterialName { get; init; } = string.Empty;
+    public string UnitCode { get; init; } = string.Empty;
+    public decimal TotalRequiredQuantity { get; init; }
+    public decimal CurrentStockQuantity { get; init; }
+    public decimal OnOrderQuantity { get; init; }
+
+    public decimal ShortageQuantity
+    {
+        get => _shortageQuantity;
+        set
+        {
+            if (_shortageQuantity != value)
+            {
+                _shortageQuantity = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public Guid? SelectedSupplierId
+    {
+        get => _selectedSupplierId;
+        set
+        {
+            if (_selectedSupplierId != value)
+            {
+                _selectedSupplierId = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public decimal UnitPrice
+    {
+        get => _unitPrice;
+        set
+        {
+            if (_unitPrice != value)
+            {
+                _unitPrice = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
 
 public partial class MrpPage : Page
 {
@@ -36,47 +86,35 @@ public partial class MrpPage : Page
     private const string RES_WARNING_BRUSH = "WarningBrush";
     private const string RES_DANGER_BRUSH = "DangerBrush";
 
-    private const string TIME_FORMAT = "HH:mm";
+    private const int DEFAULT_LOOKBACK_DAYS = 7;
     private const int DEFAULT_HORIZON_DAYS = 14;
-    private const int DEFAULT_SCHEDULE_HOURS_OFFSET = 1;
-    private const int DEFAULT_SCHEDULE_HOUR = 12;
 
-    public ObservableCollection<BatchMrpGroupDto> BatchGroups { get; } = [];
-    public ObservableCollection<SummaryRequirementDto> SummaryRequirements { get; } = [];
+    public ObservableCollection<ProductDemandSummaryDto> ProductDemands { get; } = [];
+    public ObservableCollection<MrpRequirementRow> SummaryRequirements { get; } = [];
     public ObservableCollection<LookupItem> Suppliers { get; } = [];
     public ObservableCollection<LookupItem> Warehouses { get; } = [];
     public ObservableCollection<LookupItem> Recipes { get; } = [];
-    public ObservableCollection<ActiveBatchWpfModel> PlannedBatchesSummary { get; } = [];
+    public ObservableCollection<MrpManualPlanRow> ManualPlans { get; } = [];
 
-    private readonly DispatcherTimer _uiTimer = new();
-    private readonly HashSet<Guid> _mrpSelectedBatchIds = [];
     private bool _isInitialLoading = true;
 
     public MrpPage()
     {
         InitializeComponent();
 
-        MrpTreeViewer.ItemsSource = BatchGroups;
+        ProductDemandsDataGrid.ItemsSource = ProductDemands;
         MrpSummaryDataGrid.ItemsSource = SummaryRequirements;
+        ManualPlansDataGrid.ItemsSource = ManualPlans;
 
         SupplierComboBox.ItemsSource = Suppliers;
         WarehouseComboBox.ItemsSource = Warehouses;
-
         PlanBatchRecipeComboBox.ItemsSource = Recipes;
-        PlanRawWarehouseComboBox.ItemsSource = Warehouses;
-        PlanDestWarehouseComboBox.ItemsSource = Warehouses;
-
-        _uiTimer.Interval = TimeSpan.FromSeconds(1);
-        _uiTimer.Tick += UiTimer_Tick;
 
         Loaded += MrpPage_Loaded;
-        Unloaded += MrpPage_Unloaded;
     }
 
-    private static Brush GetThemeBrush(string key, Brush fallback)
-    {
-        return Application.Current.TryFindResource(key) as Brush ?? fallback;
-    }
+    private static Brush GetThemeBrush(string key, Brush fallback) =>
+        Application.Current.TryFindResource(key) as Brush ?? fallback;
 
     private async void MrpPage_Loaded(object sender, RoutedEventArgs e)
     {
@@ -87,46 +125,12 @@ public partial class MrpPage : Page
             return;
         }
 
-        FilterFromDatePicker.SelectedDate = DateTime.Today.AddDays(-1);
+        FilterFromDatePicker.SelectedDate = DateTime.Today.AddDays(-DEFAULT_LOOKBACK_DAYS);
         FilterToDatePicker.SelectedDate = DateTime.Today.AddDays(DEFAULT_HORIZON_DAYS);
 
-        CollectionViewSource.GetDefaultView(PlannedBatchesSummary).Filter = FilterPlannedBatch;
-
-        _uiTimer.Start();
         await LoadLookupsAsync();
-        await LoadPlannedBatchesAsync();
         _isInitialLoading = false;
-    }
-
-    private bool FilterPlannedBatch(object item)
-    {
-        if (item is not ActiveBatchWpfModel batch) return true;
-
-        if (_mrpSelectedBatchIds.Contains(batch.Id))
-            return false;
-
-        var batchDateLocal = (batch.ScheduledAt ?? batch.StartedAt ?? DateTime.UtcNow).ToLocalTime().Date;
-
-        if (FilterFromDatePicker.SelectedDate.HasValue && batchDateLocal < FilterFromDatePicker.SelectedDate.Value.Date)
-            return false;
-
-        if (FilterToDatePicker.SelectedDate.HasValue && batchDateLocal > FilterToDatePicker.SelectedDate.Value.Date)
-            return false;
-
-        return true;
-    }
-
-    private void MrpPage_Unloaded(object sender, RoutedEventArgs e)
-    {
-        _uiTimer.Stop();
-    }
-
-    private void UiTimer_Tick(object? sender, EventArgs e)
-    {
-        foreach (var planned in PlannedBatchesSummary)
-        {
-            planned.NotifyCountdownChanged();
-        }
+        await CalculateMrpOnFlyAsync();
     }
 
     private async Task LoadLookupsAsync()
@@ -138,6 +142,7 @@ public partial class MrpPage : Page
             {
                 var suppliers = await ApiService.Instance.GetAsync<List<LookupDto>>(ApiEndpoints.Purchasing.SUPPLIERS);
                 Suppliers.Clear();
+                Suppliers.Add(new LookupItem(Guid.Empty, LocalizationService.Get("MRP_OPTION_NO_SUPPLIER")));
                 suppliers?.ForEach(s => Suppliers.Add(new LookupItem(s.Id, s.Name)));
             }
 
@@ -152,73 +157,51 @@ public partial class MrpPage : Page
             if (SupplierComboBox.SelectedIndex < 0 && Suppliers.Count > 0) SupplierComboBox.SelectedIndex = 0;
             if (WarehouseComboBox.SelectedIndex < 0 && Warehouses.Count > 0) WarehouseComboBox.SelectedIndex = 0;
             if (PlanBatchRecipeComboBox.SelectedIndex < 0 && Recipes.Count > 0) PlanBatchRecipeComboBox.SelectedIndex = 0;
-            if (PlanRawWarehouseComboBox.SelectedIndex < 0 && Warehouses.Count > 0) PlanRawWarehouseComboBox.SelectedIndex = 0;
-            if (PlanDestWarehouseComboBox.SelectedIndex < 0 && Warehouses.Count > 0) PlanDestWarehouseComboBox.SelectedIndex = Warehouses.Count > 1 ? 1 : 0;
-
-            GenerateDefaultPlanBatchName();
         }
-        catch
+        catch (Exception ex)
         {
+            SetStatusRaw(ex.Message, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
         }
     }
 
-    private void GenerateDefaultPlanBatchName()
+    private async void ApplyFilter_Click(object sender, RoutedEventArgs e)
     {
-        var shortCode = Guid.NewGuid().ToString()[..8].ToUpperInvariant();
-        PlanBatchNameTextBox.Text = string.Concat(DomainConstants.Numbering.BATCH_PREFIX, shortCode);
-
-        var defaultScheduled = DateTime.Now.AddHours(DEFAULT_SCHEDULE_HOURS_OFFSET);
-        PlanScheduledDatePicker.SelectedDate = defaultScheduled.Date;
-        PlanScheduledTimeTextBox.Text = defaultScheduled.ToString(TIME_FORMAT);
-    }
-
-    private async Task LoadPlannedBatchesAsync()
-    {
-        if (!PermissionService.Instance.HasPermission(AppPermission.PRODUCTION_VIEW)) return;
-
-        try
+        if (!_isInitialLoading && IsLoaded)
         {
-            var summaryList = await ApiService.Instance.GetAsync<List<ActiveBatchSummaryDto>>(ApiEndpoints.CheeseMaking.BATCHES_ACTIVE_SUMMARY);
-
-            PlannedBatchesSummary.Clear();
-
-            if (summaryList != null)
-            {
-                var draftIntStr = ((int)BatchState.DRAFT).ToString();
-
-                foreach (var b in summaryList)
-                {
-                    var isDraft = string.Equals(b.State, BatchState.DRAFT.ToString(), StringComparison.OrdinalIgnoreCase) ||
-                                  b.State == draftIntStr;
-
-                    if (isDraft)
-                    {
-                        PlannedBatchesSummary.Add(new ActiveBatchWpfModel
-                        {
-                            Id = b.Id,
-                            BatchName = b.BatchName,
-                            RecipeName = b.RecipeName,
-                            StartedAt = b.StartedAt,
-                            ScheduledAt = b.ScheduledAt,
-                            TargetDurationMinutes = b.TargetDurationMinutes,
-                            ElapsedMinutes = b.ElapsedMinutes,
-                            IsOverdue = b.IsOverdue,
-                            Status = b.State,
-                            PlannedOutputQuantity = b.PlannedOutputQuantity,
-                            IsDraft = true
-                        });
-                    }
-                }
-            }
-
-            _mrpSelectedBatchIds.IntersectWith(PlannedBatchesSummary.Select(x => x.Id));
-            CollectionViewSource.GetDefaultView(PlannedBatchesSummary).Refresh();
-
             await CalculateMrpOnFlyAsync();
         }
-        catch
+    }
+
+    private async void CalculationOption_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isInitialLoading && IsLoaded)
         {
+            await CalculateMrpOnFlyAsync();
         }
+    }
+
+    private async void AddManualPlan_Click(object sender, RoutedEventArgs e)
+    {
+        if (PlanBatchRecipeComboBox.SelectedItem is not LookupItem recipe ||
+            !TryParseDecimal(PlanBatchQuantityTextBox.Text, out var qty) || qty <= 0m)
+        {
+            SetStatus("MRP_ERR_INVALID_INPUT_FIELDS", GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
+            return;
+        }
+
+        ManualPlans.Add(new MrpManualPlanRow(Guid.NewGuid(), recipe.Id, recipe.Name, qty));
+        await CalculateMrpOnFlyAsync();
+    }
+
+    private async void RemoveManualPlan_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: Guid rowId }) return;
+
+        var row = ManualPlans.FirstOrDefault(x => x.RowId == rowId);
+        if (row == null) return;
+
+        ManualPlans.Remove(row);
+        await CalculateMrpOnFlyAsync();
     }
 
     private async Task CalculateMrpOnFlyAsync()
@@ -227,89 +210,70 @@ public partial class MrpPage : Page
 
         try
         {
-            var selectedIds = _mrpSelectedBatchIds.ToList();
-            var result = await ApiService.Instance.GetMrpRequirementsAsync(selectedIds);
+            DateTime? fromUtc = FilterFromDatePicker.SelectedDate.HasValue
+                ? DateTime.SpecifyKind(FilterFromDatePicker.SelectedDate.Value.Date, DateTimeKind.Local).ToUniversalTime()
+                : null;
 
-            Dispatcher.Invoke(() =>
+            DateTime? toUtc = FilterToDatePicker.SelectedDate.HasValue
+                ? DateTime.SpecifyKind(FilterToDatePicker.SelectedDate.Value.Date.AddDays(1).AddTicks(-1), DateTimeKind.Local).ToUniversalTime()
+                : null;
+
+            var manualItems = ManualPlans
+                .Select(m => new MrpManualPlanItemDto(m.RecipeId, m.Quantity))
+                .ToList();
+
+            var request = new CalculateMrpRequestDto(
+                IncludeCustomerOrders: IncludeOrdersCheckBox.IsChecked == true,
+                OrdersFromUtc: fromUtc,
+                OrdersToUtc: toUtc,
+                ManualPlans: manualItems);
+
+            var result = await ApiService.Instance.GetMrpRequirementsAsync(request);
+
+            ProductDemands.Clear();
+            SummaryRequirements.Clear();
+
+            if (result.IsSuccess && result.Value != null)
             {
-                BatchGroups.Clear();
-                SummaryRequirements.Clear();
-
-                if (result.IsSuccess && result.Value != null)
+                foreach (var demand in result.Value.ProductDemands)
                 {
-                    if (result.Value.Batches != null)
-                    {
-                        foreach (var b in result.Value.Batches)
-                        {
-                            BatchGroups.Add(b);
-                        }
-                    }
-
-                    if (result.Value.SummaryRequirements != null)
-                    {
-                        foreach (var s in result.Value.SummaryRequirements)
-                        {
-                            SummaryRequirements.Add(s);
-                        }
-                    }
-
-                    SetStatus("MRP_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
+                    ProductDemands.Add(demand);
                 }
-                else
+
+                var fallbackSupplierId = SupplierComboBox.SelectedValue is Guid fbId && fbId != Guid.Empty
+                    ? fbId
+                    : Guid.Empty;
+
+                foreach (var req in result.Value.SummaryRequirements)
                 {
-                    SetStatus(result.Error.Code, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
+                    var resolvedSupplier = req.SuggestedSupplierId.HasValue && Suppliers.Any(s => s.Id == req.SuggestedSupplierId.Value)
+                        ? req.SuggestedSupplierId.Value
+                        : fallbackSupplierId;
+
+                    SummaryRequirements.Add(new MrpRequirementRow
+                    {
+                        RawMaterialId = req.RawMaterialId,
+                        RawMaterialName = req.RawMaterialName,
+                        UnitCode = req.UnitCode,
+                        TotalRequiredQuantity = req.TotalRequiredQuantity,
+                        CurrentStockQuantity = req.CurrentStockQuantity,
+                        OnOrderQuantity = req.OnOrderQuantity,
+                        ShortageQuantity = req.ShortageQuantity,
+                        SelectedSupplierId = resolvedSupplier,
+                        UnitPrice = req.SuggestedUnitPrice
+                    });
                 }
-            });
+
+                SetStatus("MRP_MSG_DATA_LOADED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
+            }
+            else
+            {
+                SetStatusRaw(result.Error.Code, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
+            }
         }
         catch (Exception ex)
         {
             SetStatusRaw(ex.Message, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
-        }
-    }
-
-    private void ApplyFilter_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_isInitialLoading && IsLoaded)
-        {
-            CollectionViewSource.GetDefaultView(PlannedBatchesSummary).Refresh();
-        }
-    }
-
-    private async void MoveToMrp_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.Tag is Guid batchId)
-        {
-            _mrpSelectedBatchIds.Add(batchId);
-            CollectionViewSource.GetDefaultView(PlannedBatchesSummary).Refresh();
-            await CalculateMrpOnFlyAsync();
-        }
-    }
-
-    private async void MoveAllToMrp_Click(object sender, RoutedEventArgs e)
-    {
-        var visibleIds = CollectionViewSource.GetDefaultView(PlannedBatchesSummary)
-            .Cast<ActiveBatchWpfModel>()
-            .Select(b => b.Id)
-            .ToList();
-
-        if (visibleIds.Count == 0) return;
-
-        foreach (var id in visibleIds)
-        {
-            _mrpSelectedBatchIds.Add(id);
-        }
-
-        CollectionViewSource.GetDefaultView(PlannedBatchesSummary).Refresh();
-        await CalculateMrpOnFlyAsync();
-    }
-
-    private async void RemoveFromMrp_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.Tag is Guid batchId)
-        {
-            _mrpSelectedBatchIds.Remove(batchId);
-            CollectionViewSource.GetDefaultView(PlannedBatchesSummary).Refresh();
-            await CalculateMrpOnFlyAsync();
         }
     }
 
@@ -321,31 +285,53 @@ public partial class MrpPage : Page
             return;
         }
 
-        if (SupplierComboBox.SelectedValue is not Guid supplierId || supplierId == Guid.Empty ||
-            WarehouseComboBox.SelectedValue is not Guid warehouseId || warehouseId == Guid.Empty)
+        if (WarehouseComboBox.SelectedValue is not Guid warehouseId || warehouseId == Guid.Empty)
         {
             SetStatus("MRP_ERR_INVALID_INPUT_FIELDS", GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
             return;
         }
 
-        var shortageItems = SummaryRequirements
-            .Where(r => r.ShortageQuantity > 0)
-            .Select(r => new MrpPurchaseItemRequestDto(r.RawMaterialId, r.ShortageQuantity))
+        var fallbackSupplierId = SupplierComboBox.SelectedValue is Guid fbId && fbId != Guid.Empty
+            ? fbId
+            : Guid.Empty;
+
+        var rowsToOrder = SummaryRequirements
+            .Where(r => r.ShortageQuantity > 0m)
             .ToList();
 
-        if (shortageItems.Count == 0)
+        if (rowsToOrder.Count == 0)
         {
             SetStatus("MRP_MSG_NO_SHORTAGE", GetThemeBrush(RES_WARNING_BRUSH, Brushes.Orange));
             return;
         }
 
-        var command = new CreateProcurementFromMrpCommand(supplierId, warehouseId, shortageItems);
+        var unresolved = rowsToOrder
+            .Where(r => (!r.SelectedSupplierId.HasValue || r.SelectedSupplierId.Value == Guid.Empty) && fallbackSupplierId == Guid.Empty)
+            .Select(r => r.RawMaterialName)
+            .ToList();
 
+        if (unresolved.Count > 0)
+        {
+            var template = LocalizationService.Get("MRP_ERR_SUPPLIER_NOT_SELECTED_FMT");
+            SetStatusRaw(string.Format(template, string.Join(", ", unresolved)), GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
+            return;
+        }
+
+        var groupedOrders = rowsToOrder
+            .GroupBy(r => r.SelectedSupplierId.HasValue && r.SelectedSupplierId.Value != Guid.Empty
+                ? r.SelectedSupplierId.Value
+                : fallbackSupplierId)
+            .Select(g => new MrpSupplierOrderGroupDto(
+                SupplierId: g.Key,
+                Items: g.Select(x => new MrpPurchaseItemRequestDto(x.RawMaterialId, x.ShortageQuantity, x.UnitPrice)).ToList()))
+            .ToList();
+
+        var command = new CreateProcurementFromMrpCommand(warehouseId, groupedOrders);
         var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.Mrp.CREATE_PURCHASE_ORDER, command);
 
         if (isSuccess)
         {
-            var successTemplate = LocalizationService.Get("MRP_ORDER_CREATED_WITH_ID");
+            var successTemplate = LocalizationService.Get("MRP_ORDERS_CREATED_COUNT_FMT");
             SetStatusRaw(string.Format(successTemplate, contentOrError), GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
             await CalculateMrpOnFlyAsync();
         }
@@ -355,103 +341,11 @@ public partial class MrpPage : Page
         }
     }
 
-    private async void PlanBatch_Click(object sender, RoutedEventArgs e)
-    {
-        if (!PermissionService.Instance.HasPermission(AppPermission.PRODUCTION_EXECUTE))
-        {
-            SetStatus("MRP_ERR_ACCESS_DENIED_PLAN", GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
-            return;
-        }
-
-        if (PlanBatchRecipeComboBox.SelectedValue is not Guid recipeId ||
-            PlanRawWarehouseComboBox.SelectedValue is not Guid rawWarehouseId ||
-            PlanDestWarehouseComboBox.SelectedValue is not Guid destWarehouseId ||
-            !TryParseDecimal(PlanBatchQuantityTextBox.Text, out var plannedQuantity) || plannedQuantity <= 0)
-        {
-            SetStatus("MRP_ERR_INVALID_INPUT_FIELDS", GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
-            return;
-        }
-
-        var selectedDate = PlanScheduledDatePicker.SelectedDate ?? DateTime.Today;
-        if (!TimeSpan.TryParse(PlanScheduledTimeTextBox.Text.Trim(), out var selectedTime))
-        {
-            selectedTime = TimeSpan.FromHours(DEFAULT_SCHEDULE_HOUR);
-        }
-
-        var scheduledAtUtc = DateTime.SpecifyKind(selectedDate.Add(selectedTime), DateTimeKind.Local).ToUniversalTime();
-        var customName = PlanBatchNameTextBox.Text?.Trim();
-
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.BATCHES_PLAN, new
-        {
-            RecipeId = recipeId,
-            WarehouseId = rawWarehouseId,
-            DestinationWarehouseId = destWarehouseId,
-            PlannedOutputQuantity = plannedQuantity,
-            Name = string.IsNullOrWhiteSpace(customName) ? null : customName,
-            ScheduledAt = scheduledAtUtc
-        });
-
-        if (isSuccess)
-        {
-            SetStatus("MRP_BATCH_PLANNED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
-            GenerateDefaultPlanBatchName();
-            await LoadPlannedBatchesAsync();
-        }
-        else
-        {
-            SetStatusRaw(contentOrError, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
-        }
-    }
-
-    private async void StartDraftBatch_Click(object sender, RoutedEventArgs e)
-    {
-        if (!PermissionService.Instance.HasPermission(AppPermission.PRODUCTION_EXECUTE)) return;
-
-        if (sender is Button btn && btn.Tag is Guid batchId)
-        {
-            var url = ApiEndpoints.CheeseMaking.StartDraftBatch(batchId);
-            var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(url, new { });
-
-            if (isSuccess)
-            {
-                _mrpSelectedBatchIds.Remove(batchId);
-                SetStatus("MRP_BATCH_STARTED_SUCCESS", GetThemeBrush(RES_SUCCESS_BRUSH, Brushes.Green));
-                await LoadPlannedBatchesAsync();
-            }
-            else
-            {
-                SetStatusRaw(contentOrError, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
-            }
-        }
-    }
-
-    private async void DeleteDraftBatch_Click(object sender, RoutedEventArgs e)
-    {
-        if (!PermissionService.Instance.HasPermission(AppPermission.PRODUCTION_EXECUTE)) return;
-
-        if (sender is Button btn && btn.Tag is Guid batchId)
-        {
-            var url = ApiEndpoints.CheeseMaking.DeleteDraftBatch(batchId);
-            var (isSuccess, contentOrError) = await ApiService.Instance.DeleteAndReadAsync(url);
-
-            if (isSuccess)
-            {
-                _mrpSelectedBatchIds.Remove(batchId);
-                SetStatus("MRP_DRAFT_DELETED_SUCCESS", GetThemeBrush(RES_WARNING_BRUSH, Brushes.Orange));
-                await LoadPlannedBatchesAsync();
-            }
-            else
-            {
-                SetStatusRaw(contentOrError, GetThemeBrush(RES_DANGER_BRUSH, Brushes.Red));
-            }
-        }
-    }
-
     private static bool TryParseDecimal(string text, out decimal result)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            result = 0;
+            result = 0m;
             return false;
         }
 

@@ -1,46 +1,57 @@
 ﻿namespace CraftFlow.SharedKernel.Dtos.MRP;
-public sealed record BatchMaterialRequirementDto(
-    Guid RawMaterialId,
-    string RawMaterialName,
-    decimal TotalRequiredQuantity,
-    decimal CurrentStockQuantity,
-    decimal ShortageQuantity
+
+public sealed record MrpManualPlanItemDto(
+    Guid RecipeId,
+    decimal PlannedQuantity
 );
 
-public sealed record BatchMrpGroupDto(
-    Guid BatchId,
-    string BatchName,
-    string RecipeName,
-    decimal PlannedOutputQuantity,
-    DateTime? ScheduledAt,
-    List<BatchMaterialRequirementDto> Ingredients
+public sealed record CalculateMrpRequestDto(
+    bool IncludeCustomerOrders,
+    DateTime? OrdersFromUtc,
+    DateTime? OrdersToUtc,
+    List<MrpManualPlanItemDto> ManualPlans
 );
 
-public sealed record MaterialRequirementDto(
-    Guid RawMaterialId,
-    string RawMaterialName,
-    decimal TotalRequiredQuantity,
-    decimal CurrentStockQuantity,
-    decimal ShortageQuantity,
-    decimal SuggestedPurchaseQuantity
-);
-
-public sealed record MrpPurchaseItemRequestDto(
-    Guid RawMaterialId,
-    decimal Quantity
-);
-
-public sealed record MrpReportDto(
-    DateTime GeneratedAt,
-    List<BatchMrpGroupDto> Batches,
-    List<SummaryRequirementDto> SummaryRequirements
+public sealed record ProductDemandSummaryDto(
+    Guid ProductId,
+    string ProductName,
+    string UnitCode,
+    decimal OrderedQuantity,
+    decimal InStockQuantity,
+    decimal InProductionQuantity,
+    decimal ShortageToProduceQuantity
 );
 
 public sealed record SummaryRequirementDto(
     Guid RawMaterialId,
     string RawMaterialName,
+    string UnitCode,
     decimal TotalRequiredQuantity,
     decimal CurrentStockQuantity,
+    decimal OnOrderQuantity,
     decimal ShortageQuantity,
-    decimal OnOrderQuantity = 0m
+    Guid? SuggestedSupplierId,
+    decimal SuggestedUnitPrice
+);
+
+public sealed record MrpReportDto(
+    DateTime GeneratedAt,
+    List<ProductDemandSummaryDto> ProductDemands,
+    List<SummaryRequirementDto> SummaryRequirements
+);
+
+public sealed record MrpPurchaseItemRequestDto(
+    Guid RawMaterialId,
+    decimal Quantity,
+    decimal UnitPrice
+);
+
+public sealed record MrpSupplierOrderGroupDto(
+    Guid SupplierId,
+    List<MrpPurchaseItemRequestDto> Items
+);
+
+public sealed record CreateProcurementFromMrpCommand(
+    Guid WarehouseId,
+    List<MrpSupplierOrderGroupDto> SupplierOrders
 );

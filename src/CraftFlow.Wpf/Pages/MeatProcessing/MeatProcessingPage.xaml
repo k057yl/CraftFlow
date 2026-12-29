@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization"
       xmlns:controls="clr-namespace:CraftFlow.Wpf.Pages.MeatProcessing.Controls"
+      xmlns:shared="clr-namespace:CraftFlow.Wpf.Pages.Windows"
       Foreground="{DynamicResource AppForegroundBrush}"
       Title="{loc:Loc Key=MEAT_TITLE_PAGE}">
 
@@ -284,7 +285,7 @@
 
                     <!-- Вкладка 3: Брак и списание -->
                     <TabItem x:Name="MeatDiscardTabItem" Header="{loc:Loc Key=MEAT_TAB_DISCARD_ACTS}">
-                        <controls:MeatDiscardControl x:Name="MeatDiscardView"/>
+                        <shared:BatchDiscardControl x:Name="MeatDiscardView"/>
                     </TabItem>
                 </TabControl>
             </Grid>

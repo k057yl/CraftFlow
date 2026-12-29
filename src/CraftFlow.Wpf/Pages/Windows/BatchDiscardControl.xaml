@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="CraftFlow.Wpf.Pages.Brewery.Controls.BreweryDiscardControl"
+﻿<UserControl x:Class="CraftFlow.Wpf.Pages.Windows.BatchDiscardControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:CraftFlow.Wpf.Localization">
@@ -9,19 +9,19 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Левый див: 1. Браковка варки -> 2. Списание лотов и отдельных кег -->
+        <!-- Левый див: 1. Браковка партии -> 2. Списание лотов и отдельных единиц -->
         <Grid Grid.Column="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 1. Браковка активной варки -->
+            <!-- 1. Браковка активной партии -->
             <GroupBox Grid.Row="0"
-                      Header="{loc:Loc Key=BREW_DISCARD_GROUP_BATCH}"
+                      Header="{loc:Loc Key=DISCARD_GROUP_BATCH}"
                       Margin="{StaticResource CardMarginBottom}">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Key=BREW_DISCARD_LABEL_SELECT_BATCH}"
+                    <TextBlock Text="{loc:Loc Key=DISCARD_LABEL_SELECT_BATCH}"
                                Style="{StaticResource InputCaptionTextStyle}"/>
                     <ComboBox x:Name="DiscardBatchComboBox"
                               DisplayMemberPath="Name"
@@ -29,7 +29,7 @@
                               Height="{StaticResource ControlHeight}"
                               Margin="{StaticResource FieldRowMargin}"/>
 
-                    <TextBlock Text="{loc:Loc Key=BREW_DISCARD_LABEL_REASON}"
+                    <TextBlock Text="{loc:Loc Key=DISCARD_LABEL_REASON}"
                                Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="DiscardReasonTextBox"
                              Height="60"
@@ -40,7 +40,7 @@
                              VerticalScrollBarVisibility="Auto"
                              Margin="0,0,0,10"/>
 
-                    <Button Content="{loc:Loc Key=BREW_DISCARD_BTN_SUBMIT}"
+                    <Button Content="{loc:Loc Key=DISCARD_BTN_SUBMIT}"
                             Click="DiscardBatch_Click"
                             Height="{StaticResource ButtonHeight}"
                             HorizontalAlignment="Left"
@@ -48,8 +48,11 @@
                 </StackPanel>
             </GroupBox>
 
-            <!-- 2. Списание лотов и отдельных кег на выдержке -->
-            <GroupBox Grid.Row="1" Header="{loc:Loc Key=BREW_AGING_GROUP_LOTS}">
+            <!-- 2. Списание лотов и отдельных единиц на выдержке -->
+            <GroupBox Grid.Row="1"
+                      x:Name="AgingLotsGroupBox"
+                      Header="{loc:Loc Key=DISCARD_GROUP_AGING_LOTS}"
+                      Visibility="Collapsed">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
@@ -66,14 +69,14 @@
                               GridLinesVisibility="Horizontal"
                               SelectionChanged="DiscardAgingLotsDataGrid_SelectionChanged">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Loc Key=BREW_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.2*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=BREW_AGING_COL_UNITS}" Binding="{Binding UnitsCount}" Width="0.55*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=BREW_AGING_COL_CURRENT_VOLUME}" Binding="{Binding CurrentVolumeDisplay}" Width="0.85*"/>
-                            <DataGridTextColumn Header="{loc:Loc Key=BREW_AGING_COL_RELEASE_DATE}" Binding="{Binding TargetReleaseDisplay}" Width="0.85*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=DISCARD_COL_BATCH}" Binding="{Binding BatchNumber}" Width="1.2*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=DISCARD_COL_UNITS}" Binding="{Binding UnitsCount}" Width="0.55*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=DISCARD_COL_CURRENT_VOLUME}" Binding="{Binding CurrentVolumeDisplay}" Width="0.85*"/>
+                            <DataGridTextColumn Header="{loc:Loc Key=DISCARD_COL_RELEASE_DATE}" Binding="{Binding TargetReleaseDisplay}" Width="0.85*"/>
                             <DataGridTemplateColumn Width="110">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Content="{loc:Loc Key=BREW_AGING_BTN_DISCARD}"
+                                        <Button Content="{loc:Loc Key=DISCARD_BTN_DISCARD}"
                                                 Click="DiscardAgingLotRow_Click"
                                                 Tag="{Binding LotId}"
                                                 Style="{StaticResource TableCellButtonStyle}"/>
@@ -83,7 +86,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Панель поштучного списания кег выбранного лота -->
+                    <!-- Панель поштучного списания единиц выбранного лота -->
                     <Border Grid.Row="1"
                             x:Name="LotItemsDiscardPanel"
                             Visibility="Collapsed"
@@ -107,7 +110,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
 
-                            <Button Content="{loc:Loc Key=BREW_AGING_BTN_DISCARD}"
+                            <Button Content="{loc:Loc Key=DISCARD_BTN_DISCARD}"
                                     Click="DiscardSelectedItems_Click"
                                     Height="{StaticResource ButtonHeight}"
                                     HorizontalAlignment="Left"

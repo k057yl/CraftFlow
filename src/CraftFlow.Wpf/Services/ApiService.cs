@@ -503,11 +503,11 @@ public class ApiService
         PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_RELEASE, request);
 
     // --- MRP ---
-    public async Task<Result<MrpReportDto>> GetMrpRequirementsAsync(List<Guid>? batchIds = null)
+    public async Task<Result<MrpReportDto>> GetMrpRequirementsAsync(CalculateMrpRequestDto request)
     {
         try
         {
-            var (isSuccess, jsonOrError) = await PostAndReadAsync(ApiEndpoints.Mrp.REQUIREMENTS, new { BatchIds = batchIds });
+            var (isSuccess, jsonOrError) = await PostAndReadAsync(ApiEndpoints.Mrp.REQUIREMENTS, request);
 
             if (isSuccess && !string.IsNullOrWhiteSpace(jsonOrError))
             {
@@ -524,11 +524,12 @@ public class ApiService
                 }
             }
 
-            return Result.Failure<MrpReportDto>(Error.NotFound(ErrorCodes.General.NOT_FOUND));
+            return Result.Failure<MrpReportDto>(Error.Failure(
+                string.IsNullOrWhiteSpace(jsonOrError) ? ErrorCodes.General.VALUE_REQUIRED : jsonOrError));
         }
-        catch
+        catch (Exception ex)
         {
-            return Result.Failure<MrpReportDto>(Error.Failure(ErrorCodes.General.VALUE_REQUIRED));
+            return Result.Failure<MrpReportDto>(Error.Failure(ex.Message));
         }
     }
 }

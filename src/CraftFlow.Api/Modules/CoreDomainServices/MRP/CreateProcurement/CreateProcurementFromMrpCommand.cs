@@ -9,10 +9,9 @@ using MediatR;
 namespace CraftFlow.Api.Modules.CoreDomainServices.MRP.CreateProcurement;
 
 public sealed record CreateProcurementFromMrpCommand(
-    Guid SupplierId,
     Guid WarehouseId,
-    List<MrpPurchaseItemRequestDto> Items
-) : IRequest<Result<Guid>>, IRequirePermission, IRequirePlanFeature
+    List<MrpSupplierOrderGroupDto> SupplierOrders
+) : IRequest<Result<int>>, IRequirePermission, IRequirePlanFeature
 {
     public AppPermission RequiredPermission => AppPermission.PROCUREMENT_RECEIVE;
     public PlanFeatures RequiredFeature => PlanFeatures.MRP_PLANNING;

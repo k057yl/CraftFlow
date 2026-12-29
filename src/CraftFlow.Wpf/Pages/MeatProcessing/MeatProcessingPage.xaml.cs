@@ -4,11 +4,14 @@ using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Dtos.MeatProcessing;
+using CraftFlow.SharedKernel.Dtos.MeatProcessing.Aging;
 using CraftFlow.SharedKernel.Enums;
 using CraftFlow.SharedKernel.Enums.Inventory;
+using CraftFlow.SharedKernel.Enums.MeatProcessing;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.MeatProcessing;
 using CraftFlow.Wpf.Pages.MeatProcessing.Windows;
+using CraftFlow.Wpf.Pages.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -54,6 +57,7 @@ public partial class MeatProcessingPage : Page
     private const string KEY_READING_ADDED = "MEAT_MSG_READING_ADDED";
     private const string KEY_COMPLETED = "MEAT_MSG_COMPLETED";
     private const string KEY_STAGE_CHANGED = "MEAT_MSG_STAGE_CHANGED";
+    private const string KEY_UOM_KG = "UOM_KG";
     private const string READING_TURN_TAG = "Turn/Smoke";
     private const string READING_DATE_FMT = "dd.MM HH:mm";
     private const string READING_SEP = " | ";
@@ -81,8 +85,46 @@ public partial class MeatProcessingPage : Page
         MeatDiscardView.StatusTextBlock = StatusTextBlock;
         MeatDiscardView.ActiveBatches = ActiveProductionBatches;
         MeatDiscardView.OnDataChangedAsync = LoadDataAsync;
+        MeatDiscardView.DiscardBatchAsync = (batchId, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                $"{ApiEndpoints.MeatProcessing.BATCHES}/{batchId}/{ApiEndpoints.MeatProcessing.DISCARD}",
+                new { Reason = reason });
+        MeatDiscardView.LoadAgingLotsAsync = LoadMeatAgingLotsForDiscardAsync;
+        MeatDiscardView.DiscardAgingLotAsync = (lotId, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                ApiEndpoints.MeatProcessing.DiscardAgingLot(lotId),
+                new DiscardMeatAgingLotRequest(null, reason));
+        MeatDiscardView.DiscardAgingItemsAsync = (lotId, itemIds, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                ApiEndpoints.MeatProcessing.DiscardAgingLotItems(lotId),
+                new DiscardMeatAgingItemsRequest(itemIds, reason));
 
         Loaded += async (_, _) => await LoadDataAsync();
+    }
+
+    private static async Task<List<DiscardAgingLotUiModel>> LoadMeatAgingLotsForDiscardAsync()
+    {
+        var lots = await ApiService.Instance.GetAsync<List<MeatAgingLotDto>>(ApiEndpoints.MeatProcessing.AGING_LOTS_ACTIVE) ?? [];
+        var unitKg = Get(KEY_UOM_KG);
+
+        return lots.Select(l => new DiscardAgingLotUiModel
+        {
+            LotId = l.Id,
+            BatchNumber = l.BatchNumber,
+            UnitsCount = l.UnitsCount,
+            CurrentQuantity = l.CurrentQuantityKg,
+            UnitLabel = unitKg,
+            TargetReleaseDate = l.TargetReleaseDate,
+            Items = l.Items
+                .Where(i => i.State == MeatAgingItemState.IN_CHAMBER)
+                .Select(i => new DiscardAgingItemUiModel
+                {
+                    ItemId = i.Id,
+                    ItemNumber = i.ItemNumber,
+                    CurrentQuantity = i.CurrentWeightKg,
+                    UnitLabel = unitKg
+                }).ToList()
+        }).ToList();
     }
 
     private async Task LoadDataAsync()
@@ -208,7 +250,7 @@ public partial class MeatProcessingPage : Page
         {
             await LoadDataAsync();
             await MeatAgingView.LoadAgingDataAsync();
-            await MeatDiscardView.LoadAgingLotsAsync();
+            await MeatDiscardView.RefreshAgingLotsAsync();
             MeatProcessingTabControl.SelectedItem = MeatAgingTabItem;
             SetStatus(KEY_STAGE_CHANGED, Brushes.Green);
         }
@@ -259,7 +301,7 @@ public partial class MeatProcessingPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            await MeatDiscardView.LoadAgingLotsAsync();
+            await MeatDiscardView.RefreshAgingLotsAsync();
 
             if (dialog.WasSentToAging)
             {

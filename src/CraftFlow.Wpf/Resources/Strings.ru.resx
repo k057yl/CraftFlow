@@ -150,6 +150,10 @@
 	<data name="WRITEOFF_ERR_EMPTY_SELECTION" xml:space="preserve"><value>Укажите списываемый вес или выберите конкретные единицы!</value></data>
 	<data name="WRITEOFF_ERR_EXCEEDS_STOCK_FMT" xml:space="preserve"><value>Списываемый вес ({0:N2} кг) превышает доступный остаток ({1:N2} кг)!</value></data>
 
+	<data name="WRITEOFF_BTN_LOT" xml:space="preserve"><value>Списать партию</value></data>
+	<data name="WRITEOFF_MSG_LOT_SUCCESS" xml:space="preserve"><value>Партия списана.</value></data>
+	
+
 	<!-- ========================================== -->
 	<!-- График динамики веса и отклонение выхода   -->
 	<!-- ========================================== -->
@@ -171,4 +175,24 @@
 	<data name="AGING_CHART_SUBTITLE_POINTS_FMT" xml:space="preserve"><value>Контрольных взвешиваний: {0}</value></data>
 	<data name="AGING_CHART_SUBTITLE_NO_POINTS" xml:space="preserve"><value>Контрольные взвешивания ещё не вносились</value></data>
 	<data name="AGING_READING_WEIGHT_SHRINKAGE_FMT" xml:space="preserve"><value>{0:0.###} {1} (-{2:0.#}%)</value></data>
+
+	<!-- ========================================== -->
+	<!-- Универсальное списание и браковка          -->
+	<!-- ========================================== -->
+	<data name="DISCARD_GROUP_BATCH" xml:space="preserve"><value>Браковка активной партии</value></data>
+	<data name="DISCARD_LABEL_SELECT_BATCH" xml:space="preserve"><value>Выберите партию:</value></data>
+	<data name="DISCARD_LABEL_REASON" xml:space="preserve"><value>Причина браковки / списания:</value></data>
+	<data name="DISCARD_BTN_SUBMIT" xml:space="preserve"><value>Забраковать партию</value></data>
+	<data name="DISCARD_MSG_BATCH_SUCCESS" xml:space="preserve"><value>Партия успешно забракована и списана.</value></data>
+	<data name="DISCARD_CONFIRM_BATCH" xml:space="preserve"><value>Вы действительно хотите забраковать и списать выбранную партию? Это действие необратимо.</value></data>
+
+	<data name="DISCARD_GROUP_AGING_LOTS" xml:space="preserve"><value>Лоты и единицы на выдержке</value></data>
+	<data name="DISCARD_COL_BATCH" xml:space="preserve"><value>Партия</value></data>
+	<data name="DISCARD_COL_UNITS" xml:space="preserve"><value>Шт.</value></data>
+	<data name="DISCARD_COL_CURRENT_VOLUME" xml:space="preserve"><value>Остаток</value></data>
+	<data name="DISCARD_COL_RELEASE_DATE" xml:space="preserve"><value>Дата выпуска</value></data>
+	<data name="DISCARD_BTN_DISCARD" xml:space="preserve"><value>Списать</value></data>
+	<data name="DISCARD_MSG_LOT_SUCCESS" xml:space="preserve"><value>Выбранный лот / единицы списаны.</value></data>
+	<data name="DISCARD_CONFIRM_LOT" xml:space="preserve"><value>Списать выбранный лот целиком?</value></data>
+	<data name="DISCARD_CONFIRM_ITEMS_FMT" xml:space="preserve"><value>Списать выбранные единицы ({0} шт.)?</value></data>
 </root>

@@ -5,7 +5,7 @@ namespace CraftFlow.Wpf.Windows;
 
 public partial class ConfirmWindow : Window
 {
-    private const string KEY_DEFAULT_TITLE = "UI_CONFIRM_ACTION_TITLE";
+    private const string KEY_DEFAULT_TITLE = "UI_TITLE_CONFIRM_ACTION";
     private const string STYLE_SUCCESS_BUTTON = "SuccessButtonStyle";
 
     public ConfirmWindow(string title, string message, bool isSuccess = false)

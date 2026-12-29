@@ -1,8 +1,5 @@
-﻿using CraftFlow.SharedKernel.Constants.Endpoints;
-using CraftFlow.SharedKernel.Dtos.Brewery.Aging;
-using CraftFlow.SharedKernel.Enums.Brewery;
-using CraftFlow.Wpf.Models;
-using CraftFlow.Wpf.Services;
+﻿using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Windows;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
@@ -10,17 +7,19 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using static CraftFlow.Wpf.Services.LocalizationService;
 
-namespace CraftFlow.Wpf.Pages.Brewery.Controls;
+namespace CraftFlow.Wpf.Pages.Windows;
 
-public sealed class BrewDiscardAgingItemUiModel : INotifyPropertyChanged
+public sealed class DiscardAgingItemUiModel : INotifyPropertyChanged
 {
-    private const string DISPLAY_FMT = "{0} ({1:0.##} L)";
+    private const string DISPLAY_FMT = "{0} ({1:0.###} {2})";
+    private const string DEFAULT_UNIT_LABEL = "kg";
     private bool _isSelected;
 
     public Guid ItemId { get; init; }
     public string ItemNumber { get; init; } = string.Empty;
-    public decimal CurrentVolume { get; init; }
-    public string DisplayName => string.Format(DISPLAY_FMT, ItemNumber, CurrentVolume);
+    public decimal CurrentQuantity { get; init; }
+    public string UnitLabel { get; init; } = DEFAULT_UNIT_LABEL;
+    public string DisplayName => string.Format(DISPLAY_FMT, ItemNumber, CurrentQuantity, UnitLabel);
 
     public bool IsSelected
     {
@@ -38,28 +37,33 @@ public sealed class BrewDiscardAgingItemUiModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-public sealed class BrewDiscardAgingLotUiModel
+public sealed class DiscardAgingLotUiModel
 {
-    private const string VOLUME_UNIT = "L";
     private const string DATE_FMT = "dd.MM.yyyy";
+    private const string DEFAULT_UNIT_LABEL = "kg";
 
     public Guid LotId { get; init; }
     public string BatchNumber { get; init; } = string.Empty;
     public int UnitsCount { get; init; }
     public decimal CurrentQuantity { get; init; }
+    public string UnitLabel { get; init; } = DEFAULT_UNIT_LABEL;
     public DateTime TargetReleaseDate { get; init; }
-    public IReadOnlyList<BrewAgingLotItemDto> Items { get; init; } = [];
+    public IReadOnlyList<DiscardAgingItemUiModel> Items { get; init; } = [];
 
-    public string CurrentVolumeDisplay => $"{CurrentQuantity:0.##} {VOLUME_UNIT}";
+    public string CurrentVolumeDisplay => $"{CurrentQuantity:0.##} {UnitLabel}";
     public string TargetReleaseDisplay => TargetReleaseDate.ToLocalTime().ToString(DATE_FMT);
 }
 
-public partial class BreweryDiscardControl : UserControl
+public partial class BatchDiscardControl : UserControl
 {
     private const string KEY_ERR_INVALID_INPUT = "UI_MSG_INVALID_INPUT_FIELDS";
-    private const string KEY_MSG_BATCH_DISCARDED = "BREW_DISCARD_MSG_SUCCESS";
-    private const string KEY_MSG_LOT_DISCARDED = "BREW_AGING_MSG_DISCARDED";
     private const string KEY_DATA_LOAD_ERR = "UI_ERR_DATA_LOAD_FMT";
+    private const string KEY_TITLE_CONFIRM = "UI_TITLE_CONFIRM_ACTION";
+    private const string KEY_CONFIRM_BATCH = "DISCARD_CONFIRM_BATCH";
+    private const string KEY_CONFIRM_LOT = "DISCARD_CONFIRM_LOT";
+    private const string KEY_CONFIRM_ITEMS_FMT = "DISCARD_CONFIRM_ITEMS_FMT";
+    private const string KEY_MSG_BATCH_SUCCESS = "DISCARD_MSG_BATCH_SUCCESS";
+    private const string KEY_MSG_LOT_SUCCESS = "DISCARD_MSG_LOT_SUCCESS";
     private const string DEFAULT_DISCARD_REASON = "Manual discard";
 
     private ObservableCollection<LookupItem> _activeBatches = [];
@@ -73,41 +77,52 @@ public partial class BreweryDiscardControl : UserControl
         }
     }
 
-    public ObservableCollection<BrewDiscardAgingLotUiModel> AgingLots { get; } = [];
-    public ObservableCollection<BrewDiscardAgingItemUiModel> SelectedLotItems { get; } = [];
+    public ObservableCollection<DiscardAgingLotUiModel> AgingLots { get; } = [];
+    public ObservableCollection<DiscardAgingItemUiModel> SelectedLotItems { get; } = [];
 
     public TextBlock? StatusTextBlock { get; set; }
     public Func<Task>? OnDataChangedAsync { get; set; }
 
-    public BreweryDiscardControl()
+    public Func<Guid, string, Task<(bool IsSuccess, string Error)>>? DiscardBatchAsync { get; set; }
+
+    private Func<Task<List<DiscardAgingLotUiModel>>>? _loadAgingLotsAsync;
+    public Func<Task<List<DiscardAgingLotUiModel>>>? LoadAgingLotsAsync
+    {
+        get => _loadAgingLotsAsync;
+        set
+        {
+            _loadAgingLotsAsync = value;
+            AgingLotsGroupBox.Visibility = value != null ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    public Func<Guid, string, Task<(bool IsSuccess, string Error)>>? DiscardAgingLotAsync { get; set; }
+    public Func<Guid, List<Guid>, string, Task<(bool IsSuccess, string Error)>>? DiscardAgingItemsAsync { get; set; }
+
+    public BatchDiscardControl()
     {
         InitializeComponent();
         DiscardBatchComboBox.ItemsSource = ActiveBatches;
         DiscardAgingLotsDataGrid.ItemsSource = AgingLots;
         LotItemsListBox.ItemsSource = SelectedLotItems;
 
-        Loaded += async (_, _) => await LoadAgingLotsAsync();
+        Loaded += async (_, _) => await RefreshAgingLotsAsync();
     }
 
-    public async Task LoadAgingLotsAsync()
+    public async Task RefreshAgingLotsAsync()
     {
+        if (LoadAgingLotsAsync is null)
+            return;
+
         try
         {
-            var selectedLotId = (DiscardAgingLotsDataGrid.SelectedItem as BrewDiscardAgingLotUiModel)?.LotId;
-            var lots = await ApiService.Instance.GetAsync<List<BrewAgingLotDto>>(ApiEndpoints.Brewery.AGING_LOTS_ACTIVE) ?? [];
+            var selectedLotId = (DiscardAgingLotsDataGrid.SelectedItem as DiscardAgingLotUiModel)?.LotId;
+            var lots = await LoadAgingLotsAsync() ?? [];
 
             AgingLots.Clear();
-            foreach (var l in lots)
+            foreach (var lot in lots)
             {
-                AgingLots.Add(new BrewDiscardAgingLotUiModel
-                {
-                    LotId = l.Id,
-                    BatchNumber = l.BatchNumber,
-                    UnitsCount = l.UnitsCount,
-                    CurrentQuantity = l.CurrentQuantity,
-                    TargetReleaseDate = l.TargetReleaseDate,
-                    Items = l.Items
-                });
+                AgingLots.Add(lot);
             }
 
             if (selectedLotId.HasValue)
@@ -125,26 +140,21 @@ public partial class BreweryDiscardControl : UserControl
 
     private void DiscardAgingLotsDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        UpdateSelectedLotItems(DiscardAgingLotsDataGrid.SelectedItem as BrewDiscardAgingLotUiModel);
+        UpdateSelectedLotItems(DiscardAgingLotsDataGrid.SelectedItem as DiscardAgingLotUiModel);
     }
 
-    private void UpdateSelectedLotItems(BrewDiscardAgingLotUiModel? lot)
+    private void UpdateSelectedLotItems(DiscardAgingLotUiModel? lot)
     {
         SelectedLotItems.Clear();
-        if (lot is null)
+        if (lot is null || lot.Items.Count == 0)
         {
             LotItemsDiscardPanel.Visibility = Visibility.Collapsed;
             return;
         }
 
-        foreach (var item in lot.Items.Where(i => i.State == BrewAgingItemState.IN_CHAMBER))
+        foreach (var item in lot.Items)
         {
-            SelectedLotItems.Add(new BrewDiscardAgingItemUiModel
-            {
-                ItemId = item.Id,
-                ItemNumber = item.ItemNumber,
-                CurrentVolume = item.CurrentVolume
-            });
+            SelectedLotItems.Add(item);
         }
 
         LotItemsDiscardPanel.Visibility = SelectedLotItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -152,7 +162,8 @@ public partial class BreweryDiscardControl : UserControl
 
     private async void DiscardBatch_Click(object sender, RoutedEventArgs e)
     {
-        if (DiscardBatchComboBox.SelectedValue is not Guid batchId ||
+        if (DiscardBatchAsync is null ||
+            DiscardBatchComboBox.SelectedValue is not Guid batchId ||
             batchId == Guid.Empty ||
             string.IsNullOrWhiteSpace(DiscardReasonTextBox.Text))
         {
@@ -160,66 +171,61 @@ public partial class BreweryDiscardControl : UserControl
             return;
         }
 
-        var url = $"{ApiEndpoints.Brewery.BATCHES}/{batchId}/{ApiEndpoints.Brewery.DISCARD}";
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(url, new
-        {
-            BrewBatchId = batchId,
-            Reason = DiscardReasonTextBox.Text.Trim()
-        });
+        if (!ConfirmWindow.Show(Window.GetWindow(this), KEY_CONFIRM_BATCH))
+            return;
+
+        var (isSuccess, error) = await DiscardBatchAsync(batchId, DiscardReasonTextBox.Text.Trim());
 
         if (isSuccess)
         {
-            SetStatus(KEY_MSG_BATCH_DISCARDED, Brushes.OrangeRed);
-
+            SetStatus(KEY_MSG_BATCH_SUCCESS, Brushes.OrangeRed);
             DiscardBatchComboBox.SelectedValue = null;
             DiscardReasonTextBox.Clear();
 
             if (OnDataChangedAsync != null)
-            {
                 await OnDataChangedAsync();
-            }
         }
         else
         {
-            SetStatusRaw(contentOrError, Brushes.Red);
+            SetStatusRaw(error, Brushes.Red);
         }
     }
 
     private async void DiscardAgingLotRow_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { Tag: Guid lotId } || lotId == Guid.Empty)
+        if (DiscardAgingLotAsync is null || sender is not Button { Tag: Guid lotId } || lotId == Guid.Empty)
         {
             SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
         }
 
+        if (!ConfirmWindow.Show(Window.GetWindow(this), KEY_CONFIRM_LOT))
+            return;
+
         var reason = string.IsNullOrWhiteSpace(DiscardReasonTextBox.Text)
             ? DEFAULT_DISCARD_REASON
             : DiscardReasonTextBox.Text.Trim();
 
-        var url = ApiEndpoints.Brewery.DiscardAgingLot(lotId);
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(url, new DiscardBrewAgingLotRequest(reason, null));
+        var (isSuccess, error) = await DiscardAgingLotAsync(lotId, reason);
 
         if (isSuccess)
         {
             DiscardReasonTextBox.Clear();
-            await LoadAgingLotsAsync();
-            SetStatus(KEY_MSG_LOT_DISCARDED, Brushes.OrangeRed);
+            await RefreshAgingLotsAsync();
+            SetStatus(KEY_MSG_LOT_SUCCESS, Brushes.OrangeRed);
 
             if (OnDataChangedAsync != null)
-            {
                 await OnDataChangedAsync();
-            }
         }
         else
         {
-            SetStatusRaw(contentOrError, Brushes.Red);
+            SetStatusRaw(error, Brushes.Red);
         }
     }
 
     private async void DiscardSelectedItems_Click(object sender, RoutedEventArgs e)
     {
-        if (DiscardAgingLotsDataGrid.SelectedItem is not BrewDiscardAgingLotUiModel selectedLot)
+        if (DiscardAgingItemsAsync is null || DiscardAgingLotsDataGrid.SelectedItem is not DiscardAgingLotUiModel selectedLot)
         {
             SetStatus(KEY_ERR_INVALID_INPUT, Brushes.Red);
             return;
@@ -236,29 +242,32 @@ public partial class BreweryDiscardControl : UserControl
             return;
         }
 
+        var confirmMsg = string.Format(Get(KEY_CONFIRM_ITEMS_FMT), selectedIds.Count);
+        var confirmWin = new ConfirmWindow(Get(KEY_TITLE_CONFIRM), confirmMsg)
+        {
+            Owner = Window.GetWindow(this)
+        };
+        if (confirmWin.ShowDialog() != true)
+            return;
+
         var reason = string.IsNullOrWhiteSpace(DiscardReasonTextBox.Text)
             ? DEFAULT_DISCARD_REASON
             : DiscardReasonTextBox.Text.Trim();
 
-        var url = ApiEndpoints.Brewery.DiscardAgingLotItems(selectedLot.LotId);
-        var (isSuccess, contentOrError) = await ApiService.Instance.PostAndReadAsync(
-            url,
-            new DiscardBrewAgingItemsRequest(selectedIds, reason));
+        var (isSuccess, error) = await DiscardAgingItemsAsync(selectedLot.LotId, selectedIds, reason);
 
         if (isSuccess)
         {
             DiscardReasonTextBox.Clear();
-            await LoadAgingLotsAsync();
-            SetStatus(KEY_MSG_LOT_DISCARDED, Brushes.OrangeRed);
+            await RefreshAgingLotsAsync();
+            SetStatus(KEY_MSG_LOT_SUCCESS, Brushes.OrangeRed);
 
             if (OnDataChangedAsync != null)
-            {
                 await OnDataChangedAsync();
-            }
         }
         else
         {
-            SetStatusRaw(contentOrError, Brushes.Red);
+            SetStatusRaw(error, Brushes.Red);
         }
     }
 

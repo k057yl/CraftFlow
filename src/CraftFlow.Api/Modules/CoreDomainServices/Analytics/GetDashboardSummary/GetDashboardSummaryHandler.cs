@@ -157,7 +157,7 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .AsNoTracking()
             .Where(o => o.CreatedAt >= fromUtc
                      && o.CreatedAt <= toUtc
-                     && o.Status != OrderState.Cancelled)
+                     && o.Status != OrderState.CANCELLED)
             .Select(o => new { o.TotalAmount, o.DiscountAmount })
             .ToListAsync(cancellationToken);
 
@@ -165,7 +165,7 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .AsNoTracking()
             .Where(o => o.CreatedAt >= prevFromUtc
                      && o.CreatedAt <= prevToUtc
-                     && o.Status != OrderState.Cancelled)
+                     && o.Status != OrderState.CANCELLED)
             .Select(o => o.TotalAmount)
             .ToListAsync(cancellationToken);
 
@@ -233,7 +233,7 @@ public sealed class GetDashboardSummaryHandler : IRequestHandler<GetDashboardSum
             .AsNoTracking()
             .Where(o => o.CreatedAt >= fromUtc
                      && o.CreatedAt <= toUtc
-                     && o.Status != OrderState.Cancelled)
+                     && o.Status != OrderState.CANCELLED)
             .SelectMany(o => o.Items)
             .Join(_dbContext.StockLots.AsNoTracking(),
                 item => item.StockLotId,

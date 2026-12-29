@@ -5,6 +5,7 @@ using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
+using CraftFlow.Wpf.Pages.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
@@ -18,6 +19,9 @@ public partial class CheeseMakingPage : Page
 {
     private const string KEY_DATA_LOADED_SUCCESS = "UI_MSG_DATA_LOADED_SUCCESS";
     private const string KEY_ERR_DATA_LOAD_FMT = "UI_ERR_DATA_LOAD_FMT";
+    private const string KEY_UOM_KG = "UOM_KG";
+    private const string SEGMENT_ITEMS = "items";
+    private const string SEGMENT_DISCARD = "discard";
     private const int TIMER_INTERVAL_SECONDS = 1;
 
     public ObservableCollection<LookupItem> DestinationWarehouses { get; } = [];
@@ -45,7 +49,6 @@ public partial class CheeseMakingPage : Page
 
         BrewhouseView.ParentPage = this;
         AgingView.ParentPage = this;
-        DiscardView.ParentPage = this;
 
         AgingView.Warehouses = DestinationWarehouses;
         AgingView.CompletedBatches = CompletedBatches;
@@ -54,13 +57,73 @@ public partial class CheeseMakingPage : Page
         AgingView.AgingLotsSummary = AgingLotsSummary;
 
         DiscardView.ActiveBatches = ActiveBatches;
-        DiscardView.AgingLotsSummary = AgingLotsSummary;
+        DiscardView.OnDataChangedAsync = LoadDataAsync;
+        DiscardView.DiscardBatchAsync = (batchId, reason) =>
+            ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.BATCHES_DISCARD, new
+            {
+                BatchId = batchId,
+                Reason = reason
+            });
+        DiscardView.LoadAgingLotsAsync = LoadCheeseAgingLotsForDiscardAsync;
+        DiscardView.DiscardAgingLotAsync = (lotId, reason) =>
+        {
+            var lot = AgingLotsSummary.FirstOrDefault(l => (l.LotId != Guid.Empty ? l.LotId : l.Id) == lotId);
+            return ApiService.Instance.PostAndReadAsync($"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{SEGMENT_DISCARD}", new
+            {
+                AgingLotId = lotId,
+                Quantity = lot?.InitialQuantity ?? 0m,
+                UnitsToRemove = lot?.UnitsCount ?? 0,
+                Reason = reason
+            });
+        };
+        DiscardView.DiscardAgingItemsAsync = (lotId, itemIds, reason) =>
+            ApiService.Instance.PostAndReadAsync(ApiEndpoints.CheeseMaking.AGING_LOTS_DISCARD_ITEMS, new
+            {
+                AgingLotId = lotId,
+                ItemIds = itemIds,
+                Reason = reason
+            });
 
         _uiTimer.Interval = TimeSpan.FromSeconds(TIMER_INTERVAL_SECONDS);
         _uiTimer.Tick += UiTimer_Tick;
 
         Loaded += CheeseMakingPage_Loaded;
         Unloaded += CheeseMakingPage_Unloaded;
+    }
+
+    private static async Task<List<DiscardAgingLotUiModel>> LoadCheeseAgingLotsForDiscardAsync()
+    {
+        var lots = await ApiService.Instance.GetAsync<List<AgingLotSummaryDto>>(ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE) ?? [];
+        var unitKg = Get(KEY_UOM_KG);
+        var result = new List<DiscardAgingLotUiModel>(lots.Count);
+
+        foreach (var l in lots)
+        {
+            var resolvedLotId = l.LotId != Guid.Empty ? l.LotId : l.Id;
+            var items = await ApiService.Instance.GetAsync<List<GetAgingLotItemDto>>(
+                $"{ApiEndpoints.CheeseMaking.AGING_LOTS_ACTIVE}/{resolvedLotId}/{SEGMENT_ITEMS}") ?? [];
+
+            result.Add(new DiscardAgingLotUiModel
+            {
+                LotId = resolvedLotId,
+                BatchNumber = l.BatchNumber,
+                UnitsCount = l.UnitsCount,
+                CurrentQuantity = l.InitialQuantity,
+                UnitLabel = unitKg,
+                TargetReleaseDate = DateTime.UtcNow.AddDays(l.TargetDays - l.DaysInChamber),
+                Items = items
+                    .Where(i => string.IsNullOrEmpty(i.DiscardReason) && i.CurrentWeight > 0)
+                    .Select(i => new DiscardAgingItemUiModel
+                    {
+                        ItemId = i.Id,
+                        ItemNumber = i.ItemNumber,
+                        CurrentQuantity = i.CurrentWeight,
+                        UnitLabel = unitKg
+                    }).ToList()
+            });
+        }
+
+        return result;
     }
 
     private async void CheeseMakingPage_Loaded(object sender, System.Windows.RoutedEventArgs e)
@@ -128,6 +191,8 @@ public partial class CheeseMakingPage : Page
                 }
             }
             catch { }
+
+            await DiscardView.RefreshAgingLotsAsync();
 
             SetStatus(KEY_DATA_LOADED_SUCCESS, Brushes.Green);
         }

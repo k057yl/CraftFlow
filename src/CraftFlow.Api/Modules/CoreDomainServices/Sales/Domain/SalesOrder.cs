@@ -34,7 +34,7 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
             TenantId = tenantId,
             CustomerId = customerId,
             WarehouseId = warehouseId,
-            Status = OrderState.Draft,
+            Status = OrderState.DRAFT,
             SubtotalAmount = 0m,
             DiscountAmount = 0m,
             TotalAmount = 0m,
@@ -53,7 +53,7 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
         string discountSource = "NONE")
     {
         EnsureMachine();
-        if (Status != OrderState.Draft)
+        if (Status != OrderState.DRAFT)
             throw new InvalidOperationException(ErrorCodes.Sales.INVALID_ORDER_STATUS);
 
         var item = SalesOrderItem.Create(stockLotId, quantity, unitPrice, discountPercentage, discountSource);
@@ -68,20 +68,20 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
     public void Confirm()
     {
         EnsureMachine();
-        _stateMachine!.Fire(OrderTrigger.Confirm);
+        _stateMachine!.Fire(OrderTrigger.CONFIRM);
     }
 
     public void Ship()
     {
         EnsureMachine();
         ShippedAt = DateTime.UtcNow;
-        _stateMachine!.Fire(OrderTrigger.Ship);
+        _stateMachine!.Fire(OrderTrigger.SHIP);
     }
 
     public void Cancel()
     {
         EnsureMachine();
-        _stateMachine!.Fire(OrderTrigger.Cancel);
+        _stateMachine!.Fire(OrderTrigger.CANCEL);
     }
 
     private void EnsureMachine()
@@ -97,16 +97,16 @@ public sealed class SalesOrder : AggregateRoot, ITenantEntity
             s => Status = s
         );
 
-        _stateMachine.Configure(OrderState.Draft)
-            .Permit(OrderTrigger.Confirm, OrderState.Confirmed)
-            .Permit(OrderTrigger.Ship, OrderState.Shipped)
-            .Permit(OrderTrigger.Cancel, OrderState.Cancelled);
+        _stateMachine.Configure(OrderState.DRAFT)
+            .Permit(OrderTrigger.CONFIRM, OrderState.CONFIRMED)
+            .Permit(OrderTrigger.SHIP, OrderState.SHIPPED)
+            .Permit(OrderTrigger.CANCEL, OrderState.CANCELLED);
 
-        _stateMachine.Configure(OrderState.Confirmed)
-            .Permit(OrderTrigger.Ship, OrderState.Shipped)
-            .Permit(OrderTrigger.Cancel, OrderState.Cancelled);
+        _stateMachine.Configure(OrderState.CONFIRMED)
+            .Permit(OrderTrigger.SHIP, OrderState.SHIPPED)
+            .Permit(OrderTrigger.CANCEL, OrderState.CANCELLED);
 
-        _stateMachine.Configure(OrderState.Shipped);
-        _stateMachine.Configure(OrderState.Cancelled);
+        _stateMachine.Configure(OrderState.SHIPPED);
+        _stateMachine.Configure(OrderState.CANCELLED);
     }
 }

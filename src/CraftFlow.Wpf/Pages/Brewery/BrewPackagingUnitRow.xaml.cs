@@ -1,14 +1,17 @@
 ﻿using CraftFlow.SharedKernel.Constants.Endpoints;
 using CraftFlow.SharedKernel.Dtos.Brewery;
+using CraftFlow.SharedKernel.Dtos.Brewery.Aging;
 using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.CheeseMaking;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Enums;
+using CraftFlow.SharedKernel.Enums.Brewery;
 using CraftFlow.SharedKernel.Enums.Inventory;
 using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Models.Brewery;
 using CraftFlow.Wpf.Pages.Brewery.Windows;
+using CraftFlow.Wpf.Pages.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -55,6 +58,7 @@ public partial class BreweryPage : Page
     private const string KEY_MSG_READING_ADDED = "BREW_MSG_READING_ADDED";
     private const string KEY_MSG_MOVED_CONDITIONING = "BREW_MSG_MOVED_CONDITIONING";
     private const string KEY_DRY_HOP_TAG = "BREW_TAG_DRY_HOP";
+    private const string VOLUME_UNIT = "L";
     private const string DATE_FORMAT = "dd.MM HH:mm";
     private const string READING_SEPARATOR = " | ";
 
@@ -81,8 +85,45 @@ public partial class BreweryPage : Page
         BreweryDiscardView.StatusTextBlock = StatusTextBlock;
         BreweryDiscardView.ActiveBatches = ActiveProductionBatches;
         BreweryDiscardView.OnDataChangedAsync = LoadDataAsync;
+        BreweryDiscardView.DiscardBatchAsync = (batchId, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                $"{ApiEndpoints.Brewery.BATCHES}/{batchId}/{ApiEndpoints.Brewery.DISCARD}",
+                new { BrewBatchId = batchId, Reason = reason });
+        BreweryDiscardView.LoadAgingLotsAsync = LoadBrewAgingLotsForDiscardAsync;
+        BreweryDiscardView.DiscardAgingLotAsync = (lotId, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                ApiEndpoints.Brewery.DiscardAgingLot(lotId),
+                new DiscardBrewAgingLotRequest(reason, null));
+        BreweryDiscardView.DiscardAgingItemsAsync = (lotId, itemIds, reason) =>
+            ApiService.Instance.PostAndReadAsync(
+                ApiEndpoints.Brewery.DiscardAgingLotItems(lotId),
+                new DiscardBrewAgingItemsRequest(itemIds, reason));
 
         Loaded += async (s, e) => await LoadDataAsync();
+    }
+
+    private static async Task<List<DiscardAgingLotUiModel>> LoadBrewAgingLotsForDiscardAsync()
+    {
+        var lots = await ApiService.Instance.GetAsync<List<BrewAgingLotDto>>(ApiEndpoints.Brewery.AGING_LOTS_ACTIVE) ?? [];
+
+        return lots.Select(l => new DiscardAgingLotUiModel
+        {
+            LotId = l.Id,
+            BatchNumber = l.BatchNumber,
+            UnitsCount = l.UnitsCount,
+            CurrentQuantity = l.CurrentQuantity,
+            UnitLabel = VOLUME_UNIT,
+            TargetReleaseDate = l.TargetReleaseDate,
+            Items = l.Items
+                .Where(i => i.State == BrewAgingItemState.IN_CHAMBER)
+                .Select(i => new DiscardAgingItemUiModel
+                {
+                    ItemId = i.Id,
+                    ItemNumber = i.ItemNumber,
+                    CurrentQuantity = i.CurrentVolume,
+                    UnitLabel = VOLUME_UNIT
+                }).ToList()
+        }).ToList();
     }
 
     private async Task LoadDataAsync()
@@ -217,6 +258,7 @@ public partial class BreweryPage : Page
         {
             await LoadDataAsync();
             await BreweryAgingView.LoadAgingDataAsync();
+            await BreweryDiscardView.RefreshAgingLotsAsync();
             BreweryTabControl.SelectedItem = BrewAgingTabItem;
             SetStatus(KEY_MSG_MOVED_CONDITIONING, Brushes.Green);
         }
@@ -266,7 +308,7 @@ public partial class BreweryPage : Page
         if (dialog.ShowDialog() == true)
         {
             await LoadDataAsync();
-            await BreweryDiscardView.LoadAgingLotsAsync();
+            await BreweryDiscardView.RefreshAgingLotsAsync();
 
             if (dialog.WasSentToAging)
             {
