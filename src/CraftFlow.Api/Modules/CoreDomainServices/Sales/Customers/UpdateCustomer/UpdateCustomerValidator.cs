@@ -47,5 +47,21 @@ public sealed class UpdateCustomerValidator : AbstractValidator<UpdateCustomerCo
         RuleFor(x => x.PersonalDiscountPercentage)
             .InclusiveBetween(0m, 100m)
             .WithErrorCode(ErrorCodes.General.VALIDATION_ERROR);
+
+        RuleFor(x => x.PersonalDiscountPercentage)
+            .InclusiveBetween(0m, 100m)
+            .WithErrorCode(ErrorCodes.General.VALIDATION_ERROR);
+
+        RuleFor(x => x.Tier)
+            .IsInEnum()
+            .When(x => x.Tier.HasValue);
+
+        RuleFor(x => x.Channel)
+            .IsInEnum()
+            .When(x => x.Channel.HasValue);
+
+        RuleFor(x => x.PaymentTerms)
+            .IsInEnum()
+            .When(x => x.PaymentTerms.HasValue);
     }
 }

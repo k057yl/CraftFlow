@@ -38,5 +38,21 @@ public class CreateCustomerValidator : AbstractValidator<CreateCustomerCommand>
         RuleFor(x => x.Notes)
             .MaximumLength(1000)
             .When(x => !string.IsNullOrWhiteSpace(x.Notes));
+
+        RuleFor(x => x.Notes)
+            .MaximumLength(1000)
+            .When(x => !string.IsNullOrWhiteSpace(x.Notes));
+
+        RuleFor(x => x.PersonalDiscountPercentage)
+            .InclusiveBetween(0m, 100m);
+
+        RuleFor(x => x.Tier)
+            .IsInEnum();
+
+        RuleFor(x => x.Channel)
+            .IsInEnum();
+
+        RuleFor(x => x.PaymentTerms)
+            .IsInEnum();
     }
 }

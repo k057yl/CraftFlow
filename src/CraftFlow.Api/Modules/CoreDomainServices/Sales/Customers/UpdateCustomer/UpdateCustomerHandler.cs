@@ -32,7 +32,10 @@ public class UpdateCustomerHandler : IRequestHandler<UpdateCustomerCommand, Resu
             request.TaxId,
             request.DeliveryAddress,
             request.Notes,
-            request.PersonalDiscountPercentage);
+            request.PersonalDiscountPercentage,
+            request.Tier,
+            request.Channel,
+            request.PaymentTerms);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 

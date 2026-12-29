@@ -146,7 +146,8 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
                 shippedQuantity,
                 item.UnitPrice,
                 lineDiscount.DiscountPercentage,
-                lineDiscount.Source);
+                lineDiscount.Source,
+                lot.ItemId);
 
             if (lot.StorageLocations.Count > 0)
             {
@@ -176,6 +177,22 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
 
         order.Ship();
         customer.RegisterOrderPurchase(order.TotalAmount);
+
+        if (request.FulfillPreOrderId.HasValue && request.FulfillPreOrderId.Value != Guid.Empty)
+        {
+            var preOrder = await _dbContext.SalesOrders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.Id == request.FulfillPreOrderId.Value, cancellationToken);
+
+            if (preOrder != null)
+            {
+                var shippedByProductId = order.Items
+                    .GroupBy(i => i.ProductId)
+                    .ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
+
+                preOrder.ApplyFulfillment(shippedByProductId);
+            }
+        }
 
         _dbContext.SalesOrders.Add(order);
         await _dbContext.SaveChangesAsync(cancellationToken);

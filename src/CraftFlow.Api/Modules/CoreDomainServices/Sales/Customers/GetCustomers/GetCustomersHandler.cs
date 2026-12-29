@@ -19,7 +19,8 @@ public class GetCustomersHandler : IRequestHandler<GetCustomersQuery, Result<Lis
     {
         var customers = await _dbContext.Customers
             .AsNoTracking()
-            .OrderBy(c => c.Name)
+            .OrderByDescending(c => c.Tier)
+            .ThenBy(c => c.Name)
             .Select(c => new CustomerDto(
                 c.Id,
                 c.Name,
@@ -31,7 +32,10 @@ public class GetCustomersHandler : IRequestHandler<GetCustomersQuery, Result<Lis
                 c.DeliveryAddress,
                 c.Notes,
                 c.PersonalDiscountPercentage,
-                c.TotalSpentAmount))
+                c.TotalSpentAmount,
+                c.Tier,
+                c.Channel,
+                c.PaymentTerms))
             .ToListAsync(cancellationToken);
 
         return Result.Success(customers);

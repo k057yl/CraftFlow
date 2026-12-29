@@ -784,6 +784,11 @@ namespace CraftFlow.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Channel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("ContactPerson")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
@@ -812,6 +817,11 @@ namespace CraftFlow.Api.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<int>("PaymentTerms")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2);
+
                     b.Property<decimal>("PersonalDiscountPercentage")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(5, 2)
@@ -828,6 +838,11 @@ namespace CraftFlow.Api.Migrations
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Tier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2);
 
                     b.Property<decimal>("TotalSpentAmount")
                         .ValueGeneratedOnAdd()
@@ -855,12 +870,18 @@ namespace CraftFlow.Api.Migrations
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("DesiredDeliveryDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("ShippedAt")
                         .HasColumnType("timestamp with time zone");
@@ -912,12 +933,21 @@ namespace CraftFlow.Api.Migrations
                         .HasColumnType("character varying(32)")
                         .HasDefaultValue("NONE");
 
+                    b.Property<decimal>("FulfilledQuantity")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasDefaultValue(0m);
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<decimal>("LineTotalAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Quantity")
                         .HasPrecision(18, 4)
@@ -926,7 +956,7 @@ namespace CraftFlow.Api.Migrations
                     b.Property<Guid>("SalesOrderId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("StockLotId")
+                    b.Property<Guid?>("StockLotId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("UnitPrice")

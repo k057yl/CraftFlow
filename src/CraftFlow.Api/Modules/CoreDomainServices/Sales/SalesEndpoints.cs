@@ -4,7 +4,10 @@ using CraftFlow.Api.Modules.CoreDomainServices.Sales.Customers.GetCustomers;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Customers.UpdateCustomer;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Discounts.GetDiscountPolicy;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Discounts.UpdateDiscountPolicy;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.CancelPreOrder;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.CreateAndShipSalesOrder;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.GetPreOrders;
+using CraftFlow.Api.Modules.CoreDomainServices.Sales.Orders.PreOrders;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Promos.CreateSalesPromo;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Promos.GetSalesPromos;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Stock.GetSalesStockInfo;
@@ -53,5 +56,17 @@ public static class SalesEndpoints
 
         group.MapGet(ApiEndpoints.Sales.STOCK_LOT_DETAILS, async (Guid lotId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetStockLotDetailsQuery(lotId), ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.Sales.PRE_ORDERS, async (CreatePreOrderCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command, ct)).ToHttpResult());
+
+        group.MapGet(ApiEndpoints.Sales.PRE_ORDERS, async (ISender sender, CancellationToken ct) =>
+            (await sender.Send(new GetPreOrdersQuery(), ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.Sales.PRE_ORDER_CANCEL, async (Guid id, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new CancelPreOrderCommand(id), ct)).ToHttpResult());
+
+        group.MapPost(ApiEndpoints.Sales.ORDERS_SHIP, async (CreateAndShipSalesOrderCommand command, ISender sender, CancellationToken ct) =>
+            (await sender.Send(command, ct)).ToHttpResult());
     }
 }

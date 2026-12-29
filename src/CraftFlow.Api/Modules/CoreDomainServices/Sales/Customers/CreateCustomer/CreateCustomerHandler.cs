@@ -28,7 +28,11 @@ public class CreateCustomerHandler : IRequestHandler<CreateCustomerCommand, Resu
             request.LegalName,
             request.TaxId,
             request.DeliveryAddress,
-            request.Notes);
+            request.Notes,
+            request.PersonalDiscountPercentage,
+            request.Tier,
+            request.Channel,
+            request.PaymentTerms);
 
         _dbContext.Customers.Add(customer);
         await _dbContext.SaveChangesAsync(cancellationToken);

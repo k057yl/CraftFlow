@@ -98,11 +98,14 @@ public static class ApiEndpoints
         public const string CUSTOMER_BY_ID = "api/sales/customers/{id:guid}";
         public const string DISCOUNT_POLICY = "api/sales/discount-policy";
         public const string PROMOS = "api/sales/promos";
+        public const string PRE_ORDERS = "api/sales/pre-orders";
+        public const string PRE_ORDER_CANCEL = "api/sales/pre-orders/{id:guid}/cancel";
         public const string ORDERS_SHIP = "api/sales/orders/ship";
         public const string STOCK_INFO = "api/sales/stock-info";
         public const string STOCK_LOT_DETAILS = "api/sales/stock-lots/{lotId:guid}/details";
 
         public static string CustomerById(Guid id) => $"api/sales/customers/{id}";
+        public static string CancelPreOrder(Guid id) => $"api/sales/pre-orders/{id}/cancel";
         public static string StockLotDetails(Guid lotId) => $"api/sales/stock-lots/{lotId}/details";
     }
 

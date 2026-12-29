@@ -13,14 +13,26 @@
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
 
-	<!-- Страница продаж и вкладки -->
+	<!-- ===================================================================== -->
+	<!-- 1. ЗАГОЛОВКИ, ВКЛАДКИ И ОБЩИЕ ДЕЙСТВИЯ                                -->
+	<!-- ===================================================================== -->
 	<data name="SALES_TITLE" xml:space="preserve"><value>Продажи и отгрузка</value></data>
 	<data name="SALES_HEADER" xml:space="preserve"><value>Продажи, клиенты и накладные</value></data>
 	<data name="SALES_TAB_SHIPMENT" xml:space="preserve"><value>Отгрузка и накладная</value></data>
 	<data name="SALES_TAB_CUSTOMERS" xml:space="preserve"><value>Клиенты и покупатели</value></data>
 	<data name="SALES_TAB_DISCOUNTS" xml:space="preserve"><value>Скидки и промо-акции</value></data>
+	<data name="SALES_TAB_PREORDERS" xml:space="preserve"><value>Предзаказы и резервы</value></data>
 
-	<!-- Оформление заказа / накладной -->
+	<data name="SALES_UNIT_PCS" xml:space="preserve"><value>шт.</value></data>
+	<data name="SALES_BTN_CLEAR" xml:space="preserve"><value>Очистить</value></data>
+	<data name="SALES_BTN_RESET" xml:space="preserve"><value>Сбросить</value></data>
+	<data name="SALES_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+	<data name="SALES_TOOLTIP_EDIT" xml:space="preserve"><value>Редактировать</value></data>
+	<data name="SALES_TOOLTIP_REMOVE_ROW" xml:space="preserve"><value>Удалить позицию</value></data>
+
+	<!-- ===================================================================== -->
+	<!-- 2. ОТГРУЗКА И ФОРМИРОВАНИЕ НАКЛАДНОЙ                                  -->
+	<!-- ===================================================================== -->
 	<data name="SALES_LABEL_SELECT_CUSTOMER" xml:space="preserve"><value>Покупатель:</value></data>
 	<data name="SALES_LABEL_FINISHED_WAREHOUSE" xml:space="preserve"><value>Склад отгрузки:</value></data>
 	<data name="SALES_LABEL_MANUAL_DISCOUNT_PCT" xml:space="preserve"><value>Ручная скидка (%):</value></data>
@@ -31,33 +43,30 @@
 	<data name="SALES_COL_UNITS_COUNT" xml:space="preserve"><value>Единиц</value></data>
 	<data name="SALES_COL_AVAILABLE_QTY" xml:space="preserve"><value>Остаток</value></data>
 	<data name="SALES_COL_COST_PER_UNIT" xml:space="preserve"><value>Себест.</value></data>
-	<data name="SALES_TOOLTIP_ADD_FULL_LOT" xml:space="preserve"><value>Добавить всю партию в накладную</value></data>
 	<data name="SALES_LABEL_LOT_ITEMS_COMPOSITION" xml:space="preserve"><value>Поштучный состав партии (нажмите «+» для переноса в накладную):</value></data>
-	<data name="SALES_BTN_ADD_SELECTED_UNITS" xml:space="preserve"><value>Добавить выбранные в накладную</value></data>
 	<data name="SALES_HINT_LOT_SELECTION" xml:space="preserve"><value>Двойной клик или «+» добавляет всю партию. Выделите строку, чтобы перенести отдельные головы/единицы.</value></data>
+	<data name="SALES_TOOLTIP_ADD_FULL_LOT" xml:space="preserve"><value>Добавить всю партию в накладную</value></data>
 	<data name="SALES_TOOLTIP_ADD_SINGLE_UNIT" xml:space="preserve"><value>Перенести единицу в накладную</value></data>
-	<data name="SALES_COL_LINE_DISCOUNT_PCT" xml:space="preserve"><value>Скидка %</value></data>
-	<data name="SALES_WARN_BELOW_COST" xml:space="preserve"><value>⚠️ Внимание: цена продажи по одной или нескольким позициям ниже себестоимости!</value></data>
-	<data name="SALES_WARN_MANUAL_OVERRIDE" xml:space="preserve"><value>⚠️ Применена индивидуальная ручная скидка на позицию (перекрывает промо и лимиты, фиксируется в журнале аудита).</value></data>
+	<data name="SALES_BTN_ADD_SELECTED_UNITS" xml:space="preserve"><value>Добавить выбранные в накладную</value></data>
 
 	<data name="SALES_GROUP_ORDER" xml:space="preserve"><value>Позиции накладной</value></data>
 	<data name="SALES_COL_SHIP_QTY" xml:space="preserve"><value>Отгрузка</value></data>
 	<data name="SALES_COL_SELLING_PRICE" xml:space="preserve"><value>Цена продажи</value></data>
+	<data name="SALES_COL_LINE_DISCOUNT_PCT" xml:space="preserve"><value>Скидка %</value></data>
 	<data name="SALES_COL_TOTAL_SUM" xml:space="preserve"><value>Сумма</value></data>
 	<data name="SALES_EMPTY_INVOICE_HINT" xml:space="preserve"><value>Добавьте партии из списка слева для формирования расходной накладной</value></data>
 	<data name="SALES_LABEL_TOTAL_ORDER_SUM" xml:space="preserve"><value>Итого к оплате</value></data>
 	<data name="SALES_DISCOUNT_PREVIEW_FMT" xml:space="preserve"><value>Предварительная скидка: {0:0.##}%</value></data>
 	<data name="SALES_BTN_SHIP_ORDER" xml:space="preserve"><value>Провести отгрузку и печать</value></data>
-	<data name="SALES_UNIT_PCS" xml:space="preserve"><value>шт.</value></data>
 
+	<data name="SALES_WARN_BELOW_COST" xml:space="preserve"><value>⚠️ Внимание: цена продажи по одной или нескольким позициям ниже себестоимости!</value></data>
+	<data name="SALES_WARN_MANUAL_OVERRIDE" xml:space="preserve"><value>⚠️ Применена индивидуальная ручная скидка на позицию (перекрывает промо и лимиты, фиксируется в журнале аудита).</value></data>
 	<data name="SALES_ERR_INVALID_SHIP_QTY_FMT" xml:space="preserve"><value>Некорректное количество для партии {0}: указано {1:F2}, доступно {2:F2}.</value></data>
 	<data name="SALES_MSG_ORDER_SHIPPED_SUCCESS_FMT" xml:space="preserve"><value>Отгрузка проведена. Заказ № {0}</value></data>
 
-	<data name="SALES_TOOLTIP_REMOVE_ROW" xml:space="preserve"><value>Удалить позицию</value></data>
-	<data name="SALES_BTN_RESET" xml:space="preserve"><value>Сбросить</value></data>
-	<data name="SALES_TOOLTIP_EDIT" xml:space="preserve"><value>Редактировать</value></data>
-
-	<!-- Печать накладной -->
+	<!-- ===================================================================== -->
+	<!-- 3. ПЕЧАТЬ РАСХОДНОЙ НАКЛАДНОЙ                                         -->
+	<!-- ===================================================================== -->
 	<data name="SALES_PRINT_DOC_TITLE" xml:space="preserve"><value>Расходная накладная CraftFlow</value></data>
 	<data name="SALES_PRINT_HEADER_FMT" xml:space="preserve"><value>Расходная накладная № {0}</value></data>
 	<data name="SALES_PRINT_DATE" xml:space="preserve"><value>Дата</value></data>
@@ -67,35 +76,72 @@
 	<data name="SALES_PRINT_COL_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
 	<data name="SALES_PRINT_OVERRIDE_NOTE_FMT" xml:space="preserve"><value>* Индивидуальная ручная скидка менеджера (оверрайд): {0}</value></data>
 
-	<!-- Клиенты -->
+	<!-- ===================================================================== -->
+	<!-- 4. ПРЕДЗАКАЗЫ И РЕЗЕРВЫ (MRP)                                         -->
+	<!-- ===================================================================== -->
+	<data name="SALES_GROUP_NEW_PREORDER" xml:space="preserve"><value>Новый предзаказ клиента</value></data>
+	<data name="SALES_GROUP_ACTIVE_PREORDERS" xml:space="preserve"><value>Активные предзаказы (для MRP и отгрузки)</value></data>
+	<data name="SALES_LABEL_DELIVERY_DATE" xml:space="preserve"><value>Дата отгрузки:</value></data>
+	<data name="SALES_COL_DELIVERY_DATE" xml:space="preserve"><value>Дата отгр.</value></data>
+	<data name="SALES_COL_PREORDER_ITEMS" xml:space="preserve"><value>Состав заказа</value></data>
+	<data name="SALES_BTN_CREATE_PREORDER" xml:space="preserve"><value>Сохранить предзаказ</value></data>
+	<data name="SALES_BTN_TO_SHIPMENT" xml:space="preserve"><value>В накладную</value></data>
+	<data name="SALES_TOOLTIP_CANCEL_PREORDER" xml:space="preserve"><value>Отменить предзаказ</value></data>
+	<data name="SALES_MSG_PREORDER_CREATED" xml:space="preserve"><value>Предзаказ сохранён и учтён в MRP.</value></data>
+	<data name="SALES_MSG_PREORDER_CANCELLED" xml:space="preserve"><value>Предзаказ отменён.</value></data>
+
+	<!-- ===================================================================== -->
+	<!-- 5. КЛИЕНТЫ, ПОКУПАТЕЛИ И КЛАССИФИКАЦИЯ                                -->
+	<!-- ===================================================================== -->
 	<data name="SALES_GROUP_REGISTER_CUSTOMER" xml:space="preserve"><value>Регистрация покупателя</value></data>
 	<data name="SALES_HEADER_CUSTOMER_EDIT" xml:space="preserve"><value>Редактирование покупателя</value></data>
+	<data name="SALES_GROUP_ACTIVE_CUSTOMERS" xml:space="preserve"><value>Реестр покупателей</value></data>
+
 	<data name="SALES_LABEL_CUSTOMER_NAME" xml:space="preserve"><value>Название / Имя:</value></data>
+	<data name="SALES_CUSTOMER_TIER" xml:space="preserve"><value>Приоритет / Грейд:</value></data>
+	<data name="SALES_CUSTOMER_CHANNEL" xml:space="preserve"><value>Канал сбыта:</value></data>
+	<data name="SALES_CUSTOMER_PAYMENT_TERMS" xml:space="preserve"><value>Условия оплаты:</value></data>
+	<data name="SALES_CUSTOMER_PERSONAL_DISCOUNT" xml:space="preserve"><value>Перс. скидка (%):</value></data>
 	<data name="SALES_CUSTOMER_CONTACT_PERSON" xml:space="preserve"><value>Контактное лицо:</value></data>
 	<data name="SALES_CUSTOMER_LEGAL_NAME" xml:space="preserve"><value>Юридическое лицо (ФОП / ООО):</value></data>
 	<data name="SALES_CUSTOMER_TAX_ID" xml:space="preserve"><value>ИНН / ЕГРПОУ:</value></data>
 	<data name="SALES_LABEL_CUSTOMER_PHONE" xml:space="preserve"><value>Телефон:</value></data>
 	<data name="SALES_LABEL_CUSTOMER_EMAIL" xml:space="preserve"><value>Email:</value></data>
-	<data name="SALES_CUSTOMER_PERSONAL_DISCOUNT" xml:space="preserve"><value>Перс. скидка (%):</value></data>
 	<data name="SALES_CUSTOMER_DELIVERY_ADDRESS" xml:space="preserve"><value>Адрес доставки:</value></data>
 	<data name="SALES_CUSTOMER_NOTES" xml:space="preserve"><value>Примечания:</value></data>
 	<data name="SALES_BTN_CREATE_CUSTOMER" xml:space="preserve"><value>Добавить покупателя</value></data>
 
-	<data name="SALES_GROUP_ACTIVE_CUSTOMERS" xml:space="preserve"><value>Реестр покупателей</value></data>
 	<data name="SALES_COL_CUSTOMER_NAME" xml:space="preserve"><value>Покупатель</value></data>
+	<data name="SALES_COL_CUSTOMER_TIER" xml:space="preserve"><value>Грейд</value></data>
+	<data name="SALES_COL_CUSTOMER_CHANNEL" xml:space="preserve"><value>Канал</value></data>
+	<data name="SALES_COL_CUSTOMER_PAYMENT" xml:space="preserve"><value>Оплата</value></data>
 	<data name="SALES_COL_CONTACT_PERSON" xml:space="preserve"><value>Контактное лицо</value></data>
 	<data name="SALES_COL_CUSTOMER_PHONE" xml:space="preserve"><value>Телефон</value></data>
 	<data name="SALES_COL_LEGAL_NAME" xml:space="preserve"><value>Юр. лицо</value></data>
 	<data name="SALES_COL_DELIVERY_ADDRESS" xml:space="preserve"><value>Адрес доставки</value></data>
 	<data name="SALES_COL_PERSONAL_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
 	<data name="SALES_COL_TOTAL_SPENT" xml:space="preserve"><value>Выкуплено</value></data>
-	<data name="SALES_COL_ACTIONS" xml:space="preserve"><value>Действия</value></data>
+
+	<data name="SALES_TIER_LOW" xml:space="preserve"><value>Разовый (Низкий)</value></data>
+	<data name="SALES_TIER_STANDARD" xml:space="preserve"><value>Обычный</value></data>
+	<data name="SALES_TIER_VIP" xml:space="preserve"><value>VIP / Ключевой</value></data>
+	<data name="SALES_TIER_CRITICAL" xml:space="preserve"><value>Стратегический</value></data>
+
+	<data name="SALES_CHANNEL_RETAIL" xml:space="preserve"><value>Розница</value></data>
+	<data name="SALES_CHANNEL_HORECA" xml:space="preserve"><value>HoReCa</value></data>
+	<data name="SALES_CHANNEL_WHOLESALE" xml:space="preserve"><value>Опт</value></data>
+
+	<data name="SALES_PAYMENT_PREPAID" xml:space="preserve"><value>Предоплата</value></data>
+	<data name="SALES_PAYMENT_ON_DELIVERY" xml:space="preserve"><value>По факту</value></data>
+	<data name="SALES_PAYMENT_POSTPAID" xml:space="preserve"><value>Отсрочка</value></data>
 
 	<data name="SALES_ERR_PERMISSION_CUSTOMERS_MANAGE_REQUIRED" xml:space="preserve"><value>Недостаточно прав для управления базой покупателей.</value></data>
 	<data name="SALES_MSG_CUSTOMER_UPDATED_SUCCESS" xml:space="preserve"><value>Данные покупателя обновлены.</value></data>
 	<data name="SALES_MSG_CUSTOMER_CREATED_SUCCESS" xml:space="preserve"><value>Покупатель успешно добавлен.</value></data>
 
-	<!-- Скидки и промо-акции -->
+	<!-- ===================================================================== -->
+	<!-- 6. ПОЛИТИКА СКИДОК И ПРОМО-АКЦИИ                                      -->
+	<!-- ===================================================================== -->
 	<data name="SALES_GROUP_DISCOUNT_POLICY" xml:space="preserve"><value>Политика скидок организации</value></data>
 	<data name="SALES_LABEL_DISCOUNT_STACKING_MODE" xml:space="preserve"><value>Режим совмещения скидок:</value></data>
 	<data name="SALES_DISCOUNT_MODE_MAX_ONLY" xml:space="preserve"><value>Максимальная из доступных (не суммировать)</value></data>
@@ -111,7 +157,6 @@
 	<data name="SALES_COL_TIER_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
 	<data name="SALES_BTN_SAVE_DISCOUNT_POLICY" xml:space="preserve"><value>Сохранить политику скидок</value></data>
 	<data name="SALES_MSG_DISCOUNT_POLICY_SAVED" xml:space="preserve"><value>Политика скидок сохранена.</value></data>
-	<data name="SALES_BTN_CLEAR" xml:space="preserve"><value>Очистить</value></data>
 
 	<data name="SALES_GROUP_PROMOS" xml:space="preserve"><value>Промо-акции и периодичные скидки</value></data>
 	<data name="SALES_LABEL_PROMO_NAME" xml:space="preserve"><value>Название акции:</value></data>
@@ -122,7 +167,6 @@
 	<data name="SALES_LABEL_PROMO_DATE_TO" xml:space="preserve"><value>Дата окончания:</value></data>
 	<data name="SALES_BTN_CREATE_PROMO" xml:space="preserve"><value>Запустить акцию</value></data>
 	<data name="SALES_MSG_PROMO_CREATED" xml:space="preserve"><value>Промо-акция создана.</value></data>
-
 	<data name="SALES_COL_PROMO_NAME" xml:space="preserve"><value>Акция</value></data>
 	<data name="SALES_COL_PROMO_DISCOUNT" xml:space="preserve"><value>Скидка</value></data>
 	<data name="SALES_COL_PROMO_SCOPE" xml:space="preserve"><value>Действует на</value></data>

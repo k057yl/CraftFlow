@@ -1,5 +1,6 @@
 ﻿using CraftFlow.Api.Core.Authorization;
 using CraftFlow.SharedKernel.Enums.Identity;
+using CraftFlow.SharedKernel.Enums.Sales;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
 
@@ -13,7 +14,11 @@ public record CreateCustomerCommand(
     string? LegalName = null,
     string? TaxId = null,
     string? DeliveryAddress = null,
-    string? Notes = null
+    string? Notes = null,
+    decimal PersonalDiscountPercentage = 0m,
+    CustomerTier Tier = CustomerTier.STANDARD,
+    SalesChannel Channel = SalesChannel.RETAIL,
+    PaymentTerms PaymentTerms = PaymentTerms.ON_DELIVERY
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.CUSTOMERS_MANAGE;

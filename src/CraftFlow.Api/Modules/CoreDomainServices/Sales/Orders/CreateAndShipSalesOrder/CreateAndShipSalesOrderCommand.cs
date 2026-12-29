@@ -10,7 +10,8 @@ public sealed record CreateAndShipSalesOrderCommand(
     Guid CustomerId,
     Guid WarehouseId,
     List<SalesOrderItemRequestDto> Items,
-    decimal ManualDiscountPercentage = 0m
+    decimal ManualDiscountPercentage = 0m,
+    Guid? FulfillPreOrderId = null
 ) : IRequest<Result<Guid>>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.SALES_MANAGE;

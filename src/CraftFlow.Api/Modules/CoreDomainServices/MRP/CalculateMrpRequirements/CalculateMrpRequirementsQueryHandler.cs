@@ -69,32 +69,44 @@ public sealed class CalculateMrpRequirementsQueryHandler : IRequestHandler<Calcu
             var ordersQuery = _dbContext.SalesOrders
                 .AsNoTracking()
                 .Include(o => o.Items)
-                .Where(o => o.Status == OrderState.DRAFT || o.Status == OrderState.CONFIRMED);
+                .Where(o => o.Status == OrderState.DRAFT
+                         || o.Status == OrderState.CONFIRMED
+                         || o.Status == OrderState.PARTIALLY_SHIPPED);
 
             if (request.OrdersFromUtc.HasValue)
-                ordersQuery = ordersQuery.Where(o => o.CreatedAt >= request.OrdersFromUtc.Value);
+                ordersQuery = ordersQuery.Where(o => (o.DesiredDeliveryDate ?? o.CreatedAt) >= request.OrdersFromUtc.Value);
 
             if (request.OrdersToUtc.HasValue)
-                ordersQuery = ordersQuery.Where(o => o.CreatedAt <= request.OrdersToUtc.Value);
+                ordersQuery = ordersQuery.Where(o => (o.DesiredDeliveryDate ?? o.CreatedAt) <= request.OrdersToUtc.Value);
 
             var activeOrders = await ordersQuery.ToListAsync(cancellationToken);
-            var orderItems = activeOrders.SelectMany(o => o.Items).ToList();
+            var orderItems = activeOrders
+                .SelectMany(o => o.Items)
+                .Where(i => i.RemainingQuantity > QUANTITY_EPSILON)
+                .ToList();
 
-            if (orderItems.Count > 0)
-            {
-                var lotIds = orderItems.Select(i => i.StockLotId).Distinct().ToList();
-                var lotToItemMap = await _dbContext.StockLots
+            var lotIds = orderItems
+                .Where(i => i.ProductId == Guid.Empty && i.StockLotId.HasValue)
+                .Select(i => i.StockLotId!.Value)
+                .Distinct()
+                .ToList();
+
+            var lotToItemMap = lotIds.Count > 0
+                ? await _dbContext.StockLots
                     .AsNoTracking()
                     .Where(sl => lotIds.Contains(sl.Id))
-                    .ToDictionaryAsync(sl => sl.Id, sl => sl.ItemId, cancellationToken);
+                    .ToDictionaryAsync(sl => sl.Id, sl => sl.ItemId, cancellationToken)
+                : [];
 
-                foreach (var item in orderItems)
-                {
-                    if (!lotToItemMap.TryGetValue(item.StockLotId, out var productId))
-                        continue;
+            foreach (var item in orderItems)
+            {
+                var productId = item.ProductId != Guid.Empty
+                    ? item.ProductId
+                    : (item.StockLotId.HasValue && lotToItemMap.TryGetValue(item.StockLotId.Value, out var mappedId) ? mappedId : Guid.Empty);
 
-                    orderedByProductId[productId] = orderedByProductId.GetValueOrDefault(productId) + item.Quantity;
-                }
+                if (productId == Guid.Empty) continue;
+
+                orderedByProductId[productId] = orderedByProductId.GetValueOrDefault(productId) + item.RemainingQuantity;
             }
         }
 

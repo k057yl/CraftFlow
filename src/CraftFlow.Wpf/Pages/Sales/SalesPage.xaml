@@ -359,6 +359,45 @@
                                     <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUSTOMER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
+                                    <!-- Грейд, канал сбыта и условия оплаты -->
+                                    <Grid Margin="{StaticResource FieldRowMargin}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_TIER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <ComboBox x:Name="CustomerTierComboBox"
+                                                      DisplayMemberPath="Name"
+                                                      SelectedValuePath="Value"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_CHANNEL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <ComboBox x:Name="CustomerChannelComboBox"
+                                                      DisplayMemberPath="Name"
+                                                      SelectedValuePath="Value"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="{StaticResource FieldRowMargin}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.4*"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_PAYMENT_TERMS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <ComboBox x:Name="CustomerPaymentTermsComboBox"
+                                                      DisplayMemberPath="Name"
+                                                      SelectedValuePath="Value"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_PERSONAL_DISCOUNT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBox x:Name="CustomerDiscountTextBox" Text="0"/>
+                                        </StackPanel>
+                                    </Grid>
+
                                     <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_CONTACT_PERSON}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerContactPersonTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
@@ -381,28 +420,15 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <Grid Margin="{StaticResource FieldRowMargin}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="1.4*"/>
-                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUSTOMER_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                            <TextBox x:Name="CustomerEmailTextBox"/>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_PERSONAL_DISCOUNT}" Style="{StaticResource InputCaptionTextStyle}"/>
-                                            <TextBox x:Name="CustomerDiscountTextBox" Text="0"/>
-                                        </StackPanel>
-                                    </Grid>
+                                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_CUSTOMER_EMAIL}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="CustomerEmailTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
                                     <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_DELIVERY_ADDRESS}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerAddressTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
                                     <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
                                     <TextBox x:Name="CustomerNotesTextBox"
-                                             Height="60"
+                                             Height="54"
                                              VerticalContentAlignment="Top"
                                              Padding="8,6"
                                              TextWrapping="Wrap"
@@ -435,15 +461,16 @@
                                       CanUserAddRows="False"
                                       MouseDoubleClick="CustomersDataGrid_MouseDoubleClick">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_NAME}" Binding="{Binding Name}" Width="150"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CONTACT_PERSON}" Binding="{Binding ContactPerson}" Width="120"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_NAME}" Binding="{Binding Name}" Width="1.2*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_TIER}" Binding="{Binding Tier}" Width="88"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_CHANNEL}" Binding="{Binding Channel}" Width="92"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_PAYMENT}" Binding="{Binding PaymentTerms}" Width="105"/>
                                     <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_PHONE}" Binding="{Binding Phone}" Width="105"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_LEGAL_NAME}" Binding="{Binding LegalName}" Width="120"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_DELIVERY_ADDRESS}" Binding="{Binding DeliveryAddress}" Width="*"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PERSONAL_DISCOUNT}" Binding="{Binding PersonalDiscountPercentage, StringFormat={}{0:0.##}%}" Width="80"/>
-                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SPENT}" Binding="{Binding TotalSpentAmount, StringFormat={}${0:F2}}" Width="95"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_DELIVERY_ADDRESS}" Binding="{Binding DeliveryAddress}" Width="1.3*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PERSONAL_DISCOUNT}" Binding="{Binding PersonalDiscountPercentage, StringFormat={}{0:0.##}%}" Width="68"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SPENT}" Binding="{Binding TotalSpentAmount, StringFormat={}${0:F2}}" Width="88"/>
 
-                                    <DataGridTemplateColumn Header="{loc:Loc Key=SALES_COL_ACTIONS}" Width="56" Visibility="{auth:HasPermission Permission=CUSTOMERS_MANAGE}">
+                                    <DataGridTemplateColumn Header="{loc:Loc Key=SALES_COL_ACTIONS}" Width="64" Visibility="{auth:HasPermission Permission=CUSTOMERS_MANAGE}">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="✏️"
@@ -466,6 +493,157 @@
                 <TabItem Header="{loc:Loc Key=SALES_TAB_DISCOUNTS}"
                          Visibility="{auth:HasPermission Permission=SALES_MANAGE}">
                     <controls:DiscountsControl x:Name="DiscountsViewControl"/>
+                </TabItem>
+
+                <!-- Вкладка 4: Предзаказы и резервы клиентов -->
+                <TabItem Header="{loc:Loc Key=SALES_TAB_PREORDERS}"
+                         Visibility="{auth:HasPermission Permission=SALES_MANAGE}">
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{StaticResource SidePanelWidth}"/>
+                            <ColumnDefinition Width="{StaticResource ColumnGap}"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Слева: Оформление предзаказа -->
+                        <GroupBox Grid.Column="0" Header="{loc:Loc Key=SALES_GROUP_NEW_PREORDER}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0">
+                                    <TextBlock Text="{loc:Loc Key=SALES_LABEL_SELECT_CUSTOMER}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="PreOrderCustomerComboBox"
+                                              DisplayMemberPath="Name"
+                                              SelectedValuePath="Id"
+                                              Margin="{StaticResource FieldRowMargin}"/>
+
+                                    <Grid Margin="{StaticResource FieldRowMargin}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_FINISHED_WAREHOUSE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <ComboBox x:Name="PreOrderWarehouseComboBox"
+                                                      DisplayMemberPath="Name"
+                                                      SelectedValuePath="Id"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{loc:Loc Key=SALES_LABEL_DELIVERY_DATE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <DatePicker x:Name="PreOrderDeliveryDatePicker"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="{loc:Loc Key=SALES_CUSTOMER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <TextBox x:Name="PreOrderNotesTextBox" Margin="{StaticResource FieldRowMargin}"/>
+
+                                    <!-- Добавление товара в предзаказ -->
+                                    <TextBlock Text="{loc:Loc Key=SALES_COL_PRODUCT_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                    <ComboBox x:Name="PreOrderProductComboBox"
+                                              DisplayMemberPath="DisplayName"
+                                              SelectedValuePath="Id"
+                                              Margin="{StaticResource FieldRowMargin}"/>
+
+                                    <Grid Margin="{StaticResource FieldRowMargin}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{loc:Loc Key=SALES_COL_SHIP_QTY}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBox x:Name="PreOrderQtyTextBox" Text="1"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{loc:Loc Key=SALES_COL_SELLING_PRICE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                                            <TextBox x:Name="PreOrderPriceTextBox" Text="0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="4"
+                                                Content="+"
+                                                Click="AddPreOrderItem_Click"
+                                                VerticalAlignment="Bottom"
+                                                Width="36"
+                                                Style="{StaticResource MainButtonStyle}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Позиции текущего предзаказа -->
+                                <DataGrid Grid.Row="1"
+                                          x:Name="PreOrderDraftItemsDataGrid"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          Margin="0,4,0,10">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PRODUCT_NAME}" Binding="{Binding ProductName}" Width="*"/>
+                                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SHIP_QTY}" Binding="{Binding QuantityDisplay}" Width="75"/>
+                                        <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_SELLING_PRICE}" Binding="{Binding UnitPrice, StringFormat={}${0:F2}}" Width="70"/>
+                                        <DataGridTemplateColumn Width="34">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="✕"
+                                                            Click="RemovePreOrderDraftItem_Click"
+                                                            Tag="{Binding}"
+                                                            Style="{StaticResource DangerButtonStyle}"
+                                                            Width="22"
+                                                            Height="22"
+                                                            Padding="0"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <Button Grid.Row="2"
+                                        Content="{loc:Loc Key=SALES_BTN_CREATE_PREORDER}"
+                                        Click="CreatePreOrder_Click"
+                                        Style="{StaticResource MainButtonStyle}"/>
+                            </Grid>
+                        </GroupBox>
+
+                        <!-- Справа: Реестр активных предзаказов -->
+                        <GroupBox Grid.Column="2" Header="{loc:Loc Key=SALES_GROUP_ACTIVE_PREORDERS}">
+                            <DataGrid x:Name="ActivePreOrdersDataGrid"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_DELIVERY_DATE}" Binding="{Binding DeliveryDateDisplay}" Width="95"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_CUSTOMER_NAME}" Binding="{Binding CustomerName}" Width="140"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_PREORDER_ITEMS}" Binding="{Binding ItemsSummary}" Width="*"/>
+                                    <DataGridTextColumn Header="{loc:Loc Key=SALES_COL_TOTAL_SUM}" Binding="{Binding TotalAmount, StringFormat={}${0:F2}}" Width="85"/>
+                                    <DataGridTemplateColumn Header="{loc:Loc Key=SALES_COL_ACTIONS}" Width="125">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Content="{loc:Loc Key=SALES_BTN_TO_SHIPMENT}"
+                                                            Click="TransferPreOrderToShipment_Click"
+                                                            Tag="{Binding}"
+                                                            Style="{StaticResource TableCellButtonStyle}"
+                                                            Margin="0,0,6,0"/>
+                                                    <Button Content="✕"
+                                                            ToolTip="{loc:Loc Key=SALES_TOOLTIP_CANCEL_PREORDER}"
+                                                            Click="CancelPreOrder_Click"
+                                                            Tag="{Binding}"
+                                                            Style="{StaticResource DangerButtonStyle}"
+                                                            Width="24"
+                                                            Height="24"
+                                                            Padding="0"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </Grid>
                 </TabItem>
             </TabControl>
 
