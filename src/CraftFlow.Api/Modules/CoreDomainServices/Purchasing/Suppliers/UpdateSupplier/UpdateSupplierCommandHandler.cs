@@ -32,7 +32,12 @@ public class UpdateSupplierCommandHandler : IRequestHandler<UpdateSupplierComman
             request.Phone,
             request.Email,
             request.Address,
-            request.Notes);
+            request.Notes,
+            request.PaymentTerms,
+            request.CreditLimit,
+            request.MaxOpenInvoices,
+            request.BlockMode,
+            request.BlockReason);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 

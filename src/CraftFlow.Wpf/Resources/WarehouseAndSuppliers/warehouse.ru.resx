@@ -112,4 +112,14 @@
 	<data name="WH_MSG_PO_SUBMITTED" xml:space="preserve"><value>Заказ переведён в статус «Отправлен поставщику».</value></data>
 	<data name="WH_MSG_PO_RECEIVED" xml:space="preserve"><value>Товар принят и оприходован на склад.</value></data>
 	<data name="WH_MSG_PO_CANCELLED" xml:space="preserve"><value>Заказ отменён.</value></data>
+	
+	<!-- Поставщики (лимиты, долг, блокировка) -->
+	<data name="WH_SUPPLIER_PAYMENT_TERMS" xml:space="preserve"><value>Условия оплаты:</value></data>
+	<data name="WH_SUPPLIER_BLOCK_MODE" xml:space="preserve"><value>Режим блокировки:</value></data>
+	<data name="WH_SUPPLIER_CREDIT_LIMIT" xml:space="preserve"><value>Лимит долга ($):</value></data>
+	<data name="WH_SUPPLIER_MAX_OPEN_INVOICES" xml:space="preserve"><value>Макс. накладных:</value></data>
+	<data name="WH_SUPPLIER_BLOCK_REASON" xml:space="preserve"><value>Причина блокировки:</value></data>
+	<data name="WH_COL_SUPPLIER_PAYMENT" xml:space="preserve"><value>Оплата</value></data>
+	<data name="WH_COL_SUPPLIER_DEBT" xml:space="preserve"><value>Наш долг</value></data>
+	<data name="WH_COL_SUPPLIER_BLOCK_MODE" xml:space="preserve"><value>Блокировка</value></data>
 </root>

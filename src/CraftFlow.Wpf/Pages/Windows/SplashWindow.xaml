@@ -21,25 +21,37 @@
                              From="360" To="0" Duration="0:0:15"/>
         </Storyboard>
 
-        <!-- Едва заметная инженерная сетка на фоне -->
-        <DrawingBrush x:Key="SubtleTechGridBrush"
-                      TileMode="Tile"
-                      Viewport="0,0,28,28"
-                      ViewportUnits="Absolute">
-            <DrawingBrush.Drawing>
-                <GeometryDrawing>
-                    <GeometryDrawing.Geometry>
-                        <GeometryGroup>
-                            <LineGeometry StartPoint="0,0" EndPoint="28,0"/>
-                            <LineGeometry StartPoint="0,0" EndPoint="0,28"/>
-                        </GeometryGroup>
-                    </GeometryDrawing.Geometry>
-                    <GeometryDrawing.Pen>
-                        <Pen Brush="#09FFFFFF" Thickness="1"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-            </DrawingBrush.Drawing>
-        </DrawingBrush>
+        <!-- Стиль компактной кнопки переключения темы -->
+        <Style x:Key="SplashThemeButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#263B6E8C"/>
+            <Setter Property="BorderBrush" Value="#553B6E8C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#5B97B8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#443B6E8C"/>
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#5B97B8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Window.Triggers>
@@ -86,7 +98,7 @@
                     <!-- Появление подзаголовка -->
                     <DoubleAnimation Storyboard.TargetName="SubtitleBlock"
                                      Storyboard.TargetProperty="Opacity"
-                                     From="0" To="0.85" BeginTime="0:0:0.6" Duration="0:0:1.2"/>
+                                     From="0" To="0.9" BeginTime="0:0:0.6" Duration="0:0:1.2"/>
                 </Storyboard>
             </BeginStoryboard>
         </EventTrigger>
@@ -97,6 +109,7 @@
             CornerRadius="16"
             BorderThickness="1"
             Opacity="0"
+            Background="#141517"
             RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform>
             <ScaleTransform x:Name="RootScale" ScaleX="0.95" ScaleY="0.95"/>
@@ -108,129 +121,139 @@
                 <GradientStop Color="#2C3038" Offset="1"/>
             </LinearGradientBrush>
         </Border.BorderBrush>
-        <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#1C1E22" Offset="0"/>
-                <GradientStop Color="#141517" Offset="1"/>
-            </LinearGradientBrush>
-        </Border.Background>
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="4" Opacity="0.7"/>
         </Border.Effect>
 
         <Grid ClipToBounds="True">
-            <!-- Фоновая инженерная сетка с затуханием к краям -->
-            <Rectangle Fill="{StaticResource SubtleTechGridBrush}" IsHitTestVisible="False">
-                <Rectangle.OpacityMask>
-                    <RadialGradientBrush>
-                        <GradientStop Color="#CCFFFFFF" Offset="0"/>
-                        <GradientStop Color="Transparent" Offset="0.88"/>
-                    </RadialGradientBrush>
-                </Rectangle.OpacityMask>
-            </Rectangle>
+            <!-- Единый контурный фон с регулируемой прозрачностью -->
+            <Border CornerRadius="15" ClipToBounds="True">
+                <Image x:Name="SplashBackgroundImage"
+                   Source="pack://application:,,,/Assets/BG/BG_V1.png"
+                   Stretch="UniformToFill"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Opacity="0.45"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   IsHitTestVisible="False"/>
+            </Border>
 
-            <Grid Margin="32,24,32,24">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <!-- Кнопка-переключатель темы (показывает целевую тему: солнце в тёмной, луну в светлой) -->
+            <Button x:Name="ThemeToggleButton"
+                    Content="☀"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,14,14,0"
+                    Style="{StaticResource SplashThemeButtonStyle}"
+                    Click="ThemeToggleButton_Click"
+                    Panel.ZIndex="10"/>
 
-                <!-- Центральный блок: круговая печать + встречные точки + логотип + название -->
-                <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Grid x:Name="OrbitContainer" Width="138" Height="138" Margin="0,0,0,10" Opacity="0">
-                        <!-- Внешняя круговая печать заполняется из code-behind -->
-                        <Canvas x:Name="StampOrbitCanvas"
-                                Width="138"
-                                Height="138"
-                                Opacity="0.85"
-                                RenderTransformOrigin="0.5,0.5">
-                            <Canvas.RenderTransform>
-                                <RotateTransform x:Name="StampOrbitRotate" Angle="0"/>
-                            </Canvas.RenderTransform>
-                        </Canvas>
+            <!-- Орбита с логотипом ровно в геометрическом центре карточки (по центру круга BG_V1) -->
+            <Grid x:Name="OrbitContainer"
+                  Width="138"
+                  Height="138"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Opacity="0">
+                <!-- Внешняя круговая печать заполняется из code-behind -->
+                <Canvas x:Name="StampOrbitCanvas"
+                        Width="138"
+                        Height="138"
+                        Opacity="0.85"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Canvas.RenderTransform>
+                        <RotateTransform x:Name="StampOrbitRotate" Angle="0"/>
+                    </Canvas.RenderTransform>
+                </Canvas>
 
-                        <!-- Внутренний круг из мелких точек (вращение против часовой) -->
-                        <Ellipse Width="100" Height="100"
-                                 Stroke="#3B6E8C"
-                                 StrokeThickness="2.2"
-                                 StrokeDashArray="0.15 3.85"
-                                 StrokeDashCap="Round"
-                                 Opacity="0.85"
-                                 RenderTransformOrigin="0.5,0.5">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform x:Name="InnerDotsRotate" Angle="0"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
+                <!-- Внутренний круг из мелких точек (вращение против часовой) -->
+                <Ellipse Width="100" Height="100"
+                         Stroke="#3B6E8C"
+                         StrokeThickness="2.2"
+                         StrokeDashArray="0.15 3.85"
+                         StrokeDashCap="Round"
+                         Opacity="0.85"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform x:Name="InnerDotsRotate" Angle="0"/>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
 
-                        <!-- Статичный логотип по центру -->
-                        <Image x:Name="LogoImage"
-                               Source="pack://application:,,,/Assets/LogoKaraFlow.png"
-                               Width="78"
-                               Height="74"
-                               Stretch="Uniform"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                    </Grid>
-
-                    <TextBlock x:Name="TitleBlock"
-                               Text="KARACRAFTIYA"
-                               Foreground="#E4E4E7"
-                               FontSize="24"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Center"
-                               Opacity="0"/>
-
-                    <TextBlock x:Name="SubtitleBlock"
-                               Text="{loc:Loc LBL_SPLASH_SUBTITLE}"
-                               Foreground="#5B97B8"
-                               FontSize="10.5"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center"
-                               Margin="0,4,0,0"
-                               Opacity="0"/>
-                </StackPanel>
-
-                <!-- Шкала прогресса и статус -->
-                <StackPanel Grid.Row="1">
-                    <Grid Margin="0,0,0,8">
-                        <TextBlock x:Name="StatusTextBlock"
-                                   Text="{loc:Loc LBL_STARTUP_INIT}"
-                                   Foreground="#A1A1AA"
-                                   FontSize="11"
-                                   HorizontalAlignment="Left"
-                                   TextTrimming="CharacterEllipsis"
-                                   MaxWidth="370"/>
-
-                        <TextBlock x:Name="PercentTextBlock"
-                                   Text="0%"
-                                   Foreground="#5B97B8"
-                                   FontSize="11"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Right"/>
-                    </Grid>
-
-                    <!-- Кастомный трек прогресса -->
-                    <Border x:Name="ProgressTrackBorder"
-                            Height="6"
-                            CornerRadius="3"
-                            Background="#141517"
-                            BorderBrush="#2C3038"
-                            BorderThickness="1"
-                            ClipToBounds="True">
-                        <Border x:Name="ProgressFillBorder"
-                                HorizontalAlignment="Left"
-                                Width="0"
-                                CornerRadius="2">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                    <GradientStop Color="#2B5269" Offset="0"/>
-                                    <GradientStop Color="#3B6E8C" Offset="0.65"/>
-                                    <GradientStop Color="#5B97B8" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-                    </Border>
-                </StackPanel>
+                <!-- Статичный логотип по центру -->
+                <Rectangle x:Name="LogoImage"
+                           Width="78"
+                           Height="74"
+                           Fill="{DynamicResource BrandLogoBrush}">
+                    <Rectangle.OpacityMask>
+                        <ImageBrush ImageSource="pack://application:,,,/Assets/LogoKaraFlow.png"
+                                    Stretch="Uniform"/>
+                    </Rectangle.OpacityMask>
+                </Rectangle>
             </Grid>
+
+            <!-- Название и подзаголовок под центральным кругом -->
+            <StackPanel VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center"
+                        Margin="32,0,32,56">
+                <TextBlock x:Name="TitleBlock"
+                           Text="KARACRAFTIYA"
+                           Foreground="#E4E4E7"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Opacity="0"/>
+
+                <TextBlock x:Name="SubtitleBlock"
+                           Text="{loc:Loc LBL_SPLASH_SUBTITLE}"
+                           Foreground="#5B97B8"
+                           FontSize="10"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           Margin="0,2,0,0"
+                           Opacity="0"/>
+            </StackPanel>
+
+            <!-- Шкала прогресса и статус внизу -->
+            <StackPanel VerticalAlignment="Bottom" Margin="32,0,32,20">
+                <Grid Margin="0,0,0,6">
+                    <TextBlock x:Name="StatusTextBlock"
+                               Text="{loc:Loc LBL_STARTUP_INIT}"
+                               Foreground="#A1A1AA"
+                               FontSize="11"
+                               HorizontalAlignment="Left"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="370"/>
+
+                    <TextBlock x:Name="PercentTextBlock"
+                               Text="0%"
+                               Foreground="#5B97B8"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Right"/>
+                </Grid>
+
+                <!-- Кастомный трек прогресса -->
+                <Border x:Name="ProgressTrackBorder"
+                        Height="6"
+                        CornerRadius="3"
+                        Background="#141517"
+                        BorderBrush="#2C3038"
+                        BorderThickness="1"
+                        ClipToBounds="True">
+                    <Border x:Name="ProgressFillBorder"
+                            HorizontalAlignment="Left"
+                            Width="0"
+                            CornerRadius="2">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                <GradientStop Color="#2B5269" Offset="0"/>
+                                <GradientStop Color="#3B6E8C" Offset="0.65"/>
+                                <GradientStop Color="#5B97B8" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </Border>
+            </StackPanel>
         </Grid>
     </Border>
 </Window>

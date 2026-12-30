@@ -70,12 +70,17 @@
                                         <EllipseGeometry Center="31,31" RadiusX="31" RadiusY="31"/>
                                     </Grid.Clip>
 
-                                    <Image x:Name="LogoImage"
-                                           Source="pack://application:,,,/Assets/LogoKaraFlow.png"
-                                           Width="60"
-                                           Height="57"
-                                           Stretch="Uniform"
-                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <Rectangle x:Name="LogoImage"
+                                               Width="60"
+                                               Height="58"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Fill="{DynamicResource BrandLogoBrush}">
+                                        <Rectangle.OpacityMask>
+                                            <ImageBrush ImageSource="pack://application:,,,/Assets/LogoKaraFlow.png"
+                                                        Stretch="Uniform"/>
+                                        </Rectangle.OpacityMask>
+                                    </Rectangle>
 
                                     <!-- Блик, проходящий по логотипу -->
                                     <Rectangle x:Name="LogoGlareRect"

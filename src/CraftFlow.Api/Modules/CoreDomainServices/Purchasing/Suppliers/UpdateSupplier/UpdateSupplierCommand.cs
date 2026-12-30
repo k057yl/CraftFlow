@@ -1,4 +1,5 @@
 ﻿using CraftFlow.Api.Core.Authorization;
+using CraftFlow.SharedKernel.Enums.Common;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Result;
 using MediatR;
@@ -13,7 +14,12 @@ public record UpdateSupplierCommand(
     string? Phone,
     string? Email,
     string? Address,
-    string? Notes
+    string? Notes,
+    PaymentTerms? PaymentTerms = null,
+    decimal? CreditLimit = null,
+    int? MaxOpenInvoices = null,
+    BlockMode? BlockMode = null,
+    string? BlockReason = null
 ) : IRequest<Result>, IRequirePermission
 {
     public AppPermission RequiredPermission => AppPermission.SUPPLIERS_MANAGE;

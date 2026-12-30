@@ -176,6 +176,13 @@ public class CreateAndShipSalesOrderHandler : IRequestHandler<CreateAndShipSales
         }
 
         order.Ship();
+
+        var shipmentCheck = customer.ValidateShipmentAllowed(order.TotalAmount);
+        if (shipmentCheck.IsFailure)
+        {
+            return Result.Failure<Guid>(shipmentCheck.Error);
+        }
+
         customer.RegisterOrderPurchase(order.TotalAmount);
 
         if (request.FulfillPreOrderId.HasValue && request.FulfillPreOrderId.Value != Guid.Empty)

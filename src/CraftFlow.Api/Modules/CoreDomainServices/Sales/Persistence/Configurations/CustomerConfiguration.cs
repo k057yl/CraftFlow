@@ -1,5 +1,6 @@
 ﻿using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
+using CraftFlow.SharedKernel.Enums.Common;
 using CraftFlow.SharedKernel.Enums.Sales;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -29,6 +30,13 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(c => c.Tier).HasConversion<int>().HasDefaultValue(CustomerTier.STANDARD).IsRequired();
         builder.Property(c => c.Channel).HasConversion<int>().HasDefaultValue(SalesChannel.RETAIL).IsRequired();
         builder.Property(c => c.PaymentTerms).HasConversion<int>().HasDefaultValue(PaymentTerms.ON_DELIVERY).IsRequired();
+
+        builder.Property(c => c.DebtAmount).HasPrecision(18, 4).HasDefaultValue(0m).IsRequired();
+        builder.Property(c => c.CreditLimit).HasPrecision(18, 4).HasDefaultValue(0m).IsRequired();
+        builder.Property(c => c.OpenInvoicesCount).HasDefaultValue(0).IsRequired();
+        builder.Property(c => c.MaxOpenInvoices).HasDefaultValue(0).IsRequired();
+        builder.Property(c => c.BlockMode).HasConversion<int>().HasDefaultValue(BlockMode.NONE).IsRequired();
+        builder.Property(c => c.BlockReason).HasMaxLength(500);
 
         builder.HasIndex(c => new { c.TenantId, c.Name })
             .HasDatabaseName(DbIndexes.Sales.IX_CUSTOMERS_TENANT_NAME);

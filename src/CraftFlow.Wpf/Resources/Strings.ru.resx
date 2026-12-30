@@ -195,4 +195,13 @@
 	<data name="DISCARD_MSG_LOT_SUCCESS" xml:space="preserve"><value>Выбранный лот / единицы списаны.</value></data>
 	<data name="DISCARD_CONFIRM_LOT" xml:space="preserve"><value>Списать выбранный лот целиком?</value></data>
 	<data name="DISCARD_CONFIRM_ITEMS_FMT" xml:space="preserve"><value>Списать выбранные единицы ({0} шт.)?</value></data>
+
+	<!-- Общие справочники расчётов и блокировок -->
+	<data name="COMMON_PAYMENT_PREPAID" xml:space="preserve"><value>Предоплата</value></data>
+	<data name="COMMON_PAYMENT_ON_DELIVERY" xml:space="preserve"><value>По факту</value></data>
+	<data name="COMMON_PAYMENT_POSTPAID" xml:space="preserve"><value>Отсрочка</value></data>
+
+	<data name="COMMON_BLOCK_NONE" xml:space="preserve"><value>Без блокировки</value></data>
+	<data name="COMMON_BLOCK_SHIPMENTS_ONLY" xml:space="preserve"><value>Стоп отгрузка (оплата ок)</value></data>
+	<data name="COMMON_BLOCK_FULL" xml:space="preserve"><value>Полный блок</value></data>
 </root>

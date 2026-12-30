@@ -1,4 +1,7 @@
-﻿namespace CraftFlow.SharedKernel.Dtos.Purchasing;
+﻿using CraftFlow.SharedKernel.Enums.Common;
+
+namespace CraftFlow.SharedKernel.Dtos.Purchasing;
+
 public record CreateSupplierRequest(
     string Name,
     string? LegalName,
@@ -6,7 +9,12 @@ public record CreateSupplierRequest(
     string? Phone,
     string? Email,
     string? Address,
-    string? Notes
+    string? Notes,
+    PaymentTerms PaymentTerms = PaymentTerms.ON_DELIVERY,
+    decimal CreditLimit = 0m,
+    int MaxOpenInvoices = 0,
+    BlockMode BlockMode = BlockMode.NONE,
+    string? BlockReason = null
 );
 
 public sealed record PurchaseOrderDto(
@@ -44,7 +52,14 @@ public record SupplierDto(
     string? Email,
     string? Address,
     string? Notes,
-    bool IsActive
+    bool IsActive,
+    PaymentTerms PaymentTerms = PaymentTerms.ON_DELIVERY,
+    decimal DebtAmount = 0m,
+    decimal CreditLimit = 0m,
+    int OpenInvoicesCount = 0,
+    int MaxOpenInvoices = 0,
+    BlockMode BlockMode = BlockMode.NONE,
+    string? BlockReason = null
 );
 
 public sealed record UpdatePurchaseOrderItemRequest(
@@ -66,5 +81,10 @@ public record UpdateSupplierRequest(
     string? Phone,
     string? Email,
     string? Address,
-    string? Notes
+    string? Notes,
+    PaymentTerms PaymentTerms = PaymentTerms.ON_DELIVERY,
+    decimal CreditLimit = 0m,
+    int MaxOpenInvoices = 0,
+    BlockMode BlockMode = BlockMode.NONE,
+    string? BlockReason = null
 );

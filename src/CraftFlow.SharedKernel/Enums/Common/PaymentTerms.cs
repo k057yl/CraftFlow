@@ -1,4 +1,4 @@
-﻿namespace CraftFlow.SharedKernel.Enums.Sales;
+﻿namespace CraftFlow.SharedKernel.Enums.Common;
 public enum PaymentTerms
 {
     PREPAID = 1,

@@ -18,6 +18,47 @@
                     <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="NameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
+                    <!-- Условия оплаты и режим блокировки -->
+                    <Grid Margin="{StaticResource FieldRowMargin}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_PAYMENT_TERMS}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="PaymentTermsComboBox"
+                                      DisplayMemberPath="Name"
+                                      SelectedValuePath="Value"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_BLOCK_MODE}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <ComboBox x:Name="BlockModeComboBox"
+                                      DisplayMemberPath="Name"
+                                      SelectedValuePath="Value"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Лимит долга и лимит открытых накладных -->
+                    <Grid Margin="{StaticResource FieldRowMargin}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="{StaticResource HalfColumnGap}"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_CREDIT_LIMIT}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBox x:Name="CreditLimitTextBox" Text="0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_MAX_OPEN_INVOICES}" Style="{StaticResource InputCaptionTextStyle}"/>
+                            <TextBox x:Name="MaxOpenInvoicesTextBox" Text="0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_BLOCK_REASON}" Style="{StaticResource InputCaptionTextStyle}"/>
+                    <TextBox x:Name="BlockReasonTextBox" Margin="{StaticResource FieldRowMargin}"/>
+
                     <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_LEGAL_NAME}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="LegalNameTextBox" Margin="{StaticResource FieldRowMargin}"/>
 
@@ -45,7 +86,7 @@
 
                     <TextBlock Text="{loc:Loc Key=WH_SUPPLIER_NOTES}" Style="{StaticResource InputCaptionTextStyle}"/>
                     <TextBox x:Name="NotesTextBox"
-                             Height="64"
+                             Height="54"
                              VerticalContentAlignment="Top"
                              Padding="8,6"
                              TextWrapping="Wrap"
@@ -92,14 +133,14 @@
                       CanUserAddRows="False"
                       MouseDoubleClick="SuppliersDataGrid_MouseDoubleClick">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_NAME}" Binding="{Binding Name}" Width="150"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_LEGAL_NAME}" Binding="{Binding LegalName}" Width="130"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_TAX_ID}" Binding="{Binding TaxId}" Width="105"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_PHONE}" Binding="{Binding Phone}" Width="110"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_EMAIL}" Binding="{Binding Email}" Width="130"/>
-                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_ADDRESS}" Binding="{Binding Address}" Width="*"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_NAME}" Binding="{Binding Name}" Width="1.2*"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_PAYMENT}" Binding="{Binding PaymentTerms}" Width="95"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_DEBT}" Binding="{Binding DebtAmount, StringFormat={}${0:F2}}" Width="85"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_BLOCK_MODE}" Binding="{Binding BlockMode}" Width="105"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_PHONE}" Binding="{Binding Phone}" Width="105"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=WH_COL_SUPPLIER_ADDRESS}" Binding="{Binding Address}" Width="1.3*"/>
 
-                    <DataGridTemplateColumn x:Name="SupplierActionsColumn" Header="{loc:Loc Key=WH_COL_ACTIONS}" Width="165" Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">
+                    <DataGridTemplateColumn x:Name="SupplierActionsColumn" Header="{loc:Loc Key=WH_COL_ACTIONS}" Width="155" Visibility="{auth:HasPermission Permission=SUPPLIERS_MANAGE}">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

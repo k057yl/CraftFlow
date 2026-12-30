@@ -9,23 +9,15 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Левый див: Кнопка запуска + Завершение варки + Контроль и журнал замеров -->
+        <!-- Левый див: Завершение варки + Контроль и журнал замеров -->
         <Grid Grid.Column="0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="{StaticResource BatchManagementRowHeight}"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Button Grid.Row="0"
-                    Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
-                    Click="OpenStartBatchWindow_Click"
-                    Height="{StaticResource TabBarCardHeight}"
-                    Margin="{StaticResource CardMarginBottom}"
-                    Style="{StaticResource StartBatchButtonStyle}"/>
-
             <!-- Блок завершения варки -->
-            <GroupBox Grid.Row="1"
+            <GroupBox Grid.Row="0"
                       Header="{loc:Loc Key=CHEESE_BREWHOUSE_GROUP_COMPLETE_BATCH}"
                       Margin="{StaticResource CardMarginBottom}">
                 <Grid VerticalAlignment="Bottom">
@@ -53,7 +45,7 @@
             </GroupBox>
 
             <!-- Объединённый блок: Контрольный замер и история -->
-            <GroupBox Grid.Row="2" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}">
+            <GroupBox Grid.Row="1" Header="{loc:Loc Key=FERM_GROUP_ADD_READING}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -138,7 +130,7 @@
         <!-- Правый див: Место под фото -> Активные варки на всю высоту -->
         <Grid Grid.Column="2">
             <Grid.RowDefinitions>
-                <RowDefinition Height="242"/>
+                <RowDefinition Height="{StaticResource RightArtOffsetRowHeight}"/>
                 <RowDefinition Height="14"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>

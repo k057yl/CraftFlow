@@ -1,6 +1,7 @@
 ﻿using CraftFlow.Api.Core.Persistence;
 using CraftFlow.Api.Modules.CoreDomainServices.Sales.Domain;
 using CraftFlow.SharedKernel.Dtos.Sales;
+using CraftFlow.SharedKernel.Enums.Common;
 using CraftFlow.SharedKernel.Enums.Sales;
 using CraftFlow.SharedKernel.Result;
 using MediatR;

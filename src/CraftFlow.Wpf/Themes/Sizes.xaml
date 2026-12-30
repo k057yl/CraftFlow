@@ -42,7 +42,7 @@
     <sys:Double x:Key="ButtonHeight">32</sys:Double>
     <sys:Double x:Key="TabBarCardWidth">525</sys:Double>
     <sys:Double x:Key="TabBarCardHeight">46</sys:Double>
-    <sys:Double x:Key="HeaderModuleArtHeight">242</sys:Double>
+    <sys:Double x:Key="HeaderModuleArtHeight">182</sys:Double>
 
     <GridLength x:Key="BookHalfColumnWidth">1*</GridLength>
     <GridLength x:Key="FormLabelColumnWidth">150</GridLength>
@@ -52,7 +52,7 @@
 
     <GridLength x:Key="BrewLeftPanelWidth">525</GridLength>
     <GridLength x:Key="BatchManagementRowHeight">196</GridLength>
-    <GridLength x:Key="RightArtOffsetRowHeight">196</GridLength>
+    <GridLength x:Key="RightArtOffsetRowHeight">182</GridLength>
 
     <GridLength x:Key="TopActionRowHeight">164</GridLength>
     <GridLength x:Key="ReadingCardRowHeight">368</GridLength>

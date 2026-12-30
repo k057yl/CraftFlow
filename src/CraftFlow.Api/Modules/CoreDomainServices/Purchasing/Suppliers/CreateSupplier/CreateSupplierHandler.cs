@@ -33,7 +33,12 @@ public sealed class CreateSupplierHandler : IRequestHandler<CreateSupplierComman
             request.Phone,
             request.Email,
             request.Address,
-            request.Notes);
+            request.Notes,
+            request.PaymentTerms,
+            request.CreditLimit,
+            request.MaxOpenInvoices,
+            request.BlockMode,
+            request.BlockReason);
 
         await _dbContext.Set<Supplier>().AddAsync(supplier, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);

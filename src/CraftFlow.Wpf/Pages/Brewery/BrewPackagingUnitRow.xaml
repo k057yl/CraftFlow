@@ -28,8 +28,8 @@
                            Style="{StaticResource PageTitleTextStyle}"/>
             </Grid>
 
-            <!-- 2. Основной див: вкладки в шапке справа + контент -->
-            <Grid Grid.Row="0" Grid.RowSpan="2">
+            <!-- 2. Основной див: кнопка запуска + вкладки в шапке и контент -->
+            <Grid Grid.Row="1">
                 <!-- Фото в правой колонке -->
                 <Grid Panel.ZIndex="1" Margin="0,60,0,0">
                     <Grid.ColumnDefinitions>
@@ -76,7 +76,7 @@
                     </Border>
                 </Grid>
 
-                <!-- Вкладки с меню в шапке справа -->
+                <!-- Кнопка запуска слева и вкладки справа в одну линию -->
                 <TabControl x:Name="BreweryTabControl">
                     <TabControl.Template>
                         <ControlTemplate TargetType="TabControl">
@@ -92,6 +92,14 @@
                                         <ColumnDefinition Width="{StaticResource ColumnGap}"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Content="{loc:Loc Key=BREW_BTN_CREATE_BATCH}"
+                                            Click="OpenStartBrewWindow_Click"
+                                            Height="{StaticResource TabBarCardHeight}"
+                                            VerticalAlignment="Top"
+                                            Margin="{StaticResource CardMarginBottom}"
+                                            Style="{StaticResource StartBatchButtonStyle}"/>
 
                                     <Border Grid.Column="2"
                                             Height="{StaticResource TabBarCardHeight}"
@@ -121,23 +129,15 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- Левый див: Кнопка запуска + Завершение варки + Контроль и журнал замеров -->
+                            <!-- Левый див: Завершение варки + Контроль и журнал замеров -->
                             <Grid Grid.Column="0">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="{StaticResource BatchManagementRowHeight}"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
 
-                                <Button Grid.Row="0"
-                                        Content="{loc:Loc Key=BREW_BTN_CREATE_BATCH}"
-                                        Click="OpenStartBrewWindow_Click"
-                                        Height="{StaticResource TabBarCardHeight}"
-                                        Margin="{StaticResource CardMarginBottom}"
-                                        Style="{StaticResource StartBatchButtonStyle}"/>
-
                                 <!-- Блок перевода в выдержку и розлива -->
-                                <GroupBox Grid.Row="1"
+                                <GroupBox Grid.Row="0"
                                           Header="{loc:Loc Key=BREW_GROUP_COMPLETE}"
                                           Margin="{StaticResource CardMarginBottom}">
                                     <Grid VerticalAlignment="Bottom">
@@ -164,7 +164,7 @@
                                 </GroupBox>
 
                                 <!-- Объединённый блок: Контрольный замер и история -->
-                                <GroupBox Grid.Row="2" Header="{loc:Loc Key=BREW_GROUP_ADD_READING}">
+                                <GroupBox Grid.Row="1" Header="{loc:Loc Key=BREW_GROUP_ADD_READING}">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -253,7 +253,7 @@
                             <!-- Правый див: Место под фото -> Активные варки на всю высоту -->
                             <Grid Grid.Column="2">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="242"/>
+                                    <RowDefinition Height="{StaticResource RightArtOffsetRowHeight}"/>
                                     <RowDefinition Height="14"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>

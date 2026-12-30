@@ -8,6 +8,7 @@ using CraftFlow.Wpf.Models;
 using CraftFlow.Wpf.Pages.Windows;
 using CraftFlow.Wpf.Services;
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -125,6 +126,9 @@ public partial class CheeseMakingPage : Page
 
         return result;
     }
+
+    private void StartCheeseBatch_Click(object sender, RoutedEventArgs e)
+    => BrewhouseView.OpenStartBatchWindow_Click(sender, e);
 
     private async void CheeseMakingPage_Loaded(object sender, System.Windows.RoutedEventArgs e)
     {

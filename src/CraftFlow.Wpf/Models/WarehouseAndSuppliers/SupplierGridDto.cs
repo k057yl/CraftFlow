@@ -1,4 +1,6 @@
-﻿namespace CraftFlow.Wpf.Models.WarehouseAndSuppliers;
+﻿using CraftFlow.SharedKernel.Enums.Common;
+
+namespace CraftFlow.Wpf.Models.WarehouseAndSuppliers;
 
 public class SupplierGridDto
 {
@@ -11,4 +13,12 @@ public class SupplierGridDto
     public string? Address { get; set; }
     public string? Notes { get; set; }
     public bool IsActive { get; set; }
+
+    public PaymentTerms PaymentTerms { get; set; } = PaymentTerms.ON_DELIVERY;
+    public decimal DebtAmount { get; set; }
+    public decimal CreditLimit { get; set; }
+    public int OpenInvoicesCount { get; set; }
+    public int MaxOpenInvoices { get; set; }
+    public BlockMode BlockMode { get; set; } = BlockMode.NONE;
+    public string? BlockReason { get; set; }
 }

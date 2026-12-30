@@ -123,7 +123,7 @@ public partial class BrewhouseControl : UserControl
         }
     }
 
-    private async void OpenStartBatchWindow_Click(object sender, RoutedEventArgs e)
+    public async void OpenStartBatchWindow_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new StartBatchWindow(TargetModule)
         {

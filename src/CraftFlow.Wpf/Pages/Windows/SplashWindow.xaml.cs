@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using CraftFlow.SharedKernel.Dtos.Analytics.Dashboard;
+using CraftFlow.Wpf.Constants;
 using CraftFlow.Wpf.Services;
 using CraftFlow.Wpf.Services.Startup;
 
@@ -15,6 +16,26 @@ public partial class SplashWindow : Window
     private const string ORBIT_LETTER_COLOR_HEX = "#789EB5";
     private const string ORBIT_SEPARATOR_COLOR_HEX = "#3B6E8C";
     private const char ORBIT_SEPARATOR_CHAR = '•';
+
+    private const string ICON_SUN = "☀";
+    private const string ICON_MOON = "☾";
+    private const string KEY_THEME_LIGHT = "THEME_LIGHT_DISPLAY";
+    private const string KEY_THEME_DARK = "THEME_DARK_DISPLAY";
+
+    private const double DARK_BG_IMAGE_OPACITY = 0.45;
+    private const double LIGHT_BG_IMAGE_OPACITY = 0.35;
+
+    private const string DARK_CARD_BG_HEX = "#141517";
+    private const string DARK_TITLE_HEX = "#E4E4E7";
+    private const string DARK_STATUS_HEX = "#A1A1AA";
+    private const string DARK_TRACK_BG_HEX = "#141517";
+    private const string DARK_BORDER_HEX = "#2C3038";
+
+    private const string LIGHT_CARD_BG_HEX = "#F4F6F8";
+    private const string LIGHT_TITLE_HEX = "#1E293B";
+    private const string LIGHT_STATUS_HEX = "#475569";
+    private const string LIGHT_TRACK_BG_HEX = "#E2E8F0";
+    private const string LIGHT_BORDER_HEX = "#CBD5E1";
 
     private const string ERR_LOAD_FAILED = "ERR_LOAD_FAILED";
     private const string ERR_UNEXPECTED = "ERR_UNEXPECTED";
@@ -40,13 +61,54 @@ public partial class SplashWindow : Window
     private CancellationTokenSource? _progressCts;
     private Storyboard? _orbitLoopStoryboard;
     private double _currentPercent;
+    private bool _hasErrorState;
 
     public SplashWindow()
     {
         InitializeComponent();
         BuildOrbitSlogan();
+        ApplySplashTheme(ThemeService.CurrentTheme);
         Loaded += OnSplashLoaded;
     }
+
+    private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        bool isCurrentlyLight = string.Equals(
+            ThemeService.CurrentTheme,
+            ClientConstants.Themes.LIGHT,
+            StringComparison.OrdinalIgnoreCase);
+
+        var nextTheme = isCurrentlyLight
+            ? ClientConstants.Themes.DARK
+            : ClientConstants.Themes.LIGHT;
+
+        ThemeService.SetTheme(nextTheme);
+        ApplySplashTheme(nextTheme);
+    }
+
+    private void ApplySplashTheme(string themeName)
+    {
+        bool isLight = string.Equals(themeName, ClientConstants.Themes.LIGHT, StringComparison.OrdinalIgnoreCase);
+
+        SplashBackgroundImage.Opacity = isLight ? LIGHT_BG_IMAGE_OPACITY : DARK_BG_IMAGE_OPACITY;
+        RootCard.Background = CreateBrush(isLight ? LIGHT_CARD_BG_HEX : DARK_CARD_BG_HEX);
+        TitleBlock.Foreground = CreateBrush(isLight ? LIGHT_TITLE_HEX : DARK_TITLE_HEX);
+
+        if (!_hasErrorState)
+        {
+            StatusTextBlock.Foreground = CreateBrush(isLight ? LIGHT_STATUS_HEX : DARK_STATUS_HEX);
+        }
+
+        ProgressTrackBorder.Background = CreateBrush(isLight ? LIGHT_TRACK_BG_HEX : DARK_TRACK_BG_HEX);
+        ProgressTrackBorder.BorderBrush = CreateBrush(isLight ? LIGHT_BORDER_HEX : DARK_BORDER_HEX);
+
+        // В светлой теме кнопка предлагает переключить на тёмную (луна), в тёмной — на светлую (солнце)
+        ThemeToggleButton.Content = isLight ? ICON_MOON : ICON_SUN;
+        ThemeToggleButton.ToolTip = LocalizationService.Get(isLight ? KEY_THEME_DARK : KEY_THEME_LIGHT);
+    }
+
+    private static SolidColorBrush CreateBrush(string hex) =>
+        new((Color)ColorConverter.ConvertFromString(hex));
 
     private void BuildOrbitSlogan()
     {
@@ -54,8 +116,8 @@ public partial class SplashWindow : Window
         double halfBox = ORBIT_CHAR_BOX_SIZE / 2.0;
         double stepAngle = FULL_CIRCLE_DEGREES / ORBIT_SLOGAN_PATTERN.Length;
 
-        var letterBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_LETTER_COLOR_HEX));
-        var separatorBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_SEPARATOR_COLOR_HEX));
+        var letterBrush = CreateBrush(ORBIT_LETTER_COLOR_HEX);
+        var separatorBrush = CreateBrush(ORBIT_SEPARATOR_COLOR_HEX);
 
         for (int i = 0; i < ORBIT_SLOGAN_PATTERN.Length; i++)
         {
@@ -102,6 +164,7 @@ public partial class SplashWindow : Window
 
             if (result.ResultType == StartupResultType.CriticalError)
             {
+                _hasErrorState = true;
                 _orbitLoopStoryboard?.Stop(this);
                 StatusTextBlock.Text = $"{LocalizationService.Get(ERR_LOAD_FAILED)}{STATUS_SEPARATOR}{result.ErrorMessage}";
                 StatusTextBlock.Foreground = Brushes.Red;
@@ -118,6 +181,7 @@ public partial class SplashWindow : Window
         }
         catch (Exception ex)
         {
+            _hasErrorState = true;
             _orbitLoopStoryboard?.Stop(this);
             StatusTextBlock.Text = $"{LocalizationService.Get(ERR_UNEXPECTED)}{STATUS_SEPARATOR}{ex.Message}";
             StatusTextBlock.Foreground = Brushes.Red;

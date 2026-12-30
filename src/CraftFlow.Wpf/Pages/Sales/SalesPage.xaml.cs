@@ -3,6 +3,7 @@ using CraftFlow.SharedKernel.Dtos.Catalog;
 using CraftFlow.SharedKernel.Dtos.Common;
 using CraftFlow.SharedKernel.Dtos.Inventory;
 using CraftFlow.SharedKernel.Dtos.Sales;
+using CraftFlow.SharedKernel.Enums.Common;
 using CraftFlow.SharedKernel.Enums.Identity;
 using CraftFlow.SharedKernel.Enums.Sales;
 using CraftFlow.Wpf.Models;

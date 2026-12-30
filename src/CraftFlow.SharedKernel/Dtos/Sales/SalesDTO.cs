@@ -1,4 +1,5 @@
-﻿using CraftFlow.SharedKernel.Enums.Sales;
+﻿using CraftFlow.SharedKernel.Enums.Common;
+using CraftFlow.SharedKernel.Enums.Sales;
 
 namespace CraftFlow.SharedKernel.Dtos.Sales;
 
@@ -16,7 +17,13 @@ public record CustomerDto(
     decimal TotalSpentAmount = 0m,
     CustomerTier Tier = CustomerTier.STANDARD,
     SalesChannel Channel = SalesChannel.RETAIL,
-    PaymentTerms PaymentTerms = PaymentTerms.ON_DELIVERY
+    PaymentTerms PaymentTerms = PaymentTerms.ON_DELIVERY,
+    decimal DebtAmount = 0m,
+    decimal CreditLimit = 0m,
+    int OpenInvoicesCount = 0,
+    int MaxOpenInvoices = 0,
+    BlockMode BlockMode = BlockMode.NONE,
+    string? BlockReason = null
 );
 
 public sealed record LotItemDetailsDto(

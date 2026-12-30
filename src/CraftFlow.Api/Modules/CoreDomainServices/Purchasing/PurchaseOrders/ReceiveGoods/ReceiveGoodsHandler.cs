@@ -10,6 +10,8 @@ namespace CraftFlow.Api.Modules.CoreDomainServices.Purchasing.PurchaseOrders.Rec
 
 public sealed class ReceiveGoodsHandler : IRequestHandler<ReceiveGoodsCommand, Result>
 {
+    private const string ERR_RAW_MATERIAL_NOT_FOUND = "RAW_MATERIAL_NOT_FOUND";
+
     private readonly AppDbContext _dbContext;
 
     public ReceiveGoodsHandler(AppDbContext dbContext)
@@ -28,6 +30,20 @@ public sealed class ReceiveGoodsHandler : IRequestHandler<ReceiveGoodsCommand, R
             return Result.Failure(Error.NotFound(ErrorCodes.Procurement.PURCHASE_ORDER_NOT_FOUND));
         }
 
+        var supplier = await _dbContext.Suppliers
+            .FirstOrDefaultAsync(s => s.Id == order.SupplierId, cancellationToken);
+
+        if (supplier is null)
+        {
+            return Result.Failure(Error.NotFound(ErrorCodes.Procurement.SUPPLIER_NOT_FOUND));
+        }
+
+        var validationResult = supplier.ValidateProcurementAllowed(order.TotalAmount);
+        if (validationResult.IsFailure)
+        {
+            return validationResult;
+        }
+
         var rawMaterialIds = order.Items.Select(i => i.RawMaterialId).ToList();
         var rawMaterials = await _dbContext.RawMaterials
             .AsNoTracking()
@@ -35,12 +51,13 @@ public sealed class ReceiveGoodsHandler : IRequestHandler<ReceiveGoodsCommand, R
             .ToDictionaryAsync(rm => rm.Id, cancellationToken);
 
         order.MarkAsReceived();
+        supplier.RegisterReceipt(order.TotalAmount);
 
         foreach (var item in order.Items)
         {
             if (!rawMaterials.TryGetValue(item.RawMaterialId, out var rawMaterial))
             {
-                return Result.Failure(Error.NotFound("RAW_MATERIAL_NOT_FOUND"));
+                return Result.Failure(Error.NotFound(ERR_RAW_MATERIAL_NOT_FOUND));
             }
 
             var batchNumber = string.Format(

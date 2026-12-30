@@ -35,7 +35,14 @@ public sealed class GetSuppliersHandler : IRequestHandler<GetSuppliersQuery, Res
                 s.Email,
                 s.Address,
                 s.Notes,
-                s.IsActive))
+                s.IsActive,
+                s.PaymentTerms,
+                s.DebtAmount,
+                s.CreditLimit,
+                s.OpenInvoicesCount,
+                s.MaxOpenInvoices,
+                s.BlockMode,
+                s.BlockReason))
             .ToListAsync(cancellationToken);
 
         return Result.Success(suppliers);

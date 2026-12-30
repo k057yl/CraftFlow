@@ -70,4 +70,11 @@
     <SolidColorBrush x:Key="BrewArtBrush" Color="#B45309"/>
     <SolidColorBrush x:Key="MeatArtBrush" Color="#BE123C"/>
     <SolidColorBrush x:Key="FermArtBrush" Color="#0D9488"/>
+
+    <!-- Бренд и логотип -->
+    <SolidColorBrush x:Key="BrandLogoBrush" Color="#265470"/>
+    <SolidColorBrush x:Key="BrandOrbitLetterBrush" Color="#2C5E7A"/>
+    <SolidColorBrush x:Key="BrandOrbitSeparatorBrush" Color="#1E465E"/>
+    <SolidColorBrush x:Key="BrandTitleBrush" Color="#18181B"/>
+    <SolidColorBrush x:Key="BrandSubtitleBrush" Color="#265470"/>
 </ResourceDictionary>

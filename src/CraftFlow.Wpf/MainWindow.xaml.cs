@@ -37,6 +37,8 @@ public partial class MainWindow : Window
 {
     private const string HIDDEN_MODULES_FOLDER = "CraftFlow";
     private const string HIDDEN_MODULES_FILE = "hidden_modules.json";
+    private const string RES_ORBIT_LETTER_BRUSH = "BrandOrbitLetterBrush";
+    private const string RES_ORBIT_SEPARATOR_BRUSH = "BrandOrbitSeparatorBrush";
 
     private const string ORBIT_SLOGAN_PATTERN = "SYSTEM OVER CHAOS • TRUST THE PROCESS • ";
     private const string ORBIT_LETTER_COLOR_HEX = "#5B88A3";
@@ -612,9 +614,6 @@ public partial class MainWindow : Window
         double halfBox = ORBIT_CHAR_BOX_SIZE / 2.0;
         double stepAngle = FULL_CIRCLE_DEGREES / ORBIT_SLOGAN_PATTERN.Length;
 
-        var letterBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_LETTER_COLOR_HEX));
-        var separatorBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ORBIT_SEPARATOR_COLOR_HEX));
-
         for (int i = 0; i < ORBIT_SLOGAN_PATTERN.Length; i++)
         {
             char ch = ORBIT_SLOGAN_PATTERN[i];
@@ -626,13 +625,16 @@ public partial class MainWindow : Window
                 Text = ch.ToString(),
                 FontSize = ORBIT_CHAR_FONT_SIZE,
                 FontWeight = FontWeights.Bold,
-                Foreground = ch == ORBIT_SEPARATOR_CHAR ? separatorBrush : letterBrush,
                 Width = ORBIT_CHAR_BOX_SIZE,
                 Height = ORBIT_CHAR_BOX_SIZE,
                 TextAlignment = TextAlignment.Center,
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = new RotateTransform(angleDeg)
             };
+
+            charBlock.SetResourceReference(
+                TextBlock.ForegroundProperty,
+                ch == ORBIT_SEPARATOR_CHAR ? RES_ORBIT_SEPARATOR_BRUSH : RES_ORBIT_LETTER_BRUSH);
 
             double x = center + ORBIT_TEXT_RADIUS * Math.Cos(angleRad) - halfBox;
             double y = center + ORBIT_TEXT_RADIUS * Math.Sin(angleRad) - halfBox;

@@ -28,8 +28,8 @@
                            Style="{StaticResource PageTitleTextStyle}"/>
             </Grid>
 
-            <!-- 2. Основной див: вкладки в шапке справа + контент -->
-            <Grid Grid.Row="0" Grid.RowSpan="2">
+            <!-- 2. Основной див: кнопка запуска + вкладки в шапке и контент -->
+            <Grid Grid.Row="1">
                 <!-- Фото в правой колонке -->
                 <Grid Panel.ZIndex="1" Margin="0,60,0,0">
                     <Grid.ColumnDefinitions>
@@ -76,6 +76,7 @@
                     </Border>
                 </Grid>
 
+                <!-- Кнопка запуска слева и вкладки справа в одну линию -->
                 <TabControl x:Name="CheeseMakingTabControl">
                     <TabControl.Template>
                         <ControlTemplate TargetType="TabControl">
@@ -91,6 +92,14 @@
                                         <ColumnDefinition Width="{StaticResource ColumnGap}"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Content="{loc:Loc Key=CHEESE_BREWHOUSE_BTN_OPEN_START_WINDOW}"
+                                            Click="StartCheeseBatch_Click"
+                                            Height="{StaticResource TabBarCardHeight}"
+                                            VerticalAlignment="Top"
+                                            Margin="{StaticResource CardMarginBottom}"
+                                            Style="{StaticResource StartBatchButtonStyle}"/>
 
                                     <Border Grid.Column="2"
                                             Height="{StaticResource TabBarCardHeight}"

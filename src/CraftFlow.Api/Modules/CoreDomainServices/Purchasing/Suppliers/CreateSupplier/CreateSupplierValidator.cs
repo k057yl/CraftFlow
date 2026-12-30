@@ -75,5 +75,11 @@ public class CreateSupplierValidator : AbstractValidator<CreateSupplierCommand>
             .MaximumLength(1000)
             .WithErrorCode(ErrorCodes.General.MAX_LENGTH_EXCEEDED)
             .When(x => !string.IsNullOrWhiteSpace(x.Notes));
+
+        RuleFor(x => x.PaymentTerms).IsInEnum();
+        RuleFor(x => x.CreditLimit).GreaterThanOrEqualTo(0m);
+        RuleFor(x => x.MaxOpenInvoices).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.BlockMode).IsInEnum();
+        RuleFor(x => x.BlockReason).MaximumLength(500).When(x => !string.IsNullOrWhiteSpace(x.BlockReason));
     }
 }

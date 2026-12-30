@@ -1,5 +1,6 @@
 ﻿using CraftFlow.Api.Core.Constants;
 using CraftFlow.Api.Modules.CoreDomainServices.Purchasing.Domain;
+using CraftFlow.SharedKernel.Enums.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -35,12 +36,35 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.Property(s => s.Notes)
             .HasMaxLength(1000);
 
-        builder.HasIndex(s => new { s.TenantId, s.Name })
-            .IsUnique()
-            .HasDatabaseName(DbIndexes.Procurement.IX_SUPPLIERS_TENANT_NAME);
+        builder.Property(s => s.PaymentTerms)
+            .HasConversion<int>()
+            .HasDefaultValue(PaymentTerms.ON_DELIVERY)
+            .IsRequired();
 
-        builder.HasIndex(s => new { s.TenantId, s.TaxId })
-            .HasFilter($"\"{nameof(Supplier.TaxId)}\" IS NOT NULL")
-            .HasDatabaseName(DbIndexes.Procurement.IX_SUPPLIERS_TENANT_TAX_ID);
+        builder.Property(s => s.DebtAmount)
+            .HasPrecision(18, 4)
+            .HasDefaultValue(0m)
+            .IsRequired();
+
+        builder.Property(s => s.CreditLimit)
+            .HasPrecision(18, 4)
+            .HasDefaultValue(0m)
+            .IsRequired();
+
+        builder.Property(s => s.OpenInvoicesCount)
+            .HasDefaultValue(0)
+            .IsRequired();
+
+        builder.Property(s => s.MaxOpenInvoices)
+            .HasDefaultValue(0)
+            .IsRequired();
+
+        builder.Property(s => s.BlockMode)
+            .HasConversion<int>()
+            .HasDefaultValue(BlockMode.NONE)
+            .IsRequired();
+
+        builder.Property(s => s.BlockReason)
+            .HasMaxLength(500);
     }
 }
